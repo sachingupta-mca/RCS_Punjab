@@ -1,0 +1,525 @@
+2025-10-01 15:31:02.192 +05:30 [INF] User profile is available. Using '/Users/prashantverma/.aspnet/DataProtection-Keys' as key repository; keys will not be encrypted at rest.
+2025-10-01 15:31:02.231 +05:30 [INF] Now listening on: http://localhost:5120
+2025-10-01 15:31:02.232 +05:30 [INF] Application started. Press Ctrl+C to shut down.
+2025-10-01 15:31:02.232 +05:30 [INF] Hosting environment: Development
+2025-10-01 15:31:02.232 +05:30 [INF] Content root path: /Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService
+2025-10-01 15:31:02.537 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 15:31:02.549 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 12.2673ms
+2025-10-01 15:31:02.726 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-01 15:31:02.831 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 104.7132ms
+2025-10-01 16:53:14.234 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-01 16:53:14.280 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 46.8645ms
+2025-10-01 16:53:14.295 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 16:53:14.297 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 1.435ms
+2025-10-01 16:53:14.549 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-01 16:53:14.559 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 9.1054ms
+2025-10-01 17:33:16.540 +05:30 [INF] User profile is available. Using '/Users/prashantverma/.aspnet/DataProtection-Keys' as key repository; keys will not be encrypted at rest.
+2025-10-01 17:33:16.576 +05:30 [INF] Now listening on: http://localhost:5120
+2025-10-01 17:33:16.577 +05:30 [INF] Application started. Press Ctrl+C to shut down.
+2025-10-01 17:33:16.577 +05:30 [INF] Hosting environment: Development
+2025-10-01 17:33:16.577 +05:30 [INF] Content root path: /Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService
+2025-10-01 17:33:17.460 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 17:33:17.469 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 14.5267ms
+2025-10-01 17:33:17.651 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-01 17:33:17.714 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 63.0796ms
+2025-10-01 17:33:44.112 +05:30 [INF] Request starting HTTP/1.1 POST http://localhost:5120/api/Auth/send-otp - application/json 44
+2025-10-01 17:33:44.121 +05:30 [WRN] Failed to determine the https port for redirect.
+2025-10-01 17:33:44.147 +05:30 [INF] Executing endpoint 'UserManagementService.Controllers.AuthController.SendOtp (UserManagementService)'
+2025-10-01 17:33:44.158 +05:30 [INF] Route matched with {action = "SendOtp", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] SendOtp(UserManagementService.DTOs.OtpEntryDto) on controller UserManagementService.Controllers.AuthController (UserManagementService).
+2025-10-01 17:33:44.186 +05:30 [INF] Executing OkObjectResult, writing value of type '<>f__AnonymousType0`2[[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2025-10-01 17:33:44.188 +05:30 [INF] Executed action UserManagementService.Controllers.AuthController.SendOtp (UserManagementService) in 28.9777ms
+2025-10-01 17:33:44.188 +05:30 [INF] Executed endpoint 'UserManagementService.Controllers.AuthController.SendOtp (UserManagementService)'
+2025-10-01 17:33:44.222 +05:30 [ERR] Failed to write audit log entry to database for table auth
+Npgsql.PostgresException (0x80004005): 42804: column "old_data" is of type jsonb but expression is of type text
+
+POSITION: 143
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at AuditLoggerService.AuditLogger.LogAsync(String table, String operation, Object oldData, Object newData, Nullable`1 userId) in /Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/AuditLogger.cs.cs:line 57
+  Exception data:
+    Severity: ERROR
+    SqlState: 42804
+    MessageText: column "old_data" is of type jsonb but expression is of type text
+    Hint: You will need to rewrite or cast the expression.
+    Position: 143
+    File: parse_target.c
+    Line: 595
+    Routine: transformAssignedExpr
+2025-10-01 17:33:44.233 +05:30 [INF] HTTP POST /api/Auth/send-otp responded 200 in 110.8086 ms
+2025-10-01 17:33:44.234 +05:30 [INF] Request finished HTTP/1.1 POST http://localhost:5120/api/Auth/send-otp - 200 null application/json; charset=utf-8 121.6857ms
+2025-10-01 17:35:23.947 +05:30 [INF] Request starting HTTP/1.1 POST http://localhost:5120/api/Auth/register-otp - application/json 269
+2025-10-01 17:35:23.963 +05:30 [INF] Executing endpoint 'UserManagementService.Controllers.AuthController.RegisterOtp (UserManagementService)'
+2025-10-01 17:35:23.969 +05:30 [INF] Route matched with {action = "RegisterOtp", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] RegisterOtp(UserManagementService.DTOs.RegisterDto) on controller UserManagementService.Controllers.AuthController (UserManagementService).
+2025-10-01 17:35:23.996 +05:30 [INF] Executing OkObjectResult, writing value of type '<>f__AnonymousType1`2[[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[UserManagementService.ViewModels.UserViewModel, UserManagementService, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2025-10-01 17:35:24.000 +05:30 [INF] Executed action UserManagementService.Controllers.AuthController.RegisterOtp (UserManagementService) in 30.3896ms
+2025-10-01 17:35:24.000 +05:30 [INF] Executed endpoint 'UserManagementService.Controllers.AuthController.RegisterOtp (UserManagementService)'
+2025-10-01 17:35:24.004 +05:30 [ERR] Failed to write audit log entry to database for table auth
+Npgsql.PostgresException (0x80004005): 42804: column "old_data" is of type jsonb but expression is of type text
+
+POSITION: 143
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at AuditLoggerService.AuditLogger.LogAsync(String table, String operation, Object oldData, Object newData, Nullable`1 userId) in /Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/AuditLogger.cs.cs:line 57
+  Exception data:
+    Severity: ERROR
+    SqlState: 42804
+    MessageText: column "old_data" is of type jsonb but expression is of type text
+    Hint: You will need to rewrite or cast the expression.
+    Position: 143
+    File: parse_target.c
+    Line: 595
+    Routine: transformAssignedExpr
+2025-10-01 17:35:24.005 +05:30 [INF] HTTP POST /api/Auth/register-otp responded 200 in 47.3317 ms
+2025-10-01 17:35:24.005 +05:30 [INF] Request finished HTTP/1.1 POST http://localhost:5120/api/Auth/register-otp - 200 null application/json; charset=utf-8 60.9213ms
+2025-10-01 17:36:14.557 +05:30 [INF] Request starting HTTP/1.1 POST http://localhost:5120/api/Auth/send-otp - application/json 44
+2025-10-01 17:36:14.562 +05:30 [INF] Executing endpoint 'UserManagementService.Controllers.AuthController.SendOtp (UserManagementService)'
+2025-10-01 17:36:14.562 +05:30 [INF] Route matched with {action = "SendOtp", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] SendOtp(UserManagementService.DTOs.OtpEntryDto) on controller UserManagementService.Controllers.AuthController (UserManagementService).
+2025-10-01 17:36:14.577 +05:30 [INF] Executing OkObjectResult, writing value of type '<>f__AnonymousType0`2[[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2025-10-01 17:36:14.578 +05:30 [INF] Executed action UserManagementService.Controllers.AuthController.SendOtp (UserManagementService) in 15.86ms
+2025-10-01 17:36:14.578 +05:30 [INF] Executed endpoint 'UserManagementService.Controllers.AuthController.SendOtp (UserManagementService)'
+2025-10-01 17:36:14.584 +05:30 [ERR] Failed to write audit log entry to database for table auth
+Npgsql.PostgresException (0x80004005): 42804: column "old_data" is of type jsonb but expression is of type text
+
+POSITION: 143
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at AuditLoggerService.AuditLogger.LogAsync(String table, String operation, Object oldData, Object newData, Nullable`1 userId) in /Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/AuditLogger.cs.cs:line 57
+  Exception data:
+    Severity: ERROR
+    SqlState: 42804
+    MessageText: column "old_data" is of type jsonb but expression is of type text
+    Hint: You will need to rewrite or cast the expression.
+    Position: 143
+    File: parse_target.c
+    Line: 595
+    Routine: transformAssignedExpr
+2025-10-01 17:36:14.586 +05:30 [INF] HTTP POST /api/Auth/send-otp responded 200 in 27.7476 ms
+2025-10-01 17:36:14.586 +05:30 [INF] Request finished HTTP/1.1 POST http://localhost:5120/api/Auth/send-otp - 200 null application/json; charset=utf-8 29.0387ms
+2025-10-01 17:36:21.253 +05:30 [INF] Request starting HTTP/1.1 POST http://localhost:5120/api/Auth/login-otp - application/json 70
+2025-10-01 17:36:21.253 +05:30 [INF] Executing endpoint 'UserManagementService.Controllers.AuthController.LoginWithOtp (UserManagementService)'
+2025-10-01 17:36:21.260 +05:30 [INF] Route matched with {action = "LoginWithOtp", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] LoginWithOtp(UserManagementService.DTOs.LoginDto) on controller UserManagementService.Controllers.AuthController (UserManagementService).
+2025-10-01 17:36:21.319 +05:30 [INF] Executing OkObjectResult, writing value of type 'UserManagementService.DTOs.AuthResponse'.
+2025-10-01 17:36:21.320 +05:30 [INF] Executed action UserManagementService.Controllers.AuthController.LoginWithOtp (UserManagementService) in 59.5503ms
+2025-10-01 17:36:21.320 +05:30 [INF] Executed endpoint 'UserManagementService.Controllers.AuthController.LoginWithOtp (UserManagementService)'
+2025-10-01 17:36:21.323 +05:30 [ERR] Failed to write audit log entry to database for table auth
+Npgsql.PostgresException (0x80004005): 42804: column "old_data" is of type jsonb but expression is of type text
+
+POSITION: 143
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at AuditLoggerService.AuditLogger.LogAsync(String table, String operation, Object oldData, Object newData, Nullable`1 userId) in /Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/AuditLogger.cs.cs:line 57
+  Exception data:
+    Severity: ERROR
+    SqlState: 42804
+    MessageText: column "old_data" is of type jsonb but expression is of type text
+    Hint: You will need to rewrite or cast the expression.
+    Position: 143
+    File: parse_target.c
+    Line: 595
+    Routine: transformAssignedExpr
+2025-10-01 17:36:21.324 +05:30 [INF] HTTP POST /api/Auth/login-otp responded 200 in 71.2662 ms
+2025-10-01 17:36:21.324 +05:30 [INF] Request finished HTTP/1.1 POST http://localhost:5120/api/Auth/login-otp - 200 null application/json; charset=utf-8 71.632ms
+2025-10-01 17:40:00.315 +05:30 [INF] Request starting HTTP/1.1 POST http://localhost:5120/api/roles - application/json 128
+2025-10-01 17:40:00.335 +05:30 [INF] Authorization failed. These requirements were not met:
+Authorization.Common.Authorization.PermissionRequirement
+2025-10-01 17:40:00.337 +05:30 [INF] AuthenticationScheme: Bearer was challenged.
+2025-10-01 17:40:00.345 +05:30 [ERR] Failed to write audit log entry to database for table roles
+Npgsql.PostgresException (0x80004005): 42804: column "old_data" is of type jsonb but expression is of type text
+
+POSITION: 143
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at AuditLoggerService.AuditLogger.LogAsync(String table, String operation, Object oldData, Object newData, Nullable`1 userId) in /Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/AuditLogger.cs.cs:line 57
+  Exception data:
+    Severity: ERROR
+    SqlState: 42804
+    MessageText: column "old_data" is of type jsonb but expression is of type text
+    Hint: You will need to rewrite or cast the expression.
+    Position: 143
+    File: parse_target.c
+    Line: 595
+    Routine: transformAssignedExpr
+2025-10-01 17:40:00.347 +05:30 [INF] HTTP POST /api/roles responded 401 in 28.6429 ms
+2025-10-01 17:40:00.347 +05:30 [INF] Request finished HTTP/1.1 POST http://localhost:5120/api/roles - 401 0 null 31.8251ms
+2025-10-01 17:41:05.989 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-01 17:41:06.029 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 40.2372ms
+2025-10-01 17:41:06.041 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 17:41:06.041 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.1713ms
+2025-10-01 17:41:06.250 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-01 17:41:06.277 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 27.438ms
+2025-10-01 17:41:18.097 +05:30 [INF] Request starting HTTP/1.1 POST http://localhost:5120/api/roles - application/json 128
+2025-10-01 17:41:18.108 +05:30 [ERR] Failed to write audit log entry to database for table roles
+Npgsql.PostgresException (0x80004005): 42804: column "old_data" is of type jsonb but expression is of type text
+
+POSITION: 143
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at AuditLoggerService.AuditLogger.LogAsync(String table, String operation, Object oldData, Object newData, Nullable`1 userId) in /Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/AuditLogger.cs.cs:line 57
+  Exception data:
+    Severity: ERROR
+    SqlState: 42804
+    MessageText: column "old_data" is of type jsonb but expression is of type text
+    Hint: You will need to rewrite or cast the expression.
+    Position: 143
+    File: parse_target.c
+    Line: 595
+    Routine: transformAssignedExpr
+2025-10-01 17:41:18.111 +05:30 [INF] HTTP POST /api/roles responded 404 in 14.4822 ms
+2025-10-01 17:41:18.112 +05:30 [INF] Request finished HTTP/1.1 POST http://localhost:5120/api/roles - 404 0 null 15.1536ms
+2025-10-01 17:41:18.112 +05:30 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: POST http://localhost:5120/api/roles, Response status code: 404
+2025-10-01 17:45:30.269 +05:30 [INF] Request starting HTTP/1.1 POST http://localhost:5120/api/roles - application/json 128
+2025-10-01 17:45:30.300 +05:30 [ERR] Failed to write audit log entry to database for table roles
+Npgsql.PostgresException (0x80004005): 42804: column "old_data" is of type jsonb but expression is of type text
+
+POSITION: 143
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at AuditLoggerService.AuditLogger.LogAsync(String table, String operation, Object oldData, Object newData, Nullable`1 userId) in /Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/AuditLogger.cs.cs:line 57
+  Exception data:
+    Severity: ERROR
+    SqlState: 42804
+    MessageText: column "old_data" is of type jsonb but expression is of type text
+    Hint: You will need to rewrite or cast the expression.
+    Position: 143
+    File: parse_target.c
+    Line: 595
+    Routine: transformAssignedExpr
+2025-10-01 17:45:30.301 +05:30 [INF] HTTP POST /api/roles responded 404 in 28.7733 ms
+2025-10-01 17:45:30.301 +05:30 [INF] Request finished HTTP/1.1 POST http://localhost:5120/api/roles - 404 0 null 33.7142ms
+2025-10-01 17:45:30.302 +05:30 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: POST http://localhost:5120/api/roles, Response status code: 404
+2025-10-01 17:46:24.545 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-01 17:46:24.546 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 1.4179ms
+2025-10-01 17:46:24.584 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 17:46:24.584 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.3052ms
+2025-10-01 17:46:24.773 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-01 17:46:24.781 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 8.916ms
+2025-10-01 17:46:26.499 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-01 17:46:26.499 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 0.6476ms
+2025-10-01 17:46:26.508 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-01 17:46:26.509 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 0.3752ms
+2025-10-01 17:46:26.519 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 17:46:26.520 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.2362ms
+2025-10-01 17:46:26.579 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-01 17:46:26.586 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 6.7623ms
+2025-10-01 17:46:27.373 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-01 17:46:27.373 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 0.3942ms
+2025-10-01 17:46:27.391 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 17:46:27.391 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.1814ms
+2025-10-01 17:46:27.445 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-01 17:46:27.451 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 6.2682ms
+2025-10-01 17:46:28.245 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-01 17:46:28.245 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 0.4048ms
+2025-10-01 17:46:28.263 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 17:46:28.263 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.1342ms
+2025-10-01 17:46:28.307 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-01 17:46:28.316 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 9.0945ms
+2025-10-01 17:46:47.740 +05:30 [INF] Request starting HTTP/1.1 POST http://localhost:5120/api/roles - application/json 128
+2025-10-01 17:46:47.741 +05:30 [INF] Executing endpoint 'UserManagementService.Controllers.RoleController.CreateRole (UserManagementService)'
+2025-10-01 17:46:47.746 +05:30 [INF] Route matched with {action = "CreateRole", controller = "Role"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] CreateRole(UserManagementService.DTOs.RoleDto) on controller UserManagementService.Controllers.RoleController (UserManagementService).
+2025-10-01 17:46:47.773 +05:30 [INF] Executing OkObjectResult, writing value of type 'System.String'.
+2025-10-01 17:46:47.773 +05:30 [INF] Executed action UserManagementService.Controllers.RoleController.CreateRole (UserManagementService) in 26.4099ms
+2025-10-01 17:46:47.774 +05:30 [INF] Executed endpoint 'UserManagementService.Controllers.RoleController.CreateRole (UserManagementService)'
+2025-10-01 17:46:47.778 +05:30 [ERR] Failed to write audit log entry to database for table roles
+Npgsql.PostgresException (0x80004005): 42804: column "old_data" is of type jsonb but expression is of type text
+
+POSITION: 143
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at AuditLoggerService.AuditLogger.LogAsync(String table, String operation, Object oldData, Object newData, Nullable`1 userId) in /Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/AuditLogger.cs.cs:line 57
+  Exception data:
+    Severity: ERROR
+    SqlState: 42804
+    MessageText: column "old_data" is of type jsonb but expression is of type text
+    Hint: You will need to rewrite or cast the expression.
+    Position: 143
+    File: parse_target.c
+    Line: 595
+    Routine: transformAssignedExpr
+2025-10-01 17:46:47.779 +05:30 [INF] HTTP POST /api/roles responded 200 in 38.2892 ms
+2025-10-01 17:46:47.779 +05:30 [INF] Request finished HTTP/1.1 POST http://localhost:5120/api/roles - 200 null text/plain; charset=utf-8 39.4426ms
+2025-10-01 17:47:28.202 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-01 17:47:28.203 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 1.3288ms
+2025-10-01 17:47:28.210 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-01 17:47:28.210 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 0.2868ms
+2025-10-01 17:47:28.234 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 17:47:28.235 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.4466ms
+2025-10-01 17:47:28.305 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-01 17:47:28.316 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 10.4869ms
+2025-10-01 17:47:37.228 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-01 17:47:37.228 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 0.5233ms
+2025-10-01 17:47:37.237 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-01 17:47:37.238 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 0.2994ms
+2025-10-01 17:47:37.250 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 17:47:37.250 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.3896ms
+2025-10-01 17:47:37.296 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-01 17:47:37.300 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 4.6828ms
+2025-10-01 17:47:39.959 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-01 17:47:39.959 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 0.2439ms
+2025-10-01 17:47:39.970 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-01 17:47:39.970 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 0.2989ms
+2025-10-01 17:47:39.985 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 17:47:39.986 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.3226ms
+2025-10-01 17:47:40.038 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-01 17:47:40.040 +05:30 [ERR] An unhandled exception has occurred while executing the request.
+Swashbuckle.AspNetCore.SwaggerGen.SwaggerGeneratorException: Ambiguous HTTP method for action - UserManagementService.Controllers.AuditController.GetAuditLogs (UserManagementService). Actions require an explicit HttpMethod binding for Swagger/OpenAPI 3.0
+   at Swashbuckle.AspNetCore.SwaggerGen.SwaggerGenerator.PrepareGenerateOperation(IGrouping`2 group)
+   at Swashbuckle.AspNetCore.SwaggerGen.SwaggerGenerator.GenerateOperationsAsync(OpenApiDocument document, IEnumerable`1 apiDescriptions, SchemaRepository schemaRepository)
+   at Swashbuckle.AspNetCore.SwaggerGen.SwaggerGenerator.GeneratePathsAsync(OpenApiDocument document, IEnumerable`1 apiDescriptions, SchemaRepository schemaRepository, Func`4 operationsGenerator)
+   at Swashbuckle.AspNetCore.SwaggerGen.SwaggerGenerator.GeneratePathsAsync(OpenApiDocument document, IEnumerable`1 apiDescriptions, SchemaRepository schemaRepository)
+   at Swashbuckle.AspNetCore.SwaggerGen.SwaggerGenerator.GetSwaggerAsync(String documentName, String host, String basePath)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddlewareImpl.Invoke(HttpContext context)
+2025-10-01 17:47:40.043 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 500 null text/plain; charset=utf-8 5.4465ms
+2025-10-01 17:47:44.727 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-01 17:47:44.728 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 0.4814ms
+2025-10-01 17:47:44.739 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 17:47:44.739 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.1711ms
+2025-10-01 17:47:44.786 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-01 17:47:44.789 +05:30 [ERR] An unhandled exception has occurred while executing the request.
+Swashbuckle.AspNetCore.SwaggerGen.SwaggerGeneratorException: Ambiguous HTTP method for action - UserManagementService.Controllers.AuditController.GetAuditLogs (UserManagementService). Actions require an explicit HttpMethod binding for Swagger/OpenAPI 3.0
+   at Swashbuckle.AspNetCore.SwaggerGen.SwaggerGenerator.PrepareGenerateOperation(IGrouping`2 group)
+   at Swashbuckle.AspNetCore.SwaggerGen.SwaggerGenerator.GenerateOperationsAsync(OpenApiDocument document, IEnumerable`1 apiDescriptions, SchemaRepository schemaRepository)
+   at Swashbuckle.AspNetCore.SwaggerGen.SwaggerGenerator.GeneratePathsAsync(OpenApiDocument document, IEnumerable`1 apiDescriptions, SchemaRepository schemaRepository, Func`4 operationsGenerator)
+   at Swashbuckle.AspNetCore.SwaggerGen.SwaggerGenerator.GeneratePathsAsync(OpenApiDocument document, IEnumerable`1 apiDescriptions, SchemaRepository schemaRepository)
+   at Swashbuckle.AspNetCore.SwaggerGen.SwaggerGenerator.GetSwaggerAsync(String documentName, String host, String basePath)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddlewareImpl.Invoke(HttpContext context)
+2025-10-01 17:47:44.790 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 500 null text/plain; charset=utf-8 4.0749ms
+2025-10-01 17:47:49.022 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-01 17:47:49.022 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 0.866ms
+2025-10-01 17:47:49.041 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 17:47:49.042 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.5162ms
+2025-10-01 17:47:49.097 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-01 17:47:49.100 +05:30 [ERR] An unhandled exception has occurred while executing the request.
+Swashbuckle.AspNetCore.SwaggerGen.SwaggerGeneratorException: Ambiguous HTTP method for action - UserManagementService.Controllers.AuditController.GetAuditLogs (UserManagementService). Actions require an explicit HttpMethod binding for Swagger/OpenAPI 3.0
+   at Swashbuckle.AspNetCore.SwaggerGen.SwaggerGenerator.PrepareGenerateOperation(IGrouping`2 group)
+   at Swashbuckle.AspNetCore.SwaggerGen.SwaggerGenerator.GenerateOperationsAsync(OpenApiDocument document, IEnumerable`1 apiDescriptions, SchemaRepository schemaRepository)
+   at Swashbuckle.AspNetCore.SwaggerGen.SwaggerGenerator.GeneratePathsAsync(OpenApiDocument document, IEnumerable`1 apiDescriptions, SchemaRepository schemaRepository, Func`4 operationsGenerator)
+   at Swashbuckle.AspNetCore.SwaggerGen.SwaggerGenerator.GeneratePathsAsync(OpenApiDocument document, IEnumerable`1 apiDescriptions, SchemaRepository schemaRepository)
+   at Swashbuckle.AspNetCore.SwaggerGen.SwaggerGenerator.GetSwaggerAsync(String documentName, String host, String basePath)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddlewareImpl.Invoke(HttpContext context)
+2025-10-01 17:47:49.100 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 500 null text/plain; charset=utf-8 2.9507ms
+2025-10-01 17:47:54.015 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-01 17:47:54.018 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 3.1107ms
+2025-10-01 17:47:54.031 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 17:47:54.031 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.1831ms
+2025-10-01 17:47:54.080 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-01 17:47:54.081 +05:30 [ERR] An unhandled exception has occurred while executing the request.
+Swashbuckle.AspNetCore.SwaggerGen.SwaggerGeneratorException: Ambiguous HTTP method for action - UserManagementService.Controllers.AuditController.GetAuditLogs (UserManagementService). Actions require an explicit HttpMethod binding for Swagger/OpenAPI 3.0
+   at Swashbuckle.AspNetCore.SwaggerGen.SwaggerGenerator.PrepareGenerateOperation(IGrouping`2 group)
+   at Swashbuckle.AspNetCore.SwaggerGen.SwaggerGenerator.GenerateOperationsAsync(OpenApiDocument document, IEnumerable`1 apiDescriptions, SchemaRepository schemaRepository)
+   at Swashbuckle.AspNetCore.SwaggerGen.SwaggerGenerator.GeneratePathsAsync(OpenApiDocument document, IEnumerable`1 apiDescriptions, SchemaRepository schemaRepository, Func`4 operationsGenerator)
+   at Swashbuckle.AspNetCore.SwaggerGen.SwaggerGenerator.GeneratePathsAsync(OpenApiDocument document, IEnumerable`1 apiDescriptions, SchemaRepository schemaRepository)
+   at Swashbuckle.AspNetCore.SwaggerGen.SwaggerGenerator.GetSwaggerAsync(String documentName, String host, String basePath)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddlewareImpl.Invoke(HttpContext context)
+2025-10-01 17:47:54.081 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 500 null text/plain; charset=utf-8 1.7612ms
+2025-10-01 17:48:10.817 +05:30 [INF] User profile is available. Using '/Users/prashantverma/.aspnet/DataProtection-Keys' as key repository; keys will not be encrypted at rest.
+2025-10-01 17:48:10.851 +05:30 [INF] Now listening on: http://localhost:5120
+2025-10-01 17:48:10.852 +05:30 [INF] Application started. Press Ctrl+C to shut down.
+2025-10-01 17:48:10.852 +05:30 [INF] Hosting environment: Development
+2025-10-01 17:48:10.852 +05:30 [INF] Content root path: /Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService
+2025-10-01 17:48:11.103 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 17:48:11.106 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 4.2027ms
+2025-10-01 17:48:11.264 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-01 17:48:11.334 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 69.3902ms
+2025-10-01 17:48:44.030 +05:30 [INF] Request starting HTTP/1.1 PUT http://localhost:5120/api/roles/5 - application/json 125
+2025-10-01 17:48:44.039 +05:30 [WRN] Failed to determine the https port for redirect.
+2025-10-01 17:48:44.062 +05:30 [INF] Executing endpoint 'UserManagementService.Controllers.RoleController.UpdateRole (UserManagementService)'
+2025-10-01 17:48:44.073 +05:30 [INF] Route matched with {action = "UpdateRole", controller = "Role"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] UpdateRole(Int32, UserManagementService.DTOs.RoleDto) on controller UserManagementService.Controllers.RoleController (UserManagementService).
+2025-10-01 17:48:44.102 +05:30 [INF] Executing OkObjectResult, writing value of type 'System.String'.
+2025-10-01 17:48:44.104 +05:30 [INF] Executed action UserManagementService.Controllers.RoleController.UpdateRole (UserManagementService) in 29.9997ms
+2025-10-01 17:48:44.104 +05:30 [INF] Executed endpoint 'UserManagementService.Controllers.RoleController.UpdateRole (UserManagementService)'
+2025-10-01 17:48:44.137 +05:30 [ERR] Failed to write audit log entry to database for table roles
+Npgsql.PostgresException (0x80004005): 42804: column "old_data" is of type jsonb but expression is of type text
+
+POSITION: 143
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at AuditLoggerService.AuditLogger.LogAsync(String table, String operation, Object oldData, Object newData, Nullable`1 userId) in /Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/AuditLogger.cs.cs:line 57
+  Exception data:
+    Severity: ERROR
+    SqlState: 42804
+    MessageText: column "old_data" is of type jsonb but expression is of type text
+    Hint: You will need to rewrite or cast the expression.
+    Position: 143
+    File: parse_target.c
+    Line: 595
+    Routine: transformAssignedExpr
+2025-10-01 17:48:44.149 +05:30 [INF] HTTP PUT /api/roles/5 responded 200 in 108.3015 ms
+2025-10-01 17:48:44.149 +05:30 [INF] Request finished HTTP/1.1 PUT http://localhost:5120/api/roles/5 - 200 null text/plain; charset=utf-8 119.2357ms
+2025-10-01 17:49:34.734 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-01 17:49:34.784 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 51.0367ms
+2025-10-01 17:49:34.793 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 17:49:34.793 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.2602ms
+2025-10-01 17:49:34.976 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-01 17:49:34.985 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 8.5346ms
+2025-10-01 17:49:53.003 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-01 17:49:53.005 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 2.5456ms
+2025-10-01 17:49:53.019 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 17:49:53.019 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.2759ms
+2025-10-01 17:49:53.072 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-01 17:49:53.079 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 7.0199ms
+2025-10-01 17:50:00.526 +05:30 [INF] Request starting HTTP/1.1 DELETE http://localhost:5120/api/roles/5 - null null
+2025-10-01 17:50:00.529 +05:30 [INF] Executing endpoint 'UserManagementService.Controllers.RoleController.DeleteRole (UserManagementService)'
+2025-10-01 17:50:00.534 +05:30 [INF] Route matched with {action = "DeleteRole", controller = "Role"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] DeleteRole(Int32) on controller UserManagementService.Controllers.RoleController (UserManagementService).
+2025-10-01 17:50:00.549 +05:30 [INF] Executing OkObjectResult, writing value of type 'System.String'.
+2025-10-01 17:50:00.549 +05:30 [INF] Executed action UserManagementService.Controllers.RoleController.DeleteRole (UserManagementService) in 15.4997ms
+2025-10-01 17:50:00.550 +05:30 [INF] Executed endpoint 'UserManagementService.Controllers.RoleController.DeleteRole (UserManagementService)'
+2025-10-01 17:50:00.556 +05:30 [ERR] Failed to write audit log entry to database for table roles
+Npgsql.PostgresException (0x80004005): 42804: column "old_data" is of type jsonb but expression is of type text
+
+POSITION: 143
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at AuditLoggerService.AuditLogger.LogAsync(String table, String operation, Object oldData, Object newData, Nullable`1 userId) in /Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/AuditLogger.cs.cs:line 57
+  Exception data:
+    Severity: ERROR
+    SqlState: 42804
+    MessageText: column "old_data" is of type jsonb but expression is of type text
+    Hint: You will need to rewrite or cast the expression.
+    Position: 143
+    File: parse_target.c
+    Line: 595
+    Routine: transformAssignedExpr
+2025-10-01 17:50:00.558 +05:30 [INF] HTTP DELETE /api/roles/5 responded 200 in 30.5760 ms
+2025-10-01 17:50:00.559 +05:30 [INF] Request finished HTTP/1.1 DELETE http://localhost:5120/api/roles/5 - 200 null text/plain; charset=utf-8 32.5615ms
+2025-10-01 17:51:00.908 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-01 17:51:00.970 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 61.9794ms
+2025-10-01 17:51:00.972 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 17:51:00.972 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.3457ms
+2025-10-01 17:51:01.065 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-01 17:51:01.074 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 8.4897ms
+2025-10-01 17:51:51.756 +05:30 [INF] Request starting HTTP/1.1 POST http://localhost:5120/api/Auth/send-otp - application/json 44
+2025-10-01 17:51:51.763 +05:30 [INF] Executing endpoint 'UserManagementService.Controllers.AuthController.SendOtp (UserManagementService)'
+2025-10-01 17:51:51.770 +05:30 [INF] Route matched with {action = "SendOtp", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] SendOtp(UserManagementService.DTOs.OtpEntryDto) on controller UserManagementService.Controllers.AuthController (UserManagementService).
+2025-10-01 17:51:51.804 +05:30 [INF] Executing OkObjectResult, writing value of type '<>f__AnonymousType0`2[[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2025-10-01 17:51:51.805 +05:30 [INF] Executed action UserManagementService.Controllers.AuthController.SendOtp (UserManagementService) in 35.3617ms
+2025-10-01 17:51:51.805 +05:30 [INF] Executed endpoint 'UserManagementService.Controllers.AuthController.SendOtp (UserManagementService)'
+2025-10-01 17:51:51.810 +05:30 [ERR] Failed to write audit log entry to database for table auth
+Npgsql.PostgresException (0x80004005): 42804: column "old_data" is of type jsonb but expression is of type text
+
+POSITION: 143
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at AuditLoggerService.AuditLogger.LogAsync(String table, String operation, Object oldData, Object newData, Nullable`1 userId) in /Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/AuditLogger.cs.cs:line 57
+  Exception data:
+    Severity: ERROR
+    SqlState: 42804
+    MessageText: column "old_data" is of type jsonb but expression is of type text
+    Hint: You will need to rewrite or cast the expression.
+    Position: 143
+    File: parse_target.c
+    Line: 595
+    Routine: transformAssignedExpr
+2025-10-01 17:51:51.811 +05:30 [INF] HTTP POST /api/Auth/send-otp responded 200 in 52.1364 ms
+2025-10-01 17:51:51.811 +05:30 [INF] Request finished HTTP/1.1 POST http://localhost:5120/api/Auth/send-otp - 200 null application/json; charset=utf-8 55.474ms
+2025-10-01 17:52:14.716 +05:30 [INF] Request starting HTTP/1.1 POST http://localhost:5120/api/Auth/login-otp - application/json 70
+2025-10-01 17:52:14.719 +05:30 [INF] Executing endpoint 'UserManagementService.Controllers.AuthController.LoginWithOtp (UserManagementService)'
+2025-10-01 17:52:14.722 +05:30 [INF] Route matched with {action = "LoginWithOtp", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] LoginWithOtp(UserManagementService.DTOs.LoginDto) on controller UserManagementService.Controllers.AuthController (UserManagementService).
+2025-10-01 17:52:14.795 +05:30 [INF] Executing OkObjectResult, writing value of type 'UserManagementService.DTOs.AuthResponse'.
+2025-10-01 17:52:14.796 +05:30 [INF] Executed action UserManagementService.Controllers.AuthController.LoginWithOtp (UserManagementService) in 73.3943ms
+2025-10-01 17:52:14.796 +05:30 [INF] Executed endpoint 'UserManagementService.Controllers.AuthController.LoginWithOtp (UserManagementService)'
+2025-10-01 17:52:14.799 +05:30 [ERR] Failed to write audit log entry to database for table auth
+Npgsql.PostgresException (0x80004005): 42804: column "old_data" is of type jsonb but expression is of type text
+
+POSITION: 143
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at AuditLoggerService.AuditLogger.LogAsync(String table, String operation, Object oldData, Object newData, Nullable`1 userId) in /Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/AuditLogger.cs.cs:line 57
+  Exception data:
+    Severity: ERROR
+    SqlState: 42804
+    MessageText: column "old_data" is of type jsonb but expression is of type text
+    Hint: You will need to rewrite or cast the expression.
+    Position: 143
+    File: parse_target.c
+    Line: 595
+    Routine: transformAssignedExpr
+2025-10-01 17:52:14.800 +05:30 [INF] HTTP POST /api/Auth/login-otp responded 200 in 80.9194 ms
+2025-10-01 17:52:14.800 +05:30 [INF] Request finished HTTP/1.1 POST http://localhost:5120/api/Auth/login-otp - 200 null application/json; charset=utf-8 83.8427ms
+2025-10-01 18:24:45.769 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-01 18:24:45.771 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 2.7864ms
+2025-10-01 18:24:45.799 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 18:24:45.799 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.3667ms
+2025-10-01 18:24:46.164 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-01 18:24:46.176 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 12.0407ms
+2025-10-01 18:24:50.318 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-01 18:24:50.319 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 0.3945ms
+2025-10-01 18:24:50.333 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 18:24:50.333 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.217ms
+2025-10-01 18:24:50.431 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-01 18:24:50.435 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 3.3757ms

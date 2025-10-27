@@ -1,0 +1,41 @@
+2025-10-02 23:15:43.138 +05:30 [INF] User profile is available. Using '/Users/prashantverma/.aspnet/DataProtection-Keys' as key repository; keys will not be encrypted at rest.
+2025-10-02 23:15:43.179 +05:30 [INF] Now listening on: http://localhost:5120
+2025-10-02 23:15:43.180 +05:30 [INF] Application started. Press Ctrl+C to shut down.
+2025-10-02 23:15:43.180 +05:30 [INF] Hosting environment: Development
+2025-10-02 23:15:43.180 +05:30 [INF] Content root path: /Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService
+2025-10-02 23:15:43.713 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-02 23:15:43.737 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 27.2843ms
+2025-10-02 23:15:43.897 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-02 23:15:43.974 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 77.0665ms
+2025-10-02 23:16:20.713 +05:30 [INF] Request starting HTTP/1.1 POST http://localhost:5120/api/Auth/send-otp - application/json 44
+2025-10-02 23:16:20.726 +05:30 [WRN] Failed to determine the https port for redirect.
+2025-10-02 23:16:20.747 +05:30 [INF] Executing endpoint 'UserManagementService.Controllers.AuthController.SendOtp (UserManagementService)'
+2025-10-02 23:16:20.758 +05:30 [INF] Route matched with {action = "SendOtp", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] SendOtp(UserManagementService.DTOs.OtpEntryDto) on controller UserManagementService.Controllers.AuthController (UserManagementService).
+2025-10-02 23:16:20.794 +05:30 [INF] Executing OkObjectResult, writing value of type '<>f__AnonymousType0`2[[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2025-10-02 23:16:20.797 +05:30 [INF] Executed action UserManagementService.Controllers.AuthController.SendOtp (UserManagementService) in 37.8241ms
+2025-10-02 23:16:20.798 +05:30 [INF] Executed endpoint 'UserManagementService.Controllers.AuthController.SendOtp (UserManagementService)'
+2025-10-02 23:16:20.798 +05:30 [INF] Request finished HTTP/1.1 POST http://localhost:5120/api/Auth/send-otp - 200 null application/json; charset=utf-8 85.6836ms
+2025-10-02 23:17:19.960 +05:30 [INF] User profile is available. Using '/Users/prashantverma/.aspnet/DataProtection-Keys' as key repository; keys will not be encrypted at rest.
+2025-10-02 23:17:20.003 +05:30 [INF] Now listening on: http://localhost:5120
+2025-10-02 23:17:20.004 +05:30 [INF] Application started. Press Ctrl+C to shut down.
+2025-10-02 23:17:20.004 +05:30 [INF] Hosting environment: Development
+2025-10-02 23:17:20.004 +05:30 [INF] Content root path: /Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService
+2025-10-02 23:17:20.336 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-02 23:17:20.341 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 6.3582ms
+2025-10-02 23:17:20.466 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-02 23:17:20.535 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 69.0571ms
+2025-10-02 23:17:45.072 +05:30 [INF] Request starting HTTP/1.1 POST http://localhost:5120/api/Auth/send-otp - application/json 44
+2025-10-02 23:17:45.081 +05:30 [WRN] Failed to determine the https port for redirect.
+2025-10-02 23:17:45.113 +05:30 [INF] Executing endpoint 'UserManagementService.Controllers.AuthController.SendOtp (UserManagementService)'
+2025-10-02 23:17:45.125 +05:30 [INF] Route matched with {action = "SendOtp", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] SendOtp(UserManagementService.DTOs.OtpEntryDto) on controller UserManagementService.Controllers.AuthController (UserManagementService).
+2025-10-02 23:17:45.145 +05:30 [INF] Executing BadRequestObjectResult, writing value of type 'System.String'.
+2025-10-02 23:17:45.147 +05:30 [INF] Executed action UserManagementService.Controllers.AuthController.SendOtp (UserManagementService) in 21.2099ms
+2025-10-02 23:17:45.148 +05:30 [INF] Executed endpoint 'UserManagementService.Controllers.AuthController.SendOtp (UserManagementService)'
+2025-10-02 23:17:45.148 +05:30 [INF] Request finished HTTP/1.1 POST http://localhost:5120/api/Auth/send-otp - 400 null text/plain; charset=utf-8 75.681ms
+2025-10-02 23:18:19.042 +05:30 [INF] Request starting HTTP/1.1 POST http://localhost:5120/api/Auth/register-otp - application/json 260
+2025-10-02 23:18:19.048 +05:30 [INF] Executing endpoint 'UserManagementService.Controllers.AuthController.RegisterOtp (UserManagementService)'
+2025-10-02 23:18:19.055 +05:30 [INF] Route matched with {action = "RegisterOtp", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] RegisterOtp(UserManagementService.DTOs.RegisterDto) on controller UserManagementService.Controllers.AuthController (UserManagementService).
+2025-10-02 23:18:19.068 +05:30 [INF] Executing UnauthorizedObjectResult, writing value of type 'System.String'.
+2025-10-02 23:18:19.068 +05:30 [INF] Executed action UserManagementService.Controllers.AuthController.RegisterOtp (UserManagementService) in 12.9197ms
+2025-10-02 23:18:19.069 +05:30 [INF] Executed endpoint 'UserManagementService.Controllers.AuthController.RegisterOtp (UserManagementService)'
+2025-10-02 23:18:19.069 +05:30 [INF] Request finished HTTP/1.1 POST http://localhost:5120/api/Auth/register-otp - 401 null text/plain; charset=utf-8 27.3711ms

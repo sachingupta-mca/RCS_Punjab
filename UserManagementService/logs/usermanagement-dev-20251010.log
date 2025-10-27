@@ -1,0 +1,13 @@
+2025-10-10 09:00:06.808 +05:30 [INF] User profile is available. Using '/Users/prashantverma/.aspnet/DataProtection-Keys' as key repository; keys will not be encrypted at rest.
+2025-10-10 09:00:06.941 +05:30 [INF] Now listening on: http://localhost:5120
+2025-10-10 09:00:06.942 +05:30 [INF] Application started. Press Ctrl+C to shut down.
+2025-10-10 09:00:06.942 +05:30 [INF] Hosting environment: Development
+2025-10-10 09:00:06.942 +05:30 [INF] Content root path: /Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService
+2025-10-10 09:00:07.301 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-10 09:00:07.310 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 9.7983ms
+2025-10-10 09:00:07.543 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-10 09:00:07.639 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 95.8ms
+2025-10-10 09:00:31.844 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/onlinepetitionsystem/documentation/swagger.html - null null
+2025-10-10 09:00:31.859 +05:30 [WRN] Failed to determine the https port for redirect.
+2025-10-10 09:00:31.885 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/onlinepetitionsystem/documentation/swagger.html - 404 0 null 41.1848ms
+2025-10-10 09:00:31.886 +05:30 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET http://localhost:5120/onlinepetitionsystem/documentation/swagger.html, Response status code: 404

@@ -1,0 +1,84 @@
+2025-10-01T14:14:39.4215120+05:30 [ERR] () Failed to persist audit log to database for table permissions.
+Npgsql.PostgresException (0x80004005): 42703: column "correlation_id" of relation "audit_logs" does not exist
+
+POSITION: 103
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at AuditLoggerService.AuditLogger.WriteDatabaseAsync(String tableName, String operation, String recordId, Nullable`1 userId, String correlationId, JToken sanitizedOld, JToken sanitizedNew, DateTime timestampUtc, CancellationToken cancellationToken) in /Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/AuditLogger.cs:line 174
+  Exception data:
+    Severity: ERROR
+    SqlState: 42703
+    MessageText: column "correlation_id" of relation "audit_logs" does not exist
+    Position: 103
+    File: parse_target.c
+    Line: 1080
+    Routine: checkInsertTargets
+2025-10-01T14:14:39.4282320+05:30 [ERR] () Failed to persist audit log to database for table permissions.
+Npgsql.PostgresException (0x80004005): 42703: column "correlation_id" of relation "audit_logs" does not exist
+
+POSITION: 103
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at AuditLoggerService.AuditLogger.WriteDatabaseAsync(String tableName, String operation, String recordId, Nullable`1 userId, String correlationId, JToken sanitizedOld, JToken sanitizedNew, DateTime timestampUtc, CancellationToken cancellationToken) in /Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/AuditLogger.cs:line 174
+  Exception data:
+    Severity: ERROR
+    SqlState: 42703
+    MessageText: column "correlation_id" of relation "audit_logs" does not exist
+    Position: 103
+    File: parse_target.c
+    Line: 1080
+    Routine: checkInsertTargets
+2025-10-01T14:14:39.4293450+05:30 [ERR] () Failed to persist audit log to database for table permissions.
+Npgsql.PostgresException (0x80004005): 42703: column "correlation_id" of relation "audit_logs" does not exist
+
+POSITION: 103
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at AuditLoggerService.AuditLogger.WriteDatabaseAsync(String tableName, String operation, String recordId, Nullable`1 userId, String correlationId, JToken sanitizedOld, JToken sanitizedNew, DateTime timestampUtc, CancellationToken cancellationToken) in /Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/AuditLogger.cs:line 174
+  Exception data:
+    Severity: ERROR
+    SqlState: 42703
+    MessageText: column "correlation_id" of relation "audit_logs" does not exist
+    Position: 103
+    File: parse_target.c
+    Line: 1080
+    Routine: checkInsertTargets
+2025-10-01T14:14:39.4305340+05:30 [ERR] () Failed to persist audit log to database for table permissions.
+Npgsql.PostgresException (0x80004005): 42703: column "correlation_id" of relation "audit_logs" does not exist
+
+POSITION: 103
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at AuditLoggerService.AuditLogger.WriteDatabaseAsync(String tableName, String operation, String recordId, Nullable`1 userId, String correlationId, JToken sanitizedOld, JToken sanitizedNew, DateTime timestampUtc, CancellationToken cancellationToken) in /Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/AuditLogger.cs:line 174
+  Exception data:
+    Severity: ERROR
+    SqlState: 42703
+    MessageText: column "correlation_id" of relation "audit_logs" does not exist
+    Position: 103
+    File: parse_target.c
+    Line: 1080
+    Routine: checkInsertTargets

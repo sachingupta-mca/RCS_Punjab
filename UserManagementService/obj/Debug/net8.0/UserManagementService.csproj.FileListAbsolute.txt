@@ -1,0 +1,154 @@
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/appsettings.Development.json
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/appsettings.json
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/UserManagementService.staticwebassets.endpoints.json
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/UserManagementService
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/UserManagementService.deps.json
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/UserManagementService.runtimeconfig.json
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/UserManagementService.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/UserManagementService.pdb
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/AutoMapper.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/AutoMapper.Extensions.Microsoft.DependencyInjection.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Dapper.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.AspNetCore.Authentication.JwtBearer.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Configuration.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Configuration.Abstractions.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Configuration.Binder.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.DependencyInjection.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Diagnostics.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Diagnostics.Abstractions.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Http.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Http.Polly.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Logging.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Logging.Abstractions.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Options.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Options.ConfigurationExtensions.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Primitives.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.IdentityModel.Abstractions.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.IdentityModel.JsonWebTokens.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.IdentityModel.Logging.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.IdentityModel.Protocols.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.IdentityModel.Tokens.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.OpenApi.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Newtonsoft.Json.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Npgsql.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Polly.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Polly.Extensions.Http.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Swashbuckle.AspNetCore.Swagger.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Swashbuckle.AspNetCore.SwaggerGen.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Swashbuckle.AspNetCore.SwaggerUI.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/System.Diagnostics.DiagnosticSource.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/System.IdentityModel.Tokens.Jwt.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/AuditLoggerService.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Authorization.Common.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/AuditLoggerService.pdb
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Authorization.Common.pdb
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/UserManagementService.csproj.AssemblyReference.cache
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/rpswa.dswa.cache.json
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/UserManagementService.GeneratedMSBuildEditorConfig.editorconfig
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/UserManagementService.AssemblyInfoInputs.cache
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/UserManagementService.AssemblyInfo.cs
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/UserManagementService.csproj.CoreCompileInputs.cache
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/UserManagementService.MvcApplicationPartsAssemblyInfo.cs
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/UserManagementService.MvcApplicationPartsAssemblyInfo.cache
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/UserManagementService.sourcelink.json
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/rjimswa.dswa.cache.json
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/rjsmrazor.dswa.cache.json
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/rjsmcshtml.dswa.cache.json
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/scopedcss/bundle/UserManagementService.styles.css
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/staticwebassets.build.json
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/staticwebassets.build.json.cache
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/staticwebassets.development.json
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/staticwebassets.build.endpoints.json
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/UserMana.E5835132.Up2Date
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/UserManagementService.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/refint/UserManagementService.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/UserManagementService.pdb
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/UserManagementService.genruntimeconfig.cache
+/Users/prashantverma/dotnet core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/ref/UserManagementService.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/appsettings.Development.json
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/appsettings.json
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/UserManagementService.staticwebassets.endpoints.json
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/UserManagementService
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/UserManagementService.deps.json
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/UserManagementService.runtimeconfig.json
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/UserManagementService.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/UserManagementService.pdb
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/AutoMapper.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/AutoMapper.Extensions.Microsoft.DependencyInjection.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Dapper.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.AspNetCore.Authentication.JwtBearer.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Configuration.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Configuration.Abstractions.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Configuration.Binder.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.DependencyInjection.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Diagnostics.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Diagnostics.Abstractions.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Http.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Http.Polly.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Logging.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Logging.Abstractions.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Options.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Options.ConfigurationExtensions.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Primitives.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.IdentityModel.Abstractions.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.IdentityModel.JsonWebTokens.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.IdentityModel.Logging.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.IdentityModel.Protocols.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.IdentityModel.Tokens.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.OpenApi.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Newtonsoft.Json.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Npgsql.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Polly.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Polly.Extensions.Http.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Swashbuckle.AspNetCore.Swagger.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Swashbuckle.AspNetCore.SwaggerGen.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Swashbuckle.AspNetCore.SwaggerUI.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/System.Diagnostics.DiagnosticSource.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/System.IdentityModel.Tokens.Jwt.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/AuditLoggerService.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Authorization.Common.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/AuditLoggerService.pdb
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Authorization.Common.pdb
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/UserManagementService.csproj.AssemblyReference.cache
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/rpswa.dswa.cache.json
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/UserManagementService.GeneratedMSBuildEditorConfig.editorconfig
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/UserManagementService.AssemblyInfoInputs.cache
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/UserManagementService.AssemblyInfo.cs
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/UserManagementService.csproj.CoreCompileInputs.cache
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/UserManagementService.MvcApplicationPartsAssemblyInfo.cs
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/UserManagementService.MvcApplicationPartsAssemblyInfo.cache
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/UserManagementService.sourcelink.json
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/rjimswa.dswa.cache.json
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/rjsmrazor.dswa.cache.json
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/rjsmcshtml.dswa.cache.json
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/scopedcss/bundle/UserManagementService.styles.css
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/staticwebassets.build.json
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/staticwebassets.build.json.cache
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/staticwebassets.development.json
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/staticwebassets.build.endpoints.json
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/UserMana.E5835132.Up2Date
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/UserManagementService.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/refint/UserManagementService.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/UserManagementService.pdb
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/UserManagementService.genruntimeconfig.cache
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/obj/Debug/net8.0/ref/UserManagementService.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.EntityFrameworkCore.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.EntityFrameworkCore.Abstractions.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.EntityFrameworkCore.Relational.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Caching.Abstractions.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.Caching.Memory.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Npgsql.EntityFrameworkCore.PostgreSQL.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Microsoft.Extensions.DependencyModel.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Serilog.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Serilog.AspNetCore.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Serilog.Extensions.Hosting.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Serilog.Extensions.Logging.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Serilog.Formatting.Compact.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Serilog.Settings.Configuration.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Serilog.Sinks.Console.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Serilog.Sinks.Debug.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService/bin/Debug/net8.0/Serilog.Sinks.File.dll

@@ -1,0 +1,490 @@
+2025-10-01 15:31:18.513 +05:30 [INF] User profile is available. Using '/Users/prashantverma/.aspnet/DataProtection-Keys' as key repository; keys will not be encrypted at rest.
+2025-10-01 15:31:18.531 +05:30 [INF] Notification scheduler started
+2025-10-01 15:31:18.554 +05:30 [INF] Now listening on: http://127.0.0.1:61870
+2025-10-01 15:31:18.554 +05:30 [INF] Now listening on: http://[::1]:61871
+2025-10-01 15:31:18.554 +05:30 [INF] Application started. Press Ctrl+C to shut down.
+2025-10-01 15:31:18.554 +05:30 [INF] Hosting environment: Development
+2025-10-01 15:31:18.554 +05:30 [INF] Content root path: /Users/prashantverma/dotnet_core/onlinepetitionsystem/NotificationService
+2025-10-01 16:53:11.961 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:61870/ - null null
+2025-10-01 16:53:12.043 +05:30 [WRN] Failed to determine the https port for redirect.
+2025-10-01 16:53:12.097 +05:30 [INF] HTTP GET / responded 404 in 50.0819 ms
+2025-10-01 16:53:12.101 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:61870/ - 404 0 null 140.9877ms
+2025-10-01 16:53:12.105 +05:30 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET http://127.0.0.1:61870/, Response status code: 404
+2025-10-01 16:53:20.200 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:61870/ - null null
+2025-10-01 16:53:20.205 +05:30 [INF] HTTP GET / responded 404 in 1.9543 ms
+2025-10-01 16:53:20.206 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:61870/ - 404 0 null 5.536ms
+2025-10-01 16:53:20.206 +05:30 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET http://127.0.0.1:61870/, Response status code: 404
+2025-10-01 16:53:23.243 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:61870//swagger/index.html - null null
+2025-10-01 16:53:23.246 +05:30 [INF] HTTP GET //swagger/index.html responded 404 in 2.3924 ms
+2025-10-01 16:53:23.246 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:61870//swagger/index.html - 404 0 null 3.5246ms
+2025-10-01 16:53:23.246 +05:30 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET http://127.0.0.1:61870//swagger/index.html, Response status code: 404
+2025-10-01 16:53:26.849 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:61870/swagger/index.html - null null
+2025-10-01 16:53:26.895 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:61870/swagger/index.html - 200 null text/html;charset=utf-8 45.6688ms
+2025-10-01 16:53:26.901 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:61870/swagger/swagger-ui.css - null null
+2025-10-01 16:53:26.904 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:61870/swagger/swagger-ui-bundle.js - null null
+2025-10-01 16:53:26.904 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:61870/swagger/swagger-ui-standalone-preset.js - null null
+2025-10-01 16:53:26.904 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:61870/swagger/index.css - null null
+2025-10-01 16:53:26.904 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:61870/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 16:53:26.904 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:61870/swagger/index.js - null null
+2025-10-01 16:53:26.905 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:61870/swagger/index.js - 200 null application/javascript;charset=utf-8 0.7545ms
+2025-10-01 16:53:26.906 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:61870/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 2.5448ms
+2025-10-01 16:53:26.913 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:61870/swagger/index.css - 200 202 text/css 9.5949ms
+2025-10-01 16:53:26.921 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:61870/swagger/swagger-ui.css - 200 155175 text/css 20.1227ms
+2025-10-01 16:53:26.921 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:61870/swagger/swagger-ui-standalone-preset.js - 200 229223 text/javascript 17.442ms
+2025-10-01 16:53:26.922 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:61870/swagger/swagger-ui-bundle.js - 200 1485750 text/javascript 18.6322ms
+2025-10-01 16:53:27.098 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:61870/swagger/v1/swagger.json - null null
+2025-10-01 16:53:27.109 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:61870/swagger/favicon-32x32.png - null null
+2025-10-01 16:53:27.109 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:61870/swagger/favicon-32x32.png - 200 628 image/png 0.6428ms
+2025-10-01 16:53:27.163 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:61870/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 65.882ms
+2025-10-01 17:33:09.013 +05:30 [INF] User profile is available. Using '/Users/prashantverma/.aspnet/DataProtection-Keys' as key repository; keys will not be encrypted at rest.
+2025-10-01 17:33:09.032 +05:30 [INF] Notification scheduler started
+2025-10-01 17:33:09.061 +05:30 [INF] Now listening on: http://127.0.0.1:63794
+2025-10-01 17:33:09.061 +05:30 [INF] Now listening on: http://[::1]:63795
+2025-10-01 17:33:09.061 +05:30 [INF] Application started. Press Ctrl+C to shut down.
+2025-10-01 17:33:09.061 +05:30 [INF] Hosting environment: Development
+2025-10-01 17:33:09.061 +05:30 [INF] Content root path: /Users/prashantverma/dotnet_core/onlinepetitionsystem/NotificationService
+2025-10-01 17:33:22.003 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/ - null null
+2025-10-01 17:33:22.020 +05:30 [WRN] Failed to determine the https port for redirect.
+2025-10-01 17:33:22.034 +05:30 [INF] HTTP GET / responded 404 in 13.3071 ms
+2025-10-01 17:33:22.035 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/ - 404 0 null 33.288ms
+2025-10-01 17:33:22.039 +05:30 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET http://127.0.0.1:63794/, Response status code: 404
+2025-10-01 17:33:28.262 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - null null
+2025-10-01 17:33:28.299 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - 200 null text/html;charset=utf-8 37.5585ms
+2025-10-01 17:33:28.304 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/swagger-ui.css - null null
+2025-10-01 17:33:28.308 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/swagger-ui-standalone-preset.js - null null
+2025-10-01 17:33:28.308 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/swagger-ui-bundle.js - null null
+2025-10-01 17:33:28.308 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.css - null null
+2025-10-01 17:33:28.308 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.js - null null
+2025-10-01 17:33:28.309 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 17:33:28.309 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.js - 200 null application/javascript;charset=utf-8 0.8127ms
+2025-10-01 17:33:28.311 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 2.5455ms
+2025-10-01 17:33:28.313 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.css - 200 202 text/css 5.1582ms
+2025-10-01 17:33:28.315 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/swagger-ui.css - 200 155175 text/css 11.0299ms
+2025-10-01 17:33:28.323 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/swagger-ui-standalone-preset.js - 200 229223 text/javascript 14.5887ms
+2025-10-01 17:33:28.323 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/swagger-ui-bundle.js - 200 1485750 text/javascript 15.4844ms
+2025-10-01 17:33:28.504 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - null null
+2025-10-01 17:33:28.543 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/favicon-32x32.png - null null
+2025-10-01 17:33:28.543 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/favicon-32x32.png - 200 628 image/png 0.5223ms
+2025-10-01 17:33:28.570 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 65.6937ms
+2025-10-01 17:47:53.120 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - null null
+2025-10-01 17:47:53.127 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - 200 null text/html;charset=utf-8 6.6649ms
+2025-10-01 17:47:53.141 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 17:47:53.142 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.8935ms
+2025-10-01 17:47:53.362 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - null null
+2025-10-01 17:47:53.378 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 16.1777ms
+2025-10-01 17:50:47.466 +05:30 [INF] Request starting HTTP/1.1 POST http://127.0.0.1:63794/api/email-notifications/send - application/json 327
+2025-10-01 17:50:47.492 +05:30 [INF] Authorization failed. These requirements were not met:
+DenyAnonymousAuthorizationRequirement: Requires an authenticated user.
+Authorization.Common.Authorization.PermissionRequirement
+2025-10-01 17:50:47.494 +05:30 [INF] AuthenticationScheme: Bearer was challenged.
+2025-10-01 17:50:47.536 +05:30 [ERR] Failed to write audit log entry to database for table email-notifications
+Npgsql.PostgresException (0x80004005): 42804: column "old_data" is of type jsonb but expression is of type text
+
+POSITION: 143
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at AuditLoggerService.AuditLogger.LogAsync(String table, String operation, Object oldData, Object newData, Nullable`1 userId) in /Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/AuditLogger.cs.cs:line 57
+  Exception data:
+    Severity: ERROR
+    SqlState: 42804
+    MessageText: column "old_data" is of type jsonb but expression is of type text
+    Hint: You will need to rewrite or cast the expression.
+    Position: 143
+    File: parse_target.c
+    Line: 595
+    Routine: transformAssignedExpr
+2025-10-01 17:50:47.545 +05:30 [INF] HTTP POST /api/email-notifications/send responded 401 in 73.0851 ms
+2025-10-01 17:50:47.545 +05:30 [INF] Request finished HTTP/1.1 POST http://127.0.0.1:63794/api/email-notifications/send - 401 0 null 79.4825ms
+2025-10-01 17:51:36.825 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - null null
+2025-10-01 17:51:36.827 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - 200 null text/html;charset=utf-8 2.9827ms
+2025-10-01 17:51:36.837 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 17:51:36.837 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.4602ms
+2025-10-01 17:51:37.080 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - null null
+2025-10-01 17:51:37.090 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 10.2491ms
+2025-10-01 17:51:39.572 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - null null
+2025-10-01 17:51:39.573 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - 200 null text/html;charset=utf-8 0.8572ms
+2025-10-01 17:51:39.581 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 17:51:39.582 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.2256ms
+2025-10-01 17:51:39.635 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - null null
+2025-10-01 17:51:39.643 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 7.8779ms
+2025-10-01 17:53:27.207 +05:30 [INF] Request starting HTTP/1.1 POST http://127.0.0.1:63794/api/email-notifications/send - application/json 493
+2025-10-01 17:53:27.251 +05:30 [INF] Executing endpoint 'NotificationService.Controllers.EmailNotificationsController.Send (NotificationService)'
+2025-10-01 17:53:27.261 +05:30 [INF] Route matched with {action = "Send", controller = "EmailNotifications"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Send(NotificationService.DTOs.EmailSendNotificationRequest, System.Threading.CancellationToken) on controller NotificationService.Controllers.EmailNotificationsController (NotificationService).
+2025-10-01 17:53:27.318 +05:30 [WRN] Template flight_update not found for channel "Email"
+2025-10-01 17:53:27.335 +05:30 [INF] Executing AcceptedAtActionResult, writing value of type 'NotificationService.DTOs.NotificationResponse'.
+2025-10-01 17:53:27.343 +05:30 [INF] Executed action NotificationService.Controllers.EmailNotificationsController.Send (NotificationService) in 81.6286ms
+2025-10-01 17:53:27.343 +05:30 [INF] Executed endpoint 'NotificationService.Controllers.EmailNotificationsController.Send (NotificationService)'
+2025-10-01 17:53:27.347 +05:30 [ERR] Failed to write audit log entry to database for table email-notifications
+Npgsql.PostgresException (0x80004005): 42804: column "old_data" is of type jsonb but expression is of type text
+
+POSITION: 143
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at AuditLoggerService.AuditLogger.LogAsync(String table, String operation, Object oldData, Object newData, Nullable`1 userId) in /Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/AuditLogger.cs.cs:line 57
+  Exception data:
+    Severity: ERROR
+    SqlState: 42804
+    MessageText: column "old_data" is of type jsonb but expression is of type text
+    Hint: You will need to rewrite or cast the expression.
+    Position: 143
+    File: parse_target.c
+    Line: 595
+    Routine: transformAssignedExpr
+2025-10-01 17:53:27.348 +05:30 [INF] HTTP POST /api/email-notifications/send responded 202 in 137.8445 ms
+2025-10-01 17:53:27.348 +05:30 [INF] Request finished HTTP/1.1 POST http://127.0.0.1:63794/api/email-notifications/send - 202 null application/json; charset=utf-8 141.8018ms
+2025-10-01 17:53:29.172 +05:30 [INF] Processing notification "11bc0ca6-24a8-4196-bf66-acef65555db7" with priority "High"
+2025-10-01 17:53:29.195 +05:30 [INF] Attempt 1 with provider NicEmailProvider for notification "11bc0ca6-24a8-4196-bf66-acef65555db7"
+2025-10-01 17:53:29.210 +05:30 [INF] Start processing HTTP request POST https://localhost:6001/email/primary/send
+2025-10-01 17:53:29.216 +05:30 [INF] Sending HTTP request POST https://localhost:6001/email/primary/send
+2025-10-01 17:53:30.284 +05:30 [INF] Sending HTTP request POST https://localhost:6001/email/primary/send
+2025-10-01 17:53:30.695 +05:30 [INF] Sending HTTP request POST https://localhost:6001/email/primary/send
+2025-10-01 17:53:32.572 +05:30 [INF] Sending HTTP request POST https://localhost:6001/email/primary/send
+2025-10-01 17:53:32.578 +05:30 [ERR] Unexpected error while processing notification queue
+System.Net.Http.HttpRequestException: Connection refused (localhost:6001)
+ ---> System.Net.Sockets.SocketException (61): Connection refused
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.Socket.<ConnectAsync>g__WaitForConnectWithCancellation|285_0(AwaitableSocketAsyncEventArgs saea, ValueTask connectTask, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, CancellationToken cancellationToken)
+   --- End of inner exception stack trace ---
+   at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.ConnectAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.CreateHttp11ConnectionAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.AddHttp11ConnectionAsync(QueueItem queueItem)
+   at System.Threading.Tasks.TaskCompletionSourceWithCancellation`1.WaitWithCancellationAsync(CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.SendWithVersionDetectionAndRetryAsync(HttpRequestMessage request, Boolean async, Boolean doRequestAuth, CancellationToken cancellationToken)
+   at System.Net.Http.RedirectHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at Microsoft.Extensions.Http.Logging.LoggingHttpMessageHandler.<SendCoreAsync>g__Core|4_0(HttpRequestMessage request, Boolean useAsync, CancellationToken cancellationToken)
+   at Microsoft.Extensions.Http.PolicyHttpMessageHandler.SendCoreAsync(HttpRequestMessage request, Context context, CancellationToken cancellationToken)
+   at Polly.Retry.AsyncRetryEngine.ImplementationAsync[TResult](Func`3 action, Context context, CancellationToken cancellationToken, ExceptionPredicates shouldRetryExceptionPredicates, ResultPredicates`1 shouldRetryResultPredicates, Func`5 onRetryAsync, Int32 permittedRetryCount, IEnumerable`1 sleepDurationsEnumerable, Func`4 sleepDurationProvider, Boolean continueOnCapturedContext)
+   at Polly.AsyncPolicy`1.ExecuteAsync(Func`3 action, Context context, CancellationToken cancellationToken, Boolean continueOnCapturedContext)
+   at Microsoft.Extensions.Http.PolicyHttpMessageHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+   at Microsoft.Extensions.Http.PolicyHttpMessageHandler.SendCoreAsync(HttpRequestMessage request, Context context, CancellationToken cancellationToken)
+   at Polly.Timeout.AsyncTimeoutEngine.ImplementationAsync[TResult](Func`3 action, Context context, CancellationToken cancellationToken, Func`2 timeoutProvider, TimeoutStrategy timeoutStrategy, Func`5 onTimeoutAsync, Boolean continueOnCapturedContext)
+   at Polly.Timeout.AsyncTimeoutEngine.ImplementationAsync[TResult](Func`3 action, Context context, CancellationToken cancellationToken, Func`2 timeoutProvider, TimeoutStrategy timeoutStrategy, Func`5 onTimeoutAsync, Boolean continueOnCapturedContext)
+   at Polly.AsyncPolicy`1.ExecuteAsync(Func`3 action, Context context, CancellationToken cancellationToken, Boolean continueOnCapturedContext)
+   at Microsoft.Extensions.Http.PolicyHttpMessageHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+   at Microsoft.Extensions.Http.Logging.LoggingScopeHttpMessageHandler.<SendCoreAsync>g__Core|4_0(HttpRequestMessage request, Boolean useAsync, CancellationToken cancellationToken)
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at NotificationService.Infrastructure.Providers.HttpNotificationProviderBase.SendAsync(Notification notification, IEnumerable`1 recipients, CancellationToken cancellationToken)
+   at NotificationService.BackgroundJobs.NotificationSchedulerHostedService.ProcessItemAsync(NotificationQueueItem item, CancellationToken cancellationToken)
+   at NotificationService.BackgroundJobs.NotificationSchedulerHostedService.ProcessBatchAsync(CancellationToken cancellationToken)
+   at NotificationService.BackgroundJobs.NotificationSchedulerHostedService.ExecuteAsync(CancellationToken stoppingToken)
+2025-10-01 18:09:29.058 +05:30 [INF] Request starting HTTP/1.1 POST http://127.0.0.1:63794/api/email-notifications/send - application/json 493
+2025-10-01 18:09:29.070 +05:30 [INF] Executing endpoint 'NotificationService.Controllers.EmailNotificationsController.Send (NotificationService)'
+2025-10-01 18:09:29.071 +05:30 [INF] Route matched with {action = "Send", controller = "EmailNotifications"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Send(NotificationService.DTOs.EmailSendNotificationRequest, System.Threading.CancellationToken) on controller NotificationService.Controllers.EmailNotificationsController (NotificationService).
+2025-10-01 18:09:29.078 +05:30 [WRN] Template flight_update not found for channel "Email"
+2025-10-01 18:09:29.082 +05:30 [INF] Executing AcceptedAtActionResult, writing value of type 'NotificationService.DTOs.NotificationResponse'.
+2025-10-01 18:09:29.083 +05:30 [INF] Executed action NotificationService.Controllers.EmailNotificationsController.Send (NotificationService) in 11.2398ms
+2025-10-01 18:09:29.083 +05:30 [INF] Executed endpoint 'NotificationService.Controllers.EmailNotificationsController.Send (NotificationService)'
+2025-10-01 18:09:29.086 +05:30 [ERR] Failed to write audit log entry to database for table email-notifications
+Npgsql.PostgresException (0x80004005): 42804: column "old_data" is of type jsonb but expression is of type text
+
+POSITION: 143
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at AuditLoggerService.AuditLogger.LogAsync(String table, String operation, Object oldData, Object newData, Nullable`1 userId) in /Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/AuditLogger.cs.cs:line 57
+  Exception data:
+    Severity: ERROR
+    SqlState: 42804
+    MessageText: column "old_data" is of type jsonb but expression is of type text
+    Hint: You will need to rewrite or cast the expression.
+    Position: 143
+    File: parse_target.c
+    Line: 595
+    Routine: transformAssignedExpr
+2025-10-01 18:09:29.088 +05:30 [INF] HTTP POST /api/email-notifications/send responded 202 in 25.0851 ms
+2025-10-01 18:09:29.088 +05:30 [INF] Request finished HTTP/1.1 POST http://127.0.0.1:63794/api/email-notifications/send - 202 null application/json; charset=utf-8 29.8919ms
+2025-10-01 18:09:32.704 +05:30 [INF] Processing notification "715689c1-c443-41d0-9e96-f4bea75476aa" with priority "High"
+2025-10-01 18:09:32.706 +05:30 [INF] Attempt 1 with provider NicEmailProvider for notification "715689c1-c443-41d0-9e96-f4bea75476aa"
+2025-10-01 18:09:32.709 +05:30 [INF] Start processing HTTP request POST https://localhost:6001/email/primary/send
+2025-10-01 18:09:32.709 +05:30 [INF] Sending HTTP request POST https://localhost:6001/email/primary/send
+2025-10-01 18:09:33.607 +05:30 [INF] Sending HTTP request POST https://localhost:6001/email/primary/send
+2025-10-01 18:09:35.317 +05:30 [INF] Sending HTTP request POST https://localhost:6001/email/primary/send
+2025-10-01 18:09:38.037 +05:30 [INF] Sending HTTP request POST https://localhost:6001/email/primary/send
+2025-10-01 18:09:38.041 +05:30 [ERR] Unexpected error while processing notification queue
+System.Net.Http.HttpRequestException: Connection refused (localhost:6001)
+ ---> System.Net.Sockets.SocketException (61): Connection refused
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.Socket.<ConnectAsync>g__WaitForConnectWithCancellation|285_0(AwaitableSocketAsyncEventArgs saea, ValueTask connectTask, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, CancellationToken cancellationToken)
+   --- End of inner exception stack trace ---
+   at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.ConnectAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.CreateHttp11ConnectionAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.AddHttp11ConnectionAsync(QueueItem queueItem)
+   at System.Threading.Tasks.TaskCompletionSourceWithCancellation`1.WaitWithCancellationAsync(CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.SendWithVersionDetectionAndRetryAsync(HttpRequestMessage request, Boolean async, Boolean doRequestAuth, CancellationToken cancellationToken)
+   at System.Net.Http.RedirectHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at Microsoft.Extensions.Http.Logging.LoggingHttpMessageHandler.<SendCoreAsync>g__Core|4_0(HttpRequestMessage request, Boolean useAsync, CancellationToken cancellationToken)
+   at Microsoft.Extensions.Http.PolicyHttpMessageHandler.SendCoreAsync(HttpRequestMessage request, Context context, CancellationToken cancellationToken)
+   at Polly.Retry.AsyncRetryEngine.ImplementationAsync[TResult](Func`3 action, Context context, CancellationToken cancellationToken, ExceptionPredicates shouldRetryExceptionPredicates, ResultPredicates`1 shouldRetryResultPredicates, Func`5 onRetryAsync, Int32 permittedRetryCount, IEnumerable`1 sleepDurationsEnumerable, Func`4 sleepDurationProvider, Boolean continueOnCapturedContext)
+   at Polly.AsyncPolicy`1.ExecuteAsync(Func`3 action, Context context, CancellationToken cancellationToken, Boolean continueOnCapturedContext)
+   at Microsoft.Extensions.Http.PolicyHttpMessageHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+   at Microsoft.Extensions.Http.PolicyHttpMessageHandler.SendCoreAsync(HttpRequestMessage request, Context context, CancellationToken cancellationToken)
+   at Polly.Timeout.AsyncTimeoutEngine.ImplementationAsync[TResult](Func`3 action, Context context, CancellationToken cancellationToken, Func`2 timeoutProvider, TimeoutStrategy timeoutStrategy, Func`5 onTimeoutAsync, Boolean continueOnCapturedContext)
+   at Polly.Timeout.AsyncTimeoutEngine.ImplementationAsync[TResult](Func`3 action, Context context, CancellationToken cancellationToken, Func`2 timeoutProvider, TimeoutStrategy timeoutStrategy, Func`5 onTimeoutAsync, Boolean continueOnCapturedContext)
+   at Polly.AsyncPolicy`1.ExecuteAsync(Func`3 action, Context context, CancellationToken cancellationToken, Boolean continueOnCapturedContext)
+   at Microsoft.Extensions.Http.PolicyHttpMessageHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+   at Microsoft.Extensions.Http.Logging.LoggingScopeHttpMessageHandler.<SendCoreAsync>g__Core|4_0(HttpRequestMessage request, Boolean useAsync, CancellationToken cancellationToken)
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at NotificationService.Infrastructure.Providers.HttpNotificationProviderBase.SendAsync(Notification notification, IEnumerable`1 recipients, CancellationToken cancellationToken)
+   at NotificationService.BackgroundJobs.NotificationSchedulerHostedService.ProcessItemAsync(NotificationQueueItem item, CancellationToken cancellationToken)
+   at NotificationService.BackgroundJobs.NotificationSchedulerHostedService.ProcessBatchAsync(CancellationToken cancellationToken)
+   at NotificationService.BackgroundJobs.NotificationSchedulerHostedService.ExecuteAsync(CancellationToken stoppingToken)
+2025-10-01 18:20:41.459 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - null null
+2025-10-01 18:20:41.468 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - 200 null text/html;charset=utf-8 7.6365ms
+2025-10-01 18:20:41.498 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 18:20:41.499 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.818ms
+2025-10-01 18:20:41.817 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - null null
+2025-10-01 18:20:41.827 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 10.4112ms
+2025-10-01 18:20:44.804 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - null null
+2025-10-01 18:20:44.804 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - 200 null text/html;charset=utf-8 0.2599ms
+2025-10-01 18:20:44.812 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - null null
+2025-10-01 18:20:44.812 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - 200 null text/html;charset=utf-8 0.1479ms
+2025-10-01 18:20:44.825 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 18:20:44.825 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.251ms
+2025-10-01 18:20:44.901 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - null null
+2025-10-01 18:20:44.915 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 13.5575ms
+2025-10-01 18:20:46.244 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - null null
+2025-10-01 18:20:46.245 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - 200 null text/html;charset=utf-8 0.9875ms
+2025-10-01 18:20:46.261 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 18:20:46.261 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.1839ms
+2025-10-01 18:20:46.328 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - null null
+2025-10-01 18:20:46.332 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 3.6178ms
+2025-10-01 18:21:02.475 +05:30 [INF] Request starting HTTP/1.1 POST http://127.0.0.1:63794/api/email-notifications/send - application/json 327
+2025-10-01 18:21:02.476 +05:30 [INF] Authorization failed. These requirements were not met:
+DenyAnonymousAuthorizationRequirement: Requires an authenticated user.
+2025-10-01 18:21:02.477 +05:30 [INF] AuthenticationScheme: Bearer was challenged.
+2025-10-01 18:21:02.482 +05:30 [ERR] Failed to write audit log entry to database for table email-notifications
+Npgsql.PostgresException (0x80004005): 42804: column "old_data" is of type jsonb but expression is of type text
+
+POSITION: 143
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at AuditLoggerService.AuditLogger.LogAsync(String table, String operation, Object oldData, Object newData, Nullable`1 userId) in /Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/AuditLogger.cs.cs:line 57
+  Exception data:
+    Severity: ERROR
+    SqlState: 42804
+    MessageText: column "old_data" is of type jsonb but expression is of type text
+    Hint: You will need to rewrite or cast the expression.
+    Position: 143
+    File: parse_target.c
+    Line: 595
+    Routine: transformAssignedExpr
+2025-10-01 18:21:02.486 +05:30 [INF] HTTP POST /api/email-notifications/send responded 401 in 9.5365 ms
+2025-10-01 18:21:02.486 +05:30 [INF] Request finished HTTP/1.1 POST http://127.0.0.1:63794/api/email-notifications/send - 401 0 null 10.6744ms
+2025-10-01 18:21:18.768 +05:30 [INF] Request starting HTTP/1.1 POST http://127.0.0.1:63794/api/email-notifications/send - application/json 489
+2025-10-01 18:21:18.774 +05:30 [INF] Authorization failed. These requirements were not met:
+DenyAnonymousAuthorizationRequirement: Requires an authenticated user.
+2025-10-01 18:21:18.774 +05:30 [INF] AuthenticationScheme: Bearer was challenged.
+2025-10-01 18:21:18.777 +05:30 [ERR] Failed to write audit log entry to database for table email-notifications
+Npgsql.PostgresException (0x80004005): 42804: column "old_data" is of type jsonb but expression is of type text
+
+POSITION: 143
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at AuditLoggerService.AuditLogger.LogAsync(String table, String operation, Object oldData, Object newData, Nullable`1 userId) in /Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/AuditLogger.cs.cs:line 57
+  Exception data:
+    Severity: ERROR
+    SqlState: 42804
+    MessageText: column "old_data" is of type jsonb but expression is of type text
+    Hint: You will need to rewrite or cast the expression.
+    Position: 143
+    File: parse_target.c
+    Line: 595
+    Routine: transformAssignedExpr
+2025-10-01 18:21:18.779 +05:30 [INF] HTTP POST /api/email-notifications/send responded 401 in 5.9130 ms
+2025-10-01 18:21:18.779 +05:30 [INF] Request finished HTTP/1.1 POST http://127.0.0.1:63794/api/email-notifications/send - 401 0 null 11.3332ms
+2025-10-01 18:21:24.396 +05:30 [INF] Request starting HTTP/1.1 POST http://127.0.0.1:63794/api/email-notifications/send - application/json 489
+2025-10-01 18:21:24.397 +05:30 [INF] Authorization failed. These requirements were not met:
+DenyAnonymousAuthorizationRequirement: Requires an authenticated user.
+2025-10-01 18:21:24.397 +05:30 [INF] AuthenticationScheme: Bearer was challenged.
+2025-10-01 18:21:24.398 +05:30 [ERR] Failed to write audit log entry to database for table email-notifications
+Npgsql.PostgresException (0x80004005): 42804: column "old_data" is of type jsonb but expression is of type text
+
+POSITION: 143
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at AuditLoggerService.AuditLogger.LogAsync(String table, String operation, Object oldData, Object newData, Nullable`1 userId) in /Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/AuditLogger.cs.cs:line 57
+  Exception data:
+    Severity: ERROR
+    SqlState: 42804
+    MessageText: column "old_data" is of type jsonb but expression is of type text
+    Hint: You will need to rewrite or cast the expression.
+    Position: 143
+    File: parse_target.c
+    Line: 595
+    Routine: transformAssignedExpr
+2025-10-01 18:21:24.400 +05:30 [INF] HTTP POST /api/email-notifications/send responded 401 in 3.7368 ms
+2025-10-01 18:21:24.400 +05:30 [INF] Request finished HTTP/1.1 POST http://127.0.0.1:63794/api/email-notifications/send - 401 0 null 4.1365ms
+2025-10-01 18:21:27.585 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - null null
+2025-10-01 18:21:27.586 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - 200 null text/html;charset=utf-8 0.9425ms
+2025-10-01 18:21:27.641 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 18:21:27.647 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 5.7699ms
+2025-10-01 18:21:27.685 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - null null
+2025-10-01 18:21:27.726 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 40.6435ms
+2025-10-01 18:21:28.227 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - null null
+2025-10-01 18:21:28.227 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - 200 null text/html;charset=utf-8 0.4546ms
+2025-10-01 18:21:28.236 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 18:21:28.236 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.1978ms
+2025-10-01 18:21:28.280 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - null null
+2025-10-01 18:21:28.286 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 5.4001ms
+2025-10-01 18:21:29.050 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - null null
+2025-10-01 18:21:29.051 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - 200 null text/html;charset=utf-8 0.9726ms
+2025-10-01 18:21:29.071 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 18:21:29.071 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.1491ms
+2025-10-01 18:21:29.122 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - null null
+2025-10-01 18:21:29.127 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 4.6409ms
+2025-10-01 18:21:30.174 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - null null
+2025-10-01 18:21:30.175 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - 200 null text/html;charset=utf-8 1.1247ms
+2025-10-01 18:21:30.190 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 18:21:30.190 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.1222ms
+2025-10-01 18:21:30.243 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - null null
+2025-10-01 18:21:30.261 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 17.8216ms
+2025-10-01 18:21:31.338 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - null null
+2025-10-01 18:21:31.338 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - 200 null text/html;charset=utf-8 0.3891ms
+2025-10-01 18:21:31.349 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 18:21:31.349 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.1922ms
+2025-10-01 18:21:31.393 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - null null
+2025-10-01 18:21:31.400 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 6.3306ms
+2025-10-01 18:21:35.900 +05:30 [INF] Request starting HTTP/1.1 POST http://127.0.0.1:63794/api/email-notifications/send - application/json 493
+2025-10-01 18:21:35.900 +05:30 [INF] Authorization failed. These requirements were not met:
+DenyAnonymousAuthorizationRequirement: Requires an authenticated user.
+2025-10-01 18:21:35.900 +05:30 [INF] AuthenticationScheme: Bearer was challenged.
+2025-10-01 18:21:35.904 +05:30 [ERR] Failed to write audit log entry to database for table email-notifications
+Npgsql.PostgresException (0x80004005): 42804: column "old_data" is of type jsonb but expression is of type text
+
+POSITION: 143
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at AuditLoggerService.AuditLogger.LogAsync(String table, String operation, Object oldData, Object newData, Nullable`1 userId) in /Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/AuditLogger.cs.cs:line 57
+  Exception data:
+    Severity: ERROR
+    SqlState: 42804
+    MessageText: column "old_data" is of type jsonb but expression is of type text
+    Hint: You will need to rewrite or cast the expression.
+    Position: 143
+    File: parse_target.c
+    Line: 595
+    Routine: transformAssignedExpr
+2025-10-01 18:21:35.906 +05:30 [INF] HTTP POST /api/email-notifications/send responded 401 in 5.9190 ms
+2025-10-01 18:21:35.907 +05:30 [INF] Request finished HTTP/1.1 POST http://127.0.0.1:63794/api/email-notifications/send - 401 0 null 6.6406ms
+2025-10-01 18:21:49.842 +05:30 [INF] Request starting HTTP/1.1 POST http://127.0.0.1:63794/api/email-notifications/send - application/json 493
+2025-10-01 18:21:49.844 +05:30 [INF] Executing endpoint 'NotificationService.Controllers.EmailNotificationsController.Send (NotificationService)'
+2025-10-01 18:21:49.848 +05:30 [INF] Route matched with {action = "Send", controller = "EmailNotifications"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Send(NotificationService.DTOs.EmailSendNotificationRequest, System.Threading.CancellationToken) on controller NotificationService.Controllers.EmailNotificationsController (NotificationService).
+2025-10-01 18:21:49.857 +05:30 [WRN] Template flight_update not found for channel "Email"
+2025-10-01 18:21:49.860 +05:30 [INF] Executing AcceptedAtActionResult, writing value of type 'NotificationService.DTOs.NotificationResponse'.
+2025-10-01 18:21:49.862 +05:30 [INF] Executed action NotificationService.Controllers.EmailNotificationsController.Send (NotificationService) in 14.1055ms
+2025-10-01 18:21:49.862 +05:30 [INF] Executed endpoint 'NotificationService.Controllers.EmailNotificationsController.Send (NotificationService)'
+2025-10-01 18:21:49.866 +05:30 [ERR] Failed to write audit log entry to database for table email-notifications
+Npgsql.PostgresException (0x80004005): 42804: column "old_data" is of type jsonb but expression is of type text
+
+POSITION: 143
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at AuditLoggerService.AuditLogger.LogAsync(String table, String operation, Object oldData, Object newData, Nullable`1 userId) in /Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/AuditLogger.cs.cs:line 57
+  Exception data:
+    Severity: ERROR
+    SqlState: 42804
+    MessageText: column "old_data" is of type jsonb but expression is of type text
+    Hint: You will need to rewrite or cast the expression.
+    Position: 143
+    File: parse_target.c
+    Line: 595
+    Routine: transformAssignedExpr
+2025-10-01 18:21:49.868 +05:30 [INF] HTTP POST /api/email-notifications/send responded 202 in 24.8916 ms
+2025-10-01 18:21:49.868 +05:30 [INF] Request finished HTTP/1.1 POST http://127.0.0.1:63794/api/email-notifications/send - 202 null application/json; charset=utf-8 25.8202ms
+2025-10-01 18:21:58.129 +05:30 [INF] Processing notification "88bdb3d8-e46c-43a2-8528-38601ae519ed" with priority "High"
+2025-10-01 18:21:58.133 +05:30 [INF] Attempt 1 with provider NicEmailProvider for notification "88bdb3d8-e46c-43a2-8528-38601ae519ed"
+2025-10-01 18:21:58.138 +05:30 [INF] Start processing HTTP request POST https://localhost:6001/email/primary/send
+2025-10-01 18:21:58.138 +05:30 [INF] Sending HTTP request POST https://localhost:6001/email/primary/send
+2025-10-01 18:21:59.199 +05:30 [INF] Sending HTTP request POST https://localhost:6001/email/primary/send
+2025-10-01 18:22:00.375 +05:30 [INF] Sending HTTP request POST https://localhost:6001/email/primary/send
+2025-10-01 18:22:02.976 +05:30 [INF] Sending HTTP request POST https://localhost:6001/email/primary/send
+2025-10-01 18:22:02.979 +05:30 [ERR] Unexpected error while processing notification queue
+System.Net.Http.HttpRequestException: Connection refused (localhost:6001)
+ ---> System.Net.Sockets.SocketException (61): Connection refused
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.Socket.<ConnectAsync>g__WaitForConnectWithCancellation|285_0(AwaitableSocketAsyncEventArgs saea, ValueTask connectTask, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, CancellationToken cancellationToken)
+   --- End of inner exception stack trace ---
+   at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.ConnectAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.CreateHttp11ConnectionAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.AddHttp11ConnectionAsync(QueueItem queueItem)
+   at System.Threading.Tasks.TaskCompletionSourceWithCancellation`1.WaitWithCancellationAsync(CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.SendWithVersionDetectionAndRetryAsync(HttpRequestMessage request, Boolean async, Boolean doRequestAuth, CancellationToken cancellationToken)
+   at System.Net.Http.RedirectHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at Microsoft.Extensions.Http.Logging.LoggingHttpMessageHandler.<SendCoreAsync>g__Core|4_0(HttpRequestMessage request, Boolean useAsync, CancellationToken cancellationToken)
+   at Microsoft.Extensions.Http.PolicyHttpMessageHandler.SendCoreAsync(HttpRequestMessage request, Context context, CancellationToken cancellationToken)
+   at Polly.Retry.AsyncRetryEngine.ImplementationAsync[TResult](Func`3 action, Context context, CancellationToken cancellationToken, ExceptionPredicates shouldRetryExceptionPredicates, ResultPredicates`1 shouldRetryResultPredicates, Func`5 onRetryAsync, Int32 permittedRetryCount, IEnumerable`1 sleepDurationsEnumerable, Func`4 sleepDurationProvider, Boolean continueOnCapturedContext)
+   at Polly.AsyncPolicy`1.ExecuteAsync(Func`3 action, Context context, CancellationToken cancellationToken, Boolean continueOnCapturedContext)
+   at Microsoft.Extensions.Http.PolicyHttpMessageHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+   at Microsoft.Extensions.Http.PolicyHttpMessageHandler.SendCoreAsync(HttpRequestMessage request, Context context, CancellationToken cancellationToken)
+   at Polly.Timeout.AsyncTimeoutEngine.ImplementationAsync[TResult](Func`3 action, Context context, CancellationToken cancellationToken, Func`2 timeoutProvider, TimeoutStrategy timeoutStrategy, Func`5 onTimeoutAsync, Boolean continueOnCapturedContext)
+   at Polly.Timeout.AsyncTimeoutEngine.ImplementationAsync[TResult](Func`3 action, Context context, CancellationToken cancellationToken, Func`2 timeoutProvider, TimeoutStrategy timeoutStrategy, Func`5 onTimeoutAsync, Boolean continueOnCapturedContext)
+   at Polly.AsyncPolicy`1.ExecuteAsync(Func`3 action, Context context, CancellationToken cancellationToken, Boolean continueOnCapturedContext)
+   at Microsoft.Extensions.Http.PolicyHttpMessageHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+   at Microsoft.Extensions.Http.Logging.LoggingScopeHttpMessageHandler.<SendCoreAsync>g__Core|4_0(HttpRequestMessage request, Boolean useAsync, CancellationToken cancellationToken)
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at NotificationService.Infrastructure.Providers.HttpNotificationProviderBase.SendAsync(Notification notification, IEnumerable`1 recipients, CancellationToken cancellationToken)
+   at NotificationService.BackgroundJobs.NotificationSchedulerHostedService.ProcessItemAsync(NotificationQueueItem item, CancellationToken cancellationToken)
+   at NotificationService.BackgroundJobs.NotificationSchedulerHostedService.ProcessBatchAsync(CancellationToken cancellationToken)
+   at NotificationService.BackgroundJobs.NotificationSchedulerHostedService.ExecuteAsync(CancellationToken stoppingToken)
+2025-10-01 18:23:33.086 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - null null
+2025-10-01 18:23:33.088 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/index.html - 200 null text/html;charset=utf-8 2.5134ms
+2025-10-01 18:23:33.132 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-01 18:23:33.159 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 26.3532ms
+2025-10-01 18:23:33.254 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - null null
+2025-10-01 18:23:33.285 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:63794/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 30.9926ms

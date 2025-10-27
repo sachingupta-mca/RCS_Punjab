@@ -1,0 +1,233 @@
+using Microsoft.AspNetCore.Mvc;
+using System.IdentityModel.Tokens.Jwt;
+using System.Net;
+using System.Security.Claims;
+using UserManagementService.DTOs;
+using UserManagementService.Entities;
+using UserManagementService.Services.Interface;
+using UserManagementService.Enums;  
+
+namespace UserManagementService.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class AuthController : ControllerBase
+    {
+        private readonly IUserService _userService;
+        private readonly IOtpService _otpService;
+        private readonly ITokenService _tokenService;
+        private readonly ILoginSessionService _loginSessionService;
+        private readonly ISessionEventService _sessionEventService;
+
+        public AuthController(IUserService userService, IOtpService otpService, ITokenService tokenService,
+            ILoginSessionService loginSessionService, ISessionEventService sessionEventService)
+        {
+            _userService = userService;
+            _otpService = otpService;
+            _tokenService = tokenService;
+            _loginSessionService = loginSessionService;
+            _sessionEventService = sessionEventService;
+        }
+        //need to check if the user should be created before sending otp as someone might try to throttle the db or missuse this endpoint. - Done
+        //We can check for number of unverified otps for a channel after the last successful attempt in a day or hour. - Done
+        //We also need to check if a total number of unverified otps in a row is more than 100 then stop sending otps for a day and log an alert. - Done
+        [HttpPost("send-otp")]
+        public async Task<IActionResult> SendOtp([FromBody] OtpEntryDto request)
+        {
+            try
+            {
+                var canSend = await _otpService.CanSendOtpAsync(request);
+                if (!canSend)
+                {
+                    return BadRequest("OTP request limit exceeded. Please wait 24 hours or verify an existing OTP.");
+                }
+                await _otpService.ValidateChannelAsync(request);
+                var normalizedChannel = request.Channel.ToString().ToLower();
+                var otp = await _otpService.GenerateOtpAsync(request.Target, normalizedChannel);
+                return Ok(new { message = "OTP sent", otp }); // Display OTP for dev/demo
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            
+        }
+
+        [HttpPost("register-otp")]
+        public async Task<IActionResult> RegisterOtp([FromBody] RegisterDto model)
+        {
+            if (!string.IsNullOrWhiteSpace(model.MobileNumber) && !string.IsNullOrWhiteSpace(model.MobileOtp))
+            {
+                //check the number of unverified otps for a channel after last successful attempt in a day or hour. if it is higher than 3 then throw lockedout for 1 hour message.
+
+                if (!await _otpService.ValidateOtpAsync(model.MobileNumber, model.Channel, model.MobileOtp))
+                {
+                    return Unauthorized("Mobile Invalid OTP");
+                }
+
+                var mobileUser = await _userService.GetUserByChannelAsync(model.MobileNumber, model.Channel);
+                if (mobileUser == null)
+                {
+                    var newUser = new UserDto
+                    {
+                        Name = model.Name,
+                        Mobile = model.MobileNumber,
+                        Email = model.Email,
+                        AadhaarNumber = string.IsNullOrEmpty(model.AadhaarNumber) ? string.Empty : "********" + model.AadhaarNumber.TakeLast(4),
+                        UserType = "Citizen",
+                        City = model.City,
+                        Country = model.Country,
+                        Locality = model.Locality,
+                        State = model.State
+                    };
+                    mobileUser = await _userService.RegisterAsync(newUser);
+
+                    // assign a default role to the user.
+
+                    return Ok(new { message = "User Registered Successfully", mobileUser });
+                }
+            }
+            else if (!string.IsNullOrWhiteSpace(model.Email) && !string.IsNullOrWhiteSpace(model.EmailOtp))
+            {
+                //check the number of unverified otps for a channel after last successful attempt in a day or hour. if it is higher than 3 then throw lockedout for 1 hour message.
+
+                if (!await _otpService.ValidateOtpAsync(model.Email, model.Channel, model.EmailOtp))
+                    return Unauthorized("Email Invalid OTP");
+
+                var emailUser = await _userService.GetUserByChannelAsync(model.Email, model.Channel);
+                if (emailUser == null)
+                {
+                    var newUser = new UserDto
+                    {
+                        Name = model.Name,
+                        Mobile = model.MobileNumber,
+                        Email = model.Email,
+                        AadhaarNumber = string.IsNullOrEmpty(model.AadhaarNumber) ? string.Empty : "********" + model.AadhaarNumber.TakeLast(4),
+                        UserType = "Citizen",
+                        City = model.City,
+                        Country = model.Country,
+                        Locality = model.Locality,
+                        State = model.State
+                    };
+                    emailUser = await _userService.RegisterAsync(newUser);
+
+                    // assign a default role to the user.
+
+                    return Ok(new { message = "User Registered Successfully" });
+
+                }
+            }
+
+            return BadRequest("Invalid Request");
+        }
+
+        [HttpPost("login-otp")]
+        public async Task<IActionResult> LoginWithOtp([FromBody] LoginDto model)
+        {
+            var user = await _userService.GetUserByChannelAsync(model.Target, model.Channel);
+            
+            if (user == null)
+            {
+                return Unauthorized("Invalid credentials");
+            }
+
+            bool isLocked = await _loginSessionService.IsLockedOutAsync(user.Id, model.Target);
+            if (isLocked)
+                return Forbid("Too many failed login attempts. Please try again later.");
+            
+            var isValid = await _otpService.ValidateOtpAsync(model.Target, model.Channel, model.Otp);
+            if (!isValid)
+            {
+                await _loginSessionService.IncrementLoginAttemptAsync(user.Id, model.Target);
+                return Unauthorized("Invalid OTP, PLEASE TRY WITH NEW OTP!!!");
+            }
+
+            // Login success
+            await _loginSessionService.ResetLoginAttemptsAsync(user.Id, model.Target);
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            var token = await _tokenService.GenerateJwtAndRefreshToken(user.Id, ipAddress);
+            await _loginSessionService.EndActiveSessionAsync(user.Id);
+            await _loginSessionService.CreateAsync(new CreateSessionDto
+            {
+                UserId = user.Id,
+                Target = model.Target,
+                IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString(),
+                JwtToken = token.AccessToken
+            });
+
+            await _sessionEventService.LogEventAsync(new SessionEventDto
+            {
+                EventType = "login",
+                ActorUserId = user.Id,
+                TargetUserId = user.Id,
+                IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString(),
+                Reason = "Login successful"
+            });
+
+            return Ok(token);
+        }
+
+        [HttpPost("refresh")]
+        public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequest request)
+        {
+            if (!ModelState.IsValid || request == null)
+                return BadRequest("Refresh token is required");
+
+            var refreshToken = request.RefreshToken?.Trim();
+            if (string.IsNullOrEmpty(refreshToken))
+                return BadRequest("Refresh token is required");
+
+            var tokenRecord = await _tokenService.GetByTokenAsync(refreshToken);
+            if (tokenRecord == null)
+                return Unauthorized("Invalid or expired refresh token");
+
+            if (tokenRecord.IsRevoked)
+            {
+                await _tokenService.InvalidateAllForUserAsync(tokenRecord.UserId);
+                return Unauthorized("Invalid or expired refresh token");
+            }
+
+            if (tokenRecord.ExpiresAt <= DateTime.UtcNow)
+            {
+                await _tokenService.InvalidateAsync(tokenRecord.Id);
+                return Unauthorized("Invalid or expired refresh token");
+            }
+
+            var currentIp = HttpContext.Connection.RemoteIpAddress?.ToString() ?? string.Empty;
+            var response = await _tokenService.GenerateJwtAndRefreshToken(tokenRecord, currentIp);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("logout")]
+        public async Task<IActionResult> Logout()
+        {
+            var userId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+            var callerIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            Guid.TryParse(callerIdStr, out var callerId);
+            var jti = User.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
+
+            // 1. Revoke refresh token (prefer the matching jti, fall back to all)
+            if (!string.IsNullOrEmpty(jti) && callerId == userId && callerId != Guid.Empty)
+                await _tokenService.InvalidateByUserAndJtiAsync(userId, jti);
+            else
+                await _tokenService.InvalidateAllForUserAsync(userId);
+
+            // 2. Mark session inactive
+            await _loginSessionService.EndActiveSessionAsync(userId);
+
+            // 3. Log event
+            await _sessionEventService.LogEventAsync(new SessionEventDto
+            {
+                ActorUserId = callerId != Guid.Empty ? callerId : userId,
+                Target = null,
+                Reason = callerId == Guid.Empty || callerId == userId ? "User Logged Out" : $"User {userId} logged out by {callerId}",
+                TargetUserId = userId,
+                EventType = "logout",
+                IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString()
+            });
+
+            return Ok(new { message = "Logged out successfully" });
+        }
+    }
+}

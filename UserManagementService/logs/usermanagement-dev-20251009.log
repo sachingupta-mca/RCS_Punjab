@@ -1,0 +1,80 @@
+2025-10-09 18:03:58.408 +05:30 [INF] User profile is available. Using '/Users/prashantverma/.aspnet/DataProtection-Keys' as key repository; keys will not be encrypted at rest.
+2025-10-09 18:03:58.454 +05:30 [INF] Now listening on: http://localhost:5120
+2025-10-09 18:03:58.455 +05:30 [INF] Application started. Press Ctrl+C to shut down.
+2025-10-09 18:03:58.455 +05:30 [INF] Hosting environment: Development
+2025-10-09 18:03:58.455 +05:30 [INF] Content root path: /Users/prashantverma/dotnet_core/onlinepetitionsystem/UserManagementService
+2025-10-09 18:03:58.678 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger - null null
+2025-10-09 18:03:58.706 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger - 301 0 null 28.0069ms
+2025-10-09 18:03:58.714 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-09 18:03:58.895 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 181.874ms
+2025-10-09 18:03:58.976 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/swagger-ui.css - null null
+2025-10-09 18:03:58.978 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.css - null null
+2025-10-09 18:03:58.979 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/swagger-ui-bundle.js - null null
+2025-10-09 18:03:58.984 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/swagger-ui-standalone-preset.js - null null
+2025-10-09 18:03:58.994 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.js - null null
+2025-10-09 18:03:58.996 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.js - 200 null application/javascript;charset=utf-8 1.5357ms
+2025-10-09 18:03:58.996 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-09 18:03:59.000 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 4.3927ms
+2025-10-09 18:03:59.659 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.css - 200 202 text/css 680.1615ms
+2025-10-09 18:03:59.680 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/swagger-ui.css - 200 155175 text/css 703.9939ms
+2025-10-09 18:03:59.680 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/swagger-ui-standalone-preset.js - 200 229223 text/javascript 696.5854ms
+2025-10-09 18:03:59.681 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/swagger-ui-bundle.js - 200 1485750 text/javascript 701.7103ms
+2025-10-09 18:03:59.923 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-09 18:03:59.991 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/favicon-32x32.png - null null
+2025-10-09 18:03:59.991 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/favicon-32x32.png - 200 628 image/png 0.4469ms
+2025-10-09 18:04:00.052 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 128.4178ms
+2025-10-09 18:32:18.465 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-09 18:32:18.473 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 8.6547ms
+2025-10-09 18:32:18.521 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-09 18:32:18.524 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 3.033ms
+2025-10-09 18:32:18.846 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-09 18:32:18.890 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 44.3618ms
+2025-10-09 18:32:28.677 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-09 18:32:28.683 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 5.8045ms
+2025-10-09 18:32:28.731 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-09 18:32:28.732 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.6594ms
+2025-10-09 18:32:28.798 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-09 18:32:28.809 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 11.3421ms
+2025-10-09 18:32:33.642 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-09 18:32:33.644 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 1.587ms
+2025-10-09 18:32:33.672 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-09 18:32:33.673 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 1.342ms
+2025-10-09 18:32:33.722 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-09 18:32:33.728 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 6.6731ms
+2025-10-09 18:34:51.457 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-09 18:34:51.460 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 3.289ms
+2025-10-09 18:34:51.489 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-09 18:34:51.503 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 13.099ms
+2025-10-09 18:34:51.590 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-09 18:34:51.607 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 16.1108ms
+2025-10-09 18:34:56.419 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-09 18:34:56.420 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 0.9687ms
+2025-10-09 18:34:56.435 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-09 18:34:56.436 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.2887ms
+2025-10-09 18:34:56.506 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-09 18:34:56.510 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 3.8278ms
+2025-10-09 18:35:03.365 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/index.html - null null
+2025-10-09 18:35:03.367 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/index.html - 200 null text/html;charset=utf-8 2.195ms
+2025-10-09 18:35:03.382 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-09 18:35:03.382 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 0.3331ms
+2025-10-09 18:35:03.433 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-09 18:35:03.437 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 4.188ms
+2025-10-09 18:35:40.428 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-09 18:35:40.447 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 19.1285ms
+2025-10-09 18:35:40.732 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/favicon.ico - null null
+2025-10-09 18:35:40.742 +05:30 [WRN] Failed to determine the https port for redirect.
+2025-10-09 18:35:40.776 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/favicon.ico - 404 0 null 43.6697ms
+2025-10-09 18:35:40.777 +05:30 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET http://localhost:5120/favicon.ico, Response status code: 404
+2025-10-09 18:57:12.772 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger.html - null null
+2025-10-09 18:57:12.784 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger.html - 404 0 null 13.6225ms
+2025-10-09 18:57:12.785 +05:30 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET http://localhost:5120/swagger.html, Response status code: 404
+2025-10-09 18:57:14.409 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-09 18:57:14.413 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 4.0772ms
+2025-10-09 18:57:14.598 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - null null
+2025-10-09 18:57:14.609 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 10.7758ms
+2025-10-09 18:58:10.739 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger.html - null null
+2025-10-09 18:58:10.749 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger.html - 404 0 null 10.2775ms
+2025-10-09 18:58:10.750 +05:30 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET http://localhost:5120/swagger.html, Response status code: 404
+2025-10-09 18:58:29.148 +05:30 [INF] Request starting HTTP/1.1 GET http://localhost:5120/swagger.html - null null
+2025-10-09 18:58:29.149 +05:30 [INF] Request finished HTTP/1.1 GET http://localhost:5120/swagger.html - 404 0 null 0.9748ms
+2025-10-09 18:58:29.149 +05:30 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET http://localhost:5120/swagger.html, Response status code: 404

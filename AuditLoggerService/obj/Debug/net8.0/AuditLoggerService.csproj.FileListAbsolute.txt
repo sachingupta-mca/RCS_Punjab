@@ -1,0 +1,26 @@
+/Users/prashantverma/dotnet core/onlinepetitionsystem/AuditLoggerService/bin/Debug/net8.0/AuditLoggerService.deps.json
+/Users/prashantverma/dotnet core/onlinepetitionsystem/AuditLoggerService/bin/Debug/net8.0/AuditLoggerService.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/AuditLoggerService/bin/Debug/net8.0/AuditLoggerService.pdb
+/Users/prashantverma/dotnet core/onlinepetitionsystem/AuditLoggerService/obj/Debug/net8.0/AuditLoggerService.csproj.AssemblyReference.cache
+/Users/prashantverma/dotnet core/onlinepetitionsystem/AuditLoggerService/obj/Debug/net8.0/AuditLoggerService.GeneratedMSBuildEditorConfig.editorconfig
+/Users/prashantverma/dotnet core/onlinepetitionsystem/AuditLoggerService/obj/Debug/net8.0/AuditLoggerService.AssemblyInfoInputs.cache
+/Users/prashantverma/dotnet core/onlinepetitionsystem/AuditLoggerService/obj/Debug/net8.0/AuditLoggerService.AssemblyInfo.cs
+/Users/prashantverma/dotnet core/onlinepetitionsystem/AuditLoggerService/obj/Debug/net8.0/AuditLoggerService.csproj.CoreCompileInputs.cache
+/Users/prashantverma/dotnet core/onlinepetitionsystem/AuditLoggerService/obj/Debug/net8.0/AuditLoggerService.sourcelink.json
+/Users/prashantverma/dotnet core/onlinepetitionsystem/AuditLoggerService/obj/Debug/net8.0/AuditLoggerService.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/AuditLoggerService/obj/Debug/net8.0/refint/AuditLoggerService.dll
+/Users/prashantverma/dotnet core/onlinepetitionsystem/AuditLoggerService/obj/Debug/net8.0/AuditLoggerService.pdb
+/Users/prashantverma/dotnet core/onlinepetitionsystem/AuditLoggerService/obj/Debug/net8.0/ref/AuditLoggerService.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/bin/Debug/net8.0/AuditLoggerService.deps.json
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/bin/Debug/net8.0/AuditLoggerService.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/bin/Debug/net8.0/AuditLoggerService.pdb
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/obj/Debug/net8.0/AuditLoggerService.csproj.AssemblyReference.cache
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/obj/Debug/net8.0/AuditLoggerService.GeneratedMSBuildEditorConfig.editorconfig
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/obj/Debug/net8.0/AuditLoggerService.AssemblyInfoInputs.cache
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/obj/Debug/net8.0/AuditLoggerService.AssemblyInfo.cs
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/obj/Debug/net8.0/AuditLoggerService.csproj.CoreCompileInputs.cache
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/obj/Debug/net8.0/AuditLoggerService.sourcelink.json
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/obj/Debug/net8.0/AuditLoggerService.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/obj/Debug/net8.0/refint/AuditLoggerService.dll
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/obj/Debug/net8.0/AuditLoggerService.pdb
+/Users/prashantverma/dotnet_core/onlinepetitionsystem/AuditLoggerService/obj/Debug/net8.0/ref/AuditLoggerService.dll

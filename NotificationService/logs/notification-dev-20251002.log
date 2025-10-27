@@ -1,0 +1,29 @@
+2025-10-02 23:15:52.466 +05:30 [INF] User profile is available. Using '/Users/prashantverma/.aspnet/DataProtection-Keys' as key repository; keys will not be encrypted at rest.
+2025-10-02 23:15:52.490 +05:30 [INF] Notification scheduler started
+2025-10-02 23:15:52.522 +05:30 [INF] Now listening on: http://127.0.0.1:57405
+2025-10-02 23:15:52.522 +05:30 [INF] Now listening on: http://[::1]:57406
+2025-10-02 23:15:52.522 +05:30 [INF] Application started. Press Ctrl+C to shut down.
+2025-10-02 23:15:52.522 +05:30 [INF] Hosting environment: Development
+2025-10-02 23:15:52.522 +05:30 [INF] Content root path: /Users/prashantverma/dotnet_core/onlinepetitionsystem/NotificationService
+2025-10-02 23:15:55.628 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:57405/ - null null
+2025-10-02 23:15:55.650 +05:30 [WRN] Failed to determine the https port for redirect.
+2025-10-02 23:15:55.660 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:57405/ - 404 0 null 32.6987ms
+2025-10-02 23:15:55.664 +05:30 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET http://127.0.0.1:57405/, Response status code: 404
+2025-10-02 23:16:01.732 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:57405/swagger/index.html - null null
+2025-10-02 23:16:01.783 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:57405/swagger/index.html - 200 null text/html;charset=utf-8 50.758ms
+2025-10-02 23:16:01.798 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:57405/swagger/swagger-ui.css - null null
+2025-10-02 23:16:01.798 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:57405/swagger/index.css - null null
+2025-10-02 23:16:01.800 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:57405/swagger/swagger-ui-bundle.js - null null
+2025-10-02 23:16:01.800 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:57405/_framework/aspnetcore-browser-refresh.js - null null
+2025-10-02 23:16:01.800 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:57405/swagger/swagger-ui-standalone-preset.js - null null
+2025-10-02 23:16:01.800 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:57405/swagger/index.js - null null
+2025-10-02 23:16:01.801 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:57405/swagger/index.js - 200 null application/javascript;charset=utf-8 0.8527ms
+2025-10-02 23:16:01.802 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:57405/_framework/aspnetcore-browser-refresh.js - 200 16091 application/javascript; charset=utf-8 1.7615ms
+2025-10-02 23:16:01.806 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:57405/swagger/index.css - 200 202 text/css 7.5638ms
+2025-10-02 23:16:01.814 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:57405/swagger/swagger-ui-standalone-preset.js - 200 229223 text/javascript 13.9191ms
+2025-10-02 23:16:01.814 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:57405/swagger/swagger-ui.css - 200 155175 text/css 16.5847ms
+2025-10-02 23:16:01.815 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:57405/swagger/swagger-ui-bundle.js - 200 1485750 text/javascript 15.025ms
+2025-10-02 23:16:02.084 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:57405/swagger/v1/swagger.json - null null
+2025-10-02 23:16:02.110 +05:30 [INF] Request starting HTTP/1.1 GET http://127.0.0.1:57405/swagger/favicon-32x32.png - null null
+2025-10-02 23:16:02.110 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:57405/swagger/favicon-32x32.png - 200 628 image/png 0.9579ms
+2025-10-02 23:16:02.153 +05:30 [INF] Request finished HTTP/1.1 GET http://127.0.0.1:57405/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 68.7457ms
