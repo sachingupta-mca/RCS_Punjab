@@ -1,0 +1,33 @@
+# Build artifacts
+[Bb]in/
+[Oo]bj/
+**/[Bb]in/
+**/[Oo]bj/
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Logs, coverage, profiler dumps
+*.log
+*.tlog
+TestResults/
+*.coverage
+*.coveragexml
+
+# User secrets & local configs
+appsettings.*.json
+secrets.json
+*.local.json
+
+# Packages / tooling
+packages/
+.nuget/
+
+# OS generated files
+.DS_Store
+Thumbs.db
