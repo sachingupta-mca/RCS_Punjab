@@ -18,7 +18,6 @@ namespace UserManagementService.Controllers
         private readonly ITokenService _tokenService;
         private readonly ILoginSessionService _loginSessionService;
         private readonly ISessionEventService _sessionEventService;
-
         private readonly IPasswordService _passwordService;
 
         public AuthController(IUserService userService, IOtpService otpService, ITokenService tokenService,
@@ -100,6 +99,9 @@ namespace UserManagementService.Controllers
                     // assign a default role to the user.
 
                     return Ok(new { message = "User Registered Successfully", mobileUser });
+                }else
+                {
+                    return BadRequest("User Already Exists with this Mobile Number");
                 }
             }
             else if (!string.IsNullOrWhiteSpace(model.Email) && !string.IsNullOrWhiteSpace(model.EmailOtp))
@@ -133,6 +135,9 @@ namespace UserManagementService.Controllers
 
                     return Ok(new { message = "User Registered Successfully" });
 
+                }else
+                {
+                    return BadRequest("User Already Exists with this Email Id");
                 }
             }
 

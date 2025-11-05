@@ -49,15 +49,16 @@ namespace UserManagementService.Repositories
 
         public async Task<User?> GetUserByChannelAsync(string target, string channel)
         {
-            if (channel == "0")
+            if (channel == OtpChannel.mobile.ToString())
+            {
+                
+                var sql = "SELECT * FROM users WHERE is_active = true and mobile = @Mobile";
+                return await _db.QueryFirstOrDefaultAsync<User>(sql, new { mobile = target });
+            }
+            else if (channel == OtpChannel.email.ToString())
             {
                 var sql = "SELECT * FROM users WHERE is_active = true and email = @Email";
-                return await _db.QueryFirstOrDefaultAsync<User>(sql, new { Email = target });
-            }
-            else if (channel == "1")
-            {
-                var sql = "SELECT * FROM users WHERE is_active = true and mobile = @Mobile";
-                return await _db.QueryFirstOrDefaultAsync<User>(sql, new { Mobile = target });
+                return await _db.QueryFirstOrDefaultAsync<User>(sql, new { email = target });
             }
             else
             {
