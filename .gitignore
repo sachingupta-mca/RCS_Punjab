@@ -31,3 +31,17 @@ packages/
 # OS generated files
 .DS_Store
 Thumbs.db
+
+AuditLoggerService/bin
+AuditLoggerService/obj
+UserManagementService/bin
+UserManagementService/obj
+Authorization.Common/bin
+Authorization.Common/obj
+AuditLoggerService/bin
+AuditLoggerService/obj
+
+
+
+
+
