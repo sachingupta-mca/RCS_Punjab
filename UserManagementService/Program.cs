@@ -58,6 +58,7 @@ namespace UserManagementService
             builder.Services.AddTransient<ISessionEventService, SessionEventService>();
             builder.Services.AddTransient<IOtpService, OtpService>();
             builder.Services.AddTransient<ITokenService, TokenService>();
+            builder.Services.AddTransient<IPasswordService, PasswordService>();
             builder.Services.AddTransient<IAuditLogger, AuditLogger>();
 
             //Authorization for custom permissions check

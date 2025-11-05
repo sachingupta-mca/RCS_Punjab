@@ -1,7 +1,5 @@
 ﻿using Dapper;
-using Newtonsoft.Json.Linq;
 using System.Data;
-using System.Reflection;
 using UserManagementService.Entities;
 using UserManagementService.Repositories.Interface;
 using UserManagementService.Enums;
@@ -19,20 +17,44 @@ namespace UserManagementService.Repositories
 
         public async Task CreateUserAsync(User user)
         {
-            user.Id = Guid.NewGuid();
-            var sql = @"INSERT INTO users (id, name, email, mobile, aadhaar_number, user_type, locality, city, state, country, is_active, created_at)
-                    VALUES (@Id, @Name, @Email, @Mobile, @AadhaarNumber, @UserType, @Locality, @City, @State, @Country, @IsActive, NOW())";
-            await _db.ExecuteAsync(sql, user);
+            if (string.IsNullOrWhiteSpace(user.Password))
+            {
+                throw new ArgumentException("Password must be provided.", nameof(user));
+            }
+
+            if (user.Id == Guid.Empty)
+            {
+                user.Id = Guid.NewGuid();
+            }
+
+            const string sql = @"INSERT INTO users (id, name, password, email, mobile, aadhaar_number, user_type, locality, city, state, country, is_active, created_at)
+                    VALUES (@Id, @Name, @Password, @Email, @Mobile, @AadhaarNumber, @UserType, @Locality, @City, @State, @Country, @IsActive, NOW())";
+
+            await _db.ExecuteAsync(sql, new
+            {
+                user.Id,
+                user.Name,
+                user.Password,
+                user.Email,
+                user.Mobile,
+                user.AadhaarNumber,
+                user.UserType,
+                user.Locality,
+                user.City,
+                user.State,
+                user.Country,
+                user.IsActive
+            });
         }
 
         public async Task<User?> GetUserByChannelAsync(string target, string channel)
         {
-            if (channel == OtpChannel.email.ToString())
+            if (channel == "0")
             {
                 var sql = "SELECT * FROM users WHERE is_active = true and email = @Email";
                 return await _db.QueryFirstOrDefaultAsync<User>(sql, new { Email = target });
             }
-            else if (channel == OtpChannel.mobile.ToString())
+            else if (channel == "1")
             {
                 var sql = "SELECT * FROM users WHERE is_active = true and mobile = @Mobile";
                 return await _db.QueryFirstOrDefaultAsync<User>(sql, new { Mobile = target });

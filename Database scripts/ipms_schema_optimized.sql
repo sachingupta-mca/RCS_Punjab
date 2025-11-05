@@ -16,24 +16,42 @@ CREATE TABLE IF NOT EXISTS users (
     city VARCHAR(100),
     state VARCHAR(100),
     country VARCHAR(100),
-    is_active BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMP DEFAULT NOW()
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
+    created_by       UUID,
+    updated_by       UUID,
+    deleted_by       UUID,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    deleted_at TIMESTAMP
 );
 
-ALTER TABLE IF EXISTS users
-    ADD COLUMN IF NOT EXISTS locality VARCHAR(150);
+-- Partial unique indexes so NULLs are allowed more than once
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_unique ON users (email) WHERE email IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_mobile_unique ON users (mobile) WHERE mobile IS NOT NULL;
 
-ALTER TABLE IF EXISTS users
-    ADD COLUMN IF NOT EXISTS city VARCHAR(100);
+-- Keep updated_at fresh
+CREATE OR REPLACE FUNCTION set_users_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at := NOW();
+  RETURN NEW;
+END; $$ LANGUAGE plpgsql;
 
-ALTER TABLE IF EXISTS users
-    ADD COLUMN IF NOT EXISTS state VARCHAR(100);
+DROP TRIGGER IF EXISTS trg_users_updated_at ON users;
+CREATE TRIGGER trg_users_updated_at
+BEFORE UPDATE ON users
+FOR EACH ROW EXECUTE PROCEDURE set_users_updated_at();
 
-ALTER TABLE IF EXISTS users
-    ADD COLUMN IF NOT EXISTS country VARCHAR(100);
-
-CREATE INDEX idx_users_mobile ON users(mobile);
-CREATE INDEX idx_users_email ON users(email);
+CREATE TABLE IF NOT EXISTS user_change_log (
+    id           BIGSERIAL PRIMARY KEY,
+    user_id      UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    change_type  VARCHAR(20) NOT NULL CHECK (change_type IN ('CREATE','UPDATE','DELETE','RESTORE')),
+    changed_by   UUID,
+    changed_at   TIMESTAMP NOT NULL DEFAULT NOW(),
+    old_values   JSONB,
+    new_values   JSONB
+);
 
 -- OTPS TABLE
 CREATE TABLE IF NOT EXISTS otps (
@@ -53,11 +71,27 @@ CREATE INDEX idx_otps_created_at ON otps(created_at DESC);
 CREATE TABLE IF NOT EXISTS roles (
     id SERIAL PRIMARY KEY,
     role_name VARCHAR(50) UNIQUE NOT NULL,
+    role_key VARCHAR(50) UNIQUE NOT NULL,
     hierarchy_level INTEGER NOT NULL,
     category VARCHAR(20),
     scope_level VARCHAR(20),
-    description TEXT
+    description TEXT,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
+
+-- Keep updated_at fresh
+CREATE OR REPLACE FUNCTION set_roles_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at := NOW();
+  RETURN NEW;
+END; $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_roles_updated_at ON roles;
+CREATE TRIGGER trg_roles_updated_at
+BEFORE UPDATE ON roles
+FOR EACH ROW EXECUTE PROCEDURE set_roles_updated_at();
 
 -- PERMISSIONS TABLE
 CREATE TABLE IF NOT EXISTS permissions (
@@ -223,7 +257,14 @@ BEGIN
     FOR r IN SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'
              AND table_name IN ('users', 'otps', 'roles', 'permissions', 'role_permissions', 'user_roles', 'login_sessions', 'session_events','refresh_tokens')
     LOOP
-        EXECUTE format('DROP TRIGGER IF EXISTS trg_audit_%I ON %I;', r.table_name, r.table_name);
+        IF EXISTS (
+            SELECT 1
+            FROM pg_trigger
+            WHERE tgname = format('trg_audit_%s', r.table_name)
+              AND tgrelid = to_regclass(format('public.%I', r.table_name))
+        ) THEN
+            EXECUTE format('DROP TRIGGER trg_audit_%I ON %I;', r.table_name, r.table_name);
+        END IF;
         EXECUTE format('CREATE TRIGGER trg_audit_%I
                         AFTER INSERT OR UPDATE OR DELETE ON %I
                         FOR EACH ROW EXECUTE FUNCTION log_audit_changes();',

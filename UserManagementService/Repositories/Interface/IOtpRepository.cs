@@ -7,7 +7,6 @@ namespace UserManagementService.Repositories.Interface
     {
         Task SaveOtpAsync(OtpEntry entry);
         Task<IEnumerable<OtpEntry>> GetOtpsInLast24HoursAsync(string target, string channel);
-        Task<OtpEntry?> GetLatestPasswordAsync(string target);
         Task<OtpEntry?> GetLatestOtpAsync(string target, string channel, string otp);
         Task MarkVerifiedAsync(Guid id);
         

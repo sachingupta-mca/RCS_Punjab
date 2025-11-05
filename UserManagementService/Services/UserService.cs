@@ -29,11 +29,33 @@ namespace UserManagementService.Services
             return _mapper.Map<UserViewModel>(user);
         }
 
+        public Task<bool> ValidatePasswordAsync(RegisterDto model)
+        {
+            if (string.IsNullOrWhiteSpace(model.Password) || string.IsNullOrWhiteSpace(model.ConfirmPassword))
+            {
+                throw new ArgumentException("Password and Confirm Password are required.");
+            }
+            if (model.Password != model.ConfirmPassword)
+            {
+                throw new ArgumentException("Password and Confirm Password do not match.");
+            }
+            if (model.Password.Length < 8 || !model.Password.Any(char.IsUpper) ||
+                !model.Password.Any(char.IsLower) || !model.Password.Any(char.IsDigit))
+            {
+                throw new ArgumentException("Password must be at least 8 characters long and include uppercase, lowercase, and a number.");
+            }
+            return Task.FromResult(true);
+        }
+
         public async Task<UserViewModel?> GetUserByChannelAsync(string target, string channel)
         {
             var user = await _userRepository.GetUserByChannelAsync(target, channel);
             return user == null ? null : _mapper.Map<UserViewModel>(user);
         }
+
+        public Task<User?> GetUserEntityByChannelAsync(string target, string channel)
+            => _userRepository.GetUserByChannelAsync(target, channel);
+
         public async Task<UserViewModel?> GetUserByEmailOrMobileAsync(string target)
         {
             var user = await _userRepository.GetUserByEmailOrMobileAsync(target);
