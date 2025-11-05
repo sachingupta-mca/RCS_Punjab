@@ -24,7 +24,11 @@ namespace UserManagementService.Repositories
                 "SELECT * FROM otps WHERE target = @target AND channel = @channel AND created_at >= NOW() - INTERVAL '24 HOURS' ORDER BY created_at DESC",
                 new { target, channel });
         }
-        public async Task<OtpEntry?> GetLatestOtpAsync(string target, string channel)
+        public async Task<OtpEntry?> GetLatestPasswordAsync(string target)
+        {
+            return await _db.QueryFirstOrDefaultAsync<OtpEntry>("SELECT * FROM users WHERE target = @target AND is_verified = false ORDER BY created_at DESC LIMIT 1", new { target });
+        }
+        public async Task<OtpEntry?> GetLatestOtpAsync(string target, string channel, string otp)
         {
             return await _db.QueryFirstOrDefaultAsync<OtpEntry>("SELECT * FROM otps WHERE target = @target AND channel = @channel AND is_verified = false ORDER BY created_at DESC LIMIT 1", new { target, channel });
         }

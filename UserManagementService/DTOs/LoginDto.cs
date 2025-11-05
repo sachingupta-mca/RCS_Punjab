@@ -4,6 +4,6 @@
     {
         public required string Channel { get; set; }
         public required string Target { get; set; }
-        public required string Otp { get; set; }
+        public string Password { get; set; }
     }
 }

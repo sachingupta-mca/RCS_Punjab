@@ -1,7 +1,7 @@
 
 
 
-CREATE DATABASE "PetitionSystemDB";
+CREATE DATABASE "RcsPunjabDB";
 
 -- USERS TABLE
 CREATE TABLE IF NOT EXISTS users (
@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS users (
     name VARCHAR(100) NOT NULL,
     email VARCHAR(100) UNIQUE,
     mobile VARCHAR(50) UNIQUE,
+    password VARCHAR(100),
     aadhaar_number VARCHAR(100),
     user_type VARCHAR(100) NOT NULL,
     locality VARCHAR(150),
@@ -53,6 +54,7 @@ CREATE TABLE IF NOT EXISTS roles (
     id SERIAL PRIMARY KEY,
     role_name VARCHAR(50) UNIQUE NOT NULL,
     hierarchy_level INTEGER NOT NULL,
+    category VARCHAR(20),
     scope_level VARCHAR(20),
     description TEXT
 );

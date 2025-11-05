@@ -33,10 +33,10 @@ namespace UserManagementService.Services
             Console.WriteLine($"[OTP] Sending {otp} to {target} via {channel}");
             return otp;
         }
-
+        
         public async Task<bool> ValidateOtpAsync(string target, string channel, string otp)
         {
-            var record = await _otpRepository.GetLatestOtpAsync(target, channel);
+            var record = await _otpRepository.GetLatestOtpAsync(target, channel, otp);
             if (record == null)
                 return false;
 
@@ -53,7 +53,22 @@ namespace UserManagementService.Services
             await _otpRepository.MarkVerifiedAsync(record.Id);
             return true;
         }
+        public async Task<bool> ValidatePasswordAsync(string target, string Password)
+        {
+            var record = await _otpRepository.GetLatestPasswordAsync(target);
+            if (record == null)
+                return false;
 
+            if (record.IsVerified)
+                return false;
+
+            if (record.CreatedAt < DateTime.UtcNow.AddMinutes(-5)) // expired after 5 mins
+                return false;
+
+            // mark verified safely
+            await _otpRepository.MarkVerifiedAsync(record.Id);
+            return true;
+        }
 
         public async Task<bool> CanSendOtpAsync(OtpEntryDto request)
         {

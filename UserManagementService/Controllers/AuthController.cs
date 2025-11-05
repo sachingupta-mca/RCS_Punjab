@@ -50,35 +50,28 @@ namespace UserManagementService.Controllers
             {
                 return BadRequest(ex.Message);
             }
-            
-        }
 
-        [HttpPost("register-otp")]
-        public async Task<IActionResult> RegisterOtp([FromBody] RegisterDto model)
+        }
+        [HttpPost("verify-otp")]
+        public async Task<IActionResult> RegisterOtp([FromBody] PasswordDto model, OtpEntryDto request)
         {
+            var normalizedChannel = request.Channel.ToString().ToLower();
             if (!string.IsNullOrWhiteSpace(model.MobileNumber) && !string.IsNullOrWhiteSpace(model.MobileOtp))
             {
                 //check the number of unverified otps for a channel after last successful attempt in a day or hour. if it is higher than 3 then throw lockedout for 1 hour message.
 
-                if (!await _otpService.ValidateOtpAsync(model.MobileNumber, model.Channel, model.MobileOtp))
+                if (!await _otpService.ValidateOtpAsync(model.MobileNumber, normalizedChannel, model.MobileOtp))
                 {
                     return Unauthorized("Mobile Invalid OTP");
                 }
 
-                var mobileUser = await _userService.GetUserByChannelAsync(model.MobileNumber, model.Channel);
+                var mobileUser = await _userService.GetUserByChannelAsync(model.MobileNumber, normalizedChannel);
                 if (mobileUser == null)
                 {
                     var newUser = new UserDto
                     {
-                        Name = model.Name,
-                        Mobile = model.MobileNumber,
-                        Email = model.Email,
-                        AadhaarNumber = string.IsNullOrEmpty(model.AadhaarNumber) ? string.Empty : "********" + model.AadhaarNumber.TakeLast(4),
-                        UserType = "Citizen",
-                        City = model.City,
-                        Country = model.Country,
-                        Locality = model.Locality,
-                        State = model.State
+                        Password = model.Password,
+                        ConfirmPassword = model.ConfirmPassword,
                     };
                     mobileUser = await _userService.RegisterAsync(newUser);
 
@@ -91,23 +84,16 @@ namespace UserManagementService.Controllers
             {
                 //check the number of unverified otps for a channel after last successful attempt in a day or hour. if it is higher than 3 then throw lockedout for 1 hour message.
 
-                if (!await _otpService.ValidateOtpAsync(model.Email, model.Channel, model.EmailOtp))
+                if (!await _otpService.ValidateOtpAsync(model.Email, normalizedChannel, model.EmailOtp))
                     return Unauthorized("Email Invalid OTP");
 
-                var emailUser = await _userService.GetUserByChannelAsync(model.Email, model.Channel);
+                var emailUser = await _userService.GetUserByChannelAsync(model.Email, normalizedChannel);
                 if (emailUser == null)
                 {
                     var newUser = new UserDto
                     {
-                        Name = model.Name,
-                        Mobile = model.MobileNumber,
-                        Email = model.Email,
-                        AadhaarNumber = string.IsNullOrEmpty(model.AadhaarNumber) ? string.Empty : "********" + model.AadhaarNumber.TakeLast(4),
-                        UserType = "Citizen",
-                        City = model.City,
-                        Country = model.Country,
-                        Locality = model.Locality,
-                        State = model.State
+                        Password = model.Password,
+                        ConfirmPassword = model.ConfirmPassword,
                     };
                     emailUser = await _userService.RegisterAsync(newUser);
 
@@ -120,6 +106,74 @@ namespace UserManagementService.Controllers
 
             return BadRequest("Invalid Request");
         }
+
+        // [HttpPost("register-otp")]
+        // public async Task<IActionResult> RegisterOtp([FromBody] RegisterDto model)
+        // {
+        //     if (!string.IsNullOrWhiteSpace(model.MobileNumber) && !string.IsNullOrWhiteSpace(model.MobileOtp))
+        //     {
+        //         //check the number of unverified otps for a channel after last successful attempt in a day or hour. if it is higher than 3 then throw lockedout for 1 hour message.
+
+        //         if (!await _otpService.ValidateOtpAsync(model.MobileNumber, model.Channel, model.MobileOtp))
+        //         {
+        //             return Unauthorized("Mobile Invalid OTP");
+        //         }
+
+        //         var mobileUser = await _userService.GetUserByChannelAsync(model.MobileNumber, model.Channel);
+        //         if (mobileUser == null)
+        //         {
+        //             var newUser = new UserDto
+        //             {
+        //                 Name = model.Name,
+        //                 Mobile = model.MobileNumber,
+        //                 Email = model.Email,
+        //                 AadhaarNumber = string.IsNullOrEmpty(model.AadhaarNumber) ? string.Empty : "********" + model.AadhaarNumber.TakeLast(4),
+        //                 UserType = "Citizen",
+        //                 City = model.City,
+        //                 Country = model.Country,
+        //                 Locality = model.Locality,
+        //                 State = model.State
+        //             };
+        //             mobileUser = await _userService.RegisterAsync(newUser);
+
+        //             // assign a default role to the user.
+
+        //             return Ok(new { message = "User Registered Successfully", mobileUser });
+        //         }
+        //     }
+        //     else if (!string.IsNullOrWhiteSpace(model.Email) && !string.IsNullOrWhiteSpace(model.EmailOtp))
+        //     {
+        //         //check the number of unverified otps for a channel after last successful attempt in a day or hour. if it is higher than 3 then throw lockedout for 1 hour message.
+
+        //         if (!await _otpService.ValidateOtpAsync(model.Email, model.Channel, model.EmailOtp))
+        //             return Unauthorized("Email Invalid OTP");
+
+        //         var emailUser = await _userService.GetUserByChannelAsync(model.Email, model.Channel);
+        //         if (emailUser == null)
+        //         {
+        //             var newUser = new UserDto
+        //             {
+        //                 Name = model.Name,
+        //                 Mobile = model.MobileNumber,
+        //                 Email = model.Email,
+        //                 AadhaarNumber = string.IsNullOrEmpty(model.AadhaarNumber) ? string.Empty : "********" + model.AadhaarNumber.TakeLast(4),
+        //                 UserType = "Citizen",
+        //                 City = model.City,
+        //                 Country = model.Country,
+        //                 Locality = model.Locality,
+        //                 State = model.State
+        //             };
+        //             emailUser = await _userService.RegisterAsync(newUser);
+
+        //             // assign a default role to the user.
+
+        //             return Ok(new { message = "User Registered Successfully" });
+
+        //         }
+        //     }
+
+        //     return BadRequest("Invalid Request");
+        // }
 
         [HttpPost("login-otp")]
         public async Task<IActionResult> LoginWithOtp([FromBody] LoginDto model)
@@ -135,7 +189,7 @@ namespace UserManagementService.Controllers
             if (isLocked)
                 return Forbid("Too many failed login attempts. Please try again later.");
             
-            var isValid = await _otpService.ValidateOtpAsync(model.Target, model.Channel, model.Otp);
+            var isValid = await _otpService.ValidatePasswordAsync(model.Target, model.Password);
             if (!isValid)
             {
                 await _loginSessionService.IncrementLoginAttemptAsync(user.Id, model.Target);
