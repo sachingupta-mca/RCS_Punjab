@@ -1,4 +1,5 @@
-﻿using UserManagementService.Entities;
+﻿using System;
+using UserManagementService.Entities;
 using UserManagementService.Enums;
 
 namespace UserManagementService.Repositories.Interface
@@ -8,8 +9,12 @@ namespace UserManagementService.Repositories.Interface
         Task CreateUserAsync(User user);
         Task<User?> GetUserByChannelAsync(string target, string channel);
         Task<User?> GetUserByEmailOrMobileAsync(string target);
+        Task UpdatePasswordAsync(Guid userId, string hashedPassword);
         Task<IEnumerable<User>> GetAllUserAsync();
         Task<User?> GetUserByIdAsync(Guid userId);
         Task<IEnumerable<User>> GetUserByNameAsync(string userName);
+        Task UpdateUserAsync(Guid userId, User user);
+        Task<int> DeactivateUserAsync(Guid userId);
+        Task<int> DeleteUserAsync(Guid userId);
     }
 }

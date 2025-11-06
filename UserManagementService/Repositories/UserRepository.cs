@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using System;
+using Dapper;
 using System.Data;
 using UserManagementService.Entities;
 using UserManagementService.Repositories.Interface;
@@ -71,6 +72,27 @@ namespace UserManagementService.Repositories
             var sql = "SELECT * FROM users WHERE is_active = true and (email = @Target OR mobile = @Target)";
             return await _db.QueryFirstOrDefaultAsync<User>(sql, new { Target = target });
         }
+
+        public async Task UpdatePasswordAsync(Guid userId, string hashedPassword)
+        {
+            if (userId == Guid.Empty)
+            {
+                throw new ArgumentException("User identifier is required.", nameof(userId));
+            }
+
+            if (string.IsNullOrWhiteSpace(hashedPassword))
+            {
+                throw new ArgumentException("Password hash must be provided.", nameof(hashedPassword));
+            }
+
+            const string sql = "UPDATE users SET password = @Password WHERE id = @Id";
+            var affectedRows = await _db.ExecuteAsync(sql, new { Id = userId, Password = hashedPassword });
+
+            if (affectedRows == 0)
+            {
+                throw new InvalidOperationException("Password update failed because the user was not found.");
+            }
+        }
         public async Task<IEnumerable<User>> GetAllUserAsync()
         {
             var sql = $"SELECT * FROM users Where is_active = true";
@@ -90,6 +112,26 @@ namespace UserManagementService.Repositories
             var sql = $"SELECT * FROM users where is_active = true and name = @userName";
 
             return await _db.QueryAsync<User>(sql, new { userName = userName });
+        }
+        public async Task UpdateUserAsync(Guid userId, User user)
+        {
+            const string sql = "UPDATE users SET name = @Name, aadhaar_number = @AadhaarNumber, user_type = @UserType, locality = @Locality, city = @City, state = @State, country = @Country WHERE id = @UserId";
+            var affectedRows = await _db.ExecuteAsync(sql, new { UserId = userId, Name = user.Name, AadhaarNumber = user.AadhaarNumber, UserType = user.UserType, Locality = user.Locality, City = user.City, State = user.State, Country = user.Country });
+
+            if (affectedRows == 0)
+            {
+                throw new InvalidOperationException("User Update failed because the user was not found.");
+            }
+        }
+        public async Task<int> DeactivateUserAsync(Guid userId)
+        {
+            const string sql = "UPDATE users SET is_active = false WHERE id = @UserId";
+            return await _db.ExecuteAsync(sql, new { UserId = userId });
+        }
+        public async Task<int> DeleteUserAsync(Guid userId)
+        {
+            const string sql = "DELETE FROM users WHERE id = @UserId";
+            return await _db.ExecuteAsync(sql, new { UserId = userId });
         }
     }
 }

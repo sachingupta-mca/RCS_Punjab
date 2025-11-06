@@ -54,13 +54,14 @@ namespace UserManagementService.Controllers
             }
 
         }
+        
         [HttpPost("register-otp")]
         public async Task<IActionResult> RegisterOtp([FromBody] RegisterDto model)
         {
             var normalizedChannel = model.Channel.ToString().ToLower();
             try
             {
-                await _userService.ValidatePasswordAsync(model);
+                await _userService.ValidatePasswordAsync(model.Password, model.ConfirmPassword);
             }
             catch (ArgumentException ex)
             {
@@ -156,7 +157,7 @@ namespace UserManagementService.Controllers
                 return BadRequest("Channel, target, OTP, and password are required.");
             }
 
-            
+
             var user = await _userService.GetUserEntityByChannelAsync(model.Target, normalizedChannel);
 
             if (user == null)
@@ -206,7 +207,74 @@ namespace UserManagementService.Controllers
 
             return Ok(token);
         }
+        
+        [HttpPost("password-reset-otp")]
+        public async Task<IActionResult> PasswordResetWithOtp([FromBody] PasswordResetWithOtpDto model)
+        {
+            var normalizedChannel = model.Channel.ToString().ToLower();
+            var user = await _userService.GetUserEntityByChannelAsync(model.Target, normalizedChannel);
 
+            if (user == null)
+            {
+                return Unauthorized("Invalid credentials");
+            }
+
+            if (string.IsNullOrWhiteSpace(user.Password) || !_passwordService.Verify(user.Password, model.OldPassword))
+            {
+                await _loginSessionService.IncrementLoginAttemptAsync(user.Id, model.Target);
+                return Unauthorized("Old Password is Not Matched!!!");
+            }
+            
+            try
+            {
+                await _userService.ValidatePasswordAsync(model.Password, model.ConfirmPassword);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            if (model.Channel == OtpChannel.mobile)
+            {
+                if (string.IsNullOrWhiteSpace(model.Target) || string.IsNullOrWhiteSpace(model.Otp))
+                {
+                    return BadRequest("Mobile number and OTP are required for password reset via mobile.");
+                }
+            }
+            else if (model.Channel == OtpChannel.email)
+            {
+                if (string.IsNullOrWhiteSpace(model.Target) || string.IsNullOrWhiteSpace(model.Otp))
+                {
+                    return BadRequest("Email and OTP are required for password reset via email.");
+                }
+            }
+            else
+            {
+                return BadRequest("Invalid channel provided for password reset.");
+            }
+
+            var otpValid = await _otpService.ValidateOtpAsync(model.Target!, normalizedChannel, model.Otp!);
+            if (!otpValid)
+            {
+                return Unauthorized("Invalid OTP");
+            }
+
+            var hashedPassword = _passwordService.Hash(model.Password);
+            await _userService.UpdatePasswordAsync(user.Id, hashedPassword);
+            await _loginSessionService.ResetLoginAttemptsAsync(user.Id, model.Target!);
+            await _loginSessionService.EndActiveSessionAsync(user.Id);
+
+            await _sessionEventService.LogEventAsync(new SessionEventDto
+            {
+                EventType = "password_reset",
+                ActorUserId = user.Id,
+                TargetUserId = user.Id,
+                Target = model.Target!,
+                IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString(),
+                Reason = $"Password reset via {normalizedChannel}"
+            });
+
+            return Ok(new { message = "Password reset successfully" });
+        }
         [HttpPost("refresh")]
         public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequest request)
         {

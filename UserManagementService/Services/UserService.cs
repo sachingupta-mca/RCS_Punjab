@@ -1,11 +1,11 @@
 ﻿using AutoMapper;
+using System;
+using System.Linq;
 using UserManagementService.ViewModels;
 using UserManagementService.Repositories.Interface;
 using UserManagementService.DTOs;
 using UserManagementService.Entities;
 using UserManagementService.Services.Interface;
-using System.Threading.Channels;
-using UserManagementService.Enums;
 
 namespace UserManagementService.Services
 {
@@ -29,18 +29,18 @@ namespace UserManagementService.Services
             return _mapper.Map<UserViewModel>(user);
         }
 
-        public Task<bool> ValidatePasswordAsync(RegisterDto model)
+        public Task<bool> ValidatePasswordAsync(string password, string confirmPassword)
         {
-            if (string.IsNullOrWhiteSpace(model.Password) || string.IsNullOrWhiteSpace(model.ConfirmPassword))
+            if (string.IsNullOrWhiteSpace(password) || string.IsNullOrWhiteSpace(confirmPassword))
             {
                 throw new ArgumentException("Password and Confirm Password are required.");
             }
-            if (model.Password != model.ConfirmPassword)
+            if (!string.Equals(password, confirmPassword, StringComparison.Ordinal))
             {
                 throw new ArgumentException("Password and Confirm Password do not match.");
             }
-            if (model.Password.Length < 8 || !model.Password.Any(char.IsUpper) ||
-                !model.Password.Any(char.IsLower) || !model.Password.Any(char.IsDigit))
+            if (password.Length < 8 || !password.Any(char.IsUpper) ||
+                !password.Any(char.IsLower) || !password.Any(char.IsDigit))
             {
                 throw new ArgumentException("Password must be at least 8 characters long and include uppercase, lowercase, and a number.");
             }
@@ -55,6 +55,9 @@ namespace UserManagementService.Services
 
         public Task<User?> GetUserEntityByChannelAsync(string target, string channel)
             => _userRepository.GetUserByChannelAsync(target, channel);
+
+        public Task UpdatePasswordAsync(Guid userId, string hashedPassword)
+            => _userRepository.UpdatePasswordAsync(userId, hashedPassword);
 
         public async Task<UserViewModel?> GetUserByEmailOrMobileAsync(string target)
         {
@@ -78,6 +81,32 @@ namespace UserManagementService.Services
         {
             var users = await _userRepository.GetUserByNameAsync(userName);
             return users == null ? Enumerable.Empty<UserViewModel>() : _mapper.Map<IEnumerable<UserViewModel>>(users);
+        }
+
+        public async Task<UserViewModel> UpdateAsync(Guid userId, UserDto dto)
+        {
+            var user = _mapper.Map<User>(dto);
+            user.Id = Guid.NewGuid();
+            user.IsActive = true;
+            await _userRepository.UpdateUserAsync(userId, user);
+            return _mapper.Map<UserViewModel>(user);
+        }
+        public async Task DeactivateAsync(Guid userId)
+        {
+            var deactivateRows = await _userRepository.DeactivateUserAsync(userId);
+            if (deactivateRows == 0)
+            {
+                throw new KeyNotFoundException("User not found.");
+            }
+        }
+        
+        public async Task DeleteAsync(Guid userId)
+        {
+            var deletedRows = await _userRepository.DeleteUserAsync(userId);
+            if (deletedRows == 0)
+            {
+                throw new KeyNotFoundException("User not found.");
+            }
         }
 
     }

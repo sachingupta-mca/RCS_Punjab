@@ -8,12 +8,16 @@ namespace UserManagementService.Services.Interface
     public interface IUserService
     {
         Task<UserViewModel> RegisterAsync(UserDto dto);
-        Task<bool> ValidatePasswordAsync(RegisterDto model);
+        Task<bool> ValidatePasswordAsync(string password, string confirmPassword);
         Task<UserViewModel?> GetUserByChannelAsync(string target, string channel);
         Task<User?> GetUserEntityByChannelAsync(string target, string channel);
+        Task UpdatePasswordAsync(Guid userId, string hashedPassword);
         Task<UserViewModel?> GetUserByEmailOrMobileAsync(string target);
         Task<IEnumerable<UserViewModel>> GetAllUserAsync();
         Task<UserViewModel?> GetUserByIdAsync(Guid userId);
         Task<IEnumerable<UserViewModel>> GetUserByNameAsync(string userName);
+        Task<UserViewModel> UpdateAsync(Guid userId, UserDto dto);
+        Task DeactivateAsync(Guid userId);
+        Task DeleteAsync(Guid userId);
     }
 }
