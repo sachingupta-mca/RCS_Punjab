@@ -208,7 +208,7 @@ namespace UserManagementService.Controllers
             return Ok(token);
         }
         
-        [HttpPost("password-reset-otp")]
+        [HttpPut("password-reset-otp")]
         public async Task<IActionResult> PasswordResetWithOtp([FromBody] PasswordResetWithOtpDto model)
         {
             var normalizedChannel = model.Channel.ToString().ToLower();

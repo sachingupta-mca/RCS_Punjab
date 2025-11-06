@@ -214,7 +214,7 @@ namespace UserManagementService.Controllers
         }
 
         [Authorize(Policy = AppPermissions.ManageNodalOfficers)]
-        [HttpPost("password-reset")]
+        [HttpPut("password-reset")]
         public async Task<IActionResult> PasswordReset([FromBody] PasswordResetDto model)
         {
             var normalizedChannel = model.Channel.ToString().ToLower();
@@ -262,7 +262,9 @@ namespace UserManagementService.Controllers
         }
 
         [Authorize(Policy = AppPermissions.ViewAllUsers)]
-        [HttpPost("update/{userId}")]
+
+        [HttpPut]
+        [Route("{userId}")]
         public async Task<IActionResult> UpdateUser(Guid userId, [FromBody] RegisterDto model)
         {
             var normalizedUserType = model.UserType.ToString().ToLower();
@@ -295,7 +297,7 @@ namespace UserManagementService.Controllers
         }
 
         [Authorize(Policy = AppPermissions.ViewAllUsers)]
-        [HttpPost("deactivate/{userId}")]
+        [HttpPut("deactivate/{userId}")]
         public async Task<IActionResult> DeactivateUser(Guid userId)
         {
             var user = await _userService.GetUserByIdAsync(userId);
@@ -318,7 +320,8 @@ namespace UserManagementService.Controllers
         }
 
         [Authorize(Policy = AppPermissions.ViewAllUsers)]
-        [HttpPost("delete/{userId}")]
+        [HttpDelete]
+        [Route("{userId}")]
         public async Task<IActionResult> DeleteUser(Guid userId)
         {
             var user = await _userService.GetUserByIdAsync(userId);
