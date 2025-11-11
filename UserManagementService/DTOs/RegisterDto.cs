@@ -7,7 +7,6 @@ namespace UserManagementService.DTOs
         public string MobileNumber { get; set; }
         public string Name { get; set; }
         public string? AadhaarNumber { get; set; }
-        public RolesList UserType { get; set; }
         public OtpChannel Channel { get; set; }
         public string Email { get; set; }
         public string MobileOtp { get; set; }

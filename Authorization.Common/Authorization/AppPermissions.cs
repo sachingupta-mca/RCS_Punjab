@@ -21,12 +21,6 @@ public static class AppPermissions
     public const string ManagePasswordReset = "manage_password_reset";
     public const string ManagePasswordResetOtp = "manage_password_reset_otp";
 
-    //system Settings for Technical health; no business data
-    public const string ManageSystemAdministratorNIC = "manage_system_administrator_nic";
-
-    //Nodal Officers for Technical health; no business data
-    public const string ManageNodalOfficers = "manage_nodal_officers";
-
     //Module 1 : Registration Permission for Roles[Applicant, Dealing Hand / Clerk, Account Officer, Inspector, Assistant Registrar(AR)/ Deputy Registrar(DR)/ Joint Registrar(JR)/ Registrar (RCS)]
     public const string ManageRegistration = "manage_registration";
 

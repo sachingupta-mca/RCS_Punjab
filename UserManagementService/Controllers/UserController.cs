@@ -128,11 +128,13 @@ namespace UserManagementService.Controllers
             return Ok(usersResult);
         }
 
-        [Authorize(Policy = AppPermissions.ManageNodalOfficers)]
+        [Authorize(Policy = AppPermissions.ViewAllUsers)]
+        
         [HttpPost("register")]
-        public async Task<IActionResult> Register([FromBody] RegisterDto model)
+        public async Task<IActionResult> Register([FromBody] RegisterOfficerDto model)
         {
-            var normalizedChannel = model.Channel.ToString().ToLower();
+            var normalizedChannel = "";
+            normalizedChannel = model.MobileNumber != null ? OtpChannel.mobile.ToString() : OtpChannel.email.ToString();
             var normalizedUserType = model.UserType.ToString().ToLower();
             try
             {
@@ -154,7 +156,6 @@ namespace UserManagementService.Controllers
                         Name = model.Name,
                         Mobile = model.MobileNumber,
                         Email = model.Email,
-                        AadhaarNumber = string.IsNullOrEmpty(model.AadhaarNumber) ? string.Empty : "********" + model.AadhaarNumber.TakeLast(4),
                         UserType = normalizedUserType,
                         City = model.City,
                         Country = model.Country,
@@ -187,7 +188,6 @@ namespace UserManagementService.Controllers
                         Name = model.Name,
                         Mobile = model.MobileNumber,
                         Email = model.Email,
-                        AadhaarNumber = string.IsNullOrEmpty(model.AadhaarNumber) ? string.Empty : "********" + model.AadhaarNumber.TakeLast(4),
                         UserType = normalizedUserType,
                         City = model.City,
                         Country = model.Country,
@@ -213,26 +213,17 @@ namespace UserManagementService.Controllers
             return BadRequest("Invalid Request");
         }
 
-        [Authorize(Policy = AppPermissions.ManageNodalOfficers)]
-        [HttpPut("password-reset")]
-        public async Task<IActionResult> PasswordReset([FromBody] PasswordResetDto model)
+        [HttpPut("password-reset/{userId}")]
+        public async Task<IActionResult> PasswordReset(Guid userId, [FromBody] PasswordResetOfficerDto model)
         {
-            var normalizedChannel = model.Channel.ToString().ToLower();
-            var user = await _userService.GetUserEntityByChannelAsync(model.Target, normalizedChannel);
-            
-            //Need to work on old password validation for Nodal Officers RCS user
-            // var Currentuser = await _userService.GetUserEntityByChannelAsync(model.Target, normalizedChannel);
-
-            // if (string.IsNullOrWhiteSpace(Currentuser.Password) || !_passwordService.Verify(Currentuser.Password, model.OldPassword))
-            // {
-            //     await _loginSessionService.IncrementLoginAttemptAsync(user.Id, model.Target);
-            //     return Unauthorized("Old Password is Not Matched!!!");
-            // }
+            var user = await _userService.GetUserEntityByIdAsync(userId);
 
             if (user == null)
             {
-                return Unauthorized("Invalid credentials");
+                return BadRequest("User Does Not Exists");
             }
+
+            var loginTarget = user.Mobile ?? user.Email ?? "unknown";
 
             try
             {
@@ -242,10 +233,9 @@ namespace UserManagementService.Controllers
             {
                 return BadRequest(ex.Message);
             }
-
+            
             var hashedPassword = _passwordService.Hash(model.Password);
             await _userService.UpdatePasswordAsync(user.Id, hashedPassword);
-            await _loginSessionService.ResetLoginAttemptsAsync(user.Id, model.Target!);
             await _loginSessionService.EndActiveSessionAsync(user.Id);
 
             await _sessionEventService.LogEventAsync(new SessionEventDto
@@ -253,9 +243,9 @@ namespace UserManagementService.Controllers
                 EventType = "password_reset",
                 ActorUserId = user.Id,
                 TargetUserId = user.Id,
-                Target = model.Target!,
+                Target = loginTarget,
                 IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString(),
-                Reason = $"Password reset via {normalizedChannel}"
+                Reason = "Password reset via authenticated session"
             });
 
             return Ok(new { message = "Password reset successfully" });
@@ -263,9 +253,8 @@ namespace UserManagementService.Controllers
 
         [Authorize(Policy = AppPermissions.ViewAllUsers)]
 
-        [HttpPut]
-        [Route("{userId}")]
-        public async Task<IActionResult> UpdateUser(Guid userId, [FromBody] RegisterDto model)
+        [HttpPut("Update/{userId}")]
+        public async Task<IActionResult> UpdateUser(Guid userId, [FromBody] UserUpdateByOfficerDto model)
         {
             var normalizedUserType = model.UserType.ToString().ToLower();
             var usersResult = await _userService.GetUserByIdAsync(userId);
@@ -277,7 +266,6 @@ namespace UserManagementService.Controllers
                     Name = model.Name,
                     Mobile = model.MobileNumber,
                     Email = model.Email,
-                    AadhaarNumber = string.IsNullOrEmpty(model.AadhaarNumber) ? string.Empty : "********" + model.AadhaarNumber.TakeLast(4),
                     UserType = normalizedUserType,
                     City = model.City,
                     Country = model.Country,
@@ -296,7 +284,7 @@ namespace UserManagementService.Controllers
             }
         }
 
-        [Authorize(Policy = AppPermissions.ViewAllUsers)]
+        // [Authorize(Policy = AppPermissions.ViewAllUsers)]
         [HttpPut("deactivate/{userId}")]
         public async Task<IActionResult> DeactivateUser(Guid userId)
         {
@@ -317,6 +305,29 @@ namespace UserManagementService.Controllers
             }
 
             return Ok(new { message = "User Deactivate Successfully", user });
+        }
+
+        // [Authorize(Policy = AppPermissions.ViewAllUsers)]
+        [HttpPut("Activate/{userId}")]
+        public async Task<IActionResult> ActiveUser(Guid userId)
+        {
+            var user = await _userService.GetDeactivateUserByIdAsync(userId);
+
+            if (user == null)
+            {
+                return BadRequest("User Does Not Exists");
+            }
+
+            try
+            {
+                await _userService.ActivateAsync(userId);
+            }
+            catch (KeyNotFoundException)
+            {
+                return BadRequest("User Does Not Exists");
+            }
+
+            return Ok(new { message = "User Activate Successfully", user });
         }
 
         [Authorize(Policy = AppPermissions.ViewAllUsers)]

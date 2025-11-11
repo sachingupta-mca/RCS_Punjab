@@ -106,6 +106,12 @@ namespace UserManagementService.Repositories
 
             return await _db.QueryFirstOrDefaultAsync<User>(sql, new { userId = userId });
         }
+        public async Task<User?> GetDeactivateUserByIdAsync(Guid userId)
+        {
+            var sql = $"SELECT * FROM users where is_active = false and id = @userId";
+
+            return await _db.QueryFirstOrDefaultAsync<User>(sql, new { userId = userId });
+        }
 
         public async Task<IEnumerable<User>> GetUserByNameAsync(string userName)
         {
@@ -126,6 +132,11 @@ namespace UserManagementService.Repositories
         public async Task<int> DeactivateUserAsync(Guid userId)
         {
             const string sql = "UPDATE users SET is_active = false WHERE id = @UserId";
+            return await _db.ExecuteAsync(sql, new { UserId = userId });
+        }
+        public async Task<int> ActivateUserAsync(Guid userId)
+        {
+            const string sql = "UPDATE users SET is_active = true WHERE id = @UserId";
             return await _db.ExecuteAsync(sql, new { UserId = userId });
         }
         public async Task<int> DeleteUserAsync(Guid userId)

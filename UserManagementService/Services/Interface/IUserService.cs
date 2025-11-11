@@ -11,13 +11,16 @@ namespace UserManagementService.Services.Interface
         Task<bool> ValidatePasswordAsync(string password, string confirmPassword);
         Task<UserViewModel?> GetUserByChannelAsync(string target, string channel);
         Task<User?> GetUserEntityByChannelAsync(string target, string channel);
+        Task<User?> GetUserEntityByIdAsync(Guid userId);
         Task UpdatePasswordAsync(Guid userId, string hashedPassword);
         Task<UserViewModel?> GetUserByEmailOrMobileAsync(string target);
         Task<IEnumerable<UserViewModel>> GetAllUserAsync();
         Task<UserViewModel?> GetUserByIdAsync(Guid userId);
+        Task<UserViewModel?> GetDeactivateUserByIdAsync(Guid userId);
         Task<IEnumerable<UserViewModel>> GetUserByNameAsync(string userName);
         Task<UserViewModel> UpdateAsync(Guid userId, UserDto dto);
         Task DeactivateAsync(Guid userId);
+        Task ActivateAsync(Guid userId);
         Task DeleteAsync(Guid userId);
     }
 }

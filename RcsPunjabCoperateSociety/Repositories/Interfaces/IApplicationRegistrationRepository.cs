@@ -1,0 +1,13 @@
+using RcsPunjabCoperateSociety.Models;
+
+namespace RcsPunjabCoperateSociety.Repositories.Interfaces;
+
+public interface IApplicationRegistrationRepository
+{
+    Task<ApplicationRegistration> UpsertSocietyContactDetailsAsync(SocietyContactDetails contactDetails, Guid applicantUserId, Guid createdByUserId, CancellationToken cancellationToken);
+    Task<ApplicationRegistration> UpsertMembersAsync(Guid applicationId, Guid updatedByUserId, IEnumerable<MemberDetail> members, string? memberCsvFileUrl, CancellationToken cancellationToken);
+    Task<ApplicationRegistration> UpsertDocumentsAndFeesAsync(Guid applicationId, Guid updatedByUserId, IEnumerable<DocumentUploadDetail> documents, FeeDetail feeDetail, CancellationToken cancellationToken);
+    Task<ApplicationRegistration> SubmitApplicationAsync(Guid applicationId, Guid submittedByUserId, string? remarks, CancellationToken cancellationToken);
+    Task<ApplicationRegistration?> GetAsync(Guid applicationId, CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<ApplicationRegistration>> GetByApplicantAsync(Guid applicantUserId, CancellationToken cancellationToken);
+}

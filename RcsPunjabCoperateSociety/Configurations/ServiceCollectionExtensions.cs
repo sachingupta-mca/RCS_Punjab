@@ -1,0 +1,27 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using RcsPunjabCoperateSociety.Helpers;
+using RcsPunjabCoperateSociety.Mappings;
+using RcsPunjabCoperateSociety.Repositories;
+using RcsPunjabCoperateSociety.Repositories.Interfaces;
+using RcsPunjabCoperateSociety.Services;
+using RcsPunjabCoperateSociety.Services.Interfaces;
+
+namespace RcsPunjabCoperateSociety.Configurations;
+
+public static class ServiceCollectionExtensions
+{
+    public static IServiceCollection AddCooperativeSocietyModule(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<DatabaseOptions>(configuration.GetSection(DatabaseOptions.SectionName));
+
+        services.AddSingleton<IDbConnectionFactory, PostgresConnectionFactory>();
+
+        services.AddScoped<IApplicationRegistrationRepository, ApplicationRegistrationRepository>();
+        services.AddScoped<IApplicationRegistrationService, ApplicationRegistrationService>();
+
+        services.AddAutoMapper(typeof(ApplicationRegistrationProfile).Assembly);
+
+        return services;
+    }
+}

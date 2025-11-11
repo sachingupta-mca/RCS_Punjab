@@ -56,6 +56,9 @@ namespace UserManagementService.Services
         public Task<User?> GetUserEntityByChannelAsync(string target, string channel)
             => _userRepository.GetUserByChannelAsync(target, channel);
 
+        public Task<User?> GetUserEntityByIdAsync(Guid userId)
+            => _userRepository.GetUserByIdAsync(userId);
+
         public Task UpdatePasswordAsync(Guid userId, string hashedPassword)
             => _userRepository.UpdatePasswordAsync(userId, hashedPassword);
 
@@ -76,6 +79,11 @@ namespace UserManagementService.Services
             var users = await _userRepository.GetUserByIdAsync(userId);
             return users == null ? null : _mapper.Map<UserViewModel>(users);
         }
+        public async Task<UserViewModel?> GetDeactivateUserByIdAsync(Guid userId)
+        {
+            var users = await _userRepository.GetDeactivateUserByIdAsync(userId);
+            return users == null ? null : _mapper.Map<UserViewModel>(users);
+        }
 
         public async Task<IEnumerable<UserViewModel>> GetUserByNameAsync(string userName)
         {
@@ -94,6 +102,14 @@ namespace UserManagementService.Services
         public async Task DeactivateAsync(Guid userId)
         {
             var deactivateRows = await _userRepository.DeactivateUserAsync(userId);
+            if (deactivateRows == 0)
+            {
+                throw new KeyNotFoundException("User not found.");
+            }
+        }
+        public async Task ActivateAsync(Guid userId)
+        {
+            var deactivateRows = await _userRepository.ActivateUserAsync(userId);
             if (deactivateRows == 0)
             {
                 throw new KeyNotFoundException("User not found.");

@@ -12,9 +12,11 @@ namespace UserManagementService.Repositories.Interface
         Task UpdatePasswordAsync(Guid userId, string hashedPassword);
         Task<IEnumerable<User>> GetAllUserAsync();
         Task<User?> GetUserByIdAsync(Guid userId);
+        Task<User?> GetDeactivateUserByIdAsync(Guid userId);
         Task<IEnumerable<User>> GetUserByNameAsync(string userName);
         Task UpdateUserAsync(Guid userId, User user);
         Task<int> DeactivateUserAsync(Guid userId);
+        Task<int> ActivateUserAsync(Guid userId);
         Task<int> DeleteUserAsync(Guid userId);
     }
 }

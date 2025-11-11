@@ -207,9 +207,9 @@ namespace UserManagementService.Controllers
 
             return Ok(token);
         }
-        
-        [HttpPut("password-reset-otp")]
-        public async Task<IActionResult> PasswordResetWithOtp([FromBody] PasswordResetWithOtpDto model)
+
+        [HttpPut("forgot-password-otp")]
+        public async Task<IActionResult> ForgotPasswordWithOtp([FromBody] ForgotPasswordWithOtpDto model)
         {
             var normalizedChannel = model.Channel.ToString().ToLower();
             var user = await _userService.GetUserEntityByChannelAsync(model.Target, normalizedChannel);
@@ -217,12 +217,6 @@ namespace UserManagementService.Controllers
             if (user == null)
             {
                 return Unauthorized("Invalid credentials");
-            }
-
-            if (string.IsNullOrWhiteSpace(user.Password) || !_passwordService.Verify(user.Password, model.OldPassword))
-            {
-                await _loginSessionService.IncrementLoginAttemptAsync(user.Id, model.Target);
-                return Unauthorized("Old Password is Not Matched!!!");
             }
             
             try
@@ -271,6 +265,62 @@ namespace UserManagementService.Controllers
                 Target = model.Target!,
                 IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString(),
                 Reason = $"Password reset via {normalizedChannel}"
+            });
+
+            return Ok(new { message = "Password reset successfully" });
+        }
+        
+        [HttpPut("password-reset")]
+        public async Task<IActionResult> PasswordReset([FromBody] PasswordResetDto model)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrWhiteSpace(userIdClaim) || !Guid.TryParse(userIdClaim, out var userId))
+            {
+                return Unauthorized("Unable to resolve the logged-in user.");
+            }
+
+            var user = await _userService.GetUserEntityByIdAsync(userId);
+
+            if (user == null)
+            {
+                return BadRequest("User Does Not Exists");
+            }
+
+            var loginTarget = user.Mobile ?? user.Email ?? "unknown";
+
+            if (string.IsNullOrWhiteSpace(model.OldPassword))
+            {
+                return BadRequest("Old password is required.");
+            }
+
+            if (string.IsNullOrWhiteSpace(user.Password) || !_passwordService.Verify(user.Password, model.OldPassword))
+            {
+                await _loginSessionService.IncrementLoginAttemptAsync(user.Id, loginTarget);
+                return Unauthorized("Old Password is Not Matched!!!");
+            }
+
+            try
+            {
+                await _userService.ValidatePasswordAsync(model.Password, model.ConfirmPassword);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            
+            var hashedPassword = _passwordService.Hash(model.Password);
+            await _userService.UpdatePasswordAsync(user.Id, hashedPassword);
+            await _loginSessionService.ResetLoginAttemptsAsync(user.Id, loginTarget);
+            await _loginSessionService.EndActiveSessionAsync(user.Id);
+
+            await _sessionEventService.LogEventAsync(new SessionEventDto
+            {
+                EventType = "password_reset",
+                ActorUserId = user.Id,
+                TargetUserId = user.Id,
+                Target = loginTarget,
+                IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString(),
+                Reason = "Password reset via authenticated session"
             });
 
             return Ok(new { message = "Password reset successfully" });

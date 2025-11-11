@@ -1,0 +1,540 @@
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Common;
+using System.Linq;
+using Dapper;
+using Microsoft.Extensions.Logging;
+using RcsPunjabCoperateSociety.Helpers;
+using RcsPunjabCoperateSociety.Models;
+using RcsPunjabCoperateSociety.Repositories.Interfaces;
+
+namespace RcsPunjabCoperateSociety.Repositories;
+
+public class ApplicationRegistrationRepository : IApplicationRegistrationRepository
+{
+    private readonly IDbConnectionFactory _connectionFactory;
+    private readonly ILogger<ApplicationRegistrationRepository> _logger;
+
+    public ApplicationRegistrationRepository(IDbConnectionFactory connectionFactory, ILogger<ApplicationRegistrationRepository> logger)
+    {
+        _connectionFactory = connectionFactory;
+        _logger = logger;
+    }
+
+    public async Task<ApplicationRegistration> UpsertSocietyContactDetailsAsync(SocietyContactDetails contactDetails, Guid applicantUserId, Guid createdByUserId, CancellationToken cancellationToken)
+    {
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+        using var transaction = connection.BeginTransaction();
+        try
+        {
+            var applicationId = contactDetails.ApplicationId == Guid.Empty ? Guid.NewGuid() : contactDetails.ApplicationId;
+            var isNewApplication = contactDetails.ApplicationId == Guid.Empty;
+            var applicationNumber = $"RCS-{DateTime.UtcNow:yyyyMMddHHmmssfff}";
+
+            if (isNewApplication)
+            {
+                const string insertApplicationSql = @"
+                    INSERT INTO application_registration (application_id, applicant_user_id, status_id, created_on, created_by, application_number, last_updated_on, last_updated_by)
+                    VALUES (@ApplicationId, @ApplicantUserId, @StatusId, NOW(), @CreatedBy, @ApplicationNumber, NOW(), @CreatedBy);";
+
+                await connection.ExecuteAsync(insertApplicationSql, new
+                {
+                    ApplicationId = applicationId,
+                    ApplicantUserId = applicantUserId,
+                    StatusId = ApplicationStatusConstants.Draft,
+                    CreatedBy = createdByUserId,
+                    ApplicationNumber = applicationNumber
+                }, transaction);
+            }
+            else
+            {
+                const string updateApplicationAuditSql = @"
+                    UPDATE application_registration
+                       SET last_updated_on = NOW(),
+                           last_updated_by = @UpdatedBy
+                     WHERE application_id = @ApplicationId;";
+
+                await connection.ExecuteAsync(updateApplicationAuditSql, new
+                {
+                    ApplicationId = applicationId,
+                    UpdatedBy = createdByUserId
+                }, transaction);
+            }
+
+            const string upsertContactSql = @"
+                INSERT INTO society_contact_details (
+                    application_id,
+                    proposed_society_name,
+                    type_of_society_id,
+                    area_of_operations,
+                    district_id,
+                    primary_contact_person_name,
+                    contact_mobile,
+                    society_email,
+                    proposed_registered_address,
+                    pin_code,
+                    updated_on,
+                    updated_by)
+                VALUES (
+                    @ApplicationId,
+                    @ProposedSocietyName,
+                    @TypeOfSocietyId,
+                    @AreaOfOperations,
+                    @DistrictId,
+                    @PrimaryContactPersonName,
+                    @ContactMobile,
+                    @SocietyEmail,
+                    @ProposedRegisteredAddress,
+                    @PinCode,
+                    NOW(),
+                    @UpdatedBy)
+                ON CONFLICT (application_id)
+                DO UPDATE SET
+                    proposed_society_name = EXCLUDED.proposed_society_name,
+                    type_of_society_id = EXCLUDED.type_of_society_id,
+                    area_of_operations = EXCLUDED.area_of_operations,
+                    district_id = EXCLUDED.district_id,
+                    primary_contact_person_name = EXCLUDED.primary_contact_person_name,
+                    contact_mobile = EXCLUDED.contact_mobile,
+                    society_email = EXCLUDED.society_email,
+                    proposed_registered_address = EXCLUDED.proposed_registered_address,
+                    pin_code = EXCLUDED.pin_code,
+                    updated_on = NOW(),
+                    updated_by = EXCLUDED.updated_by;";
+
+            await connection.ExecuteAsync(upsertContactSql, new
+            {
+                ApplicationId = applicationId,
+                contactDetails.ProposedSocietyName,
+                contactDetails.TypeOfSocietyId,
+                contactDetails.AreaOfOperations,
+                contactDetails.DistrictId,
+                contactDetails.PrimaryContactPersonName,
+                contactDetails.ContactMobile,
+                contactDetails.SocietyEmail,
+                contactDetails.ProposedRegisteredAddress,
+                contactDetails.PinCode,
+                UpdatedBy = createdByUserId
+            }, transaction);
+
+            transaction.Commit();
+            return await GetInternalAsync(connection, applicationId, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error while upserting society contact details for application {ApplicationId}", contactDetails.ApplicationId);
+            transaction.Rollback();
+            throw;
+        }
+    }
+
+    public async Task<ApplicationRegistration> UpsertMembersAsync(Guid applicationId, Guid updatedByUserId, IEnumerable<MemberDetail> members, string? memberCsvFileUrl, CancellationToken cancellationToken)
+    {
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+        using var transaction = connection.BeginTransaction();
+        try
+        {
+            const string updateApplicationAuditSql = @"
+                UPDATE application_registration
+                   SET last_updated_on = NOW(),
+                       last_updated_by = @UpdatedBy
+                 WHERE application_id = @ApplicationId;";
+
+            await connection.ExecuteAsync(updateApplicationAuditSql, new
+            {
+                ApplicationId = applicationId,
+                UpdatedBy = updatedByUserId
+            }, transaction);
+
+            const string upsertMemberSql = @"
+                INSERT INTO members_details (
+                    member_id,
+                    application_id,
+                    full_name,
+                    aadhaar,
+                    full_address,
+                    share_capital,
+                    designation_id,
+                    created_on,
+                    created_by,
+                    updated_on,
+                    updated_by)
+                VALUES (
+                    @MemberId,
+                    @ApplicationId,
+                    @FullName,
+                    @Aadhaar,
+                    @FullAddress,
+                    @ShareCapital,
+                    @DesignationId,
+                    COALESCE(@CreatedOn, NOW()),
+                    @CreatedBy,
+                    NOW(),
+                    @UpdatedBy)
+                ON CONFLICT (member_id)
+                DO UPDATE SET
+                    full_name = EXCLUDED.full_name,
+                    aadhaar = EXCLUDED.aadhaar,
+                    full_address = EXCLUDED.full_address,
+                    share_capital = EXCLUDED.share_capital,
+                    designation_id = EXCLUDED.designation_id,
+                    updated_on = NOW(),
+                    updated_by = EXCLUDED.updated_by;";
+
+            foreach (var member in members)
+            {
+                var memberId = member.MemberId == Guid.Empty ? Guid.NewGuid() : member.MemberId;
+                await connection.ExecuteAsync(upsertMemberSql, new
+                {
+                    MemberId = memberId,
+                    member.ApplicationId,
+                    member.FullName,
+                    member.Aadhaar,
+                    member.FullAddress,
+                    member.ShareCapital,
+                    member.DesignationId,
+                    CreatedOn = member.CreatedOn == default ? (DateTime?)null : member.CreatedOn,
+                    member.CreatedBy,
+                    UpdatedBy = updatedByUserId
+                }, transaction);
+            }
+
+            if (!string.IsNullOrWhiteSpace(memberCsvFileUrl))
+            {
+                const string upsertCsvSql = @"
+                    INSERT INTO member_csv_uploads (application_id, file_url, uploaded_on, uploaded_by)
+                    VALUES (@ApplicationId, @FileUrl, NOW(), @UploadedBy)
+                    ON CONFLICT (application_id)
+                    DO UPDATE SET
+                        file_url = EXCLUDED.file_url,
+                        uploaded_on = NOW(),
+                        uploaded_by = EXCLUDED.uploaded_by;";
+
+                await connection.ExecuteAsync(upsertCsvSql, new
+                {
+                    ApplicationId = applicationId,
+                    FileUrl = memberCsvFileUrl,
+                    UploadedBy = updatedByUserId
+                }, transaction);
+            }
+
+            transaction.Commit();
+            return await GetInternalAsync(connection, applicationId, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error while upserting members for application {ApplicationId}", applicationId);
+            transaction.Rollback();
+            throw;
+        }
+    }
+
+    public async Task<ApplicationRegistration> UpsertDocumentsAndFeesAsync(Guid applicationId, Guid updatedByUserId, IEnumerable<DocumentUploadDetail> documents, FeeDetail feeDetail, CancellationToken cancellationToken)
+    {
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+        using var transaction = connection.BeginTransaction();
+        try
+        {
+            const string updateApplicationAuditSql = @"
+                UPDATE application_registration
+                   SET last_updated_on = NOW(),
+                       last_updated_by = @UpdatedBy
+                 WHERE application_id = @ApplicationId;";
+
+            await connection.ExecuteAsync(updateApplicationAuditSql, new
+            {
+                ApplicationId = applicationId,
+                UpdatedBy = updatedByUserId
+            }, transaction);
+
+            const string upsertDocumentSql = @"
+                INSERT INTO document_uploads_fee_details (
+                    document_id,
+                    application_id,
+                    document_type_id,
+                    original_file_name,
+                    storage_path,
+                    file_size_bytes,
+                    uploaded_on,
+                    uploaded_by)
+                VALUES (
+                    @DocumentId,
+                    @ApplicationId,
+                    @DocumentTypeId,
+                    @OriginalFileName,
+                    @StoragePath,
+                    @FileSizeBytes,
+                    COALESCE(@UploadedOn, NOW()),
+                    @UploadedBy)
+                ON CONFLICT (document_id)
+                DO UPDATE SET
+                    document_type_id = EXCLUDED.document_type_id,
+                    original_file_name = EXCLUDED.original_file_name,
+                    storage_path = EXCLUDED.storage_path,
+                    file_size_bytes = EXCLUDED.file_size_bytes,
+                    uploaded_on = NOW(),
+                    uploaded_by = EXCLUDED.uploaded_by;";
+
+            foreach (var document in documents)
+            {
+                var documentId = document.DocumentId == Guid.Empty ? Guid.NewGuid() : document.DocumentId;
+                await connection.ExecuteAsync(upsertDocumentSql, new
+                {
+                    DocumentId = documentId,
+                    document.ApplicationId,
+                    document.DocumentTypeId,
+                    document.OriginalFileName,
+                    document.StoragePath,
+                    document.FileSizeBytes,
+                    UploadedOn = document.UploadedOn == default ? (DateTime?)null : document.UploadedOn,
+                    document.UploadedBy
+                }, transaction);
+            }
+
+            const string upsertFeeSql = @"
+                INSERT INTO fees_details (
+                    application_id,
+                    total_members,
+                    share_capital,
+                    estimated_registration_fee,
+                    calculated_registration_fee,
+                    calculated_on,
+                    calculated_by)
+                VALUES (
+                    @ApplicationId,
+                    @TotalMembers,
+                    @ShareCapital,
+                    @EstimatedRegistrationFee,
+                    @CalculatedRegistrationFee,
+                    COALESCE(@CalculatedOn, NOW()),
+                    @CalculatedBy)
+                ON CONFLICT (application_id)
+                DO UPDATE SET
+                    total_members = EXCLUDED.total_members,
+                    share_capital = EXCLUDED.share_capital,
+                    estimated_registration_fee = EXCLUDED.estimated_registration_fee,
+                    calculated_registration_fee = EXCLUDED.calculated_registration_fee,
+                    calculated_on = NOW(),
+                    calculated_by = EXCLUDED.calculated_by;";
+
+            await connection.ExecuteAsync(upsertFeeSql, new
+            {
+                feeDetail.ApplicationId,
+                feeDetail.TotalMembers,
+                feeDetail.ShareCapital,
+                feeDetail.EstimatedRegistrationFee,
+                feeDetail.CalculatedRegistrationFee,
+                CalculatedOn = feeDetail.CalculatedOn == default ? (DateTime?)null : feeDetail.CalculatedOn,
+                feeDetail.CalculatedBy
+            }, transaction);
+
+            transaction.Commit();
+            return await GetInternalAsync(connection, applicationId, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error while saving documents/fees for application {ApplicationId}", applicationId);
+            transaction.Rollback();
+            throw;
+        }
+    }
+
+    public async Task<ApplicationRegistration> SubmitApplicationAsync(Guid applicationId, Guid submittedByUserId, string? remarks, CancellationToken cancellationToken)
+    {
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+        using var transaction = connection.BeginTransaction();
+        try
+        {
+            const string submitSql = @"
+                UPDATE application_registration
+                   SET status_id = @StatusId,
+                       submitted_on = NOW(),
+                       submitted_by = @SubmittedBy,
+                       submission_remarks = @SubmissionRemarks,
+                       last_updated_on = NOW(),
+                       last_updated_by = @SubmittedBy
+                 WHERE application_id = @ApplicationId
+                RETURNING application_id;";
+
+            var updatedRows = await connection.ExecuteScalarAsync<Guid?>(submitSql, new
+            {
+                StatusId = ApplicationStatusConstants.Submitted,
+                SubmittedBy = submittedByUserId,
+                SubmissionRemarks = remarks,
+                ApplicationId = applicationId
+            }, transaction);
+
+            if (!updatedRows.HasValue)
+            {
+                throw new InvalidOperationException($"Unable to submit application {applicationId} because it was not found.");
+            }
+
+            const string insertTimelineSql = @"
+                INSERT INTO application_registration_timeline (
+                    application_id,
+                    status_id,
+                    remarks,
+                    changed_on,
+                    changed_by)
+                VALUES (
+                    @ApplicationId,
+                    @StatusId,
+                    @Remarks,
+                    NOW(),
+                    @ChangedBy);";
+
+            await connection.ExecuteAsync(insertTimelineSql, new
+            {
+                ApplicationId = applicationId,
+                StatusId = ApplicationStatusConstants.Submitted,
+                Remarks = remarks,
+                ChangedBy = submittedByUserId
+            }, transaction);
+
+            transaction.Commit();
+            return await GetInternalAsync(connection, applicationId, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error while submitting application {ApplicationId}", applicationId);
+            transaction.Rollback();
+            throw;
+        }
+    }
+
+    public async Task<ApplicationRegistration?> GetAsync(Guid applicationId, CancellationToken cancellationToken)
+    {
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+        return await GetInternalAsync(connection, applicationId, cancellationToken);
+    }
+
+    public async Task<IReadOnlyCollection<ApplicationRegistration>> GetByApplicantAsync(Guid applicantUserId, CancellationToken cancellationToken)
+    {
+        const string sql = @"
+            SELECT
+                ar.application_id AS ApplicationId,
+                ar.applicant_user_id AS ApplicantUserId,
+                ar.status_id AS StatusId,
+                COALESCE(ast.status_name, '') AS StatusName,
+                ar.created_on AS CreatedOn,
+                ar.created_by AS CreatedBy,
+                ar.submitted_on AS SubmittedOn,
+                ar.submitted_by AS SubmittedBy,
+                ar.application_number AS ApplicationNumber
+            FROM application_registration ar
+            LEFT JOIN application_status ast ON ast.status_id = ar.status_id
+            WHERE ar.applicant_user_id = @ApplicantUserId
+            ORDER BY ar.created_on DESC;";
+
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+        var applications = await connection.QueryAsync<ApplicationRegistration>(sql, new { ApplicantUserId = applicantUserId });
+        return applications.ToList();
+    }
+
+    private async Task<ApplicationRegistration> GetInternalAsync(IDbConnection connection, Guid applicationId, CancellationToken cancellationToken)
+    {
+        const string sql = @"
+            SELECT
+                ar.application_id AS ApplicationId,
+                ar.applicant_user_id AS ApplicantUserId,
+                ar.status_id AS StatusId,
+                COALESCE(ast.status_name, '') AS StatusName,
+                ar.created_on AS CreatedOn,
+                ar.created_by AS CreatedBy,
+                ar.submitted_on AS SubmittedOn,
+                ar.submitted_by AS SubmittedBy,
+                ar.application_number AS ApplicationNumber
+            FROM application_registration ar
+            LEFT JOIN application_status ast ON ast.status_id = ar.status_id
+            WHERE ar.application_id = @ApplicationId;
+
+            SELECT
+                scd.application_id AS ApplicationId,
+                scd.proposed_society_name AS ProposedSocietyName,
+                scd.type_of_society_id AS TypeOfSocietyId,
+                COALESCE(tos.type_name, '') AS TypeOfSocietyName,
+                scd.area_of_operations AS AreaOfOperations,
+                scd.district_id AS DistrictId,
+                COALESCE(dst.district_name, '') AS DistrictName,
+                scd.primary_contact_person_name AS PrimaryContactPersonName,
+                scd.contact_mobile AS ContactMobile,
+                scd.society_email AS SocietyEmail,
+                scd.proposed_registered_address AS ProposedRegisteredAddress,
+                scd.pin_code AS PinCode
+            FROM society_contact_details scd
+            LEFT JOIN type_of_society tos ON tos.type_id = scd.type_of_society_id
+            LEFT JOIN district dst ON dst.district_id = scd.district_id
+            WHERE scd.application_id = @ApplicationId;
+
+            SELECT
+                md.member_id AS MemberId,
+                md.application_id AS ApplicationId,
+                md.full_name AS FullName,
+                md.aadhaar AS Aadhaar,
+                md.full_address AS FullAddress,
+                md.share_capital AS ShareCapital,
+                md.designation_id AS DesignationId,
+                COALESCE(desg.designation_name, '') AS DesignationName,
+                md.created_on AS CreatedOn,
+                md.created_by AS CreatedBy
+            FROM members_details md
+            LEFT JOIN designation desg ON desg.designation_id = md.designation_id
+            WHERE md.application_id = @ApplicationId
+            ORDER BY md.created_on;
+
+            SELECT
+                dfd.document_id AS DocumentId,
+                dfd.application_id AS ApplicationId,
+                dfd.document_type_id AS DocumentTypeId,
+                COALESCE(doc_type.document_type_name, '') AS DocumentTypeName,
+                dfd.original_file_name AS OriginalFileName,
+                dfd.storage_path AS StoragePath,
+                dfd.file_size_bytes AS FileSizeBytes,
+                dfd.uploaded_on AS UploadedOn,
+                dfd.uploaded_by AS UploadedBy
+            FROM document_uploads_fee_details dfd
+            LEFT JOIN document_type doc_type ON doc_type.document_type_id = dfd.document_type_id
+            WHERE dfd.application_id = @ApplicationId;
+
+            SELECT
+                fd.application_id AS ApplicationId,
+                fd.total_members AS TotalMembers,
+                fd.share_capital AS ShareCapital,
+                fd.estimated_registration_fee AS EstimatedRegistrationFee,
+                fd.calculated_registration_fee AS CalculatedRegistrationFee,
+                fd.calculated_on AS CalculatedOn,
+                fd.calculated_by AS CalculatedBy
+            FROM fees_details fd
+            WHERE fd.application_id = @ApplicationId;";
+
+        var multi = await connection.QueryMultipleAsync(sql, new { ApplicationId = applicationId });
+        var application = await multi.ReadFirstOrDefaultAsync<ApplicationRegistration>()
+            ?? throw new InvalidOperationException($"Application {applicationId} was not found.");
+
+        application.SocietyContactDetails = await multi.ReadFirstOrDefaultAsync<SocietyContactDetails>();
+        application.Members = (await multi.ReadAsync<MemberDetail>()).ToList();
+        application.Documents = (await multi.ReadAsync<DocumentUploadDetail>()).ToList();
+        application.FeeDetail = await multi.ReadFirstOrDefaultAsync<FeeDetail>();
+
+        return application;
+    }
+
+    private static async Task OpenConnectionAsync(IDbConnection connection, CancellationToken cancellationToken)
+    {
+        if (connection is DbConnection dbConnection)
+        {
+            await dbConnection.OpenAsync(cancellationToken);
+        }
+        else
+        {
+            connection.Open();
+        }
+    }
+}
