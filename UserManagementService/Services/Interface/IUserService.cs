@@ -13,6 +13,8 @@ namespace UserManagementService.Services.Interface
         Task<User?> GetUserEntityByChannelAsync(string target, string channel);
         Task<User?> GetUserEntityByIdAsync(Guid userId);
         Task UpdatePasswordAsync(Guid userId, string hashedPassword);
+        Task UpdateMobileAsync(Guid userId, string Mobile);
+        Task UpdateEmailIDAsync(Guid userId, string EmailID);
         Task<UserViewModel?> GetUserByEmailOrMobileAsync(string target);
         Task<IEnumerable<UserViewModel>> GetAllUserAsync();
         Task<UserViewModel?> GetUserByIdAsync(Guid userId);

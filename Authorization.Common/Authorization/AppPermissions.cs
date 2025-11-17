@@ -27,10 +27,10 @@ public static class AppPermissions
     //Module 2 : Audit Permission for Roles[Dealing Hand / Clerk, Audit Inspector, Sr. Auditor , Assistant Registrar(AR)/ Deputy Registrar(DR)/ Joint Registrar(JR)/ Chief Auditor/ Registrar (RCS)]
     public const string ManageAudit = "manage_audit";
 
-    //Module 3 : Disputes Permission for Roles[Society User(Admin),Dealing Hand / Clerk,AssistantRegistrar(AR)/ Deputy Registrar(DR)/ Joint Registrar(JR)/ Registrar (RCS)]
+    //Module 3 : Disputes Permission for Roles[Applicant, Society User(Admin),Dealing Hand / Clerk, Assistant Registrar(AR)/ Deputy Registrar(DR)/ Joint Registrar(JR)/ Registrar (RCS)]
     public const string ManageDisputes = "manage_disputes";
 
-    //Module 4 : Appeal Permission for Roles[Society User(Admin), Dealing Hand / Clerk, Assistant Registrar(AR)/ Deputy Registrar(DR)/ Joint Registrar(JR)/ Registrar (RCS)]
+    //Module 4 : Appeal Permission for Roles[Applicant, Society User(Admin), Dealing Hand / Clerk, Assistant Registrar(AR)/ Deputy Registrar(DR)/ Joint Registrar(JR)/ Registrar (RCS)]
     public const string ManageAppeal = "manage_appeal";
 
     //Module 5 : Inspection of Records Permission for Roles[Dealing Hand / Clerk, Inspector, Assistant Registrar(AR)/ Deputy Registrar(DR)/ Joint Registrar(JR)/ Chief Auditor/ Registrar (RCS)]
@@ -39,7 +39,7 @@ public static class AppPermissions
     //Module 6 : Elections Permission for Roles[Society User(Admin)/ Returning Officer (RO)]
     public const string ManageElections = "manage_elections";
 
-    //Module 7 : Complaints / Grievances Permission for Roles[Society User (Admin)/ Dealing Hand / Clerk, Inspector, Assistant Registrar(AR)/ Deputy Registrar(DR)/ Joint Registrar(JR)/ Chief Auditor/ Registrar (RCS)]
+    //Module 7 : Complaints / Grievances Permission for Roles[Applicant, Society User (Admin)/ Dealing Hand / Clerk, Inspector, Assistant Registrar(AR)/ Deputy Registrar(DR)/ Joint Registrar(JR)/ Chief Auditor/ Registrar (RCS)]
     public const string ManageComplaints = "manage_complaints";
 
     //Module 8 : Annual Return Filing Permission for Roles[Society User(Admin),Dealing Hand / Clerk, Assistant Registrar(AR)/ Deputy Registrar(DR)/ Joint Registrar(JR)/ Registrar (RCS)]

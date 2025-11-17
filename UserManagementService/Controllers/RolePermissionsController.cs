@@ -26,14 +26,14 @@ namespace UserManagementService.Controllers
         }
 
         [HttpDelete]
-        public async Task<IActionResult> RemovePermissionFromRole(Guid roleId, Guid permissionId)
+        public async Task<IActionResult> RemovePermissionFromRole(int roleId, Guid permissionId)
         {
             await _rolePermissionService.RemovePermissionAsync(roleId, permissionId);
             return Ok();
         }
 
         [HttpGet("roles/{roleId}/permissions")]
-        public async Task<IActionResult> GetPermissionsForRole(Guid roleId)
+        public async Task<IActionResult> GetPermissionsForRole(int roleId)
         {
             var result = await _rolePermissionService.GetPermissionsForRoleAsync(roleId);
             return Ok(result);

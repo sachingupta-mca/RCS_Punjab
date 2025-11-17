@@ -1,6 +1,8 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System;
 using System.IdentityModel.Tokens.Jwt;
-using System.Net;
+using System.Linq;
 using System.Security.Claims;
 using UserManagementService.DTOs;
 using UserManagementService.Entities;
@@ -30,9 +32,6 @@ namespace UserManagementService.Controllers
             _sessionEventService = sessionEventService;
             _passwordService = passwordService;
         }
-        //need to check if the user should be created before sending otp as someone might try to throttle the db or missuse this endpoint. - Done
-        //We can check for number of unverified otps for a channel after the last successful attempt in a day or hour. - Done
-        //We also need to check if a total number of unverified otps in a row is more than 100 then stop sending otps for a day and log an alert. - Done
         [HttpPost("send-otp")]
         public async Task<IActionResult> SendOtp([FromBody] OtpEntryDto request)
         {
@@ -59,6 +58,11 @@ namespace UserManagementService.Controllers
         public async Task<IActionResult> RegisterOtp([FromBody] RegisterDto model)
         {
             var normalizedChannel = model.Channel.ToString().ToLower();
+            var normalizedMobileNumber = NormalizeOptionalInput(model.MobileNumber);
+            var normalizedEmail = NormalizeOptionalInput(model.Email);
+            var normalizedMobileOtp = NormalizeOptionalInput(model.MobileOtp);
+            var normalizedEmailOtp = NormalizeOptionalInput(model.EmailOtp);
+
             try
             {
                 await _userService.ValidatePasswordAsync(model.Password, model.ConfirmPassword);
@@ -68,29 +72,28 @@ namespace UserManagementService.Controllers
                 return BadRequest(ex.Message);
             }
             
-            if (!string.IsNullOrWhiteSpace(model.MobileNumber) && !string.IsNullOrWhiteSpace(model.MobileOtp))
+            if (!string.IsNullOrWhiteSpace(normalizedMobileNumber) && !string.IsNullOrWhiteSpace(normalizedMobileOtp))
             {
-                //check the number of unverified otps for a channel after last successful attempt in a day or hour. if it is higher than 3 then throw lockedout for 1 hour message.
-
-                if (!await _otpService.ValidateOtpAsync(model.MobileNumber, normalizedChannel, model.MobileOtp))
+                if (!await _otpService.ValidateOtpAsync(normalizedMobileNumber!, normalizedChannel, normalizedMobileOtp!))
                 {
                     return Unauthorized("Mobile Invalid OTP");
                 }
 
-                var mobileUser = await _userService.GetUserByChannelAsync(model.MobileNumber, normalizedChannel);
+                var mobileUser = await _userService.GetUserByChannelAsync(normalizedMobileNumber!, normalizedChannel);
                 if (mobileUser == null)
                 {
                     var newUser = new UserDto
                     {
                         Name = model.Name,
-                        Mobile = model.MobileNumber,
-                        Email = model.Email,
+                        Mobile = normalizedMobileNumber,
+                        Email = normalizedEmail,
                         AadhaarNumber = string.IsNullOrEmpty(model.AadhaarNumber) ? string.Empty : "********" + model.AadhaarNumber.TakeLast(4),
                         UserType = "Applicant",
-                        City = model.City,
-                        Country = model.Country,
-                        Locality = model.Locality,
-                        State = model.State,
+                        Country = "India",
+                        State = "Punjab",
+                        District = model.District,
+                        Tehsil = model.Tehsil,
+                        Circle = model.Circle,
                         Password = _passwordService.Hash(model.Password),
                         ConfirmPassword = model.ConfirmPassword,
                     };
@@ -105,34 +108,31 @@ namespace UserManagementService.Controllers
                     return BadRequest("User Already Exists with this Mobile Number");
                 }
             }
-            else if (!string.IsNullOrWhiteSpace(model.Email) && !string.IsNullOrWhiteSpace(model.EmailOtp))
+            else if (!string.IsNullOrWhiteSpace(normalizedEmail) && !string.IsNullOrWhiteSpace(normalizedEmailOtp))
             {
-                //check the number of unverified otps for a channel after last successful attempt in a day or hour. if it is higher than 3 then throw lockedout for 1 hour message.
-
-                if (!await _otpService.ValidateOtpAsync(model.Email, normalizedChannel, model.EmailOtp))
+                if (!await _otpService.ValidateOtpAsync(normalizedEmail!, normalizedChannel, normalizedEmailOtp!))
                     return Unauthorized("Email Invalid OTP");
 
-                var emailUser = await _userService.GetUserByChannelAsync(model.Email, normalizedChannel);
+                var emailUser = await _userService.GetUserByChannelAsync(normalizedEmail!, normalizedChannel);
                 if (emailUser == null)
                 {
                     var newUser = new UserDto
                     {
                         Name = model.Name,
-                        Mobile = model.MobileNumber,
-                        Email = model.Email,
+                        Mobile = normalizedMobileNumber,
+                        Email = normalizedEmail,
                         AadhaarNumber = string.IsNullOrEmpty(model.AadhaarNumber) ? string.Empty : "********" + model.AadhaarNumber.TakeLast(4),
                         UserType = "Applicant",
-                        City = model.City,
-                        Country = model.Country,
-                        Locality = model.Locality,
-                        State = model.State,
+                        Country = "India",
+                        State = "Punjab",
+                        District = model.District,
+                        Tehsil = model.Tehsil,
+                        Circle = model.Circle,
                         Password = _passwordService.Hash(model.Password),
                         ConfirmPassword = model.ConfirmPassword,
                     };
                     newUser.ConfirmPassword = null;
                     emailUser = await _userService.RegisterAsync(newUser);
-
-                    // assign a default role to the user.
 
                     return Ok(new { message = "User Registered Successfully" });
 
@@ -208,6 +208,23 @@ namespace UserManagementService.Controllers
             return Ok(token);
         }
 
+        private static string? NormalizeOptionalInput(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return null;
+            }
+
+            var trimmed = value.Trim();
+            if (trimmed.Equals("null", StringComparison.OrdinalIgnoreCase) ||
+                trimmed.Equals("[null]", StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+
+            return trimmed;
+        }
+
         [HttpPut("forgot-password-otp")]
         public async Task<IActionResult> ForgotPasswordWithOtp([FromBody] ForgotPasswordWithOtpDto model)
         {
@@ -273,10 +290,9 @@ namespace UserManagementService.Controllers
         [HttpPut("password-reset")]
         public async Task<IActionResult> PasswordReset([FromBody] PasswordResetDto model)
         {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (string.IsNullOrWhiteSpace(userIdClaim) || !Guid.TryParse(userIdClaim, out var userId))
+            if (!TryGetTokenContext(out var userId, out var jti))
             {
-                return Unauthorized("Unable to resolve the logged-in user.");
+                return Unauthorized("Unable to resolve the current user.");
             }
 
             var user = await _userService.GetUserEntityByIdAsync(userId);
@@ -325,6 +341,108 @@ namespace UserManagementService.Controllers
 
             return Ok(new { message = "Password reset successfully" });
         }
+        [HttpPut("number-reset")]
+        public async Task<IActionResult> MobileReset([FromBody] MobileResetWithOtoDto model)
+        {
+            var normalizedChannel = model.Channel.ToString().ToLower();
+            if (!TryGetTokenContext(out var userId, out var jti))
+            {
+                return Unauthorized("Unable to resolve the current user.");
+            }
+
+            var user = await _userService.GetUserEntityByIdAsync(userId);
+
+            if (user == null)
+            {
+                return Unauthorized("Invalid credentials");
+            }
+            
+            if (model.Channel == OtpChannel.mobile)
+            {
+                if (string.IsNullOrWhiteSpace(model.Target) || string.IsNullOrWhiteSpace(model.Otp))
+                {
+                    return BadRequest("Mobile number and OTP are required for Mobile Number reset.");
+                }
+            }
+            else
+            {
+                return BadRequest("Invalid channel provided for mobile reset.");
+            }
+
+            var otpValid = await _otpService.ValidateOtpAsync(model.Target!, normalizedChannel, model.Otp!);
+            if (!otpValid)
+            {
+                return Unauthorized("Invalid OTP");
+            }
+
+            await _userService.UpdateMobileAsync(user.Id, model.Mobile);
+            await _loginSessionService.ResetLoginAttemptsAsync(user.Id, model.Target!);
+            await _loginSessionService.EndActiveSessionAsync(user.Id);
+
+            await _sessionEventService.LogEventAsync(new SessionEventDto
+            {
+                EventType = "mobile_reset",
+                ActorUserId = user.Id,
+                TargetUserId = user.Id,
+                Target = model.Target!,
+                IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString(),
+                Reason = $"Mobile reset via {normalizedChannel}"
+            });
+
+            return Ok(new { message = "Mobile reset successfully" });
+        }
+
+        [HttpPut("Emailid-reset")]
+        public async Task<IActionResult> EmailidReset([FromBody] EmailidResetWithOtoDto model)
+        {
+            var normalizedChannel = model.Channel.ToString().ToLower();
+            if (!TryGetTokenContext(out var userId, out var jti))
+            {
+                return Unauthorized("Unable to resolve the current user.");
+            }
+
+            var user = await _userService.GetUserEntityByIdAsync(userId);
+
+            if (user == null)
+            {
+                return Unauthorized("Invalid credentials");
+            }
+            
+            if (model.Channel == OtpChannel.email)
+            {
+                if (string.IsNullOrWhiteSpace(model.Target) || string.IsNullOrWhiteSpace(model.Otp))
+                {
+                    return BadRequest("Email and OTP are required for Email reset.");
+                }
+            }
+            else
+            {
+                return BadRequest("Invalid channel provided for email reset.");
+            }
+
+            var otpValid = await _otpService.ValidateOtpAsync(model.Target!, normalizedChannel, model.Otp!);
+            if (!otpValid)
+            {
+                return Unauthorized("Invalid OTP");
+            }
+
+            await _userService.UpdateEmailIDAsync(user.Id, model.EmailID);
+            await _loginSessionService.ResetLoginAttemptsAsync(user.Id, model.Target!);
+            await _loginSessionService.EndActiveSessionAsync(user.Id);
+
+            await _sessionEventService.LogEventAsync(new SessionEventDto
+            {
+                EventType = "emailid_reset",
+                ActorUserId = user.Id,
+                TargetUserId = user.Id,
+                Target = model.Target!,
+                IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString(),
+                Reason = $"Emailid reset via {normalizedChannel}"
+            });
+
+            return Ok(new { message = "Emailid reset successfully" });
+        }
+
         [HttpPost("refresh")]
         public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequest request)
         {
@@ -356,18 +474,21 @@ namespace UserManagementService.Controllers
             return Ok(response);
         }
 
+        // [Authorize]
         [HttpPost]
         [Route("logout")]
         public async Task<IActionResult> Logout()
         {
-            var userId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
-            var callerIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            Guid.TryParse(callerIdStr, out var callerId);
-            var jti = User.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
+            if (!TryGetTokenContext(out var userId, out var jti))
+            {
+                return Unauthorized("Unable to resolve the current user.");
+            }
+
+            var callerId = ResolveCallerId(userId);
 
             // 1. Revoke refresh token (prefer the matching jti, fall back to all)
-            if (!string.IsNullOrEmpty(jti) && callerId == userId && callerId != Guid.Empty)
-                await _tokenService.InvalidateByUserAndJtiAsync(userId, jti);
+            if (jti.HasValue && callerId == userId)
+                await _tokenService.InvalidateByUserAndJtiAsync(userId, jti.Value);
             else
                 await _tokenService.InvalidateAllForUserAsync(userId);
 
@@ -377,15 +498,118 @@ namespace UserManagementService.Controllers
             // 3. Log event
             await _sessionEventService.LogEventAsync(new SessionEventDto
             {
-                ActorUserId = callerId != Guid.Empty ? callerId : userId,
+                ActorUserId = callerId,
                 Target = null,
-                Reason = callerId == Guid.Empty || callerId == userId ? "User Logged Out" : $"User {userId} logged out by {callerId}",
+                Reason = callerId == userId ? "User Logged Out" : $"User {userId} logged out by {callerId}",
                 TargetUserId = userId,
                 EventType = "logout",
                 IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString()
             });
 
             return Ok(new { message = "Logged out successfully" });
+        }
+
+        private bool TryGetTokenContext(out Guid userId, out Guid? jti)
+        {
+            if (TryResolveFromPrincipal(User, out userId, out jti))
+            {
+                return true;
+            }
+
+            var bearerToken = ExtractBearerToken(Request.Headers["Authorization"]);
+            if (string.IsNullOrWhiteSpace(bearerToken))
+            {
+                userId = Guid.Empty;
+                jti = null;
+                return false;
+            }
+
+            return TryResolveFromTokenString(bearerToken, out userId, out jti);
+        }
+
+        private Guid ResolveCallerId(Guid fallbackUserId)
+        {
+            var callerClaim = User.FindFirst(ClaimTypes.Actor)?.Value
+                              ?? User.FindFirst("caller_id")?.Value;
+
+            return Guid.TryParse(callerClaim, out var callerId) && callerId != Guid.Empty
+                ? callerId
+                : fallbackUserId;
+        }
+
+        private static bool TryResolveFromPrincipal(ClaimsPrincipal? principal, out Guid userId, out Guid? jti)
+        {
+            userId = Guid.Empty;
+            jti = null;
+
+            if (principal == null || principal.Identity?.IsAuthenticated != true)
+            {
+                return false;
+            }
+
+            var idClaim = principal.FindFirst(ClaimTypes.NameIdentifier) ?? principal.FindFirst(JwtRegisteredClaimNames.Sub);
+            if (idClaim == null || !Guid.TryParse(idClaim.Value, out userId))
+            {
+                return false;
+            }
+
+            var jtiClaim = principal.FindFirst(JwtRegisteredClaimNames.Jti);
+            if (jtiClaim != null && Guid.TryParse(jtiClaim.Value, out var parsedJti))
+            {
+                jti = parsedJti;
+            }
+
+            return true;
+        }
+
+        private static string? ExtractBearerToken(string? authorizationHeader)
+        {
+            if (string.IsNullOrWhiteSpace(authorizationHeader))
+            {
+                return null;
+            }
+
+            const string prefix = "Bearer ";
+            return authorizationHeader.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+                ? authorizationHeader.Substring(prefix.Length).Trim()
+                : authorizationHeader.Trim();
+        }
+
+        private static bool TryResolveFromTokenString(string token, out Guid userId, out Guid? jti)
+        {
+            userId = Guid.Empty;
+            jti = null;
+
+            try
+            {
+                var handler = new JwtSecurityTokenHandler();
+                var jwt = handler.ReadJwtToken(token);
+
+                var idClaim = jwt.Claims.FirstOrDefault(c =>
+                    string.Equals(c.Type, ClaimTypes.NameIdentifier, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(c.Type, JwtRegisteredClaimNames.Sub, StringComparison.OrdinalIgnoreCase));
+
+                if (idClaim == null || !Guid.TryParse(idClaim.Value, out userId))
+                {
+                    return false;
+                }
+
+                var jtiClaim = jwt.Claims.FirstOrDefault(c =>
+                    string.Equals(c.Type, JwtRegisteredClaimNames.Jti, StringComparison.OrdinalIgnoreCase));
+
+                if (jtiClaim != null && Guid.TryParse(jtiClaim.Value, out var parsedJti))
+                {
+                    jti = parsedJti;
+                }
+
+                return true;
+            }
+            catch
+            {
+                userId = Guid.Empty;
+                jti = null;
+                return false;
+            }
         }
     }
 }

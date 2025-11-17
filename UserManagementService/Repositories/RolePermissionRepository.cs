@@ -12,7 +12,7 @@ namespace UserManagementService.Repositories
 
         public RolePermissionRepository(IDbConnection db) => _db = db;
 
-        public async Task<IEnumerable<Permission>> GetPermissionsByRoleId(Guid roleId)
+        public async Task<IEnumerable<Permission>> GetPermissionsByRoleId(int roleId)
         {
             var sql = @"SELECT p.* FROM permissions p
                     INNER JOIN role_permissions rp ON rp.permission_id = p.id
@@ -34,7 +34,7 @@ namespace UserManagementService.Repositories
             await _db.ExecuteAsync("INSERT INTO role_permissions (role_id, permission_id) VALUES (@RoleId, @PermissionId)", new { roleId, permissionId });
         }
 
-        public async Task RemovePermissionAsync(Guid roleId, Guid permissionId)
+        public async Task RemovePermissionAsync(int roleId, Guid permissionId)
         {
             await _db.ExecuteAsync("DELETE FROM role_permissions WHERE role_id = @RoleId AND permission_id = @PermissionId", new { roleId, permissionId });
         }

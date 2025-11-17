@@ -9,6 +9,7 @@ using Microsoft.IdentityModel.Tokens;
 using Npgsql;
 using Microsoft.EntityFrameworkCore;
 using System.Data;
+using System.Text;
 using UserManagementService.Configuration;
 using UserManagementService.Repositories;
 using UserManagementService.Repositories.Interface;
@@ -34,6 +35,16 @@ namespace UserManagementService
             builder.Services.AddAutoMapper(typeof(Program));
             builder.Services.AddMemoryCache();
             builder.Services.AddHttpContextAccessor();
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("FrontendCors", policy =>
+                {
+                    policy.WithOrigins("http://localhost:4200")
+                          .AllowAnyHeader()
+                          .AllowAnyMethod()
+                          .AllowCredentials();
+                });
+            });
 
             // Register repositories
             builder.Services.AddTransient<IUserRepository, UserRepository>();
@@ -46,6 +57,7 @@ namespace UserManagementService
             builder.Services.AddTransient<ISessionEventRepository, SessionEventRepository>();
             builder.Services.AddTransient<IOtpRepository, OtpRepository>();
             builder.Services.AddTransient<IRefreshTokenRepository, RefreshTokenRepository>();
+            builder.Services.AddTransient<ILocationRepository, LocationRepository>();
 
 
             builder.Services.AddTransient<IUserService, UserService>();
@@ -60,6 +72,7 @@ namespace UserManagementService
             builder.Services.AddTransient<ITokenService, TokenService>();
             builder.Services.AddTransient<IPasswordService, PasswordService>();
             builder.Services.AddTransient<IAuditLogger, AuditLogger>();
+            builder.Services.AddTransient<ILocationService, LocationService>();
 
             //Authorization for custom permissions check
             builder.Services.AddPermissionClient(builder.Configuration);
@@ -69,18 +82,36 @@ namespace UserManagementService
                 AuthorizationPolicyRegistrar.RegisterPolicies(options);
             });
 
-            builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-            .AddJwtBearer(options =>
+            var jwtSection = builder.Configuration.GetSection("Jwt");
+            if (!jwtSection.Exists())
             {
-                options.TokenValidationParameters = new TokenValidationParameters
+                jwtSection = builder.Configuration.GetSection("JWT");
+            }
+
+            var jwtSecret = jwtSection["Secret"];
+            if (string.IsNullOrWhiteSpace(jwtSecret))
+            {
+                throw new InvalidOperationException("JWT secret is not configured.");
+            }
+
+            var jwtIssuer = jwtSection["ValidIssuer"];
+            var jwtAudience = jwtSection["ValidAudience"];
+            var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret));
+
+            builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer(options =>
                 {
-                    ValidateIssuer = false,
-                    ValidateAudience = false,
-                    ValidateLifetime = true,
-                    ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes("iunoksndkn23128ij0923neqknd038eqe4kjn13wod389SJNkJANKEJN0q8we"))
-                };
-            });
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuer = !string.IsNullOrWhiteSpace(jwtIssuer),
+                        ValidIssuer = jwtIssuer,
+                        ValidateAudience = !string.IsNullOrWhiteSpace(jwtAudience),
+                        ValidAudience = jwtAudience,
+                        ValidateLifetime = true,
+                        ValidateIssuerSigningKey = true,
+                        IssuerSigningKey = signingKey
+                    };
+                });
 
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
@@ -141,8 +172,22 @@ namespace UserManagementService
                 }
 
                 var db = scope.ServiceProvider.GetRequiredService<IDbConnection>();
-                var seeder = new RoleSeeder(db);
-                await seeder.SeedAsync();
+                var passwordService = scope.ServiceProvider.GetRequiredService<IPasswordService>();
+
+                var roleSeeder = new RoleSeeder(db);
+                await roleSeeder.SeedAsync();
+
+                var adminUserSeeder = new AdminUserSeeder(db, passwordService);
+                await adminUserSeeder.SeedAsync();
+
+                var adminPermissionSeeder = new AdminPermissionSeeder(db);
+                await adminPermissionSeeder.SeedAsync();
+
+                var stateSeeder = new StateSeeder(db);
+                await stateSeeder.SeedAsync();
+
+                var districtSeeder = new DistrictSeeder(db);
+                await districtSeeder.SeedAsync();
                 
             }
             
@@ -153,6 +198,7 @@ namespace UserManagementService
                 app.UseSwaggerUI();
             }
             app.UseHttpsRedirection();
+            app.UseCors("FrontendCors");
             app.UseAuthentication();
             app.UseAuthorization();
             app.MapControllers();

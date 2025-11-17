@@ -1,6 +1,9 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using RcsPunjabCoperateSociety.Configurations;
 using RcsPunjabCoperateSociety.Middleware;
 using RcsPunjabCoperateSociety.Permissions;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,15 +11,42 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddAuthentication();
+var jwtSection = builder.Configuration.GetSection("Jwt");
+if (!jwtSection.Exists())
+{
+    throw new InvalidOperationException("Jwt configuration section is missing.");
+}
+
+var jwtSecret = jwtSection["Secret"];
+if (string.IsNullOrWhiteSpace(jwtSecret))
+{
+    throw new InvalidOperationException("Jwt:Secret configuration is missing.");
+}
+
+var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret));
 
 builder.Services
-    .AddAuthorization(options =>
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
     {
-        options.AddPolicy(ApplicationPermissions.ManageApplications, policy => policy.RequireClaim("permission", ApplicationPermissions.ManageApplications));
-        options.AddPolicy(ApplicationPermissions.ReviewApplications, policy => policy.RequireClaim("permission", ApplicationPermissions.ReviewApplications));
-        options.AddPolicy(ApplicationPermissions.ViewApplications, policy => policy.RequireClaim("permission", ApplicationPermissions.ViewApplications));
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = !string.IsNullOrWhiteSpace(jwtSection["ValidIssuer"]),
+            ValidIssuer = jwtSection["ValidIssuer"],
+            ValidateAudience = !string.IsNullOrWhiteSpace(jwtSection["ValidAudience"]),
+            ValidAudience = jwtSection["ValidAudience"],
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = signingKey,
+            ValidateLifetime = true
+        };
     });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(ApplicationPermissions.ManageApplications, policy => policy.RequireAuthenticatedUser());
+    options.AddPolicy(ApplicationPermissions.ReviewApplications, policy => policy.RequireAuthenticatedUser());
+    options.AddPolicy(ApplicationPermissions.ViewApplications, policy => policy.RequireAuthenticatedUser());
+});
 
 builder.Services.AddCooperativeSocietyModule(builder.Configuration);
 

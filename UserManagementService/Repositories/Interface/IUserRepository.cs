@@ -10,6 +10,8 @@ namespace UserManagementService.Repositories.Interface
         Task<User?> GetUserByChannelAsync(string target, string channel);
         Task<User?> GetUserByEmailOrMobileAsync(string target);
         Task UpdatePasswordAsync(Guid userId, string hashedPassword);
+        Task UpdateMobileAsync(Guid userId, string Mobile);
+        Task UpdateEmailIDAsync(Guid userId, string EmailID);
         Task<IEnumerable<User>> GetAllUserAsync();
         Task<User?> GetUserByIdAsync(Guid userId);
         Task<User?> GetDeactivateUserByIdAsync(Guid userId);

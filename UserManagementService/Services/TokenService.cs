@@ -30,7 +30,7 @@ namespace UserManagementService.Services
 
         public async Task<AuthResponse> GenerateJwtAndRefreshToken(RefreshToken tokenRecord, string ipAddress)
         {
-            var newAccessToken = GenerateToken(tokenRecord.UserId);
+            var accessToken = GenerateToken(tokenRecord.UserId);
             var newRefreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(Convert.ToByte(_config["Jwt:RefreshTokenExpiryInDays"]?? "64")));
 
             await InvalidateAsync(tokenRecord.Id);
@@ -39,20 +39,22 @@ namespace UserManagementService.Services
                 Id = Guid.NewGuid(),
                 UserId = tokenRecord.UserId,
                 Token = newRefreshToken,
+                JwtId = accessToken.JwtId,
                 ExpiresAt = DateTime.UtcNow.AddDays(Convert.ToDouble(_config["Jwt:RefreshTokenExpiryInDays"])),
-                CreatedByIp = ipAddress
+                CreatedByIp = ipAddress,
+                CreatedAt = DateTime.UtcNow
             });
 
             return new AuthResponse
             {
-                AccessToken = newAccessToken,
+                AccessToken = accessToken.Token,
                 RefreshToken = newRefreshToken
             };
         }
 
         public async Task<AuthResponse> GenerateJwtAndRefreshToken(Guid userId, string ipAddress)
         {
-            var newAccessToken = GenerateToken(userId);
+            var accessToken = GenerateToken(userId);
             var newRefreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(Convert.ToByte(_config["Jwt:RefreshTokenExpiryInDays"] ?? "64")));
 
             await AddAsync(new RefreshToken
@@ -60,23 +62,26 @@ namespace UserManagementService.Services
                 Id = Guid.NewGuid(),
                 UserId = userId,
                 Token = newRefreshToken,
+                JwtId = accessToken.JwtId,
                 ExpiresAt = DateTime.UtcNow.AddDays(Convert.ToDouble(_config["Jwt:RefreshTokenExpiryInDays"])),
-                CreatedByIp = ipAddress
+                CreatedByIp = ipAddress,
+                CreatedAt = DateTime.UtcNow
             });
 
             return new AuthResponse
             {
-                AccessToken = newAccessToken,
+                AccessToken = accessToken.Token,
                 RefreshToken = newRefreshToken
             };
         }
 
-        public string GenerateToken(Guid userId)
+        private GeneratedToken GenerateToken(Guid userId)
         {
+            var jwtId = Guid.NewGuid();
             var claims = new[]
             {
                 new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
-                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+                new Claim(JwtRegisteredClaimNames.Jti, jwtId.ToString())
             };
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Secret"]!));
@@ -89,7 +94,8 @@ namespace UserManagementService.Services
                 expires: DateTime.UtcNow.AddMinutes(Convert.ToDouble(_config["Jwt:AccessTokenExpiryInMinutes"])),
                 signingCredentials: creds);
 
-            return new JwtSecurityTokenHandler().WriteToken(token);
+            var tokenValue = new JwtSecurityTokenHandler().WriteToken(token);
+            return new GeneratedToken(tokenValue, jwtId);
         }
 
         public Task<RefreshToken?> GetByTokenAsync(string token)
@@ -102,7 +108,7 @@ namespace UserManagementService.Services
             await _refreshTokenRepository.InvalidateAsync(tokenId);
         }
 
-        public async Task InvalidateByUserAndJtiAsync(Guid userId, string jti)
+        public async Task InvalidateByUserAndJtiAsync(Guid userId, Guid jti)
         {
             await _refreshTokenRepository.InvalidateByUserAndJtiAsync(userId, jti);
         }
@@ -111,5 +117,6 @@ namespace UserManagementService.Services
         {
             await _refreshTokenRepository.InvalidateAllForUserAsync(userId);
         }
+        private sealed record GeneratedToken(string Token, Guid JwtId);
     }
 }

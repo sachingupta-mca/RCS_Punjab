@@ -1,7 +1,7 @@
 
 
 
-CREATE DATABASE "RcsPunjabDB";
+CREATE DATABASE "rcs_punjabdb";
 
 -- USERS TABLE
 CREATE TABLE IF NOT EXISTS users (
@@ -12,10 +12,11 @@ CREATE TABLE IF NOT EXISTS users (
     password VARCHAR(100),
     aadhaar_number VARCHAR(100),
     user_type VARCHAR(100) NOT NULL,
-    locality VARCHAR(150),
-    city VARCHAR(100),
+    country VARCHAR(150),
     state VARCHAR(100),
-    country VARCHAR(100),
+    district VARCHAR(100),
+    tehsil VARCHAR(100),
+    circle VARCHAR(100),
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
     created_by       UUID,
@@ -51,6 +52,49 @@ CREATE TABLE IF NOT EXISTS user_change_log (
     changed_at   TIMESTAMP NOT NULL DEFAULT NOW(),
     old_values   JSONB,
     new_values   JSONB
+);
+
+CREATE TABLE states_master (
+    state_id        BIGSERIAL PRIMARY KEY,
+    state_code      VARCHAR(10) NOT NULL UNIQUE,  -- e.g. 'PB'
+    state_name      VARCHAR(100) NOT NULL,        -- e.g. 'Punjab'
+    is_active       BOOLEAN DEFAULT TRUE
+);
+
+CREATE TABLE districts_master (
+    district_id     BIGSERIAL PRIMARY KEY,
+    state_id        INT NOT NULL,
+    district_code   INT NOT NULL UNIQUE,          -- e.g. 27 for AMRITSAR
+    district_name   VARCHAR(100) NOT NULL,
+    is_active       BOOLEAN DEFAULT TRUE,
+    FOREIGN KEY (state_id) 
+        REFERENCES states_master(state_id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
+);
+
+CREATE TABLE tehsil_master (
+    tehsil_id        BIGSERIAL PRIMARY KEY,
+    district_id     INT NOT NULL,
+    tehsil_code      INT NOT NULL UNIQUE,          -- e.g. 210 for AJNALA
+    tehsil_name      VARCHAR(100) NOT NULL,
+    is_active       BOOLEAN DEFAULT TRUE,
+    FOREIGN KEY (district_id)
+        REFERENCES districts_master(district_id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS circles_master (
+    circle_id       BIGSERIAL PRIMARY KEY,
+    tehsil_id        INT NOT NULL,
+    circle_code     VARCHAR(100) NOT NULL UNIQUE,
+    circle_name     VARCHAR(100) NOT NULL,
+    is_active       BOOLEAN DEFAULT TRUE,
+    FOREIGN KEY (tehsil_id)
+        REFERENCES tehsil_master(tehsil_id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
 );
 
 -- OTPS TABLE
@@ -151,6 +195,7 @@ CREATE TABLE refresh_tokens (
     id UUID PRIMARY KEY,
     user_id UUID NOT NULL,
     token TEXT NOT NULL,
+    jwt_id UUID NOT NULL,
     expires_at TIMESTAMP NOT NULL,
     is_revoked BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

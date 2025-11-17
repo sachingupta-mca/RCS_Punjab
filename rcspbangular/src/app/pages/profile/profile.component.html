@@ -1,0 +1,516 @@
+<app-applicant-shell
+  pageTitle="Applicant Profile"
+  breadcrumbLabel="Applicant Profile"
+  [activeNav]="'Dashboard'"
+  [activeSupport]="'Profile'"
+>
+  @if (showResetPanel()) {
+  <div class="mb-6 rounded-2xl border border-slate-200 bg-white px-6 py-5">
+    <form
+      class="space-y-4"
+      [formGroup]="resetPasswordForm"
+      (ngSubmit)="submitResetPassword()"
+    >
+      <div class="grid gap-4 md:grid-cols-3">
+        <label class="text-sm font-semibold text-slate-700">
+          <span
+            class="mb-1 block text-xs uppercase tracking-wide text-slate-500"
+          >
+            Current Password
+          </span>
+          <input
+            type="password"
+            formControlName="oldPassword"
+            class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
+          />
+        </label>
+        <label class="text-sm font-semibold text-slate-700">
+          <span
+            class="mb-1 block text-xs uppercase tracking-wide text-slate-500"
+          >
+            New Password
+          </span>
+          <input
+            type="password"
+            formControlName="password"
+            class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
+          />
+        </label>
+        <label class="text-sm font-semibold text-slate-700">
+          <span
+            class="mb-1 block text-xs uppercase tracking-wide text-slate-500"
+          >
+            Confirm Password
+          </span>
+          <input
+            type="password"
+            formControlName="confirmPassword"
+            class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
+          />
+        </label>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <button
+          class="rounded-full bg-sky-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+          type="submit"
+          [disabled]="resetSubmitting()"
+        >
+          {{ resetSubmitting() ? "Updating..." : "Update Password" }}
+        </button>
+        <button
+          class="rounded-full border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-600 hover:border-slate-300"
+          type="button"
+          (click)="toggleResetPanel()"
+        >
+          Cancel
+        </button>
+        @if (resetStatusMessage()) {
+        <p class="text-sm text-emerald-600">
+          {{ resetStatusMessage() }}
+        </p>
+        } @if (resetErrorMessage()) {
+        <p class="text-sm text-rose-600">
+          {{ resetErrorMessage() }}
+        </p>
+        }
+      </div>
+    </form>
+  </div>
+  }
+
+  <div class="space-y-6">
+    <div
+      class="rounded-3xl border border-slate-200 bg-white px-5 py-4 text-sm text-slate-600 shadow-sm"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <nav class="flex items-center text-xs font-semibold text-slate-500">
+          <a
+            routerLink="/applicant/dashboard"
+            class="text-sky-600 transition hover:text-sky-800"
+            >Dashboard</a
+          >
+          <span class="mx-2 text-slate-400">/</span>
+          <span>Applicant Profile</span>
+        </nav>
+        <div
+          class="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs text-slate-500 md:flex"
+        >
+          <span class="ux-icon text-slate-400" aria-hidden="true">search</span>
+          Quick search
+        </div>
+      </div>
+    </div>
+
+    <article
+      class="rounded-[32px] border border-slate-200 bg-white shadow-[0_25px_60px_rgba(15,23,42,0.08)]"
+    >
+      <div
+        class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 px-6 py-5"
+      >
+        <div>
+          <p class="text-xs uppercase tracking-[0.4em] text-slate-500">
+            Manage Applicant Details
+          </p>
+          <h3 class="text-2xl font-semibold text-slate-900">
+            Keep your profile up to date.
+          </h3>
+          <p class="text-sm text-slate-500">
+            Fill in the details to update your account information. Saved
+            changes apply across all services.
+          </p>
+        </div>
+        <button
+          type="button"
+          class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-sky-200 hover:text-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
+          (click)="syncProfile()"
+          [disabled]="profileLoading() || profileSaving()"
+        >
+          {{ profileLoading() ? "Syncing..." : "Sync Latest Data" }}
+        </button>
+      </div>
+
+      <div class="px-6 py-6">
+        @if (profileErrorMessage()) {
+        <div
+          class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+        >
+          {{ profileErrorMessage() }}
+        </div>
+        } @if (profileStatusMessage()) {
+        <div
+          class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
+        >
+          {{ profileStatusMessage() }}
+        </div>
+        } @if (profileLoading()) {
+        <div class="mt-6 grid gap-4 md:grid-cols-2">
+          @for (placeholder of [1, 2, 3, 4, 5, 6]; track placeholder) {
+          <div class="h-16 animate-pulse rounded-2xl bg-slate-100"></div>
+          }
+        </div>
+        } @else {
+        <form
+          class="mt-6 space-y-6"
+          [formGroup]="profileForm"
+          (ngSubmit)="saveProfile()"
+        >
+          <div class="grid gap-6 md:grid-cols-2">
+            <label class="text-sm font-medium text-slate-700">
+              <span class="mb-1 block text-xs uppercase tracking-wide">
+                Full Name
+              </span>
+              <input
+                formControlName="name"
+                type="text"
+                class="w-full rounded-xl border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white"
+                [ngClass]="{
+                  'border-rose-300 focus:border-rose-400 bg-rose-50':
+                    hasProfileFieldError('name')
+                }"
+                [disabled]="profileSaving()"
+              />
+              @if (hasProfileFieldError('name')) {
+              <span class="mt-1 block text-xs text-rose-600">
+                Name is required.
+              </span>
+              }
+            </label>
+
+            <label class="text-sm font-medium text-slate-700">
+              <span class="mb-1 block text-xs uppercase tracking-wide">
+                User Type
+              </span>
+              <select
+                formControlName="userType"
+                class="w-full rounded-xl border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white"
+                [disabled]="profileSaving()"
+              >
+                @for (type of userTypeOptions; track type) {
+                <option [value]="type.value">{{ type.label }}</option>
+                }
+              </select>
+            </label>
+          </div>
+
+          <div class="space-y-3">
+            <div class="grid gap-6 md:grid-cols-3">
+              <label class="text-sm font-medium text-slate-700">
+                <span class="mb-1 block text-xs uppercase tracking-wide">
+                  District
+                </span>
+                <select
+                  formControlName="district"
+                  class="w-full rounded-xl border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white disabled:bg-slate-100"
+                  [ngClass]="{
+                    'border-rose-300 focus:border-rose-400 bg-rose-50':
+                      hasProfileFieldError('district')
+                  }"
+                  [disabled]="profileSaving() || locationLoading()"
+                >
+                  <option value="" disabled>Select district</option>
+                  @for (district of districtOptions(); track district.id) {
+                  <option [value]="district.id">{{ district.name }}</option>
+                  }
+                </select>
+                @if (hasProfileFieldError('district')) {
+                <span class="mt-1 block text-xs text-rose-600">
+                  District is required.
+                </span>
+                }
+              </label>
+
+              <label class="text-sm font-medium text-slate-700">
+                <span class="mb-1 block text-xs uppercase tracking-wide">
+                  Tehsil
+                </span>
+                <select
+                  formControlName="tehsil"
+                  class="w-full rounded-xl border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white disabled:bg-slate-100"
+                  [ngClass]="{
+                    'border-rose-300 focus:border-rose-400 bg-rose-50':
+                      hasProfileFieldError('tehsil')
+                  }"
+                  [disabled]="
+                    profileSaving() ||
+                    locationLoading() ||
+                    !tehsilOptions().length
+                  "
+                >
+                  <option value="" disabled>Select tehsil</option>
+                  @for (tehsil of tehsilOptions(); track tehsil.id) {
+                  <option [value]="tehsil.id">{{ tehsil.name }}</option>
+                  }
+                </select>
+                @if (hasProfileFieldError('tehsil')) {
+                <span class="mt-1 block text-xs text-rose-600">
+                  Tehsil is required.
+                </span>
+                }
+              </label>
+
+              <label class="text-sm font-medium text-slate-700">
+                <span class="mb-1 block text-xs uppercase tracking-wide">
+                  Circle
+                </span>
+                <select
+                  formControlName="circle"
+                  class="w-full rounded-xl border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white disabled:bg-slate-100"
+                  [ngClass]="{
+                    'border-rose-300 focus:border-rose-400 bg-rose-50':
+                      hasProfileFieldError('circle')
+                  }"
+                  [disabled]="
+                    profileSaving() ||
+                    locationLoading() ||
+                    !circleOptions().length
+                  "
+                >
+                  <option value="" disabled>Select circle</option>
+                  @for (circle of circleOptions(); track circle.id) {
+                  <option [value]="circle.id">{{ circle.name }}</option>
+                  }
+                </select>
+                @if (hasProfileFieldError('circle')) {
+                <span class="mt-1 block text-xs text-rose-600">
+                  Circle is required.
+                </span>
+                }
+              </label>
+            </div>
+            @if (locationError()) {
+            <p class="text-xs text-rose-600 font-semibold">
+              {{ locationError() }}
+            </p>
+            }
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-3">
+            <button
+              type="button"
+              class="rounded-full border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-600 hover:border-slate-300"
+              (click)="syncProfile()"
+              [disabled]="profileLoading() || profileSaving()"
+            >
+              Reset Form
+            </button>
+            <button
+              type="submit"
+              class="inline-flex items-center gap-2 rounded-full bg-[#0f62fe] px-6 py-2 text-sm font-semibold text-white shadow hover:bg-[#0c4bd4] disabled:cursor-not-allowed disabled:bg-slate-400"
+              [disabled]="profileForm.invalid || profileSaving()"
+            >
+              <span class="ux-icon text-base" aria-hidden="true">save</span>
+              {{ profileSaving() ? "Saving..." : "Save Changes" }}
+            </button>
+          </div>
+        </form>
+        <div class="mt-10 space-y-6">
+          <section
+            class="rounded-3xl border border-slate-200 bg-white px-6 py-6 shadow-sm"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-xs uppercase tracking-[0.4em] text-slate-500">
+                  Security Controls
+                </p>
+                <h4 class="text-xl font-semibold text-slate-900">
+                  Change Mobile Number
+                </h4>
+                <p class="text-sm text-slate-500">
+                  Update the number we use to reach you. You will receive a
+                  confirmation once the change is successful.
+                </p>
+              </div>
+            </div>
+            <form
+              class="mt-4 space-y-4"
+              [formGroup]="numberResetForm"
+              (ngSubmit)="submitNumberReset()"
+            >
+              <div class="grid gap-4 md:grid-cols-2">
+                <label class="text-sm font-medium text-slate-700">
+                  <span class="mb-1 block text-xs uppercase tracking-wide">
+                    New Mobile Number
+                  </span>
+                  <input
+                    formControlName="newMobileNumber"
+                    type="text"
+                    inputmode="numeric"
+                    class="w-full rounded-xl border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white"
+                    [disabled]="numberResetSubmitting()"
+                  />
+                </label>
+                <label class="text-sm font-medium text-slate-700">
+                  <span class="mb-1 block text-xs uppercase tracking-wide">
+                    Confirm Mobile Number
+                  </span>
+                  <input
+                    formControlName="confirmMobileNumber"
+                    type="text"
+                    inputmode="numeric"
+                    class="w-full rounded-xl border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white"
+                    [disabled]="numberResetSubmitting()"
+                  />
+                </label>
+              </div>
+              <div class="grid gap-4 md:grid-cols-2">
+                <label class="text-sm font-medium text-slate-700">
+                  <span class="mb-1 block text-xs uppercase tracking-wide"
+                    >OTP</span
+                  >
+                  <input
+                    formControlName="mobileOtp"
+                    type="tel"
+                    maxlength="6"
+                    inputmode="numeric"
+                    class="w-full rounded-xl border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white"
+                    [disabled]="numberResetSubmitting()"
+                  />
+                </label>
+                <div class="flex flex-col items-start gap-2">
+                  <button
+                    type="button"
+                    class="rounded-full bg-slate-100 px-5 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-60"
+                    (click)="sendMobileOtp()"
+                    [disabled]="numberOtpSending()"
+                  >
+                    {{ numberOtpSending() ? "Sending OTP..." : "Send OTP" }}
+                  </button>
+                  @if (numberOtpStatusMessage()) {
+                  <p class="text-xs text-emerald-600">
+                    {{ numberOtpStatusMessage() }}
+                  </p>
+                  } @if (numberOtpErrorMessage()) {
+                  <p class="text-xs text-rose-600">
+                    {{ numberOtpErrorMessage() }}
+                  </p>
+                  }
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <button
+                  type="submit"
+                  class="rounded-full bg-sky-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+                  [disabled]="numberResetSubmitting()"
+                >
+                  {{
+                    numberResetSubmitting() ? "Updating..." : "Change Number"
+                  }}
+                </button>
+                @if (numberResetStatusMessage()) {
+                <p class="text-sm text-emerald-600">
+                  {{ numberResetStatusMessage() }}
+                </p>
+                } @if (numberResetErrorMessage()) {
+                <p class="text-sm text-rose-600">
+                  {{ numberResetErrorMessage() }}
+                </p>
+                }
+              </div>
+            </form>
+          </section>
+
+          <section
+            class="rounded-3xl border border-slate-200 bg-white px-6 py-6 shadow-sm"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-xs uppercase tracking-[0.4em] text-slate-500">
+                  Security Controls
+                </p>
+                <h4 class="text-xl font-semibold text-slate-900">
+                  Change Email Address
+                </h4>
+                <p class="text-sm text-slate-500">
+                  Keep your email current so we can send important updates.
+                </p>
+              </div>
+            </div>
+            <form
+              class="mt-4 space-y-4"
+              [formGroup]="emailResetForm"
+              (ngSubmit)="submitEmailReset()"
+            >
+              <div class="grid gap-4 md:grid-cols-2">
+                <label class="text-sm font-medium text-slate-700">
+                  <span class="mb-1 block text-xs uppercase tracking-wide">
+                    New Email Address
+                  </span>
+                  <input
+                    formControlName="newEmail"
+                    type="email"
+                    class="w-full rounded-xl border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white"
+                    [disabled]="emailResetSubmitting()"
+                  />
+                </label>
+                <label class="text-sm font-medium text-slate-700">
+                  <span class="mb-1 block text-xs uppercase tracking-wide">
+                    Confirm Email Address
+                  </span>
+                  <input
+                    formControlName="confirmEmail"
+                    type="email"
+                    class="w-full rounded-xl border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white"
+                    [disabled]="emailResetSubmitting()"
+                  />
+                </label>
+              </div>
+              <div class="grid gap-4 md:grid-cols-2">
+                <label class="text-sm font-medium text-slate-700">
+                  <span class="mb-1 block text-xs uppercase tracking-wide"
+                    >OTP</span
+                  >
+                  <input
+                    formControlName="emailOtp"
+                    type="tel"
+                    maxlength="6"
+                    inputmode="numeric"
+                    class="w-full rounded-xl border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white"
+                    [disabled]="emailResetSubmitting()"
+                  />
+                </label>
+                <div class="flex flex-col items-start gap-2">
+                  <button
+                    type="button"
+                    class="rounded-full bg-slate-100 px-5 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-60"
+                    (click)="sendEmailOtp()"
+                    [disabled]="emailOtpSending()"
+                  >
+                    {{ emailOtpSending() ? "Sending OTP..." : "Send OTP" }}
+                  </button>
+                  @if (emailOtpStatusMessage()) {
+                  <p class="text-xs text-emerald-600">
+                    {{ emailOtpStatusMessage() }}
+                  </p>
+                  } @if (emailOtpErrorMessage()) {
+                  <p class="text-xs text-rose-600">
+                    {{ emailOtpErrorMessage() }}
+                  </p>
+                  }
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <button
+                  type="submit"
+                  class="rounded-full bg-sky-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+                  [disabled]="emailResetSubmitting()"
+                >
+                  {{ emailResetSubmitting() ? "Updating..." : "Change Email" }}
+                </button>
+                @if (emailResetStatusMessage()) {
+                <p class="text-sm text-emerald-600">
+                  {{ emailResetStatusMessage() }}
+                </p>
+                } @if (emailResetErrorMessage()) {
+                <p class="text-sm text-rose-600">
+                  {{ emailResetErrorMessage() }}
+                </p>
+                }
+              </div>
+            </form>
+          </section>
+        </div>
+        }
+      </div>
+    </article>
+  </div>
+</app-applicant-shell>

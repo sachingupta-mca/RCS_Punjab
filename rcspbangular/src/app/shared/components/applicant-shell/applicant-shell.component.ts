@@ -1,0 +1,187 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  HostListener,
+  Input,
+  inject,
+  signal,
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { take } from 'rxjs';
+import { AuthService } from '../../../core/services/auth.service';
+
+type SidebarNavItem = {
+  label: string;
+  description?: string;
+  icon: string;
+  accent: string;
+  href?: string;
+};
+
+@Component({
+  selector: 'app-applicant-shell',
+  standalone: true,
+  imports: [CommonModule, RouterLink],
+  templateUrl: './applicant-shell.component.html',
+  styleUrl: './applicant-shell.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ApplicantShellComponent {
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+  readonly currentUser = toSignal(this.authService.currentUser$, {
+    initialValue: null,
+  });
+
+  @Input() pageTitle = 'Applicant Workspace';
+  @Input() breadcrumbLabel = 'Applicant Workspace';
+  @Input() breadcrumbParentLabel = 'Dashboard';
+  @Input() breadcrumbParentLink = '/applicant/dashboard';
+  @Input() activeNav: string | null = null;
+  @Input() activeSupport: string | null = null;
+
+  readonly sidebarNav: SidebarNavItem[] = [
+    {
+      label: 'Dashboard',
+      description: 'Overview of all activity',
+      icon: 'space_dashboard',
+      accent: 'bg-sky-500/20 text-sky-100',
+      href: '/applicant/dashboard',
+    },
+    {
+      label: 'Registration',
+      description: 'Application workflow',
+      icon: 'app_registration',
+      accent: 'bg-emerald-500/20 text-emerald-100',
+      href: '/applicant/registration/new',
+    },
+    {
+      label: 'Amendment',
+      description: 'Bye-law updates',
+      icon: 'contract_edit',
+      accent: 'bg-amber-500/20 text-amber-100',
+    },
+    {
+      label: 'Liquidation',
+      description: 'Closure requests',
+      icon: 'science',
+      accent: 'bg-fuchsia-500/20 text-fuchsia-100',
+    },
+    {
+      label: 'Inspections',
+      description: 'Department notices',
+      icon: 'fact_check',
+      accent: 'bg-indigo-500/20 text-indigo-100',
+    },
+    {
+      label: 'Grievances',
+      description: 'Raise & track issues',
+      icon: 'support_agent',
+      accent: 'bg-rose-500/20 text-rose-100',
+    },
+  ];
+
+  readonly sidebarSupport: SidebarNavItem[] = [
+    {
+      label: 'Payments',
+      description: 'Complete online payments',
+      icon: 'credit_card',
+      accent: 'bg-white/15',
+    },
+    {
+      label: 'Profile',
+      description: 'Manage applicant details',
+      icon: 'account_circle',
+      accent: 'bg-white/15',
+      href: '/applicant/profile',
+    },
+    {
+      label: 'Help & FAQ',
+      description: 'Guides and escalation',
+      icon: 'contact_support',
+      accent: 'bg-white/15',
+    },
+  ];
+
+  readonly logoutProcessing = signal(false);
+  readonly userMenuOpen = signal(false);
+
+  isNavActive(label: string): boolean {
+    return this.activeNav?.toLowerCase() === label.toLowerCase();
+  }
+
+  isSupportActive(label: string): boolean {
+    return this.activeSupport?.toLowerCase() === label.toLowerCase();
+  }
+
+  getInitials(name?: string | null): string {
+    if (!name) {
+      return 'AD';
+    }
+    const parts = name.trim().split(/\s+/);
+    if (!parts.length) {
+      return 'AD';
+    }
+    const first = parts[0][0]?.toUpperCase() ?? 'A';
+    const last = parts.length > 1 ? parts[parts.length - 1][0]?.toUpperCase() ?? 'D' : '';
+    return `${first}${last || 'D'}`;
+  }
+
+  toggleUserMenu(event: MouseEvent): void {
+    event.stopPropagation();
+    this.userMenuOpen.update((open) => !open);
+  }
+
+  @HostListener('document:click')
+  closeUserMenu(): void {
+    this.userMenuOpen.set(false);
+  }
+
+  navigateToProfile(): void {
+    this.closeUserMenu();
+    this.router.navigate(['/applicant/profile']);
+  }
+
+  navigateToResetPassword(): void {
+    this.closeUserMenu();
+    this.router.navigate(['/applicant/profile'], {
+      queryParams: { reset: '1' },
+    });
+  }
+
+  navigateToBilling(): void {
+    this.closeUserMenu();
+    this.router.navigate(['/applicant/dashboard'], {
+      queryParams: { view: 'billing' },
+    });
+  }
+
+  navigateToSettings(): void {
+    this.closeUserMenu();
+    this.router.navigate(['/applicant/dashboard'], {
+      queryParams: { view: 'settings' },
+    });
+  }
+
+  logout(): void {
+    if (this.logoutProcessing()) {
+      return;
+    }
+    this.logoutProcessing.set(true);
+    this.authService
+      .logout()
+      .pipe(take(1))
+      .subscribe({
+        next: () => {
+          this.logoutProcessing.set(false);
+          this.authService.clearSession();
+          this.router.navigate(['/login']);
+        },
+        error: () => {
+          this.logoutProcessing.set(false);
+        },
+      });
+  }
+}

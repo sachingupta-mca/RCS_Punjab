@@ -157,10 +157,11 @@ namespace UserManagementService.Controllers
                         Mobile = model.MobileNumber,
                         Email = model.Email,
                         UserType = normalizedUserType,
-                        City = model.City,
-                        Country = model.Country,
-                        Locality = model.Locality,
-                        State = model.State,
+                        Country = "India",
+                        State = "Punjab",
+                        District = model.District,
+                        Tehsil = model.Tehsil,
+                        Circle = model.Circle,
                         Password = _passwordService.Hash(model.Password),
                         ConfirmPassword = model.ConfirmPassword,
                     };
@@ -189,10 +190,11 @@ namespace UserManagementService.Controllers
                         Mobile = model.MobileNumber,
                         Email = model.Email,
                         UserType = normalizedUserType,
-                        City = model.City,
-                        Country = model.Country,
-                        Locality = model.Locality,
-                        State = model.State,
+                        Country = "India",
+                        State = "Punjab",
+                        District = model.District,
+                        Tehsil = model.Tehsil,
+                        Circle = model.Circle,
                         Password = _passwordService.Hash(model.Password),
                         ConfirmPassword = model.ConfirmPassword,
                     };
@@ -264,13 +266,12 @@ namespace UserManagementService.Controllers
                 var newUser = new UserDto
                 {
                     Name = model.Name,
-                    Mobile = model.MobileNumber,
-                    Email = model.Email,
                     UserType = normalizedUserType,
-                    City = model.City,
-                    Country = model.Country,
-                    Locality = model.Locality,
-                    State = model.State
+                    Country = "India",
+                    State = "Punjab",
+                    District = model.District,
+                    Tehsil = model.Tehsil,
+                    Circle = model.Circle,
                 };
                 newUser.ConfirmPassword = null;
 
@@ -284,7 +285,7 @@ namespace UserManagementService.Controllers
             }
         }
 
-        // [Authorize(Policy = AppPermissions.ViewAllUsers)]
+        [Authorize(Policy = AppPermissions.ViewAllUsers)]
         [HttpPut("deactivate/{userId}")]
         public async Task<IActionResult> DeactivateUser(Guid userId)
         {
@@ -307,7 +308,7 @@ namespace UserManagementService.Controllers
             return Ok(new { message = "User Deactivate Successfully", user });
         }
 
-        // [Authorize(Policy = AppPermissions.ViewAllUsers)]
+        [Authorize(Policy = AppPermissions.ViewAllUsers)]
         [HttpPut("Activate/{userId}")]
         public async Task<IActionResult> ActiveUser(Guid userId)
         {

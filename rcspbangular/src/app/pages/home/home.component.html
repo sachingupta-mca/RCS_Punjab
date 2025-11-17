@@ -1,0 +1,253 @@
+<section class="bg-[#f2f7ff]">
+  <div
+    class="relative overflow-hidden bg-gradient-to-b from-slate-900 via-slate-800 to-slate-700 text-white"
+  >
+    <div class="hero-ambient" aria-hidden="true">
+      @for (item of heroBackdrop; track $index) {
+        <span>{{ item }}</span>
+      }
+    </div>
+
+    <div
+      class="max-w-6xl mx-auto px-4 py-20 text-center space-y-5 relative z-10"
+    >
+      <p class="text-xs tracking-[0.4em] uppercase text-white/70">
+        Registrar of Cooperative Societies • Government of Punjab
+      </p>
+      <h1 class="text-3xl md:text-5xl font-semibold">
+        Empowering Cooperation, Ensuring Prosperity
+      </h1>
+      <p class="text-base md:text-lg text-white/90 max-w-3xl mx-auto">
+        A unified digital platform for Cooperative Societies and citizens of
+        Punjab. Seamlessly manage registrations, approvals, returns, and
+        departmental services in one modern workspace.
+      </p>
+      <div class="flex justify-center">
+        <a
+          routerLink="/register"
+          class="inline-flex items-center gap-2 rounded-2xl bg-[#0D63A8] px-8 py-3 text-base font-semibold text-white shadow-lg shadow-sky-900/40 transition hover:bg-[#0b4f8a]"
+        >
+          Register a New Society
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-[#f8a21a] text-slate-900 text-sm font-semibold">
+    <div class="max-w-6xl mx-auto px-4 overflow-hidden py-2">
+      <div class="marquee-track">
+        @for (item of marqueeTrack; track $index) {
+          <div class="marquee-item">
+            <span class="ux-icon ux-icon--sm text-white/90" aria-hidden="true">campaign</span>
+            <span>{{ item.text }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <section class="bg-[#e9f2ff] py-16" id="statistics">
+    <div class="max-w-6xl mx-auto px-4 space-y-8">
+      <div class="text-center space-y-2">
+        <p class="text-sm uppercase tracking-[0.4em] text-slate-500">
+          Online Application Statistics
+        </p>
+        <h2 class="text-3xl font-semibold text-slate-900">
+          As on {{ statsDate }}
+        </h2>
+      </div>
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        @for (stat of statistics; track stat.label) {
+          <article
+            class="rounded-2xl bg-white/90 p-6 text-center shadow-[0_20px_45px_rgba(15,23,42,0.08)]"
+          >
+            <div
+              class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100"
+            >
+              <span class="ux-icon ux-icon--lg text-slate-700" aria-hidden="true">
+                {{ stat.icon }}
+              </span>
+            </div>
+            <p class="mt-4 text-3xl font-bold text-slate-900">
+              {{ stat.value }}
+            </p>
+            <p class="mt-1 text-sm font-semibold text-slate-900/90">
+              {{ stat.label }}
+            </p>
+            <p class="mt-2 text-sm text-slate-600">{{ stat.description }}</p>
+          </article>
+        }
+      </div>
+      <p class="text-center text-sm text-slate-600">
+        <strong>Time limit as per Public Service Guarantee Act:</strong> 21 days
+        | <strong>Time limit after removing objections:</strong> 15 days
+      </p>
+    </div>
+  </section>
+
+  <section class="bg-white py-16" id="about">
+    <div
+      class="max-w-6xl mx-auto grid gap-10 px-4 md:grid-cols-2 md:items-center"
+    >
+      <div class="space-y-4">
+        <p class="text-xs uppercase tracking-[0.4em] text-slate-500">
+          About the Department
+        </p>
+        <h2 class="text-3xl font-semibold text-slate-900">
+          Fostering robust, self-reliant cooperative societies across Punjab.
+        </h2>
+        <p class="text-slate-600 leading-relaxed">
+          The Department of Cooperation, Government of Punjab, is committed to
+          fostering a robust, self-reliant, and vibrant cooperative movement. We
+          provide a legal and administrative framework for the registration,
+          functioning, and development of cooperative societies, ensuring they
+          operate democratically and for the economic and social betterment of
+          their members.
+        </p>
+        <p class="text-slate-600 leading-relaxed">
+          This portal is a key initiative towards transparency, efficiency, and
+          ease of doing business, bringing our services directly to the citizens
+          and societies of Punjab.
+        </p>
+        <a
+          href="#"
+          class="inline-flex items-center gap-2 rounded-2xl border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-900 transition hover:border-slate-400"
+        >
+          Learn More
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <div class="flex justify-center">
+        <div
+          class="flex h-[320px] w-full max-w-md items-center justify-center rounded-[32px] border-2 border-dashed border-slate-300 bg-slate-50 text-slate-400"
+        >
+          600 × 400
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-[#f4f8ff] py-16" id="services">
+    <div class="max-w-6xl mx-auto grid gap-8 px-4 md:grid-cols-2">
+      <article
+        class="rounded-[32px] bg-white p-8 shadow-[0_25px_60px_rgba(15,23,42,0.12)] space-y-6"
+      >
+        <div>
+          <p class="text-xs uppercase tracking-[0.3em] text-slate-500">
+            Key Services
+          </p>
+          <h3 class="text-2xl font-semibold text-slate-900">
+            A suite of essential services for cooperative societies and
+            citizens.
+          </h3>
+        </div>
+        <ul class="space-y-3">
+          @for (service of services; track service.title) {
+            <li>
+              @if (isInternalLink(service.link)) {
+                <a
+                  [routerLink]="service.link"
+                  class="flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 px-4 py-3 text-left transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white hover:shadow-lg"
+                >
+                  <span
+                    class="flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-inner"
+                  >
+                    <span class="ux-icon text-slate-700" aria-hidden="true">
+                      {{ service.icon }}
+                    </span>
+                  </span>
+                  <div class="flex-1">
+                    <p class="text-sm font-semibold text-slate-900">
+                      {{ service.title }}
+                    </p>
+                    <p class="text-xs text-slate-500">
+                      {{ service.description }}
+                    </p>
+                  </div>
+                  <span class="text-slate-400" aria-hidden="true">→</span>
+                </a>
+              } @else {
+                <a
+                  [attr.href]="service.link"
+                  class="flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 px-4 py-3 text-left transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white hover:shadow-lg"
+                >
+                  <span
+                    class="flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-inner"
+                  >
+                    <span class="ux-icon text-slate-700" aria-hidden="true">
+                      {{ service.icon }}
+                    </span>
+                  </span>
+                  <div class="flex-1">
+                    <p class="text-sm font-semibold text-slate-900">
+                      {{ service.title }}
+                    </p>
+                    <p class="text-xs text-slate-500">
+                      {{ service.description }}
+                    </p>
+                  </div>
+                  <span class="text-slate-400" aria-hidden="true">→</span>
+                </a>
+              }
+            </li>
+          }
+        </ul>
+      </article>
+
+      <article
+        class="rounded-[32px] bg-white p-8 shadow-[0_25px_60px_rgba(15,23,42,0.12)] space-y-6"
+        id="notifications"
+      >
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <p class="text-xs uppercase tracking-[0.3em] text-slate-500">
+              Notifications
+            </p>
+            <h3 class="text-2xl font-semibold text-slate-900">
+              Latest circulars, news, and updates.
+            </h3>
+          </div>
+          <a
+            href="#"
+            class="text-sm font-semibold text-sky-700 hover:text-sky-900"
+            >View All</a
+          >
+        </div>
+        <div class="divide-y divide-slate-100">
+          @for (notification of notifications; track notification.title) {
+            <article class="py-4 flex items-start justify-between gap-4">
+                  <div class="flex items-start gap-3">
+                    <div
+                      class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100"
+                      aria-hidden="true"
+                    >
+                      <span class="ux-icon text-slate-700">
+                        {{ notificationIcon(notification.type) }}
+                      </span>
+                    </div>
+                <div>
+                  <a
+                    [attr.href]="notification.href"
+                    class="text-sm font-semibold text-slate-900 hover:text-sky-800"
+                  >
+                    {{ notification.title }}
+                  </a>
+                  <p class="text-xs text-slate-500 mt-1">
+                    {{ notification.date }} at {{ notification.time }}
+                  </p>
+                </div>
+              </div>
+              <a
+                [attr.href]="notification.href"
+                class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-400 hover:text-sky-700 hover:border-sky-200"
+                [attr.aria-label]="'Open ' + notification.title"
+              >
+                →
+              </a>
+            </article>
+          }
+        </div>
+      </article>
+    </div>
+  </section>
+</section>

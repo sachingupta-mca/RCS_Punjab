@@ -1,0 +1,360 @@
+<app-applicant-shell
+  pageTitle="New Society Registration"
+  breadcrumbLabel="Registration Workflow"
+  [activeNav]="'Registration'"
+>
+  <ng-container shell-header-actions>
+    <a
+      routerLink="/applicant/dashboard"
+      class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-sky-200 hover:text-sky-700"
+    >
+      Back to Dashboard
+    </a>
+  </ng-container>
+
+  <div class="mx-auto w-full max-w-8xl space-y-6">
+    <div
+      class="rounded-3xl border border-slate-200 bg-white px-5 py-4 shadow-sm"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="text-xs uppercase tracking-[0.35em] text-slate-500">
+            Punjab e-RCS Portal
+          </p>
+          <h1 class="mt-2 text-3xl font-semibold text-slate-900">
+            New Society Registration
+          </h1>
+          <p class="text-sm text-slate-600 max-w-2xl">
+            Provide society details, promoter member information, and upload
+            supporting documents to create a draft application. You can resume
+            the workflow later from the applicant dashboard.
+          </p>
+        </div>
+        <a
+          routerLink="/applicant/dashboard"
+          class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-sky-300 hover:text-sky-700"
+        >
+          <span aria-hidden="true">←</span>
+          Back to Dashboard
+        </a>
+      </div>
+    </div>
+
+    @if (statusMessage()) {
+    <div
+      class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+    >
+      {{ statusMessage() }}
+    </div>
+    } @if (errorMessage()) {
+    <div
+      class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+    >
+      {{ errorMessage() }}
+    </div>
+    }
+
+    <form
+      class="space-y-8"
+      [formGroup]="societyForm"
+      (ngSubmit)="submitApplication()"
+      novalidate
+    >
+      <section
+        class="rounded-[32px] border border-slate-200 bg-white shadow-[0_20px_45px_rgba(15,23,42,0.08)]"
+      >
+        <div class="border-b border-slate-100 px-6 py-5">
+          <div class="flex items-center gap-3 text-slate-800">
+            <span class="ux-icon text-lg text-sky-600" aria-hidden="true"
+              >description</span
+            >
+            <div>
+              <h2 class="text-xl font-semibold">Society & Contact Details</h2>
+              <p class="text-sm text-slate-500">
+                Primary information for the proposed society.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="grid gap-4 px-6 py-6 md:grid-cols-2">
+          <label class="form-field">
+            <span>Proposed Society Name *</span>
+            <input
+              type="text"
+              formControlName="proposedSocietyName"
+              class="form-input"
+            />
+            @if (hasSocietyError('proposedSocietyName')) {
+            <small class="error-text">Enter the proposed society name.</small>
+            }
+          </label>
+          <label class="form-field">
+            <span>Type of Society *</span>
+            <select formControlName="sector" class="form-input">
+              <option value="" disabled>Select a sector</option>
+              @for (sector of sectors; track sector.id) {
+              <option [value]="sector.name">{{ sector.name }}</option>
+              }
+            </select>
+            @if (hasSocietyError('sector')) {
+            <small class="error-text">Select the most relevant sector.</small>
+            }
+          </label>
+          <label class="form-field">
+            <span>District *</span>
+            <input type="text" formControlName="district" class="form-input" />
+            @if (hasSocietyError('district')) {
+            <small class="error-text">District is required.</small>
+            }
+          </label>
+          <label class="form-field">
+            <span>Area of Operations *</span>
+            <input
+              type="text"
+              formControlName="areaOfOperations"
+              class="form-input"
+              placeholder="e.g., Ludhiana City, Block A"
+            />
+            @if (hasSocietyError('areaOfOperations')) {
+            <small class="error-text">Specify at least one area.</small>
+            }
+          </label>
+          <label class="form-field md:col-span-2">
+            <span>Office Address *</span>
+            <textarea
+              rows="3"
+              formControlName="officeAddress"
+              class="form-input"
+            ></textarea>
+            @if (hasSocietyError('officeAddress')) {
+            <small class="error-text">Office address is required.</small>
+            }
+          </label>
+          <label class="form-field">
+            <span>Pin Code *</span>
+            <input type="text" formControlName="pinCode" class="form-input" />
+            @if (hasSocietyError('pinCode')) {
+            <small class="error-text">Enter a valid 6-digit pin code.</small>
+            }
+          </label>
+          <label class="form-field">
+            <span>Primary Contact Person *</span>
+            <input
+              type="text"
+              formControlName="primaryContactPerson"
+              class="form-input"
+            />
+            @if (hasSocietyError('primaryContactPerson')) {
+            <small class="error-text">Provide a contact person.</small>
+            }
+          </label>
+          <label class="form-field">
+            <span>Contact Email *</span>
+            <input
+              type="email"
+              formControlName="contactEmail"
+              class="form-input"
+            />
+            @if (hasSocietyError('contactEmail')) {
+            <small class="error-text">Enter a valid email address.</small>
+            }
+          </label>
+          <label class="form-field">
+            <span>Contact Mobile *</span>
+            <input
+              type="tel"
+              formControlName="contactMobile"
+              class="form-input"
+            />
+            @if (hasSocietyError('contactMobile')) {
+            <small class="error-text"
+              >Enter a valid 10 digit mobile number.</small
+            >
+            }
+          </label>
+        </div>
+      </section>
+
+      <section
+        class="rounded-[32px] border border-slate-200 bg-white shadow-[0_20px_45px_rgba(15,23,42,0.08)]"
+      >
+        <div class="border-b border-slate-100 px-6 py-5">
+          <div class="flex items-center gap-3 text-slate-800">
+            <span class="ux-icon text-lg text-sky-600" aria-hidden="true"
+              >groups</span
+            >
+            <div>
+              <h2 class="text-xl font-semibold">Promoter Members</h2>
+              <p class="text-sm text-slate-500">
+                Minimum {{ minMembersRequired }} members are recommended for
+                society registration.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="px-6 py-6 space-y-4">
+          <div
+            [formGroup]="newMemberForm"
+            class="grid gap-4 rounded-2xl border border-slate-200 p-4 md:grid-cols-2 lg:grid-cols-4"
+          >
+            <label class="form-field">
+              <span>Name *</span>
+              <input type="text" formControlName="name" class="form-input" />
+            </label>
+            <label class="form-field">
+              <span>Aadhaar *</span>
+              <input type="text" formControlName="aadhaar" class="form-input" />
+            </label>
+            <label class="form-field">
+              <span>Share Capital (₹) *</span>
+              <input
+                type="number"
+                formControlName="shareCapital"
+                class="form-input"
+              />
+            </label>
+            <div class="flex items-end">
+              <button
+                type="button"
+                class="w-full rounded-2xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-sky-700"
+                (click)="addMember()"
+              >
+                Add Member
+              </button>
+            </div>
+          </div>
+
+          @if (members().length === 0) {
+          <p class="rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
+            No members added yet. Use the form above to add promoter members.
+          </p>
+          } @else {
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-left text-sm">
+              <thead>
+                <tr class="text-slate-500">
+                  <th class="px-3 py-2 font-semibold">Name</th>
+                  <th class="px-3 py-2 font-semibold">Aadhaar</th>
+                  <th class="px-3 py-2 font-semibold text-right">
+                    Share Capital
+                  </th>
+                  <th class="px-3 py-2 font-semibold text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (member of members(); track trackMember($index, member)) {
+                <tr class="border-t border-slate-100">
+                  <td class="px-3 py-2 font-medium text-slate-800">
+                    {{ member.name }}
+                  </td>
+                  <td class="px-3 py-2 text-slate-600">{{ member.aadhaar }}</td>
+                  <td class="px-3 py-2 text-right font-mono">
+                    ₹{{ member.shareCapital | number : "1.0-2" }}
+                  </td>
+                  <td class="px-3 py-2 text-right">
+                    <button
+                      type="button"
+                      class="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600 hover:text-rose-600"
+                      (click)="removeMember(member.id)"
+                    >
+                      Remove
+                    </button>
+                  </td>
+                </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div
+            class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3 text-sm font-semibold"
+          >
+            <span [ngClass]="memberCountClasses()"
+              >Total Members: {{ members().length }}</span
+            >
+            <span class="text-slate-700"
+              >Total Share Capital: ₹{{
+                totalShareCapital() | number : "1.0-2"
+              }}</span
+            >
+          </div>
+          }
+        </div>
+      </section>
+
+      <section
+        class="rounded-[32px] border border-slate-200 bg-white shadow-[0_20px_45px_rgba(15,23,42,0.08)]"
+      >
+        <div class="border-b border-slate-100 px-6 py-5">
+          <div class="flex items-center gap-3 text-slate-800">
+            <span class="ux-icon text-lg text-sky-600" aria-hidden="true"
+              >file_present</span
+            >
+            <div>
+              <h2 class="text-xl font-semibold">Mandatory Documents</h2>
+              <p class="text-sm text-slate-500">
+                Upload scans in PDF or image format. Maximum size 5 MB each.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="px-6 py-6 grid gap-4 md:grid-cols-2">
+          @for (doc of documentRequirements; track doc.key) {
+          <label
+            class="flex flex-col rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-sm"
+          >
+            <span class="font-semibold text-slate-800">
+              {{ doc.label }}
+              @if (doc.required) {
+              <span class="text-rose-500">*</span>
+              }
+            </span>
+            <span class="text-xs text-slate-500">{{
+              doc.helper || "Upload a clear scan."
+            }}</span>
+            <input
+              type="file"
+              class="mt-3 text-xs text-slate-500"
+              (change)="handleDocumentChange(doc.key, $event)"
+            />
+            @if (documents()[doc.key]) {
+            <div
+              class="mt-3 flex items-center justify-between rounded-xl bg-white px-3 py-2 text-xs"
+            >
+              <span class="font-medium text-slate-700">{{
+                documents()[doc.key]?.name
+              }}</span>
+              <button
+                type="button"
+                class="text-rose-500 font-semibold"
+                (click)="clearDocument(doc.key)"
+              >
+                Remove
+              </button>
+            </div>
+            }
+          </label>
+          }
+        </div>
+      </section>
+
+      <div
+        class="flex flex-wrap items-center justify-between gap-3 rounded-[28px] border border-slate-200 bg-white px-6 py-5 shadow-sm"
+      >
+        <div>
+          <p class="text-sm font-semibold text-slate-800">Ready to submit?</p>
+          <p class="text-xs text-slate-500">
+            Ensure all fields, members, and documents are complete before
+            submission.
+          </p>
+        </div>
+        <button
+          class="rounded-full bg-sky-600 px-6 py-2 text-sm font-semibold text-white shadow hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+          type="submit"
+          [disabled]="isSubmitting()"
+        >
+          {{ isSubmitting() ? "Submitting..." : "Submit Application" }}
+        </button>
+      </div>
+    </form>
+  </div>
+</app-applicant-shell>

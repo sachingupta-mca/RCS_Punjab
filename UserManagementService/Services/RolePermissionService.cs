@@ -18,7 +18,7 @@ namespace UserManagementService.Services
             _mapper = mapper;
         }
 
-        public async Task<IEnumerable<PermissionDto>> GetPermissionsForRoleAsync(Guid roleId)
+        public async Task<IEnumerable<PermissionDto>> GetPermissionsForRoleAsync(int roleId)
         {
             var permissions = await _repository.GetPermissionsByRoleId(roleId);
             return _mapper.Map<IEnumerable<PermissionDto>>(permissions);
@@ -33,7 +33,7 @@ namespace UserManagementService.Services
         public async Task AssignPermissionAsync(int roleId, Guid permissionId)
         => await _repository.AssignPermissionAsync(roleId, permissionId);
 
-        public async Task RemovePermissionAsync(Guid roleId, Guid permissionId)
+        public async Task RemovePermissionAsync(int roleId, Guid permissionId)
             => await _repository.RemovePermissionAsync(roleId, permissionId);
     }
 }

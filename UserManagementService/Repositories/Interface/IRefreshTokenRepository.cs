@@ -7,7 +7,7 @@ namespace UserManagementService.Repositories.Interface
         Task<RefreshToken?> GetByTokenAsync(string token);
         Task AddAsync(RefreshToken token);
         Task InvalidateAsync(Guid tokenId);
-        Task InvalidateByUserAndJtiAsync(Guid userId, string jti);
+        Task InvalidateByUserAndJtiAsync(Guid userId, Guid jti);
         Task InvalidateAllForUserAsync(Guid userId);
     }
 }

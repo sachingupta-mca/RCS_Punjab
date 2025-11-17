@@ -28,38 +28,44 @@ namespace UserManagementService.Repositories
                 user.Id = Guid.NewGuid();
             }
 
-            const string sql = @"INSERT INTO users (id, name, password, email, mobile, aadhaar_number, user_type, locality, city, state, country, is_active, created_at)
-                    VALUES (@Id, @Name, @Password, @Email, @Mobile, @AadhaarNumber, @UserType, @Locality, @City, @State, @Country, @IsActive, NOW())";
+            var normalizedEmail = NormalizeOptionalValue(user.Email);
+            var normalizedMobile = NormalizeOptionalValue(user.Mobile);
+
+            const string sql = @"INSERT INTO users (id, name, password, email, mobile, aadhaar_number, user_type, country, state, district, tehsil, circle, is_active, created_at)
+                    VALUES (@Id, @Name, @Password, @Email, @Mobile, @AadhaarNumber, @UserType, @Country, @State, @District, @Tehsil, @Circle, @IsActive, NOW())";
 
             await _db.ExecuteAsync(sql, new
             {
                 user.Id,
                 user.Name,
                 user.Password,
-                user.Email,
-                user.Mobile,
+                Email = normalizedEmail,
+                Mobile = normalizedMobile,
                 user.AadhaarNumber,
                 user.UserType,
-                user.Locality,
-                user.City,
-                user.State,
                 user.Country,
+                user.State,
+                user.District,
+                user.Tehsil,
+                user.Circle,
                 user.IsActive
             });
         }
 
         public async Task<User?> GetUserByChannelAsync(string target, string channel)
         {
+            var normalizedTarget = NormalizeTarget(target);
+
             if (channel == OtpChannel.mobile.ToString())
             {
                 
                 var sql = "SELECT * FROM users WHERE is_active = true and mobile = @Mobile";
-                return await _db.QueryFirstOrDefaultAsync<User>(sql, new { mobile = target });
+                return await _db.QueryFirstOrDefaultAsync<User>(sql, new { mobile = normalizedTarget });
             }
             else if (channel == OtpChannel.email.ToString())
             {
                 var sql = "SELECT * FROM users WHERE is_active = true and email = @Email";
-                return await _db.QueryFirstOrDefaultAsync<User>(sql, new { email = target });
+                return await _db.QueryFirstOrDefaultAsync<User>(sql, new { email = normalizedTarget });
             }
             else
             {
@@ -69,8 +75,9 @@ namespace UserManagementService.Repositories
         }
         public async Task<User?> GetUserByEmailOrMobileAsync(string target)
         {
+            var normalizedTarget = NormalizeTarget(target);
             var sql = "SELECT * FROM users WHERE is_active = true and (email = @Target OR mobile = @Target)";
-            return await _db.QueryFirstOrDefaultAsync<User>(sql, new { Target = target });
+            return await _db.QueryFirstOrDefaultAsync<User>(sql, new { Target = normalizedTarget });
         }
 
         public async Task UpdatePasswordAsync(Guid userId, string hashedPassword)
@@ -93,6 +100,49 @@ namespace UserManagementService.Repositories
                 throw new InvalidOperationException("Password update failed because the user was not found.");
             }
         }
+
+        public async Task UpdateMobileAsync(Guid userId, string Mobile)
+        {
+            if (userId == Guid.Empty)
+            {
+                throw new ArgumentException("User identifier is required.", nameof(userId));
+            }
+
+            if (string.IsNullOrWhiteSpace(Mobile))
+            {
+                throw new ArgumentException("Mobile must be provided.", nameof(Mobile));
+            }
+
+            const string sql = "UPDATE users SET mobile = @Mobile WHERE id = @Id";
+            var affectedRows = await _db.ExecuteAsync(sql, new { Id = userId, mobile = Mobile });
+
+            if (affectedRows == 0)
+            {
+                throw new InvalidOperationException("Mobile update failed because the user was not found.");
+            }
+        }
+
+        public async Task UpdateEmailIDAsync(Guid userId, string EmailID)
+        {
+            if (userId == Guid.Empty)
+            {
+                throw new ArgumentException("User identifier is required.", nameof(userId));
+            }
+
+            if (string.IsNullOrWhiteSpace(EmailID))
+            {
+                throw new ArgumentException("EmailID must be provided.", nameof(EmailID));
+            }
+
+            const string sql = "UPDATE users SET email = @EmailID WHERE id = @Id";
+            var affectedRows = await _db.ExecuteAsync(sql, new { Id = userId, email = EmailID });
+
+            if (affectedRows == 0)
+            {
+                throw new InvalidOperationException("EmailID update failed because the user was not found.");
+            }
+        }
+
         public async Task<IEnumerable<User>> GetAllUserAsync()
         {
             var sql = $"SELECT * FROM users Where is_active = true";
@@ -121,8 +171,8 @@ namespace UserManagementService.Repositories
         }
         public async Task UpdateUserAsync(Guid userId, User user)
         {
-            const string sql = "UPDATE users SET name = @Name, aadhaar_number = @AadhaarNumber, user_type = @UserType, locality = @Locality, city = @City, state = @State, country = @Country WHERE id = @UserId";
-            var affectedRows = await _db.ExecuteAsync(sql, new { UserId = userId, Name = user.Name, AadhaarNumber = user.AadhaarNumber, UserType = user.UserType, Locality = user.Locality, City = user.City, State = user.State, Country = user.Country });
+            const string sql = "UPDATE users SET name = @Name, aadhaar_number = @AadhaarNumber, user_type = @UserType, district = @District, tehsil = @Tehsil, circle = @Circle WHERE id = @UserId";
+            var affectedRows = await _db.ExecuteAsync(sql, new { UserId = userId, Name = user.Name, AadhaarNumber = user.AadhaarNumber, UserType = user.UserType, District = user.District, Tehsil = user.Tehsil, Circle = user.Circle });
 
             if (affectedRows == 0)
             {
@@ -143,6 +193,34 @@ namespace UserManagementService.Repositories
         {
             const string sql = "DELETE FROM users WHERE id = @UserId";
             return await _db.ExecuteAsync(sql, new { UserId = userId });
+        }
+
+        private static string? NormalizeOptionalValue(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return null;
+            }
+
+            var trimmed = value.Trim();
+            if (trimmed.Equals("null", StringComparison.OrdinalIgnoreCase) ||
+                trimmed.Equals("[null]", StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+
+            return trimmed;
+        }
+
+        private static string NormalizeTarget(string value)
+        {
+            var normalized = NormalizeOptionalValue(value);
+            if (string.IsNullOrWhiteSpace(normalized))
+            {
+                throw new ArgumentException("Target is required.", nameof(value));
+            }
+
+            return normalized;
         }
     }
 }

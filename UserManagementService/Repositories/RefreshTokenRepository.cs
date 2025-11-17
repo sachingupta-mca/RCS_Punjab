@@ -24,8 +24,8 @@ namespace UserManagementService.Repositories
         public async Task AddAsync(RefreshToken token)
         {
             const string sql = @"
-        INSERT INTO refresh_tokens (id, user_id, token, expires_at, is_revoked, created_at, created_by_ip)
-        VALUES (@Id, @UserId, @Token, @ExpiresAt, @IsRevoked, @CreatedAt, @CreatedByIp)";
+        INSERT INTO refresh_tokens (id, user_id, token, jwt_id, expires_at, is_revoked, created_at, created_by_ip)
+        VALUES (@Id, @UserId, @Token, @JwtId, @ExpiresAt, @IsRevoked, @CreatedAt, @CreatedByIp)";
             await _db.ExecuteAsync(sql, token);
         }
 
@@ -35,12 +35,12 @@ namespace UserManagementService.Repositories
                 "UPDATE refresh_tokens SET is_revoked = TRUE WHERE id = @tokenId", new { tokenId });
         }
 
-        public async Task InvalidateByUserAndJtiAsync(Guid userId, string jti)
+        public async Task InvalidateByUserAndJtiAsync(Guid userId, Guid jti)
         {
             const string sql = @"
             UPDATE refresh_tokens
             SET is_revoked = TRUE
-            WHERE user_id = @userId AND token LIKE '%' || @jti || '%'"; // assumes jti is part of token or stored separately
+            WHERE user_id = @userId AND jwt_id = @jti";
 
             await _db.ExecuteAsync(sql, new { userId, jti });
         }

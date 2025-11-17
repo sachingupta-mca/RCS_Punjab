@@ -1,0 +1,159 @@
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="app-shell" [class.dark]="isDarkMode()">
+  @if (!isDashboardView()) {
+  <header class="site-header">
+    <div class="container">
+      <div class="site-header__top">
+        <a
+          routerLink="/"
+          class="brand"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
+          <span class="crest" aria-hidden="true">PB</span>
+          <span>
+            <strong>{{ title }}</strong>
+            <small>Government of Punjab</small>
+          </span>
+        </a>
+        <!-- <p class="service-badge">
+          Public Service Guarantee Act compliant services
+        </p> -->
+      </div>
+      <div class="site-header__bottom">
+        <button
+          type="button"
+          class="menu-toggle"
+          [class.open]="isMobileNavOpen()"
+          (click)="toggleMobileNav($event)"
+          [attr.aria-expanded]="isMobileNavOpen()"
+          aria-controls="primary-navigation"
+          aria-label="Toggle navigation menu"
+        >
+          <span class="menu-bar"></span>
+          <span class="menu-bar"></span>
+          <span class="menu-bar"></span>
+        </button>
+        <div
+          class="nav-panel"
+          [class.open]="isMobileNavOpen()"
+          (click)="$event.stopPropagation()"
+        >
+          <nav
+            class="primary-nav"
+            aria-label="Main navigation"
+            id="primary-navigation"
+          >
+            <ul>
+              @for (item of navigation; track item.id) {
+              <li
+                class="nav-item"
+                [class.has-menu]="item.menuItems?.length"
+                [class.open]="openMenu() === item.id"
+              >
+                @if (item.menuItems?.length) {
+                <button
+                  type="button"
+                  (click)="toggleDropdown(item.id, $event)"
+                  [attr.aria-expanded]="openMenu() === item.id"
+                  [attr.aria-controls]="item.id + '-menu'"
+                >
+                  {{ item.label }}
+                  <span class="chevron" aria-hidden="true"></span>
+                </button>
+                } @else {
+                <a [attr.href]="item.href" (click)="handleNavLinkClick()">{{
+                  item.label
+                }}</a>
+                } @if (item.menuItems?.length) {
+                <div
+                  class="dropdown"
+                  [id]="item.id + '-menu'"
+                  role="menu"
+                  (click)="$event.stopPropagation()"
+                >
+                  @for (link of item.menuItems; track link.label) {
+                  <a [attr.href]="link.href" (click)="handleNavLinkClick()">{{
+                    link.label
+                  }}</a>
+                  }
+                </div>
+                }
+              </li>
+              }
+            </ul>
+          </nav>
+          <div class="nav-actions" (click)="$event.stopPropagation()">
+            <a
+              routerLink="/register"
+              class="btn ghost small"
+              (click)="handleNavLinkClick()"
+              >Register</a
+            >
+            <div class="role-menu" [class.open]="isRoleMenuOpen()">
+              <a
+                routerLink="/login"
+                class="btn ghost small"
+                (click)="handleNavLinkClick()"
+                >Login</a
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+  } @if (actionMessage() && !isDashboardView()) {
+  <div class="action-banner">
+    <span>{{ actionMessage() }}</span>
+    <button
+      type="button"
+      (click)="dismissActionMessage()"
+      aria-label="Dismiss alert"
+    >
+      ✕
+    </button>
+  </div>
+  }
+
+  <main class="view-container" id="main-content">
+    <router-outlet></router-outlet>
+  </main>
+
+  @if (!isDashboardView()) {
+  <footer class="site-footer" id="footer">
+    <div class="container footer-grid">
+      <div>
+        <h4>About Us</h4>
+        <p>
+          The Department of Cooperation is dedicated to the growth of the
+          cooperative sector in Punjab through transparent and efficient digital
+          governance.
+        </p>
+      </div>
+      <div>
+        <h4>Important Links</h4>
+        <ul>
+          <li><a href="#">Govt. of Punjab</a></li>
+          <li><a href="#">RTI Information</a></li>
+          <li><a href="#">Terms & Conditions</a></li>
+          <li><a href="#">Accessibility</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li>Department of Cooperation, Punjab</li>
+          <li>SCO No. 77-B, Sector 17-C, Chandigarh</li>
+          <li>+91-172-2743751</li>
+          <li>contact&#64;punjabcoop.gov.in</li>
+        </ul>
+      </div>
+    </div>
+    <p class="copyright">
+      © {{ currentYear }} Registrar of Cooperative Societies, Government of
+      Punjab. All rights reserved.
+    </p>
+  </footer>
+  }
+</div>

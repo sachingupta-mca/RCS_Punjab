@@ -1,0 +1,42 @@
+:host {
+  display: block;
+}
+
+.hero-ambient {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 2rem 4rem;
+  pointer-events: none;
+}
+
+.hero-ambient span {
+  font-size: clamp(4rem, 12vw, 10rem);
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.08);
+}
+
+.marquee-track {
+  display: flex;
+  gap: 2rem;
+  min-width: max-content;
+  animation: marquee 22s linear infinite;
+}
+
+.marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  white-space: nowrap;
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}

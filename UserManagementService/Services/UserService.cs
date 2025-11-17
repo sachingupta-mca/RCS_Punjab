@@ -62,6 +62,12 @@ namespace UserManagementService.Services
         public Task UpdatePasswordAsync(Guid userId, string hashedPassword)
             => _userRepository.UpdatePasswordAsync(userId, hashedPassword);
 
+        public Task UpdateMobileAsync(Guid userId, string Mobile)
+            => _userRepository.UpdateMobileAsync(userId, Mobile);
+
+        public Task UpdateEmailIDAsync(Guid userId, string EmailID)
+            => _userRepository.UpdateEmailIDAsync(userId, EmailID);
+
         public async Task<UserViewModel?> GetUserByEmailOrMobileAsync(string target)
         {
             var user = await _userRepository.GetUserByEmailOrMobileAsync(target);

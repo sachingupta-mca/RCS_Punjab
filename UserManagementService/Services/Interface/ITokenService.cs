@@ -6,13 +6,12 @@ namespace UserManagementService.Services.Interface
 {
     public interface ITokenService
     {
-        string GenerateToken(Guid userId);
         Task<AuthResponse> GenerateJwtAndRefreshToken(RefreshToken tokenRecord, string ipAddress);
         Task<AuthResponse> GenerateJwtAndRefreshToken(Guid userId, string ipAddress);
         Task<RefreshToken?> GetByTokenAsync(string token);
         Task AddAsync(RefreshToken token);
         Task InvalidateAsync(Guid tokenId);
-        Task InvalidateByUserAndJtiAsync(Guid userId, string jti);
+        Task InvalidateByUserAndJtiAsync(Guid userId, Guid jti);
         Task InvalidateAllForUserAsync(Guid userId);
     }
 }

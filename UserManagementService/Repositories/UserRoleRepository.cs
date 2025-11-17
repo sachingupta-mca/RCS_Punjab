@@ -49,7 +49,7 @@ namespace UserManagementService.Repositories
                 throw new ArgumentException("Scope level is required", nameof(scopeLevel));
 
             var actor = await _db.QueryFirstOrDefaultAsync<User>(@"
-                SELECT locality, city, state, country FROM users WHERE id = @actorUserId",
+                SELECT country, state, district, tehsil, circle FROM users WHERE id = @actorUserId",
                 new { actorUserId });
 
             if (actor == null)
@@ -59,10 +59,11 @@ namespace UserManagementService.Repositories
 
             var (column, value) = normalizedScope switch
             {
-                "locality" => ("locality", actor.Locality),
-                "city" => ("city", actor.City),
-                "state" => ("state", actor.State),
                 "country" => ("country", actor.Country),
+                "state" => ("state", actor.State),
+                "district" => ("district", actor.District),
+                "tehsil" => ("tehsil", actor.Tehsil),
+                "circle" => ("circle", actor.Circle),
                 _ => throw new ArgumentException("Invalid scope level", nameof(scopeLevel))
             };
 
