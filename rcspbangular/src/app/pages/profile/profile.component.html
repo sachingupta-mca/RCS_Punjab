@@ -335,12 +335,9 @@
                     class="w-full rounded-xl border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white"
                     [disabled]="numberResetSubmitting()"
                   />
-                  @if (
-                    numberResetForm
-                      .get('confirmMobileNumber')
-                      ?.hasError('mobileMismatch') &&
-                    numberResetForm.get('confirmMobileNumber')?.touched
-                  ) {
+                  @if ( numberResetForm .get('confirmMobileNumber')
+                  ?.hasError('mobileMismatch') &&
+                  numberResetForm.get('confirmMobileNumber')?.touched ) {
                   <span class="mt-1 block text-xs text-rose-600">
                     Mobile numbers must match.
                   </span>
@@ -450,9 +447,8 @@
                     [disabled]="emailResetSubmitting()"
                   />
                   @if (
-                    emailResetForm.get('confirmEmail')?.hasError('emailMismatch') &&
-                    emailResetForm.get('confirmEmail')?.touched
-                  ) {
+                  emailResetForm.get('confirmEmail')?.hasError('emailMismatch')
+                  && emailResetForm.get('confirmEmail')?.touched ) {
                   <span class="mt-1 block text-xs text-rose-600">
                     Email addresses must match.
                   </span>

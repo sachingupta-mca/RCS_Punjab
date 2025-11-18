@@ -1,0 +1,49 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { environment } from '../../../environments/environment';
+import { SystemRole } from '../models/role.models';
+import { ManagedUserSummary } from '../models/user.models';
+import { MessageResponse } from '../models/auth.models';
+
+@Injectable({ providedIn: 'root' })
+export class UserRolesService {
+  private readonly http = inject(HttpClient);
+  private readonly apiBase = environment.apiBaseUrl.replace(/\/$/, '');
+
+  getRolesForUser(userId: string) {
+    return this.http.get<SystemRole[]>(
+      this.buildUrl(`/user-roles/users/${userId}/roles`)
+    );
+  }
+
+  getAssignableUsers(roleId: number) {
+    return this.http.get<ManagedUserSummary[]>(
+      this.buildUrl(`/user-roles/assignable-users/${roleId}`)
+    );
+  }
+
+  assignRoleToUser(targetUserId: string, roleId: number) {
+    const params = new HttpParams()
+      .set('targetUserId', targetUserId)
+      .set('roleId', String(roleId));
+    return this.http.post<MessageResponse>(
+      this.buildUrl('/user-roles'),
+      {},
+      { params }
+    );
+  }
+
+  removeRoleFromUser(targetUserId: string, roleId: number) {
+    const params = new HttpParams()
+      .set('targetUserId', targetUserId)
+      .set('roleId', String(roleId));
+    return this.http.delete<MessageResponse>(this.buildUrl('/user-roles'), {
+      params,
+    });
+  }
+
+  private buildUrl(path: string): string {
+    const normalized = path.startsWith('/') ? path : `/${path}`;
+    return `${this.apiBase}${normalized}`;
+  }
+}

@@ -27,8 +27,8 @@ namespace UserManagementService
             builder.Host.UseSharedSerilog();
             
             // Add services to the container.
-            builder.Services.AddSingleton<IDbConnection>(sp =>
-            new Npgsql.NpgsqlConnection(
+            builder.Services.AddScoped<IDbConnection>(sp =>
+            new NpgsqlConnection(
                 builder.Configuration.GetConnectionString("DefaultConnection")));
 
             builder.Services.AddControllers();
@@ -39,12 +39,12 @@ namespace UserManagementService
             {
                 options.AddPolicy("FrontendCors", policy =>
                 {
-                    policy.WithOrigins("http://localhost:4200")
+                    policy.WithOrigins("http://localhost:4200", "http://localhost:59545", "http://localhost:64833")
                           .AllowAnyHeader()
                           .AllowAnyMethod()
                           .AllowCredentials();
                 });
-            });
+            }); 
 
             // Register repositories
             builder.Services.AddTransient<IUserRepository, UserRepository>();

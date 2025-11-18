@@ -1,0 +1,282 @@
+<section class="bg-slate-100 staff-shell">
+  <div class="flex min-h-screen">
+    <aside
+      class="hidden w-72 flex-col justify-between bg-slate-900 text-white lg:flex"
+    >
+      <div>
+        <div class="border-b border-white/10 px-6 py-6">
+          <p class="text-[11px] uppercase tracking-[0.4em] text-white/50">
+            Punjab e-RCS Portal
+          </p>
+          <h1 class="mt-3 text-2xl font-semibold">
+            {{ workspaceTag }}
+          </h1>
+          <p class="text-sm text-white/60">
+            Secure administration workspace
+          </p>
+        </div>
+        <nav class="px-4 py-6">
+          @if (navItems.length) {
+          <p class="text-xs uppercase tracking-[0.35em] text-white/40">
+            Navigation
+          </p>
+          <ul class="mt-3 space-y-1.5">
+            @for (item of navItems; track item.label) {
+            <li>
+              @if (item.href && isInternalLink(item.href)) {
+              <a
+                [routerLink]="item.href"
+                class="flex items-center gap-3 rounded-2xl px-3 py-2 text-sm font-semibold transition"
+                [ngClass]="
+                  isNavActive(item.label)
+                    ? 'bg-white/15 text-white shadow-sm'
+                    : 'text-white/75 hover:bg-white/10'
+                "
+              >
+                <span
+                  class="grid h-9 w-9 place-items-center rounded-2xl bg-white/10 text-white"
+                >
+                  <span class="ux-icon ux-icon--sm" aria-hidden="true">{{
+                    item.icon
+                  }}</span>
+                </span>
+                <div class="flex-1">
+                  <p>{{ item.label }}</p>
+                  <p class="text-[11px] font-normal text-white/60">
+                    {{ item.description }}
+                  </p>
+                </div>
+                @if (item.badge) {
+                <span
+                  class="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-semibold"
+                  >{{ item.badge }}</span
+                >
+                }
+              </a>
+              } @else if (item.href) {
+              <a
+                [href]="item.href"
+                rel="noreferrer noopener"
+                class="flex items-center gap-3 rounded-2xl px-3 py-2 text-sm font-semibold text-white/75 transition hover:bg-white/10"
+              >
+                <span
+                  class="grid h-9 w-9 place-items-center rounded-2xl bg-white/10 text-white"
+                >
+                  <span class="ux-icon ux-icon--sm" aria-hidden="true">{{
+                    item.icon
+                  }}</span>
+                </span>
+                <div class="flex-1">
+                  <p>{{ item.label }}</p>
+                  <p class="text-[11px] font-normal text-white/60">
+                    {{ item.description }}
+                  </p>
+                </div>
+                @if (item.badge) {
+                <span
+                  class="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-semibold"
+                  >{{ item.badge }}</span
+                >
+                }
+              </a>
+              } @else {
+              <div
+                class="flex items-center gap-3 rounded-2xl px-3 py-2 text-sm text-white/60"
+              >
+                <span
+                  class="grid h-9 w-9 place-items-center rounded-2xl bg-white/10 text-white"
+                >
+                  <span class="ux-icon ux-icon--sm" aria-hidden="true">{{
+                    item.icon
+                  }}</span>
+                </span>
+                <div class="flex-1">
+                  <p>{{ item.label }}</p>
+                  <p class="text-[11px] text-white/60">
+                    {{ item.description }}
+                  </p>
+                </div>
+              </div>
+              }
+            </li>
+            }
+          </ul>
+          }
+
+          @if (supportItems.length) {
+          <p class="mt-8 text-xs uppercase tracking-[0.35em] text-white/40">
+            Support
+          </p>
+          <ul class="mt-3 space-y-1.5">
+            @for (item of supportItems; track item.label) {
+            <li>
+              @if (item.href && isInternalLink(item.href)) {
+              <a
+                [routerLink]="item.href"
+                class="flex items-center gap-3 rounded-2xl px-3 py-2 text-sm font-semibold text-white/80 transition hover:bg-white/10"
+              >
+                <span
+                  class="grid h-9 w-9 place-items-center rounded-2xl bg-white/10 text-white"
+                >
+                  <span class="ux-icon ux-icon--sm" aria-hidden="true">{{
+                    item.icon
+                  }}</span>
+                </span>
+                <div class="flex-1">
+                  <p>{{ item.label }}</p>
+                  <p class="text-[11px] font-normal text-white/60">
+                    {{ item.description }}
+                  </p>
+                </div>
+              </a>
+              } @else if (item.href) {
+              <a
+                [href]="item.href"
+                rel="noreferrer noopener"
+                class="flex items-center gap-3 rounded-2xl px-3 py-2 text-sm font-semibold text-white/80 transition hover:bg-white/10"
+              >
+                <span
+                  class="grid h-9 w-9 place-items-center rounded-2xl bg-white/10 text-white"
+                >
+                  <span class="ux-icon ux-icon--sm" aria-hidden="true">{{
+                    item.icon
+                  }}</span>
+                </span>
+                <div class="flex-1">
+                  <p>{{ item.label }}</p>
+                  <p class="text-[11px] font-normal text-white/60">
+                    {{ item.description }}
+                  </p>
+                </div>
+              </a>
+              } @else {
+              <div
+                class="flex items-center gap-3 rounded-2xl px-3 py-2 text-sm text-white/70"
+              >
+                <span
+                  class="grid h-9 w-9 place-items-center rounded-2xl bg-white/10 text-white"
+                >
+                  <span class="ux-icon ux-icon--sm" aria-hidden="true">{{
+                    item.icon
+                  }}</span>
+                </span>
+                <div class="flex-1">
+                  <p>{{ item.label }}</p>
+                  <p class="text-[11px] text-white/60">
+                    {{ item.description }}
+                  </p>
+                </div>
+              </div>
+              }
+            </li>
+            }
+          </ul>
+          }
+        </nav>
+      </div>
+      <div class="border-t border-white/10 px-4 py-5 text-[13px] text-white/70">
+        Secure access monitored. Log out if inactive.
+      </div>
+    </aside>
+
+    <div class="flex flex-1 flex-col">
+      <header
+        class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white px-6 py-5"
+      >
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.45em] text-slate-400">
+            {{ workspaceTag }}
+          </p>
+          <div class="flex items-center gap-3">
+            <h2 class="text-2xl font-semibold text-slate-900">
+              {{ pageTitle }}
+            </h2>
+            @if (contextBadge) {
+            <span
+              class="rounded-full border border-slate-200 bg-slate-50 px-3 py-0.5 text-xs font-semibold text-slate-500"
+              >{{ contextBadge }}</span
+            >
+            }
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          @if (showSearch) {
+          <div class="relative hidden md:block">
+            <span
+              class="pointer-events-none absolute left-4 top-2.5 text-slate-400"
+            >
+              <span class="ux-icon ux-icon--sm" aria-hidden="true">search</span>
+            </span>
+            <input
+              type="search"
+              placeholder="Search modules or users"
+              class="h-11 w-64 rounded-full border border-slate-200 bg-slate-50 pl-11 pr-4 text-sm text-slate-600 outline-none transition focus:border-sky-400 focus:bg-white"
+            />
+          </div>
+          }
+          <ng-content select="[shell-header-actions]"></ng-content>
+          @let user = currentUser(); @if (user) {
+          <div class="hidden items-center gap-3 sm:flex">
+            <div class="text-right">
+              <p class="text-sm font-semibold text-slate-900">
+                {{ user.name }}
+              </p>
+              <p class="text-xs text-slate-500">
+                {{ user.email || user.mobile }}
+              </p>
+            </div>
+            <div class="relative">
+              <button
+                type="button"
+                class="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-sm font-semibold text-slate-700 shadow-sm transition hover:border-sky-200"
+                (click)="toggleUserMenu($event)"
+              >
+                <span class="uppercase">{{ getInitials(user.name) }}</span>
+              </button>
+              @if (userMenuOpen()) {
+              <div
+                class="absolute right-0 z-20 mt-3 w-60 rounded-2xl border border-slate-200 bg-white shadow-xl"
+                (click)="$event.stopPropagation()"
+              >
+                <div class="border-b border-slate-100 px-4 py-3 text-sm">
+                  <p class="font-semibold text-slate-900">
+                    {{ user.name || "Staff User" }}
+                  </p>
+                  <p class="text-xs text-slate-500">
+                    {{ user.email || user.mobile || "No contact info" }}
+                  </p>
+                  <p class="pt-1 text-xs text-slate-500">
+                    Role: {{ user.userType || "applicant" }}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                  (click)="logout()"
+                >
+                  <span class="ux-icon ux-icon--sm text-slate-500"
+                    >logout</span
+                  >
+                  Log out
+                </button>
+              </div>
+              }
+            </div>
+          </div>
+          } @else {
+          <button
+            class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600"
+            (click)="logout()"
+          >
+            Sign out
+          </button>
+          }
+        </div>
+      </header>
+
+      <main class="flex-1 overflow-y-auto bg-slate-50 px-4 py-6 md:px-8">
+        <ng-content></ng-content>
+      </main>
+    </div>
+  </div>
+</section>

@@ -19,7 +19,7 @@ namespace UserManagementService.Controllers
             _locationService = locationService;
         }
 
-        [AllowAnonymous]
+        // [AllowAnonymous]
         [HttpGet("hierarchy/{stateCode}")]
         public async Task<IActionResult> GetStateHierarchy(string stateCode)
         {

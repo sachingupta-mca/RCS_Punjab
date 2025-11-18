@@ -1,0 +1,223 @@
+<app-staff-shell
+  pageTitle="Nodal Officer Workspace"
+  workspaceTag="State / District Control Room"
+  [navItems]="navItems"
+  [supportItems]="supportItems"
+  activeNav="Dashboard"
+  contextBadge="Nodal Officer"
+>
+  <div class="space-y-6">
+    <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-sm font-semibold text-slate-500">Accounts under scope</p>
+        <p class="mt-4 text-3xl font-semibold text-slate-900">
+          {{ totalUsers() | number }}
+        </p>
+        <p class="text-xs text-slate-500">
+          Includes society, applicant and internal officers mapped to your
+          region.
+        </p>
+      </article>
+      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-sm font-semibold text-slate-500">Internal staff</p>
+        <p class="mt-4 text-3xl font-semibold text-slate-900">
+          {{ staffUsers() | number }}
+        </p>
+        <p class="text-xs text-slate-500">Ready for assignment / re-scope</p>
+      </article>
+      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-sm font-semibold text-slate-500">Society delegates</p>
+        <p class="mt-4 text-3xl font-semibold text-slate-900">
+          {{ societyUsers() | number }}
+        </p>
+        <p class="text-xs text-slate-500">Need periodic verification</p>
+      </article>
+      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-sm font-semibold text-slate-500">District coverage</p>
+        <p class="mt-4 text-3xl font-semibold text-slate-900">
+          {{ districtCoverage() }}
+        </p>
+        <p class="text-xs text-slate-500">Active districts in your scope</p>
+      </article>
+    </section>
+
+    <section class="grid gap-4 lg:grid-cols-3">
+      <article
+        class="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+      >
+        <div>
+          <p class="text-sm font-semibold text-slate-900">
+            Role assignment cockpit
+          </p>
+          <p class="mt-2 text-sm text-slate-500">
+            Assign registrars, inspectors, and society delegates from your scope
+            using the managed workflow. The system enforces hierarchy checks
+            from the UserRoles controller.
+          </p>
+        </div>
+        <a
+          routerLink="/nodal/user-management"
+          class="mt-4 inline-flex items-center justify-center rounded-full bg-emerald-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+        >
+          Open User Management
+          <span class="ux-icon ux-icon--sm ml-2">arrow_forward</span>
+        </a>
+      </article>
+
+      <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <header class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-semibold text-slate-900">Action queue</p>
+            <p class="text-xs text-slate-500">Generated from audit events.</p>
+          </div>
+          <button
+            type="button"
+            class="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-500"
+            (click)="refreshUsers()"
+            [disabled]="loading()"
+          >
+            Refresh
+          </button>
+        </header>
+        <ul class="mt-4 space-y-3 text-sm">
+          @for (note of assignmentNotes; track note.title) {
+          <li
+            class="rounded-2xl border border-slate-100 px-4 py-3"
+            [ngClass]="{
+              'bg-emerald-50 border-emerald-100': note.status === 'success',
+              'bg-amber-50 border-amber-100': note.status === 'warning',
+              'bg-slate-50 border-slate-100': note.status === 'info'
+            }"
+          >
+            <p class="font-semibold text-slate-900">{{ note.title }}</p>
+            <p class="text-xs text-slate-600">{{ note.detail }}</p>
+          </li>
+          }
+        </ul>
+      </article>
+
+      <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <header class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-semibold text-slate-900">District spread</p>
+            <p class="text-xs text-slate-500">
+              Top districts by active user count.
+            </p>
+          </div>
+        </header>
+        <ul class="mt-4 space-y-3">
+          @for (district of districtDistribution(); track district.district) {
+          <li class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-semibold text-slate-900">
+                {{ district.district }}
+              </p>
+              <p class="text-xs text-slate-500">Users in scope</p>
+            </div>
+            <span
+              class="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-600"
+              >{{ district.count }}</span
+            >
+          </li>
+          } @empty {
+          <li class="text-sm text-slate-500">No district data available.</li>
+          }
+        </ul>
+      </article>
+    </section>
+
+    <section class="grid gap-6 lg:grid-cols-2">
+      <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <header class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-semibold text-slate-900">
+              Priority staff in your scope
+            </p>
+            <p class="text-xs text-slate-500">
+              Click through to assign or revoke roles.
+            </p>
+          </div>
+          <a
+            routerLink="/nodal/user-management"
+            class="text-xs font-semibold text-slate-500"
+            >Manage</a
+          >
+        </header>
+        @if (loading()) {
+        <div class="py-10 text-center text-sm text-slate-500">
+          Loading scoped users…
+        </div>
+        } @else if (error()) {
+        <div class="py-10 text-center text-sm text-rose-600">
+          {{ error() }}
+        </div>
+        } @else {
+        <ul class="mt-4 space-y-3 text-sm">
+          @for (user of highlightUsers(); track user.id) {
+          <li class="rounded-2xl border border-slate-100 px-4 py-3">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <p class="font-semibold text-slate-900">
+                  {{ user.name }}
+                </p>
+                <p class="text-xs text-slate-500">
+                  {{ user.email || user.mobile || 'No contact info' }}
+                </p>
+              </div>
+              <span
+                class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600"
+              >
+                {{ user.userType || 'staff' }}
+              </span>
+            </div>
+            <p class="mt-2 text-xs text-slate-500">
+              District: {{ user.district || 'State' }} · Circle:
+              {{ user.circle || 'Scoped at district' }}
+            </p>
+          </li>
+          } @empty {
+          <li class="rounded-2xl border border-slate-100 px-4 py-4 text-sm text-slate-500">
+            No staff users available.
+          </li>
+          }
+        </ul>
+        }
+      </article>
+
+      <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <header>
+          <p class="text-sm font-semibold text-slate-900">
+            Applicant and society pipeline
+          </p>
+          <p class="text-xs text-slate-500">
+            Monitor public-facing accounts mapped to your geography.
+          </p>
+        </header>
+        <div class="mt-4 grid gap-4 sm:grid-cols-3">
+          <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4 text-center">
+            <p class="text-2xl font-semibold text-slate-900">
+              {{ applicantUsers() | number }}
+            </p>
+            <p class="text-xs text-slate-500">Applicants</p>
+          </div>
+          <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4 text-center">
+            <p class="text-2xl font-semibold text-slate-900">
+              {{ societyUsers() | number }}
+            </p>
+            <p class="text-xs text-slate-500">Society delegates</p>
+          </div>
+          <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4 text-center">
+            <p class="text-2xl font-semibold text-slate-900">
+              {{ staffUsers() | number }}
+            </p>
+            <p class="text-xs text-slate-500">Internal staff</p>
+          </div>
+        </div>
+        <p class="mt-4 text-xs text-slate-500">
+          Use the user management screen to activate, revoke or update role
+          mappings in line with your hierarchy privileges.
+        </p>
+      </article>
+    </section>
+  </div>
+</app-staff-shell>

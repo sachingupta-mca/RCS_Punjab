@@ -1,7 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { UserProfile, UserUpdatePayload, UserUpdateResponse } from '../models/user.models';
+import {
+  ManagedUserSummary,
+  UserProfile,
+  UserUpdatePayload,
+  UserUpdateResponse,
+} from '../models/user.models';
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
@@ -14,6 +19,16 @@ export class UserService {
 
   updateUser(userId: string, payload: UserUpdatePayload) {
     return this.http.put<UserUpdateResponse>(this.buildUrl(`/User/Update/${userId}`), payload);
+  }
+
+  getAllUsersUnderMe() {
+    return this.http.get<ManagedUserSummary[]>(
+      this.buildUrl('/User/GetAllUsersUnderMe')
+    );
+  }
+
+  getAllUsers() {
+    return this.http.get<ManagedUserSummary[]>(this.buildUrl('/User/GetAllUsers'));
   }
 
   private buildUrl(path: string): string {

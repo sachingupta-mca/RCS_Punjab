@@ -33,7 +33,13 @@ namespace UserManagementService.Services
         public async Task AssignPermissionAsync(int roleId, Guid permissionId)
         => await _repository.AssignPermissionAsync(roleId, permissionId);
 
+        public async Task AssignPermissionsAsync(int roleId, IEnumerable<Guid> permissionIds)
+            => await _repository.AssignPermissionsAsync(roleId, permissionIds);
+
         public async Task RemovePermissionAsync(int roleId, Guid permissionId)
             => await _repository.RemovePermissionAsync(roleId, permissionId);
+
+        public async Task RemovePermissionsAsync(int roleId, IEnumerable<Guid> permissionIds)
+            => await _repository.RemovePermissionsAsync(roleId, permissionIds);
     }
 }

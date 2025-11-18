@@ -1,5 +1,7 @@
 ﻿using Dapper;
+using System.Collections.Generic;
 using System.Data;
+using System.Linq;
 using System.Reflection;
 using UserManagementService.Entities;
 using UserManagementService.Repositories.Interface;
@@ -34,9 +36,34 @@ namespace UserManagementService.Repositories
             await _db.ExecuteAsync("INSERT INTO role_permissions (role_id, permission_id) VALUES (@RoleId, @PermissionId)", new { roleId, permissionId });
         }
 
+        public async Task AssignPermissionsAsync(int roleId, IEnumerable<Guid> permissionIds)
+        {
+            var ids = permissionIds?.Distinct().ToList();
+            if (ids == null || ids.Count == 0)
+            {
+                return;
+            }
+
+            const string sql = "INSERT INTO role_permissions (role_id, permission_id) VALUES (@RoleId, @PermissionId)";
+            var parameters = ids.Select(permissionId => new { RoleId = roleId, PermissionId = permissionId });
+            await _db.ExecuteAsync(sql, parameters);
+        }
+
         public async Task RemovePermissionAsync(int roleId, Guid permissionId)
         {
             await _db.ExecuteAsync("DELETE FROM role_permissions WHERE role_id = @RoleId AND permission_id = @PermissionId", new { roleId, permissionId });
+        }
+
+        public async Task RemovePermissionsAsync(int roleId, IEnumerable<Guid> permissionIds)
+        {
+            var ids = permissionIds?.Distinct().ToList();
+            if (ids == null || ids.Count == 0)
+            {
+                return;
+            }
+
+            const string sql = "DELETE FROM role_permissions WHERE role_id = @RoleId AND permission_id IN @PermissionIds";
+            await _db.ExecuteAsync(sql, new { RoleId = roleId, PermissionIds = ids });
         }
     }
 

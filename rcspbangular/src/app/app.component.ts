@@ -18,6 +18,7 @@ import {
 import { filter, map, startWith } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AuthService } from './core/services/auth.service';
+import { resolveWorkspaceRoute } from './core/utils/workspace-route';
 
 type NavMenuItem = {
   label: string;
@@ -137,7 +138,8 @@ export class AppComponent implements OnDestroy {
     if (!tokens || !this.isAuthRoute(currentUrl)) {
       return;
     }
-    this.router.navigateByUrl('/applicant/dashboard', {
+    const target = resolveWorkspaceRoute(this.authService.currentUser?.userType);
+    this.router.navigateByUrl(target, {
       replaceUrl: true,
     });
   });

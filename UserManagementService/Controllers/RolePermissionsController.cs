@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Data;
+using System.Linq;
 using UserManagementService.DTOs;
 using UserManagementService.Entities;
 using UserManagementService.Repositories.Interface;
@@ -24,11 +25,43 @@ namespace UserManagementService.Controllers
             await _rolePermissionService.AssignPermissionAsync(roleId, permissionId);
             return Ok();
         }
+        
+        [HttpPost("bulk")]
+        public async Task<IActionResult> AssignPermissionsToRole([FromBody] RolePermissionBulkAssignDto request)
+        {
+            if (request == null)
+            {
+                return BadRequest("Request body is required.");
+            }
+            if (request.PermissionIds == null || !request.PermissionIds.Any())
+            {
+                return BadRequest("At least one permission ID is required.");
+            }
+
+            await _rolePermissionService.AssignPermissionsAsync(request.RoleId, request.PermissionIds);
+            return Ok();
+        }
 
         [HttpDelete]
         public async Task<IActionResult> RemovePermissionFromRole(int roleId, Guid permissionId)
         {
             await _rolePermissionService.RemovePermissionAsync(roleId, permissionId);
+            return Ok();
+        }
+
+        [HttpDelete("bulk")]
+        public async Task<IActionResult> RemovePermissionsFromRole([FromBody] RolePermissionBulkRemoveDto request)
+        {
+            if (request == null)
+            {
+                return BadRequest("Request body is required.");
+            }
+            if (request.PermissionIds == null || !request.PermissionIds.Any())
+            {
+                return BadRequest("At least one permission ID is required.");
+            }
+
+            await _rolePermissionService.RemovePermissionsAsync(request.RoleId, request.PermissionIds);
             return Ok();
         }
 

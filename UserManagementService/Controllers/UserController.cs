@@ -103,7 +103,7 @@ namespace UserManagementService.Controllers
             return Ok(users);
         }
 
-        [Authorize(Policy = AppPermissions.ViewAllUsers)]
+        // [Authorize]
         [HttpGet("GetUserById/{userId}")]
         public async Task<IActionResult> GetUserById(Guid userId)
         {
@@ -116,7 +116,7 @@ namespace UserManagementService.Controllers
             return Ok(usersResult);
         }
 
-        [Authorize(Policy = AppPermissions.ViewAllUsers)]
+        // [Authorize]
         [HttpGet("GetUserByName/{userName}")]
         public async Task<IActionResult> GetUserByName(string userName)
         {

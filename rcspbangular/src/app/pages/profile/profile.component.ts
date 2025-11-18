@@ -200,14 +200,19 @@ export class ProfileComponent implements OnInit {
     this.numberOtpStatusMessage.set('');
     this.numberOtpErrorMessage.set('');
 
-    const mobile = this.numberResetForm.get('newMobileNumber')?.value?.trim() ?? '';
+    const mobile =
+      this.numberResetForm.get('newMobileNumber')?.value?.trim() ?? '';
     if (!mobile || this.numberResetForm.get('newMobileNumber')?.invalid) {
-      this.numberOtpErrorMessage.set('Please enter a valid mobile number first.');
+      this.numberOtpErrorMessage.set(
+        'Please enter a valid mobile number first.'
+      );
       this.numberResetForm.get('newMobileNumber')?.markAsTouched();
       return;
     }
     if (this.numberResetMismatch) {
-      this.numberOtpErrorMessage.set('Mobile numbers must match before requesting OTP.');
+      this.numberOtpErrorMessage.set(
+        'Mobile numbers must match before requesting OTP.'
+      );
       this.numberResetForm.get('confirmMobileNumber')?.markAsTouched();
       return;
     }
@@ -240,12 +245,16 @@ export class ProfileComponent implements OnInit {
 
     const email = this.emailResetForm.get('newEmail')?.value?.trim() ?? '';
     if (!email || this.emailResetForm.get('newEmail')?.invalid) {
-      this.emailOtpErrorMessage.set('Please enter a valid email address first.');
+      this.emailOtpErrorMessage.set(
+        'Please enter a valid email address first.'
+      );
       this.emailResetForm.get('newEmail')?.markAsTouched();
       return;
     }
     if (this.emailResetMismatch) {
-      this.emailOtpErrorMessage.set('Email addresses must match before requesting OTP.');
+      this.emailOtpErrorMessage.set(
+        'Email addresses must match before requesting OTP.'
+      );
       this.emailResetForm.get('confirmEmail')?.markAsTouched();
       return;
     }
@@ -399,9 +408,11 @@ export class ProfileComponent implements OnInit {
       .subscribe(() => {
         this.mobileOtpVisible.set(false);
         this.numberResetForm.controls.mobileOtp.reset('', { emitEvent: false });
-        this.numberResetForm.controls.confirmMobileNumber.updateValueAndValidity({
-          onlySelf: true,
-        });
+        this.numberResetForm.controls.confirmMobileNumber.updateValueAndValidity(
+          {
+            onlySelf: true,
+          }
+        );
       });
 
     this.emailResetForm.controls.newEmail.valueChanges
@@ -446,7 +457,9 @@ export class ProfileComponent implements OnInit {
     }
     const district = this.findDistrictOption(districtValue);
     if (district && districtValue !== district.id) {
-      this.profileForm.controls.district.setValue(district.id, { emitEvent: false });
+      this.profileForm.controls.district.setValue(district.id, {
+        emitEvent: false,
+      });
       districtValue = district.id;
     }
     const tehsils = district?.tehsils ?? [];
@@ -472,7 +485,9 @@ export class ProfileComponent implements OnInit {
     }
     const tehsil = this.findTehsilOption(tehsilValue);
     if (tehsil && tehsilValue !== tehsil.id) {
-      this.profileForm.controls.tehsil.setValue(tehsil.id, { emitEvent: false });
+      this.profileForm.controls.tehsil.setValue(tehsil.id, {
+        emitEvent: false,
+      });
       tehsilValue = tehsil.id;
     }
     const circles = tehsil?.circles ?? [];
@@ -528,9 +543,7 @@ export class ProfileComponent implements OnInit {
     );
   }
 
-  private normalizeValue(
-    value: string | number | null | undefined
-  ): string {
+  private normalizeValue(value: string | number | null | undefined): string {
     return value?.toString().trim().toLowerCase() ?? '';
   }
 
@@ -548,12 +561,16 @@ export class ProfileComponent implements OnInit {
 
     const userId = this.authService.userId;
     if (!userId) {
-      this.numberResetErrorMessage.set('Missing user identifier. Please login.');
+      this.numberResetErrorMessage.set(
+        'Missing user identifier. Please login.'
+      );
       return;
     }
 
     this.numberResetSubmitting.set(true);
-    const mobile = (this.numberResetForm.get('newMobileNumber')?.value ?? '').trim();
+    const mobile = (
+      this.numberResetForm.get('newMobileNumber')?.value ?? ''
+    ).trim();
     const otp = (this.numberResetForm.get('mobileOtp')?.value ?? '').trim();
 
     this.authService
