@@ -15,7 +15,6 @@ export interface UserProfile {
 
 export interface UserUpdatePayload {
   name: string;
-  userType: number;
   district: string;
   tehsil: string;
   circle: string;

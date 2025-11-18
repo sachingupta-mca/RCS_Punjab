@@ -225,6 +225,39 @@ namespace UserManagementService.Controllers
             return trimmed;
         }
 
+        [HttpPut("Update")]
+        public async Task<IActionResult> UpdateUser([FromBody] UserUpdateDto model)
+        {
+            if (!TryGetTokenContext(out var userId, out var jti))
+            {
+                return Unauthorized("Unable to resolve the current user.");
+            }
+
+            var usersResult = await _userService.GetUserByIdAsync(userId);
+
+            if (usersResult != null)
+            {
+                var newUser = new UserDto
+                {
+                    Name = model.Name,
+                    Country = "India",
+                    State = "Punjab",
+                    District = model.District,
+                    Tehsil = model.Tehsil,
+                    Circle = model.Circle,
+                };
+                newUser.ConfirmPassword = null;
+
+                usersResult = await _userService.UpdateAsync(userId, newUser);
+
+                return Ok(new { message = "User Update Successfully", usersResult });
+            }
+            else
+            {
+                return BadRequest("User Does Not Exists");
+            }
+        }
+        
         [HttpPut("forgot-password-otp")]
         public async Task<IActionResult> ForgotPasswordWithOtp([FromBody] ForgotPasswordWithOtpDto model)
         {
@@ -287,6 +320,7 @@ namespace UserManagementService.Controllers
             return Ok(new { message = "Password reset successfully" });
         }
         
+        [Authorize]
         [HttpPut("password-reset")]
         public async Task<IActionResult> PasswordReset([FromBody] PasswordResetDto model)
         {
@@ -341,6 +375,8 @@ namespace UserManagementService.Controllers
 
             return Ok(new { message = "Password reset successfully" });
         }
+        
+        [Authorize]
         [HttpPut("number-reset")]
         public async Task<IActionResult> MobileReset([FromBody] MobileResetWithOtoDto model)
         {
@@ -392,6 +428,7 @@ namespace UserManagementService.Controllers
             return Ok(new { message = "Mobile reset successfully" });
         }
 
+        [Authorize]
         [HttpPut("Emailid-reset")]
         public async Task<IActionResult> EmailidReset([FromBody] EmailidResetWithOtoDto model)
         {
@@ -443,6 +480,7 @@ namespace UserManagementService.Controllers
             return Ok(new { message = "Emailid reset successfully" });
         }
 
+        [Authorize]
         [HttpPost("refresh")]
         public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequest request)
         {
@@ -474,7 +512,7 @@ namespace UserManagementService.Controllers
             return Ok(response);
         }
 
-        // [Authorize]
+        [Authorize]
         [HttpPost]
         [Route("logout")]
         public async Task<IActionResult> Logout()

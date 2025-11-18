@@ -17,7 +17,7 @@ namespace UserManagementService.Controllers
         {
             _rolePermissionService = rolePermissionService;
         }
-
+        
         [HttpPost]
         public async Task<IActionResult> AssignPermissionToRole(int roleId, Guid permissionId)
         {

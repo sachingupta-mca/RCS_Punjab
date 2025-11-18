@@ -179,6 +179,16 @@ namespace UserManagementService.Repositories
                 throw new InvalidOperationException("User Update failed because the user was not found.");
             }
         }
+        public async Task UpdateByUserAsync(Guid userId, User user)
+        {
+            const string sql = "UPDATE users SET name = @Name, aadhaar_number = @AadhaarNumber, district = @District, tehsil = @Tehsil, circle = @Circle WHERE id = @UserId";
+            var affectedRows = await _db.ExecuteAsync(sql, new { UserId = userId, Name = user.Name, AadhaarNumber = user.AadhaarNumber, District = user.District, Tehsil = user.Tehsil, Circle = user.Circle });
+
+            if (affectedRows == 0)
+            {
+                throw new InvalidOperationException("User Update failed because the user was not found.");
+            }
+        }
         public async Task<int> DeactivateUserAsync(Guid userId)
         {
             const string sql = "UPDATE users SET is_active = false WHERE id = @UserId";

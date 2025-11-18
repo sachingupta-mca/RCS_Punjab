@@ -17,6 +17,7 @@ namespace UserManagementService.Repositories.Interface
         Task<User?> GetDeactivateUserByIdAsync(Guid userId);
         Task<IEnumerable<User>> GetUserByNameAsync(string userName);
         Task UpdateUserAsync(Guid userId, User user);
+        Task UpdateByUserAsync(Guid userId, User user);
         Task<int> DeactivateUserAsync(Guid userId);
         Task<int> ActivateUserAsync(Guid userId);
         Task<int> DeleteUserAsync(Guid userId);

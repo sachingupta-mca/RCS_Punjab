@@ -24,26 +24,6 @@ namespace UserManagementService.APIClients
 
             return hasPermission;
         }
-
-        //public async Task<bool> HasPermissionAsync(Guid userId, string permissionKey)
-        //{
-        //    var token = _httpContextAccessor.HttpContext?.Request.Headers["Authorization"].ToString();
-        //    if (!string.IsNullOrEmpty(token))
-        //    {
-        //        _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.Replace("Bearer ", ""));
-        //    }
-
-        //    try
-        //    {
-        //        var permissions = await _httpClient.GetFromJsonAsync<List<string>>($"/api/users/{userId}/permissions");
-        //        return permissions?.Contains(permissionKey) ?? false;
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        // Optional: log or handle fallback
-        //        return false;
-        //    }
-        //}
     }
 }
 

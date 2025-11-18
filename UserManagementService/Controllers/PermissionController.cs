@@ -35,7 +35,7 @@ namespace UserManagementService.Controllers
             return Ok("Permission created successfully.");
         }
 
-        // [Authorize(Policy = AppPermissions.ViewPermissions)]
+        [Authorize(Policy = AppPermissions.ViewPermissions)]
         [HttpGet]
         public async Task<IActionResult> GetAllPermissions()
         {

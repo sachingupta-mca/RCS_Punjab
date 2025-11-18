@@ -97,12 +97,20 @@ namespace UserManagementService.Services
             return users == null ? Enumerable.Empty<UserViewModel>() : _mapper.Map<IEnumerable<UserViewModel>>(users);
         }
 
+        public async Task<UserViewModel> UpdateUserAsync(Guid userId, UserDto dto)
+        {
+            var user = _mapper.Map<User>(dto);
+            user.Id = Guid.NewGuid();
+            user.IsActive = true;
+            await _userRepository.UpdateByUserAsync(userId, user);
+            return _mapper.Map<UserViewModel>(user);
+        }
         public async Task<UserViewModel> UpdateAsync(Guid userId, UserDto dto)
         {
             var user = _mapper.Map<User>(dto);
             user.Id = Guid.NewGuid();
             user.IsActive = true;
-            await _userRepository.UpdateUserAsync(userId, user);
+            await _userRepository.UpdateByUserAsync(userId, user);
             return _mapper.Map<UserViewModel>(user);
         }
         public async Task DeactivateAsync(Guid userId)

@@ -38,7 +38,6 @@ namespace UserManagementService.Controllers
         }
 
         [Authorize(Policy = AppPermissions.ViewRoles)]
-        // [HttpGet("{id}")]
         [HttpGet]
         [Route("{id}")]
         public async Task<IActionResult> GetRole(int id)

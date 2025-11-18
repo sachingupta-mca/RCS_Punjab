@@ -20,6 +20,7 @@ namespace UserManagementService.Services.Interface
         Task<UserViewModel?> GetUserByIdAsync(Guid userId);
         Task<UserViewModel?> GetDeactivateUserByIdAsync(Guid userId);
         Task<IEnumerable<UserViewModel>> GetUserByNameAsync(string userName);
+        Task<UserViewModel> UpdateUserAsync(Guid userId, UserDto dto);
         Task<UserViewModel> UpdateAsync(Guid userId, UserDto dto);
         Task DeactivateAsync(Guid userId);
         Task ActivateAsync(Guid userId);

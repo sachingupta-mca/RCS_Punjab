@@ -88,8 +88,8 @@ namespace UserManagementService.Services
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
             var token = new JwtSecurityToken(
-                issuer: _config["Jwt:Issuer"],
-                audience: _config["Jwt:Audience"],
+                issuer: _config["Jwt:ValidIssuer"],
+                audience: _config["Jwt:ValidAudience"],
                 claims: claims,
                 expires: DateTime.UtcNow.AddMinutes(Convert.ToDouble(_config["Jwt:AccessTokenExpiryInMinutes"])),
                 signingCredentials: creds);

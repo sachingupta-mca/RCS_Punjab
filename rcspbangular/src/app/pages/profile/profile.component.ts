@@ -9,8 +9,11 @@ import {
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  AbstractControl,
   NonNullableFormBuilder,
   ReactiveFormsModule,
+  ValidationErrors,
+  ValidatorFn,
   Validators,
 } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -61,23 +64,7 @@ export class ProfileComponent implements OnInit {
     district: ['', [Validators.required]],
     tehsil: ['', [Validators.required]],
     circle: ['', [Validators.required]],
-    userType: ['0', [Validators.required]],
   });
-
-  readonly userTypeOptions = [
-    { label: 'Applicant', key: 'applicant', value: '0' },
-    { label: 'Society Admin', key: 'societyuseradmin', value: '1' },
-    { label: 'Dealing Hand Clerk', key: 'dealinghandclerk', value: '2' },
-    { label: 'Account Officer', key: 'accountofficer', value: '3' },
-    { label: 'Inspector', key: 'inspector', value: '4' },
-    { label: 'Audit Inspector', key: 'auditinspector', value: '5' },
-    { label: 'Senior Audit', key: 'srauditor', value: '6' },
-    { label: 'Assistant Registrar', key: 'assistantregistrar', value: '7' },
-    { label: 'Deputy Registrar', key: 'deputyregistrar', value: '8' },
-    { label: 'Joint Registrar', key: 'jointregistrar', value: '9' },
-    { label: 'Chief Auditor', key: 'chiefauditor', value: '10' },
-    { label: 'Registrar', key: 'registrarrcs', value: '11' },
-  ];
 
   readonly showResetPanel = signal(false);
   readonly resetSubmitting = signal(false);
@@ -89,13 +76,26 @@ export class ProfileComponent implements OnInit {
       '',
       [Validators.required, Validators.pattern(/^[0-9]{10,15}$/)],
     ],
-    confirmMobileNumber: ['', [Validators.required]],
+    confirmMobileNumber: [
+      '',
+      [
+        Validators.required,
+        this.matchOtherControlValidator('newMobileNumber', 'mobileMismatch'),
+      ],
+    ],
     mobileOtp: ['', [Validators.required, Validators.pattern(/^[0-9]{4,6}$/)]],
   });
 
   readonly emailResetForm = this.fb.group({
     newEmail: ['', [Validators.required, Validators.email]],
-    confirmEmail: ['', [Validators.required, Validators.email]],
+    confirmEmail: [
+      '',
+      [
+        Validators.required,
+        Validators.email,
+        this.matchOtherControlValidator('newEmail', 'emailMismatch'),
+      ],
+    ],
     emailOtp: ['', [Validators.required, Validators.pattern(/^[0-9]{4,6}$/)]],
   });
 
@@ -105,6 +105,7 @@ export class ProfileComponent implements OnInit {
   readonly numberOtpSending = signal(false);
   readonly numberOtpStatusMessage = signal('');
   readonly numberOtpErrorMessage = signal('');
+  readonly mobileOtpVisible = signal(false);
 
   readonly emailResetSubmitting = signal(false);
   readonly emailResetStatusMessage = signal('');
@@ -112,6 +113,7 @@ export class ProfileComponent implements OnInit {
   readonly emailOtpSending = signal(false);
   readonly emailOtpStatusMessage = signal('');
   readonly emailOtpErrorMessage = signal('');
+  readonly emailOtpVisible = signal(false);
 
   readonly profileLoading = signal(true);
   readonly profileSaving = signal(false);
@@ -128,6 +130,7 @@ export class ProfileComponent implements OnInit {
 
   ngOnInit(): void {
     this.registerLocationListeners();
+    this.registerOtpListeners();
     this.loadLocationHierarchy();
     this.authService
       .loadCurrentUser()
@@ -203,6 +206,11 @@ export class ProfileComponent implements OnInit {
       this.numberResetForm.get('newMobileNumber')?.markAsTouched();
       return;
     }
+    if (this.numberResetMismatch) {
+      this.numberOtpErrorMessage.set('Mobile numbers must match before requesting OTP.');
+      this.numberResetForm.get('confirmMobileNumber')?.markAsTouched();
+      return;
+    }
 
     this.numberOtpSending.set(true);
     this.authService
@@ -214,6 +222,8 @@ export class ProfileComponent implements OnInit {
           this.numberOtpStatusMessage.set(
             response?.message ?? 'OTP sent to the provided number.'
           );
+          this.mobileOtpVisible.set(true);
+          this.numberResetForm.controls.mobileOtp.reset('');
         },
         error: (error) => {
           this.numberOtpSending.set(false);
@@ -234,6 +244,11 @@ export class ProfileComponent implements OnInit {
       this.emailResetForm.get('newEmail')?.markAsTouched();
       return;
     }
+    if (this.emailResetMismatch) {
+      this.emailOtpErrorMessage.set('Email addresses must match before requesting OTP.');
+      this.emailResetForm.get('confirmEmail')?.markAsTouched();
+      return;
+    }
 
     this.emailOtpSending.set(true);
     this.authService
@@ -245,6 +260,8 @@ export class ProfileComponent implements OnInit {
           this.emailOtpStatusMessage.set(
             response?.message ?? 'OTP sent to the provided email.'
           );
+          this.emailOtpVisible.set(true);
+          this.emailResetForm.controls.emailOtp.reset('');
         },
         error: (error) => {
           this.emailOtpSending.set(false);
@@ -323,7 +340,6 @@ export class ProfileComponent implements OnInit {
       district: raw.district?.trim() ?? '',
       tehsil: raw.tehsil?.trim() ?? '',
       circle: raw.circle?.trim() ?? '',
-      userType: Number(raw.userType ?? '0'),
     };
   }
 
@@ -363,15 +379,8 @@ export class ProfileComponent implements OnInit {
       district: profile.district ?? profile.city ?? '',
       tehsil: profile.tehsil ?? '',
       circle: profile.circle ?? '',
-      userType: this.findUserTypeValue(profile.userType),
     });
     this.syncLocationSelections();
-  }
-
-  private findUserTypeValue(type?: string | null): string {
-    const key = type?.trim().toLowerCase();
-    const option = this.userTypeOptions.find((entry) => entry.key === key);
-    return option?.value ?? '0';
   }
 
   private registerLocationListeners(): void {
@@ -382,6 +391,28 @@ export class ProfileComponent implements OnInit {
     this.profileForm.controls.tehsil.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((tehsilId) => this.handleTehsilSelection(tehsilId));
+  }
+
+  private registerOtpListeners(): void {
+    this.numberResetForm.controls.newMobileNumber.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.mobileOtpVisible.set(false);
+        this.numberResetForm.controls.mobileOtp.reset('', { emitEvent: false });
+        this.numberResetForm.controls.confirmMobileNumber.updateValueAndValidity({
+          onlySelf: true,
+        });
+      });
+
+    this.emailResetForm.controls.newEmail.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.emailOtpVisible.set(false);
+        this.emailResetForm.controls.emailOtp.reset('', { emitEvent: false });
+        this.emailResetForm.controls.confirmEmail.updateValueAndValidity({
+          onlySelf: true,
+        });
+      });
   }
 
   private loadLocationHierarchy(): void {
@@ -409,35 +440,98 @@ export class ProfileComponent implements OnInit {
       });
   }
 
-  private handleDistrictSelection(districtId: string | null): void {
+  private handleDistrictSelection(districtValue: string | null): void {
     if (!this.locationOptionsReady) {
       return;
     }
-    const district = this.districtOptions().find((entry) => entry.id === districtId);
+    const district = this.findDistrictOption(districtValue);
+    if (district && districtValue !== district.id) {
+      this.profileForm.controls.district.setValue(district.id, { emitEvent: false });
+      districtValue = district.id;
+    }
     const tehsils = district?.tehsils ?? [];
     this.tehsilOptions.set(tehsils);
     const tehsilControl = this.profileForm.controls.tehsil;
-    if (!tehsils.some((option) => option.id === tehsilControl.value)) {
+    const tehsilMatch = tehsils.find((option) =>
+      this.matchesOption(tehsilControl.value, option)
+    );
+    if (tehsilMatch) {
+      if (tehsilControl.value !== tehsilMatch.id) {
+        tehsilControl.setValue(tehsilMatch.id, { emitEvent: false });
+      }
+      this.handleTehsilSelection(tehsilMatch.id);
+    } else {
       tehsilControl.setValue('', { emitEvent: false });
+      this.handleTehsilSelection('');
     }
-    this.handleTehsilSelection(tehsilControl.value);
   }
 
-  private handleTehsilSelection(tehsilId: string | null): void {
+  private handleTehsilSelection(tehsilValue: string | null): void {
     if (!this.locationOptionsReady) {
       return;
     }
-    const tehsil = this.tehsilOptions().find((entry) => entry.id === tehsilId);
+    const tehsil = this.findTehsilOption(tehsilValue);
+    if (tehsil && tehsilValue !== tehsil.id) {
+      this.profileForm.controls.tehsil.setValue(tehsil.id, { emitEvent: false });
+      tehsilValue = tehsil.id;
+    }
     const circles = tehsil?.circles ?? [];
     this.circleOptions.set(circles);
     const circleControl = this.profileForm.controls.circle;
-    if (!circles.some((option) => option.id === circleControl.value)) {
+    const circleMatch = circles.find((option) =>
+      this.matchesOption(circleControl.value, option)
+    );
+    if (circleMatch) {
+      if (circleControl.value !== circleMatch.id) {
+        circleControl.setValue(circleMatch.id, { emitEvent: false });
+      }
+    } else {
       circleControl.setValue('', { emitEvent: false });
     }
   }
 
   private syncLocationSelections(): void {
     this.handleDistrictSelection(this.profileForm.controls.district.value);
+  }
+
+  private findDistrictOption(value: string | null): DistrictOption | undefined {
+    const normalized = this.normalizeValue(value);
+    if (!normalized) {
+      return undefined;
+    }
+    return this.districtOptions().find((option) =>
+      this.matchesOption(normalized, option)
+    );
+  }
+
+  private findTehsilOption(value: string | null): TehsilOption | undefined {
+    const normalized = this.normalizeValue(value);
+    if (!normalized) {
+      return undefined;
+    }
+    return this.tehsilOptions().find((option) =>
+      this.matchesOption(normalized, option)
+    );
+  }
+
+  private matchesOption(
+    value: string | null | undefined,
+    option: { id: string; name: string }
+  ): boolean {
+    const normalized = this.normalizeValue(value);
+    if (!normalized) {
+      return false;
+    }
+    return (
+      normalized === this.normalizeValue(option.id) ||
+      normalized === this.normalizeValue(option.name)
+    );
+  }
+
+  private normalizeValue(
+    value: string | number | null | undefined
+  ): string {
+    return value?.toString().trim().toLowerCase() ?? '';
   }
 
   submitNumberReset(): void {
@@ -481,6 +575,7 @@ export class ProfileComponent implements OnInit {
             confirmMobileNumber: '',
             mobileOtp: '',
           });
+          this.mobileOtpVisible.set(false);
           this.authService
             .loadCurrentUser()
             .pipe(takeUntilDestroyed(this.destroyRef))
@@ -536,6 +631,7 @@ export class ProfileComponent implements OnInit {
             confirmEmail: '',
             emailOtp: '',
           });
+          this.emailOtpVisible.set(false);
           this.authService
             .loadCurrentUser()
             .pipe(takeUntilDestroyed(this.destroyRef))
@@ -563,5 +659,21 @@ export class ProfileComponent implements OnInit {
   get emailResetMismatch(): boolean {
     const { newEmail, confirmEmail } = this.emailResetForm.getRawValue();
     return !!newEmail && !!confirmEmail && newEmail !== confirmEmail;
+  }
+
+  private matchOtherControlValidator(
+    matchTo: string,
+    errorKey: string
+  ): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      if (!control.parent) {
+        return null;
+      }
+      const matchControl = control.parent.get(matchTo);
+      if (!matchControl) {
+        return null;
+      }
+      return matchControl.value === control.value ? null : { [errorKey]: true };
+    };
   }
 }

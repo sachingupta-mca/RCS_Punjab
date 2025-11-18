@@ -129,7 +129,6 @@ namespace UserManagementService.Controllers
         }
 
         [Authorize(Policy = AppPermissions.ViewAllUsers)]
-        
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterOfficerDto model)
         {
@@ -253,8 +252,7 @@ namespace UserManagementService.Controllers
             return Ok(new { message = "Password reset successfully" });
         }
 
-        [Authorize(Policy = AppPermissions.ViewAllUsers)]
-
+        // [Authorize(Policy = AppPermissions.ViewAllUsers)]
         [HttpPut("Update/{userId}")]
         public async Task<IActionResult> UpdateUser(Guid userId, [FromBody] UserUpdateByOfficerDto model)
         {

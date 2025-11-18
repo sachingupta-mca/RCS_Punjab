@@ -12,7 +12,6 @@ using UserManagementService.Services.Interface;
 
 namespace UserManagementService.Controllers
 {
-    [Authorize(Policy = AppPermissions.ManageUserRoleMapping)]
     [ApiController]
     [Route("api/user-roles")]
     public class UserRolesController : ControllerBase
@@ -48,21 +47,7 @@ namespace UserManagementService.Controllers
             else
                 await _tokenService.InvalidateAllForUserAsync(userId);
 
-            // 2. Mark session inactive
-            await _loginSessionService.EndActiveSessionAsync(userId);
-
-            // 3. Log event
-            await _sessionEventService.LogEventAsync(new SessionEventDto
-            {
-                ActorUserId = callerId,
-                Target = null,
-                Reason = callerId == userId ? "User Logged Out" : $"User {userId} logged out by {callerId}",
-                TargetUserId = userId,
-                EventType = "logout",
-                IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString()
-            });
-
-            var actorUserId = userId;
+            var actorUserId = callerId;
             var (actorHierarchyLevel, actorScopeLevel) = await _userRoleService.GetUserHighestRoleInfo(actorUserId);
 
             var targetRole = await _roleService.GetByIdAsync(roleId);
@@ -82,9 +67,20 @@ namespace UserManagementService.Controllers
 
         [Authorize(Policy = AppPermissions.ManageUserRoleMapping)]
         [HttpDelete]
-        public async Task<IActionResult> RemoveRoleFromUser(Guid userId, int roleId)
+        public async Task<IActionResult> RemoveRoleFromUser(Guid targetUserId, int roleId)
         {
-            var actorUserId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+            if (!TryGetTokenContext(out var userId, out var jti))
+            {
+                return Unauthorized("Unable to resolve the current user.");
+            }
+            var callerId = ResolveCallerId(userId);
+             // 1. Revoke refresh token (prefer the matching jti, fall back to all)
+            if (jti.HasValue && callerId == userId)
+                await _tokenService.InvalidateByUserAndJtiAsync(userId, jti.Value);
+            else
+                await _tokenService.InvalidateAllForUserAsync(userId);
+
+            var actorUserId = callerId;
             var (actorHierarchyLevel, actorScopeLevel) = await _userRoleService.GetUserHighestRoleInfo(actorUserId);
 
             var targetRole = await _roleService.GetByIdAsync(roleId);
@@ -95,10 +91,10 @@ namespace UserManagementService.Controllers
                 return Forbid("You cannot remove this role for the user");
 
             var eligibleUsers = await _userRoleService.GetUsersUnderScope(actorUserId, targetRole.ScopeLevel);
-            if (!eligibleUsers.Any(u => u.Id == userId))
+            if (!eligibleUsers.Any(u => u.Id == targetUserId))
                 return Forbid("User not in your scope.");
 
-            await _userRoleService.RemoveRoleAsync(userId, roleId);
+            await _userRoleService.RemoveRoleAsync(targetUserId, roleId);
             return Ok("Role Removed Successfully.");
         }
 
@@ -106,7 +102,7 @@ namespace UserManagementService.Controllers
         [HttpGet("users/{userId}/roles")]
         public async Task<IActionResult> GetRolesForUser(Guid userId)
         {
-            var actorUserId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+            var actorUserId = userId;
             var (actorHierarchyLevel, actorScopeLevel) = await _userRoleService.GetUserHighestRoleInfo(actorUserId);
 
             var eligibleUsers = await _userRoleService.GetUsersUnderScope(actorUserId, actorScopeLevel);
