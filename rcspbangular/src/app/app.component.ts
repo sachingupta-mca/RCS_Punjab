@@ -138,7 +138,7 @@ export class AppComponent implements OnDestroy {
     if (!tokens || !this.isAuthRoute(currentUrl)) {
       return;
     }
-    const target = resolveWorkspaceRoute(this.authService.currentUser?.userType);
+    const target = resolveWorkspaceRoute(this.authService.currentUser);
     this.router.navigateByUrl(target, {
       replaceUrl: true,
     });

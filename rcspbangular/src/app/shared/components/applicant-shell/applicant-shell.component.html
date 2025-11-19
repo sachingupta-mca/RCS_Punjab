@@ -1,132 +1,19 @@
 <section class="bg-[#e8f0fb]">
   <div class="flex min-h-screen">
-    <aside
-      class="hidden w-64 flex-col justify-between bg-[#0c1f3a] text-white lg:flex"
+    <app-sidebar-menu
+      headerLabel="Punjab e-RCS Portal"
+      headerTitle="e-RCS Portal"
+      headerSubtitle="Dept. of Cooperation, Punjab"
+      [navItems]="sidebarNav"
+      [supportItems]="sidebarSupport"
+      [activeNav]="activeNav"
+      [activeSupport]="activeSupport"
+      [permissions]="currentUser()?.permissions ?? null"
     >
-      <div>
-        <div class="border-b border-white/10 px-6 py-6">
-          <p class="text-[11px] uppercase tracking-[0.45em] text-white/50">
-            Punjab e-RCS Portal
-          </p>
-          <h1 class="mt-3 text-2xl font-semibold">e-RCS Portal</h1>
-          <p class="text-sm text-white/60">Dept. of Cooperation, Punjab</p>
-        </div>
-        <nav class="px-4 py-6">
-          <p class="text-xs uppercase tracking-[0.4em] text-white/40">
-            Modules
-          </p>
-          <ul class="mt-3 space-y-2">
-            @for (item of sidebarNav; track item.label) {
-            <li>
-              @if (item.href) {
-              <a
-                [routerLink]="item.href"
-                class="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold transition hover:bg-white/10"
-                [ngClass]="
-                  isNavActive(item.label)
-                    ? 'bg-white/15 text-white'
-                    : 'text-white/70'
-                "
-              >
-                <span
-                  class="grid h-9 w-9 place-items-center rounded-xl"
-                  [ngClass]="item.accent"
-                >
-                  <span class="ux-icon text-white" aria-hidden="true">{{
-                    item.icon
-                  }}</span>
-                </span>
-                <div class="flex-1">
-                  <p>{{ item.label }}</p>
-                  <p class="text-[11px] font-normal text-white/60">
-                    {{ item.description }}
-                  </p>
-                </div>
-              </a>
-              } @else {
-              <button
-                type="button"
-                class="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold text-white/70 transition hover:bg-white/10"
-              >
-                <span
-                  class="grid h-9 w-9 place-items-center rounded-xl"
-                  [ngClass]="item.accent"
-                >
-                  <span class="ux-icon text-white" aria-hidden="true">{{
-                    item.icon
-                  }}</span>
-                </span>
-                <div class="flex-1">
-                  <p>{{ item.label }}</p>
-                  <p class="text-[11px] font-normal text-white/60">
-                    {{ item.description }}
-                  </p>
-                </div>
-              </button>
-              }
-            </li>
-            }
-          </ul>
-
-          <p class="mt-8 text-xs uppercase tracking-[0.4em] text-white/40">
-            Support
-          </p>
-          <ul class="mt-3 space-y-2">
-            @for (item of sidebarSupport; track item.label) {
-            <li>
-              @if (item.href) {
-              <a
-                [routerLink]="item.href"
-                class="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold transition hover:bg-white/10"
-                [ngClass]="
-                  isSupportActive(item.label)
-                    ? 'bg-white/15 text-white'
-                    : 'text-white/75'
-                "
-              >
-                <span
-                  class="grid h-9 w-9 place-items-center rounded-xl bg-white/10"
-                >
-                  <span class="ux-icon text-white/90" aria-hidden="true">{{
-                    item.icon
-                  }}</span>
-                </span>
-                <div class="flex-1">
-                  <p>{{ item.label }}</p>
-                  <p class="text-[11px] font-normal text-white/60">
-                    {{ item.description }}
-                  </p>
-                </div>
-              </a>
-              } @else {
-              <button
-                type="button"
-                class="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold text-white/75 transition hover:bg-white/10"
-              >
-                <span
-                  class="grid h-9 w-9 place-items-center rounded-xl bg-white/10"
-                >
-                  <span class="ux-icon text-white/90" aria-hidden="true">{{
-                    item.icon
-                  }}</span>
-                </span>
-                <div class="flex-1">
-                  <p>{{ item.label }}</p>
-                  <p class="text-[11px] font-normal text-white/60">
-                    {{ item.description }}
-                  </p>
-                </div>
-              </button>
-              }
-            </li>
-            }
-          </ul>
-        </nav>
-      </div>
-      <div class="border-t border-white/10 px-4 py-6 text-sm text-white/75">
+      <ng-container sidebar-footer>
         Need help? Contact support.
-      </div>
-    </aside>
+      </ng-container>
+    </app-sidebar-menu>
 
     <div class="flex flex-1 flex-col">
       <header

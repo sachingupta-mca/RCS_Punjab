@@ -1,0 +1,192 @@
+<aside
+  class="hidden w-64 flex-col justify-between bg-[#0c1f3a] text-white lg:flex"
+>
+  <div>
+    <div class="border-b border-white/10 px-6 py-6">
+      <p class="text-[11px] uppercase tracking-[0.45em] text-white/50">
+        {{ headerLabel }}
+      </p>
+      <h1 class="mt-3 text-2xl font-semibold">{{ headerTitle }}</h1>
+      <p class="text-sm text-white/60">{{ headerSubtitle }}</p>
+    </div>
+    <nav class="px-4 py-6">
+      @if (navItems.length) {
+      <p class="text-xs uppercase tracking-[0.4em] text-white/40">
+        {{ navTitle }}
+      </p>
+      <ul class="mt-3 space-y-2">
+        @for (item of navItems; track item.label) {
+        @if (canDisplay(item)) {
+        <li>
+          @if (item.href && isInternalLink(item.href)) {
+          <a
+            [routerLink]="item.href"
+            class="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold transition hover:bg-white/10"
+            [ngClass]="
+              isNavActive(item.label) ? 'bg-white/15 text-white' : 'text-white/70'
+            "
+          >
+            <span
+              class="grid h-9 w-9 place-items-center rounded-xl"
+              [ngClass]="item.accent"
+            >
+              <span class="ux-icon text-white" aria-hidden="true">{{
+                item.icon
+              }}</span>
+            </span>
+            <div class="flex-1">
+              <p>{{ item.label }}</p>
+              <p class="text-[11px] font-normal text-white/60">
+                {{ item.description }}
+              </p>
+            </div>
+            @if (showActiveBadge && isNavActive(item.label)) {
+            <span
+              class="rounded-full bg-white/10 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wide"
+            >
+              Active
+            </span>
+            }
+            @if (item.badge && !isNavActive(item.label)) {
+            <span
+              class="rounded-full bg-white/10 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wide"
+            >
+              {{ item.badge }}
+            </span>
+            }
+          </a>
+          } @else if (item.href) {
+          <a
+            [href]="item.href"
+            rel="noreferrer noopener"
+            target="_blank"
+            class="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold text-white/75 transition hover:bg-white/10"
+          >
+            <span
+              class="grid h-9 w-9 place-items-center rounded-xl"
+              [ngClass]="item.accent"
+            >
+              <span class="ux-icon text-white" aria-hidden="true">{{
+                item.icon
+              }}</span>
+            </span>
+            <div class="flex-1">
+              <p>{{ item.label }}</p>
+              <p class="text-[11px] font-normal text-white/60">
+                {{ item.description }}
+              </p>
+            </div>
+          </a>
+          } @else {
+          <button
+            type="button"
+            class="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold text-white/70 transition hover:bg-white/10"
+          >
+            <span
+              class="grid h-9 w-9 place-items-center rounded-xl"
+              [ngClass]="item.accent"
+            >
+              <span class="ux-icon text-white" aria-hidden="true">{{
+                item.icon
+              }}</span>
+            </span>
+            <div class="flex-1">
+              <p>{{ item.label }}</p>
+              <p class="text-[11px] font-normal text-white/60">
+                {{ item.description }}
+              </p>
+            </div>
+          </button>
+          }
+        </li>
+        }
+        }
+      </ul>
+      }
+
+      @if (supportItems.length) {
+      <p class="mt-8 text-xs uppercase tracking-[0.4em] text-white/40">
+        {{ supportTitle }}
+      </p>
+      <ul class="mt-3 space-y-2">
+        @for (item of supportItems; track item.label) {
+        @if (canDisplay(item)) {
+        <li>
+          @if (item.href && isInternalLink(item.href)) {
+          <a
+            [routerLink]="item.href"
+            class="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold transition hover:bg-white/10"
+            [ngClass]="
+              isSupportActive(item.label)
+                ? 'bg-white/15 text-white'
+                : 'text-white/75'
+            "
+          >
+            <span
+              class="grid h-9 w-9 place-items-center rounded-xl bg-white/10"
+            >
+              <span class="ux-icon text-white/90" aria-hidden="true">{{
+                item.icon
+              }}</span>
+            </span>
+            <div class="flex-1">
+              <p>{{ item.label }}</p>
+              <p class="text-[11px] font-normal text-white/60">
+                {{ item.description }}
+              </p>
+            </div>
+          </a>
+          } @else if (item.href) {
+          <a
+            [href]="item.href"
+            rel="noreferrer noopener"
+            target="_blank"
+            class="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold text-white/75 transition hover:bg-white/10"
+          >
+            <span
+              class="grid h-9 w-9 place-items-center rounded-xl bg-white/10"
+            >
+              <span class="ux-icon text-white/90" aria-hidden="true">{{
+                item.icon
+              }}</span>
+            </span>
+            <div class="flex-1">
+              <p>{{ item.label }}</p>
+              <p class="text-[11px] font-normal text-white/60">
+                {{ item.description }}
+              </p>
+            </div>
+          </a>
+          } @else {
+          <button
+            type="button"
+            class="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold text-white/75 transition hover:bg-white/10"
+          >
+            <span
+              class="grid h-9 w-9 place-items-center rounded-xl bg-white/10"
+            >
+              <span class="ux-icon text-white/90" aria-hidden="true">{{
+                item.icon
+              }}</span>
+            </span>
+            <div class="flex-1">
+              <p>{{ item.label }}</p>
+              <p class="text-[11px] font-normal text-white/60">
+                {{ item.description }}
+              </p>
+            </div>
+          </button>
+          }
+        </li>
+        }
+        }
+      </ul>
+      }
+    </nav>
+  </div>
+  @if (footerVisible) {
+  <div class="border-t border-white/10 px-4 py-6 text-sm text-white/75">
+    <ng-content select="[sidebar-footer]"></ng-content>
+  </div>
+  }
+</aside>

@@ -23,15 +23,11 @@ import {
   ApplicationRegistrationStatus,
   ApplicationRegistrationSummary,
 } from '../../core/models/application-registration.models';
-
-type SidebarNavItem = {
-  label: string;
-  description?: string;
-  icon: string;
-  accent: string;
-  active?: boolean;
-  href?: string;
-};
+import {
+  SidebarMenuItem,
+  SidebarSupportItem,
+} from '../../shared/models/sidebar-menu.models';
+import { SidebarMenuComponent } from '../../shared/components/sidebar-menu/sidebar-menu.component';
 
 type DashboardAlert = {
   title: string;
@@ -49,7 +45,12 @@ type QuickAction = {
 
 @Component({
   selector: 'app-applicant-dashboard',
-  imports: [CommonModule, RouterLink, ReactiveFormsModule],
+  imports: [
+    CommonModule,
+    RouterLink,
+    ReactiveFormsModule,
+    SidebarMenuComponent,
+  ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -68,19 +69,20 @@ export class DashboardComponent implements OnInit {
 
   readonly Status = ApplicationRegistrationStatus;
 
-  readonly sidebarNav: SidebarNavItem[] = [
+  readonly sidebarNav: SidebarMenuItem[] = [
     {
       label: 'Dashboard',
       description: 'Overview of all activity',
       icon: 'space_dashboard',
       accent: 'bg-sky-500/20 text-sky-100',
-      active: true,
+      href: '/applicant/dashboard',
     },
     {
       label: 'Registration',
       description: 'Application workflow',
       icon: 'app_registration',
       accent: 'bg-emerald-500/20 text-emerald-100',
+      href: '/applicant/registration/new',
     },
     {
       label: 'Amendment',
@@ -108,7 +110,7 @@ export class DashboardComponent implements OnInit {
     },
   ];
 
-  readonly sidebarSupport: SidebarNavItem[] = [
+  readonly sidebarSupport: SidebarSupportItem[] = [
     {
       label: 'Payments',
       description: 'Complete online payments',
@@ -142,6 +144,12 @@ export class DashboardComponent implements OnInit {
       description: 'Update applicant contact and address details',
       href: '/applicant/profile',
       icon: 'account_circle',
+    },
+    {
+      label: 'Team & Roles',
+      description: 'View workspace users and assign access',
+      href: '/applicant/users',
+      icon: 'groups',
     },
     {
       label: 'Upload Documents',

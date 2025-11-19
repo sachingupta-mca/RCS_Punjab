@@ -16,11 +16,11 @@ export const ADMIN_NAV_ITEMS: StaffNavItem[] = [
     href: '/admin/user-management',
   },
   {
-    label: 'Role Intelligence',
-    description: 'Permissions & hierarchy',
+    label: 'Role Permissions',
+    description: 'Assign capabilities per role',
     icon: 'workspace_premium',
     accent: 'bg-amber-500/20 text-amber-50',
-    href: '/admin/dashboard?panel=roles',
+    href: '/admin/role-permissions',
   },
   {
     label: 'Sessions & Audits',
@@ -58,6 +58,36 @@ export const NODAL_NAV_ITEMS: StaffNavItem[] = [
     description: 'Download scope reports',
     icon: 'summarize',
     accent: 'bg-indigo-500/20 text-indigo-50',
+  },
+];
+
+export const INTERNAL_NAV_ITEMS: StaffNavItem[] = [
+  {
+    label: 'Dashboard',
+    description: 'Internal control room',
+    icon: 'monitoring',
+    accent: 'bg-emerald-500/20 text-emerald-50',
+    href: '/internal/dashboard',
+  },
+  {
+    label: 'Assignments',
+    description: 'Inspections & audits',
+    icon: 'playlist_add_check',
+    accent: 'bg-sky-500/20 text-sky-50',
+    href: '/internal/dashboard#assignments',
+  },
+  {
+    label: 'Reports',
+    description: 'Compliance digests',
+    icon: 'summarize',
+    accent: 'bg-indigo-500/20 text-indigo-50',
+  },
+  {
+    label: 'Support',
+    description: 'Reach nodal desks',
+    icon: 'support_agent',
+    accent: 'bg-rose-500/20 text-rose-50',
+    href: '/nodal/user-management',
   },
 ];
 

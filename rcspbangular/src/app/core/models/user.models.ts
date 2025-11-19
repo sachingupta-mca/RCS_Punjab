@@ -1,3 +1,8 @@
+import { Permission } from './permission.models';
+import { SystemRole } from './role.models';
+
+export type UserPermission = string | Permission;
+
 export interface UserProfile {
   id: string;
   name: string;
@@ -11,6 +16,8 @@ export interface UserProfile {
   city?: string | null;
   state: string;
   country: string;
+  permissions?: UserPermission[] | null;
+  roles?: SystemRole[] | null;
 }
 
 export interface UserUpdatePayload {

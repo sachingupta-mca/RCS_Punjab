@@ -21,7 +21,7 @@ export const redirectIfAuthenticatedGuard: CanActivateFn = () => {
   const router = inject(Router);
 
   if (auth.accessToken) {
-    const target = resolveWorkspaceRoute(auth.currentUser?.userType);
+    const target = resolveWorkspaceRoute(auth.currentUser);
     return router.parseUrl(target);
   }
 

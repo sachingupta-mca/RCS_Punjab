@@ -7,23 +7,20 @@ import {
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { take } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
-
-type SidebarNavItem = {
-  label: string;
-  description?: string;
-  icon: string;
-  accent: string;
-  href?: string;
-};
+import {
+  SidebarMenuItem,
+  SidebarSupportItem,
+} from '../../models/sidebar-menu.models';
+import { SidebarMenuComponent } from '../sidebar-menu/sidebar-menu.component';
 
 @Component({
   selector: 'app-applicant-shell',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, SidebarMenuComponent],
   templateUrl: './applicant-shell.component.html',
   styleUrl: './applicant-shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,7 +39,7 @@ export class ApplicantShellComponent {
   @Input() activeNav: string | null = null;
   @Input() activeSupport: string | null = null;
 
-  readonly sidebarNav: SidebarNavItem[] = [
+  readonly sidebarNav: SidebarMenuItem[] = [
     {
       label: 'Dashboard',
       description: 'Overview of all activity',
@@ -81,9 +78,16 @@ export class ApplicantShellComponent {
       icon: 'support_agent',
       accent: 'bg-rose-500/20 text-rose-100',
     },
+    {
+      label: 'Team Access',
+      description: 'Manage linked users & roles',
+      icon: 'groups',
+      accent: 'bg-violet-500/20 text-violet-100',
+      href: '/applicant/users',
+    },
   ];
 
-  readonly sidebarSupport: SidebarNavItem[] = [
+  readonly sidebarSupport: SidebarSupportItem[] = [
     {
       label: 'Payments',
       description: 'Complete online payments',
@@ -98,6 +102,13 @@ export class ApplicantShellComponent {
       href: '/applicant/profile',
     },
     {
+      label: 'Team Support',
+      description: 'Assign workspace roles',
+      icon: 'workspace_premium',
+      accent: 'bg-white/15',
+      href: '/applicant/users/access',
+    },
+    {
       label: 'Help & FAQ',
       description: 'Guides and escalation',
       icon: 'contact_support',
@@ -107,14 +118,6 @@ export class ApplicantShellComponent {
 
   readonly logoutProcessing = signal(false);
   readonly userMenuOpen = signal(false);
-
-  isNavActive(label: string): boolean {
-    return this.activeNav?.toLowerCase() === label.toLowerCase();
-  }
-
-  isSupportActive(label: string): boolean {
-    return this.activeSupport?.toLowerCase() === label.toLowerCase();
-  }
 
   getInitials(name?: string | null): string {
     if (!name) {

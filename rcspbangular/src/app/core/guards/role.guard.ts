@@ -4,14 +4,14 @@ import { of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { AuthService } from '../services/auth.service';
 import { resolveWorkspaceRoute } from '../utils/workspace-route';
+import { UserPermission } from '../models/user.models';
 
 export const roleGuard: CanActivateFn = (route, state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  const allowedRoles = (
-    (route.data?.['roles'] as string[] | undefined) ?? []
-  ).map((role) => role.toLowerCase());
-  const requiresRole = allowedRoles.length > 0;
+  const requiredPermissions = (
+    (route.data?.['permissions'] as string[] | undefined) ?? []
+  ).map((permission) => permission.toLowerCase());
   const ensureUser$ = auth.currentUser
     ? of(auth.currentUser)
     : auth.loadCurrentUser();
@@ -24,16 +24,19 @@ export const roleGuard: CanActivateFn = (route, state) => {
         });
       }
 
-      if (!requiresRole) {
+      if (!requiredPermissions.length) {
         return true;
       }
 
-      const normalizedRole = user.userType?.toLowerCase() ?? '';
-      if (allowedRoles.includes(normalizedRole)) {
+      const permissionKeys = extractPermissionKeys(user.permissions);
+      const hasPermission = requiredPermissions.some((permission) =>
+        permissionKeys.has(permission)
+      );
+      if (hasPermission) {
         return true;
       }
 
-      const fallback = resolveWorkspaceRoute(user.userType);
+      const fallback = resolveWorkspaceRoute(user);
       return router.parseUrl(fallback);
     }),
     catchError(() =>
@@ -45,3 +48,22 @@ export const roleGuard: CanActivateFn = (route, state) => {
     )
   );
 };
+
+function extractPermissionKeys(
+  permissions?: UserPermission[] | null
+): Set<string> {
+  const keys = new Set<string>();
+  if (!permissions?.length) {
+    return keys;
+  }
+  for (const permission of permissions) {
+    const key =
+      typeof permission === 'string'
+        ? permission
+        : permission?.permissionKey ?? '';
+    if (key) {
+      keys.add(key.toLowerCase());
+    }
+  }
+  return keys;
+}

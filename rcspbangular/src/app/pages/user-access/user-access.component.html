@@ -1,0 +1,293 @@
+<app-applicant-shell
+  pageTitle="Access Control"
+  breadcrumbLabel="Role Assignments"
+  [activeNav]="'Team Access'"
+  [activeSupport]="'Team Support'"
+>
+  <ng-container shell-header-actions>
+    <a
+      routerLink="/applicant/users"
+      class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-sky-300 hover:text-sky-700"
+    >
+      <span class="ux-icon ux-icon--sm" aria-hidden="true">group</span>
+      View Directory
+    </a>
+  </ng-container>
+
+  <div class="space-y-6">
+    <section class="grid gap-6 lg:grid-cols-3">
+      <article
+        class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2"
+      >
+        <header class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-semibold text-slate-900">
+              Select a user to manage roles
+            </p>
+            <p class="text-xs text-slate-500">
+              Powered by
+              <code class="rounded bg-slate-100 px-1.5 py-0.5">
+                {{
+                  viewMode() === 'global'
+                    ? '/api/User/GetAllUsers'
+                    : '/api/User/GetAllUsersUnderMe'
+                }}
+              </code>
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="rounded-full bg-slate-50 p-1">
+              <button
+                type="button"
+                class="rounded-full px-4 py-1.5 text-xs font-semibold"
+                [ngClass]="
+                  viewMode() === 'scope'
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-500'
+                "
+                (click)="switchUserView('scope')"
+              >
+                My workspace
+              </button>
+              <button
+                type="button"
+                class="rounded-full px-4 py-1.5 text-xs font-semibold"
+                [disabled]="!canViewGlobal()"
+                [ngClass]="{
+                  'bg-white text-slate-900 shadow-sm': viewMode() === 'global',
+                  'text-slate-500 opacity-60': !canViewGlobal()
+                }"
+                (click)="switchUserView('global')"
+              >
+                All users
+              </button>
+            </div>
+            <div class="relative">
+              <span
+                class="pointer-events-none absolute left-3 top-2 text-slate-400"
+              >
+                <span class="ux-icon ux-icon--sm" aria-hidden="true">search</span>
+              </span>
+              <input
+                type="search"
+                class="h-10 w-56 rounded-full border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-600"
+                placeholder="Search name or email"
+                (input)="handleSearch($event)"
+              />
+            </div>
+            <button
+              type="button"
+              class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-slate-300 disabled:cursor-not-allowed disabled:opacity-60"
+              (click)="refreshUsers()"
+              [disabled]="usersLoading()"
+            >
+              <span class="ux-icon ux-icon--sm" aria-hidden="true">refresh</span>
+              {{ usersLoading() ? 'Refreshing…' : 'Refresh' }}
+            </button>
+          </div>
+        </header>
+
+        @if (usersLoading()) {
+        <div class="py-10 text-center text-sm text-slate-500">
+          Loading users…
+        </div>
+        } @else if (usersError()) {
+        <div class="py-10 text-center text-sm text-rose-600">
+          {{ usersError() }}
+        </div>
+        } @else {
+        <div class="mt-4 overflow-hidden rounded-2xl border border-slate-100">
+          <table class="min-w-full divide-y divide-slate-100 text-sm">
+            <thead class="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
+              <tr>
+                <th class="px-4 py-3">User</th>
+                <th class="px-4 py-3">Contact</th>
+                <th class="px-4 py-3">Role Type</th>
+                <th class="px-4 py-3">District</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 bg-white">
+              @for (user of filteredUsers(); track user.id) {
+              <tr
+                (click)="selectUser(user)"
+                class="cursor-pointer transition hover:bg-slate-50"
+                [ngClass]="{
+                  'bg-slate-50': selectedUser()?.id === user.id
+                }"
+              >
+                <td class="px-4 py-3 font-semibold text-slate-900">
+                  {{ user.name }}
+                </td>
+                <td class="px-4 py-3 text-slate-500">
+                  {{ user.email || user.mobile || '—' }}
+                </td>
+                <td class="px-4 py-3">
+                  <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+                    {{ user.userType || 'n/a' }}
+                  </span>
+                </td>
+                <td class="px-4 py-3 text-slate-500">
+                  {{ user.district || 'State wide' }}
+                </td>
+              </tr>
+              } @empty {
+              <tr>
+                <td colspan="4" class="px-4 py-6 text-center text-sm text-slate-500">
+                  No users returned for this view.
+                </td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        }
+      </article>
+
+      <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <p class="text-sm font-semibold text-slate-900">Role catalog</p>
+        @if (rolesLoading()) {
+        <p class="py-6 text-sm text-slate-500">Loading roles…</p>
+        } @else if (rolesError()) {
+        <p class="py-6 text-sm text-rose-600">{{ rolesError() }}</p>
+        } @else if (!roles().length) {
+        <p class="py-6 text-sm text-slate-500">No roles returned by API.</p>
+        } @else {
+        <div class="mt-4 space-y-3 text-sm">
+          <label class="flex flex-col gap-1 text-slate-600">
+            Role
+            <select
+              class="rounded-2xl border border-slate-200 px-3 py-2 text-sm text-slate-800"
+              [value]="selectedRoleId()"
+              (change)="handleRoleChange($event)"
+            >
+              <option value="">Select a role</option>
+              @for (role of availableRoles(); track role.roleName ?? role.id) {
+              <option [value]="role.id ?? ''">
+                {{ role.roleName }} (Level: {{ role.hierarchyLevel || '—' }})
+              </option>
+              }
+            </select>
+          </label>
+          <p class="text-xs text-slate-500">
+            Roles without numeric identifiers cannot be assigned until backend
+            responses include <code>id</code>.
+          </p>
+        </div>
+        }
+      </article>
+    </section>
+
+    <section class="grid gap-6 lg:grid-cols-2">
+      <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <header class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-semibold text-slate-900">
+              Current assignments
+            </p>
+            <p class="text-xs text-slate-500">
+              Served via
+              <code class="rounded bg-slate-100 px-1.5 py-0.5"
+                >/api/user-roles/users/{{ '{' }}id{{ '}' }}/roles</code
+              >
+            </p>
+          </div>
+          <button
+            type="button"
+            class="rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 disabled:cursor-not-allowed disabled:opacity-60"
+            (click)="assignRole()"
+            [disabled]="assignInProgress()"
+          >
+            {{ assignInProgress() ? 'Assigning…' : 'Assign selected role' }}
+          </button>
+        </header>
+
+        @if (!selectedUser()) {
+        <div class="py-8 text-center text-sm text-slate-500">
+          Select a user to inspect their roles.
+        </div>
+        } @else if (userRolesLoading()) {
+        <div class="py-8 text-center text-sm text-slate-500">
+          Loading roles…
+        </div>
+        } @else if (userRolesError()) {
+        <div class="py-8 text-center text-sm text-rose-600">
+          {{ userRolesError() }}
+        </div>
+        } @else if (!userRoles().length) {
+        <div class="py-8 text-center text-sm text-slate-500">
+          No roles assigned yet.
+        </div>
+        } @else {
+        <ul class="mt-4 space-y-3">
+          @for (role of userRoles(); track role.roleName ?? role.id) {
+          <li
+            class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-100 px-4 py-3"
+          >
+            <div>
+              <p class="font-semibold text-slate-900">{{ role.roleName }}</p>
+              <p class="text-xs text-slate-500">
+                Scope: {{ role.scopeLevel || 'N/A' }} · Level:
+                {{ role.hierarchyLevel || '—' }}
+              </p>
+            </div>
+            <button
+              type="button"
+              class="rounded-full border border-rose-200 px-3 py-1 text-xs font-semibold text-rose-600 disabled:cursor-not-allowed disabled:opacity-60"
+              [disabled]="!role.id || revokeInProgress() === role.id"
+              (click)="removeRole(role)"
+            >
+              {{
+                revokeInProgress() === role.id ? 'Removing…' : 'Remove role'
+              }}
+            </button>
+          </li>
+          }
+        </ul>
+        }
+
+        <div class="mt-4 space-y-2 text-sm">
+          @if (assignmentStatus()) {
+          <p class="rounded-2xl bg-emerald-50 px-4 py-3 text-emerald-700">
+            {{ assignmentStatus() }}
+          </p>
+          }
+          @if (assignmentError()) {
+          <p class="rounded-2xl bg-rose-50 px-4 py-3 text-rose-600">
+            {{ assignmentError() }}
+          </p>
+          }
+        </div>
+      </article>
+
+      <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <p class="text-sm font-semibold text-slate-900">Selected user</p>
+        @if (selectedUser(); as user) {
+        <div class="mt-4 space-y-2 text-sm">
+          <p class="text-lg font-semibold text-slate-900">
+            {{ user.name }}
+          </p>
+          <p class="text-slate-500">
+            {{ user.email || user.mobile || 'No contact info' }}
+          </p>
+          <p class="text-xs text-slate-500">
+            District: {{ user.district || 'State' }} · Tehsil:
+            {{ user.tehsil || '—' }} · Circle: {{ user.circle || '—' }}
+          </p>
+          <p class="text-xs text-slate-500">
+            Type: {{ user.userType || 'n/a' }} • Country: {{ user.country }}
+          </p>
+        </div>
+        } @else {
+        <p class="py-4 text-sm text-slate-500">
+          Select a user in the table to populate details.
+        </p>
+        }
+        <p class="mt-4 text-xs text-slate-500">
+          Only users returned by the backend can be managed here. If a user is
+          missing, please ensure they fall within your workspace scope or switch
+          to the global view (if permitted).
+        </p>
+      </article>
+    </section>
+  </div>
+</app-applicant-shell>

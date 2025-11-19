@@ -307,19 +307,11 @@ export class ProfileComponent implements OnInit {
       return;
     }
 
-    const userId = this.authService.userId;
-    if (!userId) {
-      this.profileErrorMessage.set(
-        'Missing user identifier. Please login again.'
-      );
-      return;
-    }
-
     this.profileSaving.set(true);
     const payload = this.buildProfilePayload();
 
     this.userService
-      .updateUser(userId, payload)
+      .updateUser(payload)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {

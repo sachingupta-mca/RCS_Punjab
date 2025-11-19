@@ -1,3 +1,5 @@
+using Authorization.Common.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Data;
 using UserManagementService.DTOs;
@@ -7,6 +9,7 @@ using UserManagementService.Services.Interface;
 
 namespace UserManagementService.Controllers
 {
+    [Authorize(Policy = AppPermissions.ViewAuditLogs)]
     [ApiController]
     [Route("api/audit")]
     public class AuditController : ControllerBase

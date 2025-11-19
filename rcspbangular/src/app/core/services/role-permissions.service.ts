@@ -1,0 +1,43 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { environment } from '../../../environments/environment';
+import { Permission } from '../models/permission.models';
+
+interface BulkPermissionPayload {
+  roleId: number;
+  permissionIds: string[];
+}
+
+@Injectable({ providedIn: 'root' })
+export class RolePermissionsService {
+  private readonly http = inject(HttpClient);
+  private readonly apiBase = environment.apiBaseUrl.replace(/\/$/, '');
+
+  getAllPermissions() {
+    return this.http.get<Permission[]>(this.buildUrl('/permissions'));
+  }
+
+  getPermissionsForRole(roleId: number) {
+    return this.http.get<Permission[]>(
+      this.buildUrl(`/role-permissions/roles/${roleId}/permissions`)
+    );
+  }
+
+  assignPermissions(payload: BulkPermissionPayload) {
+    return this.http.post<void>(
+      this.buildUrl('/role-permissions/bulk'),
+      payload
+    );
+  }
+
+  removePermissions(payload: BulkPermissionPayload) {
+    return this.http.request<void>('delete', this.buildUrl('/role-permissions/bulk'), {
+      body: payload,
+    });
+  }
+
+  private buildUrl(path: string): string {
+    const normalized = path.startsWith('/') ? path : `/${path}`;
+    return `${this.apiBase}${normalized}`;
+  }
+}

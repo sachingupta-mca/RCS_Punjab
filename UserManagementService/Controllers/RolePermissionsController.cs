@@ -1,3 +1,5 @@
+using Authorization.Common.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Data;
 using System.Linq;
@@ -19,6 +21,7 @@ namespace UserManagementService.Controllers
             _rolePermissionService = rolePermissionService;
         }
         
+        [Authorize(Policy = AppPermissions.AssignPermissions)]
         [HttpPost]
         public async Task<IActionResult> AssignPermissionToRole(int roleId, Guid permissionId)
         {
@@ -26,6 +29,7 @@ namespace UserManagementService.Controllers
             return Ok();
         }
         
+        [Authorize(Policy = AppPermissions.AssignPermissions)]
         [HttpPost("bulk")]
         public async Task<IActionResult> AssignPermissionsToRole([FromBody] RolePermissionBulkAssignDto request)
         {
@@ -42,6 +46,7 @@ namespace UserManagementService.Controllers
             return Ok();
         }
 
+        [Authorize(Policy = AppPermissions.AssignPermissions)]
         [HttpDelete]
         public async Task<IActionResult> RemovePermissionFromRole(int roleId, Guid permissionId)
         {
@@ -49,6 +54,7 @@ namespace UserManagementService.Controllers
             return Ok();
         }
 
+        [Authorize(Policy = AppPermissions.AssignPermissions)]
         [HttpDelete("bulk")]
         public async Task<IActionResult> RemovePermissionsFromRole([FromBody] RolePermissionBulkRemoveDto request)
         {
@@ -65,6 +71,7 @@ namespace UserManagementService.Controllers
             return Ok();
         }
 
+        [Authorize(Policy = AppPermissions.ViewPermissions)]
         [HttpGet("roles/{roleId}/permissions")]
         public async Task<IActionResult> GetPermissionsForRole(int roleId)
         {
@@ -72,6 +79,7 @@ namespace UserManagementService.Controllers
             return Ok(result);
         }
         
+        [Authorize(Policy = AppPermissions.ViewPermissions)]
         [HttpGet("users/{userId}/permissions")]
         public async Task<IActionResult> GetPermissionsForUser(Guid userId)
         {

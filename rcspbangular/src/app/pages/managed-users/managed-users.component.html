@@ -1,0 +1,241 @@
+<app-applicant-shell
+  pageTitle="Managed Users"
+  breadcrumbLabel="Team Directory"
+  [activeNav]="'Team Access'"
+  [activeSupport]="'Team Support'"
+>
+  <ng-container shell-header-actions>
+    <a
+      routerLink="/applicant/users/access"
+      class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-sky-300 hover:text-sky-700"
+    >
+      <span class="ux-icon ux-icon--sm" aria-hidden="true">workspace_premium</span>
+      Assign Roles
+    </a>
+  </ng-container>
+
+  <div class="space-y-6">
+    <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-xs uppercase tracking-[0.35em] text-slate-500">
+          {{ viewMode() === 'global' ? 'All Users' : 'My Workspace' }}
+        </p>
+        <p class="mt-2 text-3xl font-semibold text-slate-900">
+          {{ totalUsers() | number }}
+        </p>
+        <p class="text-sm text-slate-500">Active accounts in this scope</p>
+      </article>
+      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-xs uppercase tracking-[0.35em] text-slate-500">
+          Staff Accounts
+        </p>
+        <p class="mt-2 text-3xl font-semibold text-slate-900">
+          {{ staffCount() | number }}
+        </p>
+        <p class="text-sm text-slate-500">Nodal, admin, and internal teams</p>
+      </article>
+      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-xs uppercase tracking-[0.35em] text-slate-500">
+          Society Users
+        </p>
+        <p class="mt-2 text-3xl font-semibold text-slate-900">
+          {{ applicantCount() | number }}
+        </p>
+        <p class="text-sm text-slate-500">Applicants linked to this workspace</p>
+      </article>
+      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-xs uppercase tracking-[0.35em] text-slate-500">
+          District Coverage
+        </p>
+        <p class="mt-2 text-3xl font-semibold text-slate-900">
+          {{ coverageCount() | number }}
+        </p>
+        <p class="text-sm text-slate-500">Distinct districts represented</p>
+      </article>
+    </section>
+
+    <section class="rounded-[32px] border border-slate-200 bg-white shadow-sm">
+      <header
+        class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-4"
+      >
+        <div>
+          <p class="text-sm font-semibold text-slate-900">User directory</p>
+          <p class="text-xs text-slate-500">
+            Data fetched from
+            <code class="rounded bg-slate-100 px-1.5 py-0.5">
+              {{ viewMode() === 'global'
+                ? '/api/User/GetAllUsers'
+                : '/api/User/GetAllUsersUnderMe' }}
+            </code>
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="rounded-full bg-slate-50 p-1">
+            <button
+              type="button"
+              class="rounded-full px-4 py-1.5 text-xs font-semibold"
+              [ngClass]="
+                viewMode() === 'scope'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-500'
+              "
+              (click)="switchView('scope')"
+            >
+              My workspace
+            </button>
+            <button
+              type="button"
+              class="rounded-full px-4 py-1.5 text-xs font-semibold"
+              [disabled]="!canViewGlobal()"
+              [ngClass]="{
+                'bg-white text-slate-900 shadow-sm': viewMode() === 'global',
+                'text-slate-500 opacity-60': !canViewGlobal()
+              }"
+              (click)="switchView('global')"
+            >
+              All users
+            </button>
+          </div>
+          <div class="relative">
+            <span
+              class="pointer-events-none absolute left-3 top-2 text-slate-400"
+            >
+              <span class="ux-icon ux-icon--sm" aria-hidden="true">search</span>
+            </span>
+            <input
+              type="search"
+              class="h-10 w-56 rounded-full border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-600"
+              placeholder="Search name, email, district"
+              (input)="handleSearch($event)"
+            />
+          </div>
+          <button
+            type="button"
+            class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-slate-300 disabled:cursor-not-allowed disabled:opacity-60"
+            (click)="refresh()"
+            [disabled]="loading()"
+          >
+            <span class="ux-icon ux-icon--sm" aria-hidden="true">refresh</span>
+            {{ loading() ? 'Refreshing…' : 'Refresh' }}
+          </button>
+        </div>
+      </header>
+      @if (loading()) {
+      <div class="py-12 text-center text-sm text-slate-500">
+        Loading users…
+      </div>
+      } @else if (error()) {
+      <div class="py-12 text-center text-sm text-rose-600">
+        {{ error() }}
+      </div>
+      } @else {
+      <div class="overflow-hidden rounded-b-[32px]">
+        <table class="min-w-full divide-y divide-slate-100 text-sm">
+          <thead class="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
+            <tr>
+              <th class="px-6 py-3">Name</th>
+              <th class="px-6 py-3">Contact</th>
+              <th class="px-6 py-3">User Type</th>
+              <th class="px-6 py-3">District</th>
+              <th class="px-6 py-3">Scope</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 bg-white">
+            @for (user of filteredUsers(); track user.id) {
+            <tr
+              (click)="selectUser(user)"
+              class="cursor-pointer transition hover:bg-slate-50"
+              [ngClass]="{
+                'bg-slate-50': selectedUser()?.id === user.id
+              }"
+            >
+              <td class="px-6 py-3 font-semibold text-slate-900">
+                {{ user.name }}
+              </td>
+              <td class="px-6 py-3 text-slate-500">
+                {{ user.email || user.mobile || '—' }}
+              </td>
+              <td class="px-6 py-3">
+                <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+                  {{ user.userType || 'n/a' }}
+                </span>
+              </td>
+              <td class="px-6 py-3 text-slate-500">
+                {{ user.district || 'State wide' }}
+              </td>
+              <td class="px-6 py-3 text-slate-500">
+                {{ user.circle || user.tehsil || '—' }}
+              </td>
+            </tr>
+            } @empty {
+            <tr>
+              <td colspan="5" class="px-6 py-12 text-center text-sm text-slate-500">
+                No users found for this filter.
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      }
+    </section>
+
+    <section class="grid gap-6 lg:grid-cols-2">
+      <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <p class="text-sm font-semibold text-slate-900">Selected user</p>
+        @if (selectedUser(); as user) {
+        <div class="mt-4 space-y-2 text-sm">
+          <p class="text-lg font-semibold text-slate-900">
+            {{ user.name }}
+          </p>
+          <p class="text-slate-500">
+            {{ user.email || user.mobile || 'No contact info' }}
+          </p>
+          <p class="text-xs text-slate-500">
+            Type: {{ user.userType || 'n/a' }}
+          </p>
+          <p class="text-xs text-slate-500">
+            District: {{ user.district || 'State' }} · Tehsil:
+            {{ user.tehsil || '—' }} · Circle: {{ user.circle || '—' }}
+          </p>
+          <p class="text-xs text-slate-500">
+            Country: {{ user.country }} · State: {{ user.state }}
+          </p>
+        </div>
+        <div class="mt-4 flex flex-wrap gap-3">
+          <a
+            routerLink="/applicant/users/access"
+            [queryParams]="{ userId: user.id }"
+            class="rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-sky-300 hover:text-sky-700"
+          >
+            Manage roles
+          </a>
+          <a
+            routerLink="/applicant/profile"
+            class="rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-sky-300 hover:text-sky-700"
+          >
+            View profile form
+          </a>
+        </div>
+        } @else {
+        <p class="py-4 text-sm text-slate-500">
+          Select a user from the directory to inspect their details.
+        </p>
+        }
+      </article>
+
+      <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <p class="text-sm font-semibold text-slate-900">Directory notes</p>
+        <ul class="mt-4 list-disc space-y-2 pl-4 text-sm text-slate-600">
+          <li>Use the search box to filter by name, email, phone, or district.</li>
+          <li>The toggle above switches between scoped users and the entire system.</li>
+          <li>Role assignments can be updated from the Assign Roles workspace.</li>
+          <li>
+            API responses cache per view. Use the refresh button after adding or
+            removing users.
+          </li>
+        </ul>
+      </article>
+    </section>
+  </div>
+</app-applicant-shell>

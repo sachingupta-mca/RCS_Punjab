@@ -14,11 +14,16 @@ export class UserService {
   private readonly apiBase = environment.apiBaseUrl.replace(/\/$/, '');
 
   getUserById(userId: string) {
-    return this.http.get<UserProfile>(this.buildUrl(`/User/GetUserById/${userId}`));
+    return this.http.get<UserProfile>(
+      this.buildUrl(`/User/GetUserById/${userId}`)
+    );
   }
 
-  updateUser(userId: string, payload: UserUpdatePayload) {
-    return this.http.put<UserUpdateResponse>(this.buildUrl(`/User/Update/${userId}`), payload);
+  updateUser(payload: UserUpdatePayload) {
+    return this.http.put<UserUpdateResponse>(
+      this.buildUrl('/auth/update'),
+      payload
+    );
   }
 
   getAllUsersUnderMe() {
@@ -28,7 +33,9 @@ export class UserService {
   }
 
   getAllUsers() {
-    return this.http.get<ManagedUserSummary[]>(this.buildUrl('/User/GetAllUsers'));
+    return this.http.get<ManagedUserSummary[]>(
+      this.buildUrl('/User/GetAllUsers')
+    );
   }
 
   private buildUrl(path: string): string {

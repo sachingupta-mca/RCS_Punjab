@@ -4,6 +4,7 @@ import {
   BehaviorSubject,
   Observable,
   catchError,
+  forkJoin,
   map,
   of,
   switchMap,
@@ -24,12 +25,17 @@ import {
   SendOtpRequest,
 } from '../models/auth.models';
 import { UserService } from './user.service';
-import { UserProfile } from '../models/user.models';
+import { RolePermissionsService } from './role-permissions.service';
+import { UserRolesService } from './user-roles.service';
+import { Permission } from '../models/permission.models';
+import { UserPermission, UserProfile } from '../models/user.models';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly userService = inject(UserService);
+  private readonly userRolesService = inject(UserRolesService);
+  private readonly rolePermissionsService = inject(RolePermissionsService);
   private readonly apiBase = environment.apiBaseUrl.replace(/\/$/, '');
   private readonly storageKey = 'rcspb.auth';
   private readonly profileKey = 'rcspb.user';
@@ -142,12 +148,14 @@ export class AuthService {
     //   refreshToken: this.refreshToken,
     // };
 
-    return this.http.post<MessageResponse>(this.buildUrl('/auth/logout'), {}).pipe(
-      tap(() => {
-        this.persistTokens(null);
-        this.persistProfile(null);
-      })
-    );
+    return this.http
+      .post<MessageResponse>(this.buildUrl('/auth/logout'), {})
+      .pipe(
+        tap(() => {
+          this.persistTokens(null);
+          this.persistProfile(null);
+        })
+      );
   }
 
   clearSession(): void {
@@ -163,13 +171,125 @@ export class AuthService {
     }
 
     return this.userService.getUserById(userId).pipe(
-      tap((profile) => this.persistProfile(profile))
-      // catchError(() => {
-      //   console.log('Failed to load user profile, clearing stored profile');
-      //   this.persistProfile(null);
-      //   return of(null);
-      // })
+      switchMap((profile) => {
+        if (!profile) {
+          this.persistProfile(null);
+          return of(null);
+        }
+        return this.enrichUserProfile(profile).pipe(
+          tap((enriched) => this.persistProfile(enriched)),
+          catchError(() => {
+            this.persistProfile(profile);
+            return of(profile);
+          })
+        );
+      }),
+      catchError(() => {
+        this.persistProfile(null);
+        return of(null);
+      })
     );
+  }
+
+  private enrichUserProfile(profile: UserProfile): Observable<UserProfile> {
+    return this.userRolesService.getRolesForUser(profile.id).pipe(
+      switchMap((roles) => {
+        const normalizedRoles = roles ?? [];
+        const roleIds = normalizedRoles
+          .map((role) => role.id)
+          .filter((id): id is number => typeof id === 'number');
+
+        if (!roleIds.length) {
+          return of({
+            ...profile,
+            roles: normalizedRoles,
+            permissions: this.mergePermissions(profile.permissions, []),
+          });
+        }
+
+        return this.fetchPermissionsForRoles(roleIds).pipe(
+          map((permissions) => ({
+            ...profile,
+            roles: normalizedRoles,
+            permissions: this.mergePermissions(
+              profile.permissions,
+              permissions
+            ),
+          }))
+        );
+      }),
+      catchError(() =>
+        of({
+          ...profile,
+          roles: profile.roles ?? null,
+          permissions: this.mergePermissions(profile.permissions, []),
+        })
+      )
+    );
+  }
+
+  private fetchPermissionsForRoles(
+    roleIds: number[]
+  ): Observable<Permission[]> {
+    if (!roleIds.length) {
+      return of([]);
+    }
+
+    const requests = roleIds.map((roleId) =>
+      this.rolePermissionsService
+        .getPermissionsForRole(roleId)
+        .pipe(catchError(() => of<Permission[]>([])))
+    );
+
+    return forkJoin(requests).pipe(
+      map((collections) => {
+        const unique = new Map<string, Permission>();
+        for (const permissions of collections) {
+          for (const permission of permissions ?? []) {
+            const key = permission?.permissionKey?.toLowerCase();
+            if (!key || unique.has(key)) {
+              continue;
+            }
+            unique.set(key, permission);
+          }
+        }
+        return Array.from(unique.values());
+      })
+    );
+  }
+
+  private mergePermissions(
+    base: UserPermission[] | null | undefined,
+    extras: Permission[]
+  ): UserPermission[] {
+    const seen = new Set<string>();
+    const combined: UserPermission[] = [];
+
+    const append = (permission: UserPermission | null | undefined) => {
+      if (!permission) {
+        return;
+      }
+      let key: string | null = null;
+      if (typeof permission === 'string') {
+        key = permission.toLowerCase();
+      } else if (permission.permissionKey) {
+        key = permission.permissionKey.toLowerCase();
+      } else if (permission.id) {
+        key = permission.id.toLowerCase();
+      }
+
+      if (key) {
+        if (seen.has(key)) {
+          return;
+        }
+        seen.add(key);
+      }
+      combined.push(permission);
+    };
+
+    base?.forEach((permission) => append(permission));
+    extras?.forEach((permission) => append(permission));
+    return combined;
   }
 
   private restoreTokens(): AuthTokens | null {
