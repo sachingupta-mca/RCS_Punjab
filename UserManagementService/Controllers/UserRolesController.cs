@@ -98,7 +98,7 @@ namespace UserManagementService.Controllers
             return Ok("Role Removed Successfully.");
         }
 
-        [Authorize(Policy = AppPermissions.ViewUserRoleMapping)]
+        [Authorize]
         [HttpGet("users/{userId}/roles")]
         public async Task<IActionResult> GetRolesForUser(Guid userId)
         {

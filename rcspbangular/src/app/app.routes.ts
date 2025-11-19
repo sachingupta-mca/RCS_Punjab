@@ -2,7 +2,6 @@ import { Routes } from '@angular/router';
 import { HomeComponent } from './pages/home/home.component';
 import { LoginComponent } from './pages/login/login.component';
 import { RegisterComponent } from './pages/register/register.component';
-import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { RegistrationFormComponent } from './pages/registration-form/registration-form.component';
 import { ProfileComponent } from './pages/profile/profile.component';
 import { ManagedUsersComponent } from './pages/managed-users/managed-users.component';
@@ -12,9 +11,7 @@ import {
   redirectIfAuthenticatedGuard,
 } from './core/guards/auth.guard';
 import { AdminDashboardComponent } from './pages/admin-dashboard/admin-dashboard.component';
-import { NodalOfficerDashboardComponent } from './pages/nodal-dashboard/nodal-dashboard.component';
 import { UserRoleManagementComponent } from './pages/user-role-management/user-role-management.component';
-import { InternalDashboardComponent } from './pages/internal-dashboard/internal-dashboard.component';
 import { RolePermissionsComponent } from './pages/role-permissions/role-permissions.component';
 import { roleGuard } from './core/guards/role.guard';
 export const routes: Routes = [
@@ -31,8 +28,8 @@ export const routes: Routes = [
   },
   {
     path: 'applicant/dashboard',
-    component: DashboardComponent,
-    canActivate: [authGuard],
+    redirectTo: 'admin/dashboard',
+    pathMatch: 'full',
   },
   {
     path: 'applicant/profile',
@@ -57,10 +54,7 @@ export const routes: Routes = [
   {
     path: 'admin/dashboard',
     component: AdminDashboardComponent,
-    canActivate: [authGuard, roleGuard],
-    data: {
-      permissions: ['workspace:admin'],
-    },
+    canActivate: [authGuard],
   },
   {
     path: 'admin/user-management',
@@ -81,11 +75,8 @@ export const routes: Routes = [
   },
   {
     path: 'nodal/dashboard',
-    component: NodalOfficerDashboardComponent,
-    canActivate: [authGuard, roleGuard],
-    data: {
-      permissions: ['workspace:nodal'],
-    },
+    redirectTo: 'admin/dashboard',
+    pathMatch: 'full',
   },
   {
     path: 'nodal/user-management',
@@ -98,11 +89,8 @@ export const routes: Routes = [
   },
   {
     path: 'internal/dashboard',
-    component: InternalDashboardComponent,
-    canActivate: [authGuard, roleGuard],
-    data: {
-      permissions: ['workspace:internal'],
-    },
+    redirectTo: 'admin/dashboard',
+    pathMatch: 'full',
   },
   { path: '**', redirectTo: '' },
 ];

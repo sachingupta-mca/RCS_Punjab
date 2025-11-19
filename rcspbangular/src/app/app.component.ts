@@ -235,7 +235,7 @@ export class AppComponent implements OnDestroy {
 
   private isDashboardRoute(url: string): boolean {
     const shellRoutes = [
-      '/applicant/dashboard',
+      '/admin/dashboard',
       '/applicant/profile',
       '/applicant/registration/new',
     ];

@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Injectable, PLATFORM_ID, REQUEST, inject } from '@angular/core';
 import {
   BehaviorSubject,
   Observable,
@@ -30,8 +31,18 @@ import { UserRolesService } from './user-roles.service';
 import { Permission } from '../models/permission.models';
 import { UserPermission, UserProfile } from '../models/user.models';
 
+type CookieHeaders = Headers | Record<string, string | string[] | undefined>;
+
+type CookieAwareRequest = {
+  headers?: CookieHeaders | null;
+};
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly request = inject(REQUEST, {
+    optional: true,
+  }) as CookieAwareRequest | null;
   private readonly http = inject(HttpClient);
   private readonly userService = inject(UserService);
   private readonly userRolesService = inject(UserRolesService);
@@ -293,52 +304,22 @@ export class AuthService {
   }
 
   private restoreTokens(): AuthTokens | null {
-    if (typeof window === 'undefined') {
-      return null;
-    }
-    try {
-      const raw = window.localStorage.getItem(this.storageKey);
-      return raw ? (JSON.parse(raw) as AuthTokens) : null;
-    } catch {
-      return null;
-    }
+    return this.readFromPersistence<AuthTokens>(this.storageKey, {
+      fromCookies: true,
+    });
   }
 
   private persistTokens(tokens: AuthTokens | null): void {
-    if (typeof window === 'undefined') {
-      this.tokens$.next(tokens);
-      return;
-    }
-    if (tokens) {
-      window.localStorage.setItem(this.storageKey, JSON.stringify(tokens));
-    } else {
-      window.localStorage.removeItem(this.storageKey);
-    }
+    this.writeToPersistence(this.storageKey, tokens, { syncCookie: true });
     this.tokens$.next(tokens);
   }
 
   private restoreProfile(): UserProfile | null {
-    if (typeof window === 'undefined') {
-      return null;
-    }
-    try {
-      const raw = window.localStorage.getItem(this.profileKey);
-      return raw ? (JSON.parse(raw) as UserProfile) : null;
-    } catch {
-      return null;
-    }
+    return this.readFromPersistence<UserProfile>(this.profileKey);
   }
 
   private persistProfile(profile: UserProfile | null): void {
-    if (typeof window === 'undefined') {
-      this.currentUserSubject.next(profile);
-      return;
-    }
-    if (profile) {
-      window.localStorage.setItem(this.profileKey, JSON.stringify(profile));
-    } else {
-      window.localStorage.removeItem(this.profileKey);
-    }
+    this.writeToPersistence(this.profileKey, profile);
     this.currentUserSubject.next(profile);
   }
 
@@ -376,6 +357,120 @@ export class AuthService {
   private buildUrl(path: string): string {
     const cleaned = path.startsWith('/') ? path : `/${path}`;
     return `${this.apiBase}${cleaned}`;
+  }
+
+  private readFromPersistence<T>(
+    key: string,
+    options?: { fromCookies?: boolean }
+  ): T | null {
+    if (this.isBrowser()) {
+      try {
+        const raw = window.localStorage.getItem(key);
+        return raw ? (JSON.parse(raw) as T) : null;
+      } catch {
+        return null;
+      }
+    }
+    if (options?.fromCookies) {
+      return this.readFromCookies<T>(key);
+    }
+    return null;
+  }
+
+  private writeToPersistence(
+    key: string,
+    value: unknown,
+    options?: { syncCookie?: boolean }
+  ): void {
+    if (!this.isBrowser()) {
+      return;
+    }
+    try {
+      if (value != null) {
+        window.localStorage.setItem(key, JSON.stringify(value));
+      } else {
+        window.localStorage.removeItem(key);
+      }
+    } catch {
+      // localStorage can throw in private modes; ignore to avoid breaking auth flow
+    }
+    if (options?.syncCookie) {
+      this.persistCookie(key, value);
+    }
+  }
+
+  private persistCookie(key: string, value: unknown): void {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    const serialized =
+      value != null ? encodeURIComponent(JSON.stringify(value)) : '';
+    const maxAge = value != null ? 60 * 60 * 24 * 7 : 0; // 7 days
+    document.cookie = `${key}=${serialized}; Path=/; Max-Age=${maxAge}; SameSite=Lax`;
+  }
+
+  private readFromCookies<T>(key: string): T | null {
+    const source =
+      this.getCookieHeaderFromRequest() ??
+      (typeof document !== 'undefined' ? document.cookie : '') ??
+      '';
+    if (!source) {
+      return null;
+    }
+    const cookies = source.split(';');
+    for (const cookie of cookies) {
+      const [rawName, ...rest] = cookie.trim().split('=');
+      if (!rawName) {
+        continue;
+      }
+      if (rawName !== key) {
+        continue;
+      }
+      const rawValue = rest.join('=');
+      if (!rawValue) {
+        return null;
+      }
+      try {
+        const decoded = decodeURIComponent(rawValue);
+        return decoded ? (JSON.parse(decoded) as T) : null;
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  private isBrowser(): boolean {
+    return isPlatformBrowser(this.platformId);
+  }
+
+  private getCookieHeaderFromRequest(): string | null {
+    const headers = this.request?.headers;
+    if (!headers) {
+      return null;
+    }
+    if (this.isFetchHeaders(headers)) {
+      try {
+        const value = headers.get('cookie');
+        return value ?? null;
+      } catch {
+        return null;
+      }
+    }
+    const normalizedHeaders =
+      headers as Record<string, string | string[] | undefined>;
+    const cookieValue =
+      normalizedHeaders['cookie'] ??
+      normalizedHeaders['Cookie'] ??
+      normalizedHeaders['COOKIE'];
+    if (Array.isArray(cookieValue)) {
+      return cookieValue.join('; ');
+    }
+    return typeof cookieValue === 'string' ? cookieValue : null;
+  }
+
+  private isFetchHeaders(headers: CookieHeaders): headers is Headers {
+    return typeof (headers as Headers).get === 'function';
   }
 
   constructor() {

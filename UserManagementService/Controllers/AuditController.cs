@@ -9,7 +9,7 @@ using UserManagementService.Services.Interface;
 
 namespace UserManagementService.Controllers
 {
-    [Authorize(Policy = AppPermissions.ViewAuditLogs)]
+    // [Authorize(Policy = AppPermissions.ViewAuditLogs)]
     [ApiController]
     [Route("api/audit")]
     public class AuditController : ControllerBase

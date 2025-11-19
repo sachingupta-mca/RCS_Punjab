@@ -507,7 +507,7 @@ namespace UserManagementService.Controllers
             return Ok(response);
         }
 
-        // [Authorize]
+        [Authorize]
         [HttpPost]
         [Route("logout")]
         public async Task<IActionResult> Logout()

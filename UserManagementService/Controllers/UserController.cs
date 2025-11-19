@@ -91,7 +91,7 @@ namespace UserManagementService.Controllers
             return Ok(usersResult.Where(x => x.Name == userName));
         }
 
-        [Authorize(Policy = AppPermissions.ViewAllUsers)]
+        [Authorize]
         [HttpGet("GetAllUsers")]
         public async Task<IActionResult> GetAllUsers()
         {

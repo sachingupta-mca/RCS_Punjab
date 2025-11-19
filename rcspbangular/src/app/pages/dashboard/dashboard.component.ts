@@ -75,7 +75,7 @@ export class DashboardComponent implements OnInit {
       description: 'Overview of all activity',
       icon: 'space_dashboard',
       accent: 'bg-sky-500/20 text-sky-100',
-      href: '/applicant/dashboard',
+      href: '/admin/dashboard',
     },
     {
       label: 'Registration',
@@ -395,14 +395,14 @@ export class DashboardComponent implements OnInit {
 
   navigateToBilling(): void {
     this.closeUserMenu();
-    this.router.navigate(['/applicant/dashboard'], {
+    this.router.navigate(['/admin/dashboard'], {
       queryParams: { section: 'billing' },
     });
   }
 
   navigateToSettings(): void {
     this.closeUserMenu();
-    this.router.navigate(['/applicant/dashboard'], {
+    this.router.navigate(['/admin/dashboard'], {
       queryParams: { section: 'settings' },
     });
   }

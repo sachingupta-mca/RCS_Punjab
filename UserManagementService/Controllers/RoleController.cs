@@ -29,7 +29,8 @@ namespace UserManagementService.Controllers
             return Ok("Role created successfully.");
         }
 
-        [Authorize(Policy = AppPermissions.ViewRoles)]
+        // [Authorize(Policy = AppPermissions.ViewRoles)]
+        [Authorize]
         [HttpGet]
         public async Task<IActionResult> GetAllRoles()
         {

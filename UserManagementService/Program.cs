@@ -27,7 +27,7 @@ namespace UserManagementService
             builder.Host.UseSharedSerilog();
             
             // Add services to the container.
-            builder.Services.AddSingleton<IDbConnection>(sp =>
+            builder.Services.AddScoped<IDbConnection>(sp =>
             new NpgsqlConnection(
                 builder.Configuration.GetConnectionString("DefaultConnection")));
 
@@ -47,36 +47,36 @@ namespace UserManagementService
             }); 
 
             // Register repositories
-            builder.Services.AddTransient<IUserRepository, UserRepository>();
-            builder.Services.AddTransient<IRoleRepository, RoleRepository>();
-            builder.Services.AddTransient<IPermissionRepository, PermissionRepository>();
-            builder.Services.AddTransient<IRolePermissionRepository, RolePermissionRepository>();
-            builder.Services.AddTransient<IUserRoleRepository, UserRoleRepository>();
-            builder.Services.AddTransient<IAuditRepository, AuditRepository>();
-            builder.Services.AddTransient<ILoginSessionRepository, LoginSessionRepository>();
-            builder.Services.AddTransient<ISessionEventRepository, SessionEventRepository>();
-            builder.Services.AddTransient<IOtpRepository, OtpRepository>();
-            builder.Services.AddTransient<IRefreshTokenRepository, RefreshTokenRepository>();
-            builder.Services.AddTransient<ILocationRepository, LocationRepository>();
+            builder.Services.AddScoped<IUserRepository, UserRepository>();
+            builder.Services.AddScoped<IRoleRepository, RoleRepository>();
+            builder.Services.AddScoped<IPermissionRepository, PermissionRepository>();
+            builder.Services.AddScoped<IRolePermissionRepository, RolePermissionRepository>();
+            builder.Services.AddScoped<IUserRoleRepository, UserRoleRepository>();
+            builder.Services.AddScoped<IAuditRepository, AuditRepository>();
+            builder.Services.AddScoped<ILoginSessionRepository, LoginSessionRepository>();
+            builder.Services.AddScoped<ISessionEventRepository, SessionEventRepository>();
+            builder.Services.AddScoped<IOtpRepository, OtpRepository>();
+            builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+            builder.Services.AddScoped<ILocationRepository, LocationRepository>();
 
 
-            builder.Services.AddTransient<IUserService, UserService>();
-            builder.Services.AddTransient<IRoleService, RoleService>();
-            builder.Services.AddTransient<IPermissionService, PermissionService>();
-            builder.Services.AddTransient<IRolePermissionService, RolePermissionService>();
-            builder.Services.AddTransient<IUserRoleService, UserRoleService>();
-            builder.Services.AddTransient<IAuditService, AuditService>();
-            builder.Services.AddTransient<ILoginSessionService, LoginSessionService>();
-            builder.Services.AddTransient<ISessionEventService, SessionEventService>();
-            builder.Services.AddTransient<IOtpService, OtpService>();
-            builder.Services.AddTransient<ITokenService, TokenService>();
-            builder.Services.AddTransient<IPasswordService, PasswordService>();
-            builder.Services.AddTransient<IAuditLogger, AuditLogger>();
-            builder.Services.AddTransient<ILocationService, LocationService>();
+            builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<IRoleService, RoleService>();
+            builder.Services.AddScoped<IPermissionService, PermissionService>();
+            builder.Services.AddScoped<IRolePermissionService, RolePermissionService>();
+            builder.Services.AddScoped<IUserRoleService, UserRoleService>();
+            builder.Services.AddScoped<IAuditService, AuditService>();
+            builder.Services.AddScoped<ILoginSessionService, LoginSessionService>();
+            builder.Services.AddScoped<ISessionEventService, SessionEventService>();
+            builder.Services.AddScoped<IOtpService, OtpService>();
+            builder.Services.AddScoped<ITokenService, TokenService>();
+            builder.Services.AddScoped<IPasswordService, PasswordService>();
+            builder.Services.AddScoped<IAuditLogger, AuditLogger>();
+            builder.Services.AddScoped<ILocationService, LocationService>();
 
             //Authorization for custom permissions check
             builder.Services.AddPermissionClient(builder.Configuration);
-            builder.Services.AddSingleton<IAuthorizationHandler, PermissionHandler>();
+            builder.Services.AddScoped<IAuthorizationHandler, PermissionHandler>();
             builder.Services.AddAuthorization(options =>
             {
                 AuthorizationPolicyRegistrar.RegisterPolicies(options);
@@ -194,6 +194,7 @@ namespace UserManagementService
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
+                app.UseDeveloperExceptionPage();
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }

@@ -37,7 +37,7 @@ export const NODAL_NAV_ITEMS: StaffNavItem[] = [
     description: 'Scope-wide insights',
     icon: 'analytics',
     accent: 'bg-sky-500/20 text-sky-50',
-    href: '/nodal/dashboard',
+    href: '/admin/dashboard',
   },
   {
     label: 'User Management',
@@ -51,7 +51,7 @@ export const NODAL_NAV_ITEMS: StaffNavItem[] = [
     description: 'Track pending actions',
     icon: 'priority_high',
     accent: 'bg-amber-500/20 text-amber-50',
-    href: '/nodal/dashboard#escalations',
+    href: '/admin/dashboard#escalations',
   },
   {
     label: 'Reports',
@@ -67,14 +67,14 @@ export const INTERNAL_NAV_ITEMS: StaffNavItem[] = [
     description: 'Internal control room',
     icon: 'monitoring',
     accent: 'bg-emerald-500/20 text-emerald-50',
-    href: '/internal/dashboard',
+    href: '/admin/dashboard',
   },
   {
     label: 'Assignments',
     description: 'Inspections & audits',
     icon: 'playlist_add_check',
     accent: 'bg-sky-500/20 text-sky-50',
-    href: '/internal/dashboard#assignments',
+    href: '/admin/dashboard#assignments',
   },
   {
     label: 'Reports',

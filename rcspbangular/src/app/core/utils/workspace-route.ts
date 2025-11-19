@@ -1,46 +1,74 @@
 import { UserProfile, UserPermission } from '../models/user.models';
-import { SystemRole } from '../models/role.models';
+import { hasSystemWideAccess, isStaffUser } from './user-access';
 
-type WorkspaceScopeRoute = {
-  scope: string;
+const SUPER_ADMIN_DASHBOARD_ROUTE = '/superadmin/dashboard';
+const ADMIN_DASHBOARD_ROUTE = '/admin/dashboard';
+const INTERNAL_DASHBOARD_ROUTE = '/internal/dashboard';
+const NODAL_DASHBOARD_ROUTE = '/nodal/dashboard';
+const SOCIETIES_DASHBOARD_ROUTE = '/Societies/dashboard';
+const APPLICANT_DASHBOARD_ROUTE = '/applicant/dashboard';
+const APPLICANT_PROFILE_ROUTE = '/applicant/profile';
+const APPLICANT_REGISTRATION_ROUTE = '/applicant/registration/new';
+const PUBLIC_HOME_ROUTE = '/';
+const DEFAULT_WORKSPACE_ROUTE = ADMIN_DASHBOARD_ROUTE;
+
+const PERMISSION_ROUTE_PRIORITY: Array<{
+  matcher: (keys: Set<string>) => boolean;
   route: string;
-};
-// fetch permission from logged in userid and check the assign role to userid form users_role tabel and fetch all the permssion with that role id from role_permission table
-
-const DEFAULT_WORKSPACE_ROUTE = '/applicant/dashboard';
-
-const DASHBOARD_PERMISSION_ROUTES: Record<string, string> = {
-  ui_view_super_admin_dashboard: '/superadmin/dashboard',
-  ui_view_admin_dashboard: '/admin/dashboard',
-  ui_view_internal_user_dashboard: '/internal/dashboard',
-  ui_view_society_dashboard: '/applicant/dashboard',
-  ui_view_public_dashboard: '/',
-};
-
-const DASHBOARD_PERMISSION_PRIORITY = [
-  'ui_view_super_admin_dashboard',
-  'ui_view_admin_dashboard',
-  'ui_view_internal_user_dashboard',
-  'ui_view_society_dashboard',
-  'ui_view_public_dashboard',
-] as const;
-
-const WORKSPACE_SCOPE_ROUTES: WorkspaceScopeRoute[] = [
-  { scope: 'superadmin', route: '/superadmin/dashboard' },
-  { scope: 'admin', route: '/admin/dashboard' },
-  { scope: 'nodal', route: '/nodal/dashboard' },
-  { scope: 'internal', route: '/internal/dashboard' },
-  { scope: 'society', route: '/applicant/dashboard' },
-  { scope: 'applicant', route: DEFAULT_WORKSPACE_ROUTE },
-];
-
-const WORKSPACE_SCOPE_PRIORITY = [
-  'superadmin',
-  'admin',
-  'nodal',
-  'internal',
-  'society',
-  'applicant',
+}> = [
+  {
+    matcher: (keys) => keys.has('workspace:admin'),
+    route: ADMIN_DASHBOARD_ROUTE,
+  },
+  {
+    matcher: (keys) => keys.has('workspace:nodal'),
+    route: NODAL_DASHBOARD_ROUTE,
+  },
+  {
+    matcher: (keys) => keys.has('workspace:internal'),
+    route: INTERNAL_DASHBOARD_ROUTE,
+  },
+  {
+    matcher: (keys) => keys.has('ui_view_super_admin_dashboard'),
+    route: SUPER_ADMIN_DASHBOARD_ROUTE,
+  },
+  {
+    matcher: (keys) => keys.has('ui_view_admin_dashboard'),
+    route: ADMIN_DASHBOARD_ROUTE,
+  },
+  {
+    matcher: (keys) => keys.has('ui_view_internal_user_dashboard'),
+    route: INTERNAL_DASHBOARD_ROUTE,
+  },
+  {
+    matcher: (keys) => keys.has('ui_view_society_dashboard'),
+    route: SOCIETIES_DASHBOARD_ROUTE,
+  },
+  {
+    matcher: (keys) => keys.has('ui_view_public_dashboard'),
+    route: PUBLIC_HOME_ROUTE,
+  },
+  {
+    matcher: (keys) =>
+      keys.has('view_all_users') ||
+      keys.has('manage_users') ||
+      keys.has('manage_user_role_mapping'),
+    route: '/admin/user-management',
+  },
+  {
+    matcher: (keys) =>
+      keys.has('view_permissions') || keys.has('manage_permissions'),
+    route: '/admin/role-permissions',
+  },
+  {
+    matcher: (keys) =>
+      keys.has('apply_society_registration') || keys.has('registration_create'),
+    route: APPLICANT_REGISTRATION_ROUTE,
+  },
+  {
+    matcher: (keys) => keys.has('track_own_cases'),
+    route: APPLICANT_DASHBOARD_ROUTE,
+  },
 ];
 
 function extractPermissionKeys(
@@ -73,9 +101,17 @@ export function resolveWorkspaceRoute(
     return permissionRoute;
   }
 
-  const roleBasedRoute = matchRouteFromRoles(user?.roles);
-  if (roleBasedRoute) {
-    return roleBasedRoute;
+  if (hasSystemWideAccess(user)) {
+    return ADMIN_DASHBOARD_ROUTE;
+  }
+
+  if (user) {
+    if (isStaffUser(user.userType)) {
+      return ADMIN_DASHBOARD_ROUTE;
+    }
+    if (isApplicantUser(user)) {
+      return APPLICANT_DASHBOARD_ROUTE;
+    }
   }
 
   return DEFAULT_WORKSPACE_ROUTE;
@@ -86,76 +122,24 @@ function matchRouteFromPermissions(permissionKeys: Set<string>): string | null {
     return null;
   }
 
-  for (const permission of DASHBOARD_PERMISSION_PRIORITY) {
-    if (permissionKeys.has(permission)) {
-      return DASHBOARD_PERMISSION_ROUTES[permission];
+  for (const candidate of PERMISSION_ROUTE_PRIORITY) {
+    if (candidate.matcher(permissionKeys)) {
+      return candidate.route;
     }
   }
 
   return null;
 }
 
-function matchRouteFromRoles(roles?: SystemRole[] | null): string | null {
-  if (!roles?.length) {
-    return null;
+function isApplicantUser(user?: UserProfile | null): boolean {
+  const normalized = user?.userType?.toLowerCase() ?? '';
+  if (!normalized) {
+    return false;
   }
-
-  const scopes = new Set<string>();
-  for (const role of roles) {
-    appendNormalizedScope(scopes, role.scopeLevel);
-    appendNormalizedScope(scopes, role.roleKey);
-    appendNormalizedScope(scopes, role.category);
-  }
-
-  return pickWorkspaceRoute(Array.from(scopes));
-}
-
-function pickWorkspaceRoute(scopes: string[]): string | null {
-  if (!scopes.length) {
-    return null;
-  }
-
-  for (const priorityScope of WORKSPACE_SCOPE_PRIORITY) {
-    const normalizedScope = normalize(priorityScope);
-    if (scopes.includes(normalizedScope)) {
-      return resolveRouteFromScope(normalizedScope);
-    }
-  }
-
-  for (const scope of scopes) {
-    const resolved = resolveRouteFromScope(scope);
-    if (resolved) {
-      return resolved;
-    }
-  }
-
-  return null;
-}
-
-function appendNormalizedScope(
-  target: Set<string>,
-  value?: string | null
-): void {
-  const normalized = normalize(value);
-  if (normalized) {
-    target.add(normalized);
-  }
-}
-
-function resolveRouteFromScope(scope: string): string | null {
-  const normalizedScope = normalize(scope);
-  if (!normalizedScope) {
-    return null;
-  }
-  const matched = WORKSPACE_SCOPE_ROUTES.find(
-    (entry) => normalize(entry.scope) === normalizedScope
+  return (
+    normalized.includes('applicant') ||
+    normalized.includes('society') ||
+    normalized.includes('citizen') ||
+    normalized.includes('grievance')
   );
-  if (matched) {
-    return matched.route;
-  }
-  return `/${normalizedScope}/dashboard`;
-}
-
-function normalize(value?: string | null): string {
-  return value?.toLowerCase().replace(/[^a-z]/g, '') ?? '';
 }

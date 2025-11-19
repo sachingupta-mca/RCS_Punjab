@@ -35,7 +35,7 @@ export class ApplicantShellComponent {
   @Input() pageTitle = 'Applicant Workspace';
   @Input() breadcrumbLabel = 'Applicant Workspace';
   @Input() breadcrumbParentLabel = 'Dashboard';
-  @Input() breadcrumbParentLink = '/applicant/dashboard';
+  @Input() breadcrumbParentLink = '/admin/dashboard';
   @Input() activeNav: string | null = null;
   @Input() activeSupport: string | null = null;
 
@@ -45,7 +45,7 @@ export class ApplicantShellComponent {
       description: 'Overview of all activity',
       icon: 'space_dashboard',
       accent: 'bg-sky-500/20 text-sky-100',
-      href: '/applicant/dashboard',
+      href: '/admin/dashboard',
     },
     {
       label: 'Registration',
@@ -156,14 +156,14 @@ export class ApplicantShellComponent {
 
   navigateToBilling(): void {
     this.closeUserMenu();
-    this.router.navigate(['/applicant/dashboard'], {
+    this.router.navigate(['/admin/dashboard'], {
       queryParams: { view: 'billing' },
     });
   }
 
   navigateToSettings(): void {
     this.closeUserMenu();
-    this.router.navigate(['/applicant/dashboard'], {
+    this.router.navigate(['/admin/dashboard'], {
       queryParams: { view: 'settings' },
     });
   }
