@@ -8,7 +8,9 @@
 >
   <div class="space-y-6">
     <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+      <article
+        class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm"
+      >
         <p class="text-sm font-semibold text-slate-500">Total scoped users</p>
         <p class="mt-4 text-3xl font-semibold text-slate-900">
           {{ totalUsers() | number }}
@@ -17,21 +19,27 @@
           Includes inspectors, auditors, registrars and finance desks.
         </p>
       </article>
-      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+      <article
+        class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm"
+      >
         <p class="text-sm font-semibold text-slate-500">Field inspectors</p>
         <p class="mt-4 text-3xl font-semibold text-slate-900">
           {{ inspectorCount() | number }}
         </p>
         <p class="text-xs text-slate-500">Audit + inspection branches</p>
       </article>
-      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+      <article
+        class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm"
+      >
         <p class="text-sm font-semibold text-slate-500">Audit controllers</p>
         <p class="mt-4 text-3xl font-semibold text-slate-900">
           {{ auditorCount() | number }}
         </p>
         <p class="text-xs text-slate-500">Chief/Sr. auditors available</p>
       </article>
-      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+      <article
+        class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm"
+      >
         <p class="text-sm font-semibold text-slate-500">Finance & ops desks</p>
         <p class="mt-4 text-3xl font-semibold text-slate-900">
           {{ accountOpsCount() | number }}
@@ -41,11 +49,19 @@
     </section>
 
     <section class="grid gap-4 lg:grid-cols-3">
-      <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
-        <header class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <article
+        class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2"
+      >
+        <header
+          class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+        >
           <div>
-            <p class="text-sm font-semibold text-slate-900">Priority internal staff</p>
-            <p class="text-xs text-slate-500">Review scope and assignment readiness.</p>
+            <p class="text-sm font-semibold text-slate-900">
+              Priority internal staff
+            </p>
+            <p class="text-xs text-slate-500">
+              Review scope and assignment readiness.
+            </p>
           </div>
           <button
             type="button"
@@ -72,20 +88,24 @@
               <div>
                 <p class="font-semibold text-slate-900">{{ user.name }}</p>
                 <p class="text-xs text-slate-500">
-                  {{ user.email || user.mobile || 'No contact info' }}
+                  {{ user.email || user.mobile || "No contact info" }}
                 </p>
               </div>
-              <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-                {{ user.userType || 'Internal' }}
+              <span
+                class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600"
+              >
+                {{ user.userType || "Internal" }}
               </span>
             </div>
             <p class="mt-2 text-xs text-slate-500">
-              District: {{ user.district || 'State' }} · Circle:
-              {{ user.circle || 'As per nodal scope' }}
+              District: {{ user.district || "State" }} · Circle:
+              {{ user.circle || "As per nodal scope" }}
             </p>
           </li>
           } @empty {
-          <li class="rounded-2xl border border-slate-100 px-4 py-4 text-center text-sm text-slate-500">
+          <li
+            class="rounded-2xl border border-slate-100 px-4 py-4 text-center text-sm text-slate-500"
+          >
             No internal staff mapped yet.
           </li>
           }
@@ -93,11 +113,15 @@
         }
       </article>
 
-      <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <article
+        class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+      >
         <header class="flex items-center justify-between">
           <div>
             <p class="text-sm font-semibold text-slate-900">Operations queue</p>
-            <p class="text-xs text-slate-500">Sourced from audit + inspection feeds.</p>
+            <p class="text-xs text-slate-500">
+              Sourced from audit + inspection feeds.
+            </p>
           </div>
         </header>
         <ul class="mt-4 space-y-3 text-sm">
@@ -105,7 +129,9 @@
           <li class="rounded-2xl border border-slate-100 px-4 py-3">
             <p class="font-semibold text-slate-900">{{ item.title }}</p>
             <p class="text-xs text-slate-500">{{ item.detail }}</p>
-            <p class="mt-1 text-xs font-semibold text-emerald-600">{{ item.status }}</p>
+            <p class="mt-1 text-xs font-semibold text-emerald-600">
+              {{ item.status }}
+            </p>
           </li>
           }
         </ul>
@@ -113,13 +139,19 @@
     </section>
 
     <section class="grid gap-4 md:grid-cols-2">
-      <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <article
+        class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+      >
         <header class="flex items-center justify-between">
           <div>
-            <p class="text-sm font-semibold text-slate-900">District coverage</p>
+            <p class="text-sm font-semibold text-slate-900">
+              District coverage
+            </p>
             <p class="text-xs text-slate-500">Distinct districts assigned.</p>
           </div>
-          <span class="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">
+          <span
+            class="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700"
+          >
             {{ districtCoverage() }}
           </span>
         </header>
@@ -128,10 +160,14 @@
           escalation to extend coverage.
         </p>
       </article>
-      <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <article
+        class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+      >
         <header>
           <p class="text-sm font-semibold text-slate-900">Need another role?</p>
-          <p class="text-xs text-slate-500">Reach the nodal officer desk for immediate approval.</p>
+          <p class="text-xs text-slate-500">
+            Reach the nodal officer desk for immediate approval.
+          </p>
         </header>
         <a
           routerLink="/nodal/user-management"

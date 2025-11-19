@@ -8,7 +8,9 @@
 >
   <div class="space-y-6">
     <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+      <article
+        class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm"
+      >
         <p class="text-sm font-semibold text-slate-500">Accounts under scope</p>
         <p class="mt-4 text-3xl font-semibold text-slate-900">
           {{ totalUsers() | number }}
@@ -18,21 +20,27 @@
           region.
         </p>
       </article>
-      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+      <article
+        class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm"
+      >
         <p class="text-sm font-semibold text-slate-500">Internal staff</p>
         <p class="mt-4 text-3xl font-semibold text-slate-900">
           {{ staffUsers() | number }}
         </p>
         <p class="text-xs text-slate-500">Ready for assignment / re-scope</p>
       </article>
-      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+      <article
+        class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm"
+      >
         <p class="text-sm font-semibold text-slate-500">Society delegates</p>
         <p class="mt-4 text-3xl font-semibold text-slate-900">
           {{ societyUsers() | number }}
         </p>
         <p class="text-xs text-slate-500">Need periodic verification</p>
       </article>
-      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+      <article
+        class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm"
+      >
         <p class="text-sm font-semibold text-slate-500">District coverage</p>
         <p class="mt-4 text-3xl font-semibold text-slate-900">
           {{ districtCoverage() }}
@@ -64,7 +72,9 @@
         </a>
       </article>
 
-      <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <article
+        class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+      >
         <header class="flex items-center justify-between">
           <div>
             <p class="text-sm font-semibold text-slate-900">Action queue</p>
@@ -96,7 +106,9 @@
         </ul>
       </article>
 
-      <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <article
+        class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+      >
         <header class="flex items-center justify-between">
           <div>
             <p class="text-sm font-semibold text-slate-900">District spread</p>
@@ -127,7 +139,9 @@
     </section>
 
     <section class="grid gap-6 lg:grid-cols-2">
-      <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <article
+        class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+      >
         <header class="flex items-center justify-between">
           <div>
             <p class="text-sm font-semibold text-slate-900">
@@ -161,22 +175,24 @@
                   {{ user.name }}
                 </p>
                 <p class="text-xs text-slate-500">
-                  {{ user.email || user.mobile || 'No contact info' }}
+                  {{ user.email || user.mobile || "No contact info" }}
                 </p>
               </div>
               <span
                 class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600"
               >
-                {{ user.userType || 'staff' }}
+                {{ user.userType || "staff" }}
               </span>
             </div>
             <p class="mt-2 text-xs text-slate-500">
-              District: {{ user.district || 'State' }} · Circle:
-              {{ user.circle || 'Scoped at district' }}
+              District: {{ user.district || "State" }} · Circle:
+              {{ user.circle || "Scoped at district" }}
             </p>
           </li>
           } @empty {
-          <li class="rounded-2xl border border-slate-100 px-4 py-4 text-sm text-slate-500">
+          <li
+            class="rounded-2xl border border-slate-100 px-4 py-4 text-sm text-slate-500"
+          >
             No staff users available.
           </li>
           }
@@ -184,7 +200,9 @@
         }
       </article>
 
-      <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <article
+        class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+      >
         <header>
           <p class="text-sm font-semibold text-slate-900">
             Applicant and society pipeline
@@ -194,19 +212,25 @@
           </p>
         </header>
         <div class="mt-4 grid gap-4 sm:grid-cols-3">
-          <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4 text-center">
+          <div
+            class="rounded-2xl border border-slate-100 bg-slate-50 p-4 text-center"
+          >
             <p class="text-2xl font-semibold text-slate-900">
               {{ applicantUsers() | number }}
             </p>
             <p class="text-xs text-slate-500">Applicants</p>
           </div>
-          <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4 text-center">
+          <div
+            class="rounded-2xl border border-slate-100 bg-slate-50 p-4 text-center"
+          >
             <p class="text-2xl font-semibold text-slate-900">
               {{ societyUsers() | number }}
             </p>
             <p class="text-xs text-slate-500">Society delegates</p>
           </div>
-          <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4 text-center">
+          <div
+            class="rounded-2xl border border-slate-100 bg-slate-50 p-4 text-center"
+          >
             <p class="text-2xl font-semibold text-slate-900">
               {{ staffUsers() | number }}
             </p>

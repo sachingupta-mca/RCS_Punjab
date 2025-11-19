@@ -1,6 +1,6 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="app-shell" [class.dark]="isDarkMode()">
-  @if (!isDashboardView()) {
+  @if (isHeaderVisible()) {
   <header class="site-header">
     <div class="container">
       <div class="site-header__top">

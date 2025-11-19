@@ -109,17 +109,19 @@ export class AppComponent implements OnDestroy {
   private readonly authService = inject(AuthService);
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
-      filter(
-        (event): event is NavigationEnd => event instanceof NavigationEnd
-      ),
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
       map((event) => event.urlAfterRedirects),
       startWith(this.router.url)
     ),
     { initialValue: this.router.url }
   );
   readonly isDashboardView = linkedSignal<boolean>(() =>
-    this.isDashboardRoute(this.currentUrl())
+    this.isWorkspaceRoute(this.currentUrl())
   );
+  readonly isHeaderVisible = linkedSignal<boolean>(() => {
+    const url = this.currentUrl();
+    return !this.isWorkspaceRoute(url);
+  });
   private readonly authState = toSignal(this.authService.authState$, {
     initialValue: null,
   });
@@ -233,19 +235,23 @@ export class AppComponent implements OnDestroy {
     this.messageTimeout = setTimeout(() => this.actionMessage.set(null), 4000);
   }
 
-  private isDashboardRoute(url: string): boolean {
-    const shellRoutes = [
-      '/admin/dashboard',
-      '/superadmin/dashboard',
-      '/nodal/dashboard',
-      '/internal/dashboard',
-      '/societies/dashboard',
-      '/applicant/dashboard',
-      '/dashboard',
-      '/applicant/profile',
-      '/applicant/registration/new',
-    ];
-    return shellRoutes.some((route) => url.startsWith(route));
+  private readonly workspaceRoutePrefixes = [
+    '/superadmin',
+    '/admin',
+    '/nodal',
+    '/internal',
+    '/societies',
+    '/applicant',
+  ];
+  private readonly workspaceStandaloneRoutes = ['/dashboard'];
+
+  private isWorkspaceRoute(url: string): boolean {
+    if (this.workspaceStandaloneRoutes.some((route) => url.startsWith(route))) {
+      return true;
+    }
+    return this.workspaceRoutePrefixes.some(
+      (prefix) => url === prefix || url.startsWith(`${prefix}/`)
+    );
   }
 
   private isAuthRoute(url: string): boolean {

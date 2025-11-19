@@ -4,12 +4,11 @@ import { hasSystemWideAccess, isStaffUser } from './user-access';
 const SUPER_ADMIN_DASHBOARD_ROUTE = '/superadmin/dashboard';
 const ADMIN_DASHBOARD_ROUTE = '/admin/dashboard';
 const INTERNAL_DASHBOARD_ROUTE = '/internal/dashboard';
-const NODAL_DASHBOARD_ROUTE = '/nodal/dashboard';
 const SOCIETIES_DASHBOARD_ROUTE = '/societies/dashboard';
 const APPLICANT_DASHBOARD_ROUTE = '/applicant/dashboard';
 const APPLICANT_PROFILE_ROUTE = '/applicant/profile';
 const APPLICANT_REGISTRATION_ROUTE = '/applicant/registration/new';
-const PUBLIC_HOME_ROUTE = '/';
+const PUBLIC_DASHBOARD_ROUTE = SOCIETIES_DASHBOARD_ROUTE;
 const DEFAULT_WORKSPACE_ROUTE = ADMIN_DASHBOARD_ROUTE;
 
 const PERMISSION_ROUTE_PRIORITY: Array<{
@@ -19,10 +18,6 @@ const PERMISSION_ROUTE_PRIORITY: Array<{
   {
     matcher: (keys) => keys.has('workspace:admin'),
     route: ADMIN_DASHBOARD_ROUTE,
-  },
-  {
-    matcher: (keys) => keys.has('workspace:nodal'),
-    route: NODAL_DASHBOARD_ROUTE,
   },
   {
     matcher: (keys) => keys.has('workspace:internal'),
@@ -46,7 +41,7 @@ const PERMISSION_ROUTE_PRIORITY: Array<{
   },
   {
     matcher: (keys) => keys.has('ui_view_public_dashboard'),
-    route: PUBLIC_HOME_ROUTE,
+    route: [PUBLIC_DASHBOARD_ROUTE, APPLICANT_PROFILE_ROUTE].join(','),
   },
   {
     matcher: (keys) =>
@@ -95,10 +90,23 @@ export function resolveWorkspaceRoute(
 ): string {
   const user = typeof subject === 'string' || subject == null ? null : subject;
   const permissionKeys = extractPermissionKeys(user?.permissions);
+  const userTypeRoute = resolveRouteFromUserType(user);
 
   const permissionRoute = matchRouteFromPermissions(permissionKeys);
   if (permissionRoute) {
+    if (
+      userTypeRoute === SOCIETIES_DASHBOARD_ROUTE &&
+      permissionRoute !== SOCIETIES_DASHBOARD_ROUTE &&
+      (permissionKeys.has('ui_view_society_dashboard') ||
+        permissionKeys.has('ui_view_public_dashboard'))
+    ) {
+      return SOCIETIES_DASHBOARD_ROUTE;
+    }
     return permissionRoute;
+  }
+
+  if (userTypeRoute) {
+    return userTypeRoute;
   }
 
   if (hasSystemWideAccess(user)) {
@@ -108,9 +116,6 @@ export function resolveWorkspaceRoute(
   if (user) {
     if (isStaffUser(user.userType)) {
       return ADMIN_DASHBOARD_ROUTE;
-    }
-    if (isApplicantUser(user)) {
-      return APPLICANT_DASHBOARD_ROUTE;
     }
   }
 
@@ -131,15 +136,23 @@ function matchRouteFromPermissions(permissionKeys: Set<string>): string | null {
   return null;
 }
 
-function isApplicantUser(user?: UserProfile | null): boolean {
-  const normalized = user?.userType?.toLowerCase() ?? '';
+function resolveRouteFromUserType(user?: UserProfile | null): string | null {
+  const normalized = user?.userType?.toLowerCase().trim() ?? '';
   if (!normalized) {
-    return false;
+    return null;
   }
-  return (
+
+  if (normalized.includes('society')) {
+    return SOCIETIES_DASHBOARD_ROUTE;
+  }
+
+  if (
     normalized.includes('applicant') ||
-    normalized.includes('society') ||
     normalized.includes('citizen') ||
     normalized.includes('grievance')
-  );
+  ) {
+    return APPLICANT_DASHBOARD_ROUTE;
+  }
+
+  return null;
 }

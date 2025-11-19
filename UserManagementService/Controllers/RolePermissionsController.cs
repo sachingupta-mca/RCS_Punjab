@@ -26,7 +26,7 @@ namespace UserManagementService.Controllers
         public async Task<IActionResult> AssignPermissionToRole(int roleId, Guid permissionId)
         {
             await _rolePermissionService.AssignPermissionAsync(roleId, permissionId);
-            return Ok();
+            return Ok("Permission assigned to Role successfully.");
         }
         
         [Authorize(Policy = AppPermissions.AssignPermissions)]

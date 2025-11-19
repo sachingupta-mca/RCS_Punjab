@@ -9,13 +9,14 @@
 >
   <div class="space-y-6">
     <section class="grid gap-6 lg:grid-cols-3">
-      <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <article
+        class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+      >
         <header class="space-y-1">
-          <p class="text-sm font-semibold text-slate-900">
-            Roles in directory
-          </p>
+          <p class="text-sm font-semibold text-slate-900">Roles in directory</p>
           <p class="text-xs text-slate-500">
-            Data served via <code class="bg-slate-100 px-1 py-0.5 text-[11px]">/api/roles</code>
+            Data served via
+            <code class="bg-slate-100 px-1 py-0.5 text-[11px]">/api/roles</code>
           </p>
         </header>
 
@@ -40,14 +41,14 @@
             (click)="selectRole(role)"
           >
             <p class="text-base font-semibold text-slate-900">
-              {{ role.roleName || 'Untitled role' }}
+              {{ role.roleName || "Untitled role" }}
             </p>
             <p class="text-xs text-slate-500">
-              Scope: {{ role.scopeLevel || 'N/A' }} · Level:
-              {{ role.hierarchyLevel || '—' }}
+              Scope: {{ role.scopeLevel || "N/A" }} · Level:
+              {{ role.hierarchyLevel || "—" }}
             </p>
             <p class="mt-1 text-xs text-slate-500">
-              {{ role.description || 'No description available.' }}
+              {{ role.description || "No description available." }}
             </p>
             @if (isRoleLocked(role)) {
             <span
@@ -72,8 +73,16 @@
               Permissions for selected role
             </p>
             <p class="text-xs text-slate-500">
-              Sourced from <code class="bg-slate-100 px-1 py-0.5 text-[11px]">/api/permissions</code> and
-              <code class="bg-slate-100 px-1 py-0.5 text-[11px]">/api/role-permissions/roles/{{ '{' }}id{{ '}' }}/permissions</code>
+              Sourced from
+              <code class="bg-slate-100 px-1 py-0.5 text-[11px]"
+                >/api/permissions</code
+              >
+              and
+              <code class="bg-slate-100 px-1 py-0.5 text-[11px]"
+                >/api/role-permissions/roles/{{ "{" }}id{{
+                  "}"
+                }}/permissions</code
+              >
             </p>
           </div>
           @if (isEditing()) {
@@ -92,7 +101,7 @@
               (click)="saveChanges()"
               [disabled]="saving()"
             >
-              {{ saving() ? 'Saving…' : 'Save changes' }}
+              {{ saving() ? "Saving…" : "Save changes" }}
             </button>
           </div>
           } @else {
@@ -108,37 +117,40 @@
         </header>
 
         @if (statusMessage()) {
-        <div class="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-700">
+        <div
+          class="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-700"
+        >
           {{ statusMessage() }}
         </div>
-        }
-        @if (actionError()) {
-        <div class="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">
+        } @if (actionError()) {
+        <div
+          class="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700"
+        >
           {{ actionError() }}
         </div>
-        }
-        @if (isLockedRole()) {
-        <div class="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-700">
+        } @if (isLockedRole()) {
+        <div
+          class="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-700"
+        >
           Master Admin permissions are fixed and cannot be edited from the UI.
         </div>
-        }
-        @if (permissionsError()) {
-        <div class="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">
+        } @if (permissionsError()) {
+        <div
+          class="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700"
+        >
           {{ permissionsError() }}
         </div>
-        }
-
-        @let role = selectedRole(); @if (role) {
+        } @let role = selectedRole(); @if (role) {
         <div class="mt-6 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">
           <p class="text-base font-semibold text-slate-900">
-            {{ role.roleName || 'Untitled role' }}
+            {{ role.roleName || "Untitled role" }}
           </p>
           <p class="text-xs text-slate-500">
-            Scope: {{ role.scopeLevel || 'N/A' }} · Level:
-            {{ role.hierarchyLevel || '—' }}
+            Scope: {{ role.scopeLevel || "N/A" }} · Level:
+            {{ role.hierarchyLevel || "—" }}
           </p>
           <p class="mt-1 text-xs text-slate-500">
-            {{ role.description || 'No description provided.' }}
+            {{ role.description || "No description provided." }}
           </p>
           @if (!role?.id) {
           <p class="mt-3 text-xs text-amber-600">
@@ -160,15 +172,18 @@
           <p class="py-6 text-sm text-slate-500">
             No permissions have been defined yet.
           </p>
-          } @else {
-          @for (group of groupedPermissions(); track group.key) {
-          <section class="mb-6 rounded-2xl border border-slate-100 bg-slate-50 p-4">
+          } @else { @for (group of groupedPermissions(); track group.key) {
+          <section
+            class="mb-6 rounded-2xl border border-slate-100 bg-slate-50 p-4"
+          >
             <header class="mb-3">
               <p class="text-sm font-semibold text-slate-900">
                 {{ group.label }}
               </p>
               <p class="text-xs text-slate-500">
-                {{ group.permissions.length }} permission{{ group.permissions.length === 1 ? '' : 's' }}
+                {{ group.permissions.length }} permission{{
+                  group.permissions.length === 1 ? "" : "s"
+                }}
               </p>
             </header>
             <div class="grid gap-3 md:grid-cols-2">
@@ -180,8 +195,15 @@
                   type="checkbox"
                   class="mt-1 h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900"
                   [checked]="isPermissionChecked(permission.id)"
-                  (change)="handlePermissionToggle(permission.id, $any($event.target).checked)"
-                  [disabled]="!isEditing() || saving() || !canModifySelectedRole()"
+                  (change)="
+                    handlePermissionToggle(
+                      permission.id,
+                      $any($event.target).checked
+                    )
+                  "
+                  [disabled]="
+                    !isEditing() || saving() || !canModifySelectedRole()
+                  "
                 />
                 <span class="flex-1">
                   <span class="block font-semibold text-slate-900">
@@ -195,8 +217,7 @@
               }
             </div>
           </section>
-          }
-          }
+          } }
         </div>
       </article>
     </section>

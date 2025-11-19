@@ -4,7 +4,7 @@
   >
     <div class="hero-ambient" aria-hidden="true">
       @for (item of heroBackdrop; track $index) {
-        <span>{{ item }}</span>
+      <span>{{ item }}</span>
       }
     </div>
 
@@ -37,10 +37,12 @@
     <div class="max-w-6xl mx-auto px-4 overflow-hidden py-2">
       <div class="marquee-track">
         @for (item of marqueeTrack; track $index) {
-          <div class="marquee-item">
-            <span class="ux-icon ux-icon--sm text-white/90" aria-hidden="true">campaign</span>
-            <span>{{ item.text }}</span>
-          </div>
+        <div class="marquee-item">
+          <span class="ux-icon ux-icon--sm text-white/90" aria-hidden="true"
+            >campaign</span
+          >
+          <span>{{ item.text }}</span>
+        </div>
         }
       </div>
     </div>
@@ -58,24 +60,24 @@
       </div>
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         @for (stat of statistics; track stat.label) {
-          <article
-            class="rounded-2xl bg-white/90 p-6 text-center shadow-[0_20px_45px_rgba(15,23,42,0.08)]"
+        <article
+          class="rounded-2xl bg-white/90 p-6 text-center shadow-[0_20px_45px_rgba(15,23,42,0.08)]"
+        >
+          <div
+            class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100"
           >
-            <div
-              class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100"
-            >
-              <span class="ux-icon ux-icon--lg text-slate-700" aria-hidden="true">
-                {{ stat.icon }}
-              </span>
-            </div>
-            <p class="mt-4 text-3xl font-bold text-slate-900">
-              {{ stat.value }}
-            </p>
-            <p class="mt-1 text-sm font-semibold text-slate-900/90">
-              {{ stat.label }}
-            </p>
-            <p class="mt-2 text-sm text-slate-600">{{ stat.description }}</p>
-          </article>
+            <span class="ux-icon ux-icon--lg text-slate-700" aria-hidden="true">
+              {{ stat.icon }}
+            </span>
+          </div>
+          <p class="mt-4 text-3xl font-bold text-slate-900">
+            {{ stat.value }}
+          </p>
+          <p class="mt-1 text-sm font-semibold text-slate-900/90">
+            {{ stat.label }}
+          </p>
+          <p class="mt-2 text-sm text-slate-600">{{ stat.description }}</p>
+        </article>
         }
       </div>
       <p class="text-center text-sm text-slate-600">
@@ -143,53 +145,53 @@
         </div>
         <ul class="space-y-3">
           @for (service of services; track service.title) {
-            <li>
-              @if (isInternalLink(service.link)) {
-                <a
-                  [routerLink]="service.link"
-                  class="flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 px-4 py-3 text-left transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white hover:shadow-lg"
-                >
-                  <span
-                    class="flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-inner"
-                  >
-                    <span class="ux-icon text-slate-700" aria-hidden="true">
-                      {{ service.icon }}
-                    </span>
-                  </span>
-                  <div class="flex-1">
-                    <p class="text-sm font-semibold text-slate-900">
-                      {{ service.title }}
-                    </p>
-                    <p class="text-xs text-slate-500">
-                      {{ service.description }}
-                    </p>
-                  </div>
-                  <span class="text-slate-400" aria-hidden="true">→</span>
-                </a>
-              } @else {
-                <a
-                  [attr.href]="service.link"
-                  class="flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 px-4 py-3 text-left transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white hover:shadow-lg"
-                >
-                  <span
-                    class="flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-inner"
-                  >
-                    <span class="ux-icon text-slate-700" aria-hidden="true">
-                      {{ service.icon }}
-                    </span>
-                  </span>
-                  <div class="flex-1">
-                    <p class="text-sm font-semibold text-slate-900">
-                      {{ service.title }}
-                    </p>
-                    <p class="text-xs text-slate-500">
-                      {{ service.description }}
-                    </p>
-                  </div>
-                  <span class="text-slate-400" aria-hidden="true">→</span>
-                </a>
-              }
-            </li>
+          <li>
+            @if (isInternalLink(service.link)) {
+            <a
+              [routerLink]="service.link"
+              class="flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 px-4 py-3 text-left transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white hover:shadow-lg"
+            >
+              <span
+                class="flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-inner"
+              >
+                <span class="ux-icon text-slate-700" aria-hidden="true">
+                  {{ service.icon }}
+                </span>
+              </span>
+              <div class="flex-1">
+                <p class="text-sm font-semibold text-slate-900">
+                  {{ service.title }}
+                </p>
+                <p class="text-xs text-slate-500">
+                  {{ service.description }}
+                </p>
+              </div>
+              <span class="text-slate-400" aria-hidden="true">→</span>
+            </a>
+            } @else {
+            <a
+              [attr.href]="service.link"
+              class="flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 px-4 py-3 text-left transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white hover:shadow-lg"
+            >
+              <span
+                class="flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-inner"
+              >
+                <span class="ux-icon text-slate-700" aria-hidden="true">
+                  {{ service.icon }}
+                </span>
+              </span>
+              <div class="flex-1">
+                <p class="text-sm font-semibold text-slate-900">
+                  {{ service.title }}
+                </p>
+                <p class="text-xs text-slate-500">
+                  {{ service.description }}
+                </p>
+              </div>
+              <span class="text-slate-400" aria-hidden="true">→</span>
+            </a>
+            }
+          </li>
           }
         </ul>
       </article>
@@ -215,36 +217,36 @@
         </div>
         <div class="divide-y divide-slate-100">
           @for (notification of notifications; track notification.title) {
-            <article class="py-4 flex items-start justify-between gap-4">
-                  <div class="flex items-start gap-3">
-                    <div
-                      class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100"
-                      aria-hidden="true"
-                    >
-                      <span class="ux-icon text-slate-700">
-                        {{ notificationIcon(notification.type) }}
-                      </span>
-                    </div>
-                <div>
-                  <a
-                    [attr.href]="notification.href"
-                    class="text-sm font-semibold text-slate-900 hover:text-sky-800"
-                  >
-                    {{ notification.title }}
-                  </a>
-                  <p class="text-xs text-slate-500 mt-1">
-                    {{ notification.date }} at {{ notification.time }}
-                  </p>
-                </div>
-              </div>
-              <a
-                [attr.href]="notification.href"
-                class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-400 hover:text-sky-700 hover:border-sky-200"
-                [attr.aria-label]="'Open ' + notification.title"
+          <article class="py-4 flex items-start justify-between gap-4">
+            <div class="flex items-start gap-3">
+              <div
+                class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100"
+                aria-hidden="true"
               >
-                →
-              </a>
-            </article>
+                <span class="ux-icon text-slate-700">
+                  {{ notificationIcon(notification.type) }}
+                </span>
+              </div>
+              <div>
+                <a
+                  [attr.href]="notification.href"
+                  class="text-sm font-semibold text-slate-900 hover:text-sky-800"
+                >
+                  {{ notification.title }}
+                </a>
+                <p class="text-xs text-slate-500 mt-1">
+                  {{ notification.date }} at {{ notification.time }}
+                </p>
+              </div>
+            </div>
+            <a
+              [attr.href]="notification.href"
+              class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-400 hover:text-sky-700 hover:border-sky-200"
+              [attr.aria-label]="'Open ' + notification.title"
+            >
+              →
+            </a>
+          </article>
           }
         </div>
       </article>
