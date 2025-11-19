@@ -12,11 +12,11 @@ namespace UserManagementService.Repositories
         public RoleRepository(IDbConnection db) => _db = db;
 
         // public async Task<IEnumerable<Role>> GetAllAsync() => await _db.QueryAsync<Role>("SELECT * FROM roles");
-        public async Task<IEnumerable<Role>> GetAllAsync() => await _db.QueryAsync<Role>("SELECT role_name AS RoleName, hierarchy_level AS HierarchyLevel, scope_level AS ScopeLevel, description FROM roles");
-        public async Task<Role?> GetByIdAsync(int id) => await _db.QueryFirstOrDefaultAsync<Role>("SELECT id, role_name AS RoleName, hierarchy_level AS HierarchyLevel, scope_level AS ScopeLevel, description FROM roles WHERE id = @id", new { id });
+        public async Task<IEnumerable<Role>> GetAllAsync() => await _db.QueryAsync<Role>("SELECT id, role_name AS RoleName, role_key AS RoleKey, category AS Category, hierarchy_level AS HierarchyLevel, scope_level AS ScopeLevel, description FROM roles");
+        public async Task<Role?> GetByIdAsync(int id) => await _db.QueryFirstOrDefaultAsync<Role>("SELECT id, role_name AS RoleName, role_key AS RoleKey, category AS Category, hierarchy_level AS HierarchyLevel, scope_level AS ScopeLevel, description FROM roles WHERE id = @id", new { id });
         public async Task<Role?> CheckBeforeCreateAsync(string roleName) => await _db.QueryFirstOrDefaultAsync<Role>("SELECT * FROM roles WHERE role_name = @RoleName", new { RoleName = roleName });
-        public async Task CreateAsync(Role role) => await _db.ExecuteAsync("INSERT INTO roles (role_name, hierarchy_level, scope_level, description) VALUES (@RoleName, @HierarchyLevel, @ScopeLevel, @Description)", role);
-        public async Task UpdateAsync(Role role) => await _db.ExecuteAsync("UPDATE roles SET role_name = @RoleName, hierarchy_level = @HierarchyLevel, scope_level = @ScopeLevel, description = @Description WHERE id = @Id", role);   
+        public async Task CreateAsync(Role role) => await _db.ExecuteAsync("INSERT INTO roles (role_name, role_key, category, hierarchy_level, scope_level, description) VALUES (@RoleName, @RoleKey, @Category, @HierarchyLevel, @ScopeLevel, @Description)", role);
+        public async Task UpdateAsync(Role role) => await _db.ExecuteAsync("UPDATE roles SET role_name = @RoleName, role_key = @RoleKey, category = @Category, hierarchy_level = @HierarchyLevel, scope_level = @ScopeLevel, description = @Description WHERE id = @Id", role);   
         public async Task DeleteAsync(int id) => await _db.ExecuteAsync("DELETE FROM roles WHERE id = @id", new { id });
 
         public async Task<bool> UserHasPermission(Guid userId, string permissionKey)

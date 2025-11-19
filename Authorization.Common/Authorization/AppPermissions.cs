@@ -18,6 +18,9 @@ public static class AppPermissions
     public const string ManageUserRoleMapping = "manage_user_role_mapping";
     public const string ViewUserRoleMapping = "view_user_role_mapping";
     public const string AssignPermissions = "assign_permissions";
+    public const string WorkspaceAdmin = "workspace:admin";
+    public const string WorkspaceNodal = "workspace:nodal";
+    public const string WorkspaceInternal = "workspace:internal";
     public const string ViewAuditLogs = "view_audit_logs";
     public const string ManageSessions = "manage_sessions";
     public const string ViewAllUsers = "view_all_users";

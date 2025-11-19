@@ -6,14 +6,19 @@ import { RegistrationFormComponent } from './pages/registration-form/registratio
 import { ProfileComponent } from './pages/profile/profile.component';
 import { ManagedUsersComponent } from './pages/managed-users/managed-users.component';
 import { UserAccessComponent } from './pages/user-access/user-access.component';
+import { DashboardComponent } from './pages/dashboard/dashboard.component';
+import { AdminDashboardComponent } from './pages/admin-dashboard/admin-dashboard.component';
+import { InternalDashboardComponent } from './pages/internal-dashboard/internal-dashboard.component';
+import { NodalOfficerDashboardComponent } from './pages/nodal-dashboard/nodal-dashboard.component';
 import {
   authGuard,
   redirectIfAuthenticatedGuard,
+  workspaceRedirectGuard,
 } from './core/guards/auth.guard';
-import { AdminDashboardComponent } from './pages/admin-dashboard/admin-dashboard.component';
 import { UserRoleManagementComponent } from './pages/user-role-management/user-role-management.component';
 import { RolePermissionsComponent } from './pages/role-permissions/role-permissions.component';
 import { roleGuard } from './core/guards/role.guard';
+
 export const routes: Routes = [
   { path: '', component: HomeComponent },
   {
@@ -27,9 +32,50 @@ export const routes: Routes = [
     canActivate: [redirectIfAuthenticatedGuard],
   },
   {
+    path: 'dashboard',
+    component: HomeComponent,
+    canActivate: [workspaceRedirectGuard],
+  },
+  {
+    path: 'superadmin/dashboard',
+    component: AdminDashboardComponent,
+    canActivate: [authGuard, roleGuard],
+    data: {
+      permissions: ['ui_view_super_admin_dashboard'],
+    },
+  },
+  {
+    path: 'admin/dashboard',
+    component: AdminDashboardComponent,
+    canActivate: [authGuard],
+  },
+  {
+    path: 'nodal/dashboard',
+    component: NodalOfficerDashboardComponent,
+    canActivate: [authGuard, roleGuard],
+    data: {
+      context: 'nodal',
+      permissions: ['workspace:nodal'],
+    },
+  },
+  {
+    path: 'internal/dashboard',
+    component: InternalDashboardComponent,
+    canActivate: [authGuard, roleGuard],
+    data: {
+      context: 'internal',
+      permissions: ['workspace:internal'],
+    },
+  },
+  {
+    path: 'societies/dashboard',
+    component: DashboardComponent,
+    canActivate: [authGuard],
+  },
+  {
     path: 'applicant/dashboard',
-    redirectTo: 'admin/dashboard',
-    pathMatch: 'full',
+    component: DashboardComponent,
+    canActivate: [authGuard],
   },
   {
     path: 'applicant/profile',
@@ -52,17 +98,17 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
-    path: 'admin/dashboard',
-    component: AdminDashboardComponent,
-    canActivate: [authGuard],
-  },
-  {
     path: 'admin/user-management',
     component: UserRoleManagementComponent,
     canActivate: [authGuard, roleGuard],
     data: {
       context: 'admin',
-      permissions: ['workspace:admin'],
+      permissions: [
+        'workspace:admin',
+        'view_all_users',
+        'manage_users',
+        'manage_user_role_mapping',
+      ],
     },
   },
   {
@@ -74,11 +120,6 @@ export const routes: Routes = [
     },
   },
   {
-    path: 'nodal/dashboard',
-    redirectTo: 'admin/dashboard',
-    pathMatch: 'full',
-  },
-  {
     path: 'nodal/user-management',
     component: UserRoleManagementComponent,
     canActivate: [authGuard, roleGuard],
@@ -86,11 +127,6 @@ export const routes: Routes = [
       context: 'nodal',
       permissions: ['workspace:nodal'],
     },
-  },
-  {
-    path: 'internal/dashboard',
-    redirectTo: 'admin/dashboard',
-    pathMatch: 'full',
   },
   { path: '**', redirectTo: '' },
 ];

@@ -5,6 +5,7 @@ import { catchError, map } from 'rxjs/operators';
 import { AuthService } from '../services/auth.service';
 import { resolveWorkspaceRoute } from '../utils/workspace-route';
 import { UserPermission } from '../models/user.models';
+import { hasSystemWideAccess } from '../utils/user-access';
 
 export const roleGuard: CanActivateFn = (route, state) => {
   const auth = inject(AuthService);
@@ -22,6 +23,10 @@ export const roleGuard: CanActivateFn = (route, state) => {
         return router.createUrlTree(['/login'], {
           queryParams: { returnUrl: state.url },
         });
+      }
+
+      if (hasSystemWideAccess(user)) {
+        return true;
       }
 
       if (!requiredPermissions.length) {
