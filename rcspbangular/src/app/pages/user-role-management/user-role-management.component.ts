@@ -12,7 +12,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { StaffShellComponent } from '../../shared/components/staff-shell/staff-shell.component';
 import {
   ADMIN_NAV_ITEMS,
-  NODAL_NAV_ITEMS,
   STAFF_SUPPORT_ITEMS,
 } from '../../shared/config/staff-navigation';
 import { RoleService } from '../../core/services/role.service';
@@ -38,9 +37,7 @@ export class UserRoleManagementComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
 
   readonly context = signal<ManagementContext>('admin');
-  readonly navItems = computed(() =>
-    this.context() === 'nodal' ? NODAL_NAV_ITEMS : ADMIN_NAV_ITEMS
-  );
+  readonly navItems = computed(() => ADMIN_NAV_ITEMS);
   readonly supportItems = STAFF_SUPPORT_ITEMS;
   readonly pageTitle = computed(() =>
     this.context() === 'nodal'

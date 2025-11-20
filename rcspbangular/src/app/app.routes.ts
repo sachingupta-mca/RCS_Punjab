@@ -8,8 +8,6 @@ import { ManagedUsersComponent } from './pages/managed-users/managed-users.compo
 import { UserAccessComponent } from './pages/user-access/user-access.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { AdminDashboardComponent } from './pages/admin-dashboard/admin-dashboard.component';
-import { InternalDashboardComponent } from './pages/internal-dashboard/internal-dashboard.component';
-import { NodalOfficerDashboardComponent } from './pages/nodal-dashboard/nodal-dashboard.component';
 import {
   authGuard,
   redirectIfAuthenticatedGuard,
@@ -48,24 +46,6 @@ export const routes: Routes = [
     path: 'admin/dashboard',
     component: AdminDashboardComponent,
     canActivate: [authGuard],
-  },
-  {
-    path: 'nodal/dashboard',
-    component: NodalOfficerDashboardComponent,
-    canActivate: [authGuard, roleGuard],
-    data: {
-      context: 'nodal',
-      permissions: ['workspace:nodal'],
-    },
-  },
-  {
-    path: 'internal/dashboard',
-    component: InternalDashboardComponent,
-    canActivate: [authGuard, roleGuard],
-    data: {
-      context: 'internal',
-      permissions: ['workspace:internal'],
-    },
   },
   {
     path: 'societies/dashboard',

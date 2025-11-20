@@ -39,20 +39,6 @@ const NAV_SECTIONS: AdminSidebarSection[] = [
         href: '/admin/dashboard',
         requiredPermissions: ['workspace:admin', 'ui_view_admin_dashboard'],
       },
-      {
-        label: 'Inspector Dashboard',
-        description: 'Field oversight',
-        icon: 'monitoring',
-        href: '/internal/dashboard',
-        requiredPermissions: ['workspace:internal'],
-      },
-      {
-        label: 'Nodal Dashboard',
-        description: 'State circle view',
-        icon: 'analytics',
-        href: '/nodal/dashboard',
-        requiredPermissions: ['workspace:nodal'],
-      },
     ],
   },
   {

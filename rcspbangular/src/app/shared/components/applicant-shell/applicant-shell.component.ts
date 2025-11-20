@@ -45,7 +45,7 @@ export class ApplicantShellComponent {
       description: 'Overview of all activity',
       icon: 'space_dashboard',
       accent: 'bg-sky-500/20 text-sky-100',
-      href: '/admin/dashboard',
+      href: '/applicant/dashboard',
     },
     {
       label: 'Registration',
@@ -128,7 +128,8 @@ export class ApplicantShellComponent {
       return 'AD';
     }
     const first = parts[0][0]?.toUpperCase() ?? 'A';
-    const last = parts.length > 1 ? parts[parts.length - 1][0]?.toUpperCase() ?? 'D' : '';
+    const last =
+      parts.length > 1 ? parts[parts.length - 1][0]?.toUpperCase() ?? 'D' : '';
     return `${first}${last || 'D'}`;
   }
 

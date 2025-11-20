@@ -27,6 +27,7 @@ import {
   SidebarMenuItem,
   SidebarSupportItem,
 } from '../../shared/models/sidebar-menu.models';
+import { ApplicantShellComponent } from '../../shared/components/applicant-shell/applicant-shell.component';
 import { SidebarMenuComponent } from '../../shared/components/sidebar-menu/sidebar-menu.component';
 
 type DashboardAlert = {
@@ -75,7 +76,7 @@ export class DashboardComponent implements OnInit {
       description: 'Overview of all activity',
       icon: 'space_dashboard',
       accent: 'bg-sky-500/20 text-sky-100',
-      href: '/admin/dashboard',
+      href: '/applicant/dashboard',
     },
     {
       label: 'Registration',
@@ -379,7 +380,8 @@ export class DashboardComponent implements OnInit {
     }
     const parts = name.trim().split(/\s+/);
     const first = parts[0]?.[0]?.toUpperCase() ?? 'A';
-    const last = parts.length > 1 ? parts[parts.length - 1][0]?.toUpperCase() ?? 'D' : 'D';
+    const last =
+      parts.length > 1 ? parts[parts.length - 1][0]?.toUpperCase() ?? 'D' : 'D';
     return `${first}${last}`;
   }
 

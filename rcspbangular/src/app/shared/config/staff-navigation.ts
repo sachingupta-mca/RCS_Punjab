@@ -31,66 +31,6 @@ export const ADMIN_NAV_ITEMS: StaffNavItem[] = [
   },
 ];
 
-export const NODAL_NAV_ITEMS: StaffNavItem[] = [
-  {
-    label: 'Dashboard',
-    description: 'Scope-wide insights',
-    icon: 'analytics',
-    accent: 'bg-sky-500/20 text-sky-50',
-    href: '/admin/dashboard',
-  },
-  {
-    label: 'User Management',
-    description: 'Manage field teams',
-    icon: 'account_tree',
-    accent: 'bg-emerald-500/20 text-emerald-50',
-    href: '/nodal/user-management',
-  },
-  {
-    label: 'Escalations',
-    description: 'Track pending actions',
-    icon: 'priority_high',
-    accent: 'bg-amber-500/20 text-amber-50',
-    href: '/admin/dashboard#escalations',
-  },
-  {
-    label: 'Reports',
-    description: 'Download scope reports',
-    icon: 'summarize',
-    accent: 'bg-indigo-500/20 text-indigo-50',
-  },
-];
-
-export const INTERNAL_NAV_ITEMS: StaffNavItem[] = [
-  {
-    label: 'Dashboard',
-    description: 'Internal control room',
-    icon: 'monitoring',
-    accent: 'bg-emerald-500/20 text-emerald-50',
-    href: '/admin/dashboard',
-  },
-  {
-    label: 'Assignments',
-    description: 'Inspections & audits',
-    icon: 'playlist_add_check',
-    accent: 'bg-sky-500/20 text-sky-50',
-    href: '/admin/dashboard#assignments',
-  },
-  {
-    label: 'Reports',
-    description: 'Compliance digests',
-    icon: 'summarize',
-    accent: 'bg-indigo-500/20 text-indigo-50',
-  },
-  {
-    label: 'Support',
-    description: 'Reach nodal desks',
-    icon: 'support_agent',
-    accent: 'bg-rose-500/20 text-rose-50',
-    href: '/nodal/user-management',
-  },
-];
-
 export const STAFF_SUPPORT_ITEMS: StaffSupportItem[] = [
   {
     label: 'Active Sessions',

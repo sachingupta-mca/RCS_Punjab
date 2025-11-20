@@ -3,7 +3,6 @@ import { hasSystemWideAccess, isStaffUser } from './user-access';
 
 const SUPER_ADMIN_DASHBOARD_ROUTE = '/superadmin/dashboard';
 const ADMIN_DASHBOARD_ROUTE = '/admin/dashboard';
-const INTERNAL_DASHBOARD_ROUTE = '/internal/dashboard';
 const SOCIETIES_DASHBOARD_ROUTE = '/societies/dashboard';
 const APPLICANT_DASHBOARD_ROUTE = '/applicant/dashboard';
 const APPLICANT_PROFILE_ROUTE = '/applicant/profile';
@@ -20,10 +19,6 @@ const PERMISSION_ROUTE_PRIORITY: Array<{
     route: ADMIN_DASHBOARD_ROUTE,
   },
   {
-    matcher: (keys) => keys.has('workspace:internal'),
-    route: INTERNAL_DASHBOARD_ROUTE,
-  },
-  {
     matcher: (keys) => keys.has('ui_view_super_admin_dashboard'),
     route: SUPER_ADMIN_DASHBOARD_ROUTE,
   },
@@ -33,7 +28,7 @@ const PERMISSION_ROUTE_PRIORITY: Array<{
   },
   {
     matcher: (keys) => keys.has('ui_view_internal_user_dashboard'),
-    route: INTERNAL_DASHBOARD_ROUTE,
+    route: ADMIN_DASHBOARD_ROUTE,
   },
   {
     matcher: (keys) => keys.has('ui_view_society_dashboard'),
@@ -120,6 +115,40 @@ export function resolveWorkspaceRoute(
   }
 
   return DEFAULT_WORKSPACE_ROUTE;
+}
+
+export function canAccessDashboard(
+  subject?: UserProfile | string | null
+): boolean {
+  const user = typeof subject === 'string' || subject == null ? null : subject;
+  if (!user) {
+    return false;
+  }
+
+  if (hasSystemWideAccess(user)) {
+    return true;
+  }
+
+  const permissionKeys = extractPermissionKeys(user.permissions);
+  if (permissionKeys.size) {
+    const hasDashboardPermission = PERMISSION_ROUTE_PRIORITY.some(
+      ({ matcher, route }) =>
+        route.includes('/dashboard') && matcher(permissionKeys)
+    );
+    if (hasDashboardPermission) {
+      return true;
+    }
+  }
+
+  if (resolveRouteFromUserType(user)) {
+    return true;
+  }
+
+  if (isStaffUser(user.userType)) {
+    return true;
+  }
+
+  return false;
 }
 
 function matchRouteFromPermissions(permissionKeys: Set<string>): string | null {

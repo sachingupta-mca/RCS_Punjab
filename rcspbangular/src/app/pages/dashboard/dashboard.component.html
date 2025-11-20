@@ -1,6 +1,6 @@
 <section class="bg-[#e8f0fb]">
   <div class="flex min-h-screen">
-    <app-sidebar-menu
+    2<app-sidebar-menu
       headerLabel="Punjab e-RCS Portal"
       headerTitle="e-RCS Portal"
       headerSubtitle="Dept. of Cooperation, Punjab"
@@ -8,8 +8,7 @@
       [supportItems]="sidebarSupport"
       [activeNav]="'Dashboard'"
       [permissions]="currentUser()?.permissions ?? null"
-      [showActiveBadge]="true"
-    >
+      [showActiveBadge]="true">
       <ng-container sidebar-footer>
         <button
           type="button"
