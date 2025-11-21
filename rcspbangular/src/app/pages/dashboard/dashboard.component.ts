@@ -18,6 +18,9 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../core/services/auth.service';
 import { ApplicationRegistrationService } from '../../core/services/application-registration.service';
+import { UserService } from '../../core/services/user.service';
+import { RoleService } from '../../core/services/role.service';
+import { RolePermissionsService } from '../../core/services/role-permissions.service';
 import {
   ApplicationRegistrationDetail,
   ApplicationRegistrationStatus,
@@ -28,7 +31,11 @@ import {
   SidebarSupportItem,
 } from '../../shared/models/sidebar-menu.models';
 import { ApplicantShellComponent } from '../../shared/components/applicant-shell/applicant-shell.component';
-import { SidebarMenuComponent } from '../../shared/components/sidebar-menu/sidebar-menu.component';
+import { PortalSidebarComponent } from '../../shared/components/portal-sidebar/portal-sidebar.component';
+import { ManagedUserSummary } from '../../core/models/user.models';
+import { SystemRole } from '../../core/models/role.models';
+import { Permission } from '../../core/models/permission.models';
+import { PortalHeaderComponent } from '../../shared/components/portal-header/portal-header.component';
 
 type DashboardAlert = {
   title: string;
@@ -50,7 +57,8 @@ type QuickAction = {
     CommonModule,
     RouterLink,
     ReactiveFormsModule,
-    SidebarMenuComponent,
+    PortalSidebarComponent,
+    PortalHeaderComponent,
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
@@ -61,6 +69,9 @@ export class DashboardComponent implements OnInit {
   private readonly applicationRegistrationService = inject(
     ApplicationRegistrationService
   );
+  private readonly userService = inject(UserService);
+  private readonly roleService = inject(RoleService);
+  private readonly rolePermissionsService = inject(RolePermissionsService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly router = inject(Router);
@@ -109,6 +120,27 @@ export class DashboardComponent implements OnInit {
       icon: 'support_agent',
       accent: 'bg-rose-500/20 text-rose-100',
     },
+    {
+      label: 'Team Access',
+      description: 'Manage linked users & roles',
+      icon: 'groups',
+      accent: 'bg-violet-500/20 text-violet-100',
+      href: '/applicant/users',
+    },
+    {
+      label: 'User Management',
+      description: 'Admin directory & role mapping',
+      icon: 'manage_accounts',
+      accent: 'bg-rose-500/20 text-rose-100',
+      href: '/admin/user-management',
+    },
+    {
+      label: 'Role Permissions',
+      description: 'Assign capabilities per role',
+      icon: 'workspace_premium',
+      accent: 'bg-amber-500/20 text-amber-100',
+      href: '/admin/role-permissions',
+    },
   ];
 
   readonly sidebarSupport: SidebarSupportItem[] = [
@@ -124,6 +156,13 @@ export class DashboardComponent implements OnInit {
       icon: 'account_circle',
       accent: 'bg-white/15',
       href: '/applicant/profile',
+    },
+    {
+      label: 'User Access',
+      description: 'Assign workspace roles',
+      icon: 'workspace_premium',
+      accent: 'bg-white/15',
+      href: '/applicant/users/access',
     },
     {
       label: 'Help & FAQ',
@@ -193,6 +232,64 @@ export class DashboardComponent implements OnInit {
       type: 'danger',
     },
   ];
+
+  readonly users = signal<ManagedUserSummary[]>([]);
+  readonly usersLoading = signal(true);
+  readonly usersError = signal('');
+
+  readonly roles = signal<SystemRole[]>([]);
+  readonly rolesLoading = signal(true);
+  readonly rolesError = signal('');
+
+  readonly permissions = signal<Permission[]>([]);
+  readonly permissionsLoading = signal(true);
+  readonly permissionsError = signal('');
+
+  readonly totalUsers = computed(() => this.users().length);
+  readonly staffUsers = computed(
+    () => this.users().filter((user) => this.isStaffUser(user.userType)).length
+  );
+  readonly applicantUsers = computed(
+    () =>
+      this.users().filter(
+        (user) => (user.userType ?? '').toLowerCase() === 'applicant'
+      ).length
+  );
+  readonly permissionCount = computed(() => this.permissions().length);
+
+  readonly adminStatCards = computed(() => [
+    {
+      label: 'Active Accounts',
+      value: this.formatNumber(this.totalUsers()),
+      change: 'All staff, society, and applicant users',
+      icon: 'hub',
+      accent: 'bg-sky-100 text-sky-700',
+    },
+    {
+      label: 'Internal Staff',
+      value: this.formatNumber(this.staffUsers()),
+      change: 'Admins, nodal officers, inspectors',
+      icon: 'shield_person',
+      accent: 'bg-emerald-100 text-emerald-700',
+    },
+    {
+      label: 'Applicants',
+      value: this.formatNumber(this.applicantUsers()),
+      change: 'Citizen-facing registered accounts',
+      icon: 'groups_2',
+      accent: 'bg-amber-100 text-amber-700',
+    },
+    {
+      label: 'Permissions',
+      value: this.formatNumber(this.permissionCount()),
+      change: 'Catalogued access rules from /api/roles',
+      icon: 'rule',
+      accent: 'bg-indigo-100 text-indigo-700',
+    },
+  ]);
+
+  readonly recentUsers = computed(() => this.users().slice(0, 6));
+  readonly roleSnapshot = computed(() => this.roles().slice(0, 6));
 
   readonly progressSteps = ['Submitted', 'Scrutiny', 'Fee Paid', 'Approval'];
   readonly resetPasswordForm = this.fb.group({
@@ -274,6 +371,7 @@ export class DashboardComponent implements OnInit {
       .loadCurrentUser()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe();
+    this.loadAccessDirectory();
   }
 
   viewApplication(application: { applicationId: string }): void {
@@ -478,6 +576,10 @@ export class DashboardComponent implements OnInit {
     return link.startsWith('/');
   }
 
+  refreshAccessData(): void {
+    this.loadAccessDirectory();
+  }
+
   private isTerminalStatus(statusId: number): boolean {
     return (
       statusId === ApplicationRegistrationStatus.Approved ||
@@ -543,5 +645,83 @@ export class DashboardComponent implements OnInit {
       return 2;
     }
     return 0;
+  }
+
+  private loadAccessDirectory(): void {
+    this.loadUsers();
+    this.loadRoles();
+    this.loadPermissions();
+  }
+
+  private loadUsers(): void {
+    this.usersLoading.set(true);
+    this.usersError.set('');
+    this.userService
+      .getAllUsers()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (users) => {
+          this.users.set(users ?? []);
+          this.usersLoading.set(false);
+        },
+        error: () => {
+          this.usersError.set('Unable to load users right now.');
+          this.usersLoading.set(false);
+          this.users.set([]);
+        },
+      });
+  }
+
+  private loadRoles(): void {
+    this.rolesLoading.set(true);
+    this.rolesError.set('');
+    this.roleService
+      .getAllRoles()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (roles) => {
+          this.roles.set(roles ?? []);
+          this.rolesLoading.set(false);
+        },
+        error: () => {
+          this.rolesError.set('Unable to load role directory.');
+          this.rolesLoading.set(false);
+          this.roles.set([]);
+        },
+      });
+  }
+
+  private loadPermissions(): void {
+    this.permissionsLoading.set(true);
+    this.permissionsError.set('');
+    this.rolePermissionsService
+      .getAllPermissions()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (permissions) => {
+          this.permissions.set(permissions ?? []);
+          this.permissionsLoading.set(false);
+        },
+        error: () => {
+          this.permissionsError.set('Unable to load permission catalog.');
+          this.permissionsLoading.set(false);
+          this.permissions.set([]);
+        },
+      });
+  }
+
+  private formatNumber(value: number): string {
+    return new Intl.NumberFormat('en-IN').format(value);
+  }
+
+  private isStaffUser(userType?: string | null): boolean {
+    if (!userType) {
+      return false;
+    }
+    const normalized = userType.toLowerCase();
+    if (normalized === 'applicant') {
+      return false;
+    }
+    return true;
   }
 }

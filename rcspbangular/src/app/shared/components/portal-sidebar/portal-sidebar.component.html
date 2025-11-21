@@ -1,0 +1,15 @@
+<app-sidebar-menu
+  [headerLabel]="headerLabel"
+  [headerTitle]="headerTitle"
+  [headerSubtitle]="headerSubtitle"
+  [navItems]="navItems"
+  [supportItems]="supportItems"
+  [activeNav]="activeNav"
+  [activeSupport]="activeSupport"
+  [permissions]="permissions"
+  [showActiveBadge]="showActiveBadge"
+>
+  <ng-container sidebar-footer>
+    <ng-content select="[sidebar-footer]"></ng-content>
+  </ng-container>
+</app-sidebar-menu>

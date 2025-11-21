@@ -15,12 +15,13 @@ import {
   SidebarMenuItem,
   SidebarSupportItem,
 } from '../../models/sidebar-menu.models';
-import { SidebarMenuComponent } from '../sidebar-menu/sidebar-menu.component';
+import { PortalSidebarComponent } from '../portal-sidebar/portal-sidebar.component';
+import { PortalHeaderComponent } from '../portal-header/portal-header.component';
 
 @Component({
   selector: 'app-applicant-shell',
   standalone: true,
-  imports: [CommonModule, SidebarMenuComponent],
+  imports: [CommonModule, PortalSidebarComponent, PortalHeaderComponent],
   templateUrl: './applicant-shell.component.html',
   styleUrl: './applicant-shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -84,6 +85,20 @@ export class ApplicantShellComponent {
       icon: 'groups',
       accent: 'bg-violet-500/20 text-violet-100',
       href: '/applicant/users',
+    },
+    {
+      label: 'User Management',
+      description: 'Admin directory & role mapping',
+      icon: 'manage_accounts',
+      accent: 'bg-rose-500/20 text-rose-100',
+      href: '/admin/user-management',
+    },
+    {
+      label: 'Role Permissions',
+      description: 'Assign capabilities per role',
+      icon: 'workspace_premium',
+      accent: 'bg-amber-500/20 text-amber-100',
+      href: '/admin/role-permissions',
     },
   ];
 

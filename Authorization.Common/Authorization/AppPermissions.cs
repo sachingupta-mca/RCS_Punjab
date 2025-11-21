@@ -5,9 +5,21 @@ public static class AppPermissions
     //Dashboard Permissions UI
     public const string UIViewSuperAdminDashboard = "ui_view_super_admin_dashboard";
     public const string UIViewAdminDashboard = "ui_view_admin_dashboard";
-    public const string UIViewInternalUserDashboard = "ui_view_internal_user_dashboard";
+    public const string UIViewNodalOfficerUserDashboard = "ui_view_nodalofficer_user_dashboard";
+    public const string UIViewRegistrarUserDashboard = "ui_view_registrar_user_dashboard";
+    public const string UIViewChiefauditorUserDashboard = "ui_view_chiefauditor_user_dashboard";
+    public const string UIViewJointregistrarUserDashboard = "ui_view_jointregistrar_user_dashboard";
+    public const string UIViewDeputyregistrarUserDashboard = "ui_view_deputyregistrar_user_dashboard";
+    public const string UIViewAssistantRegistrarUserDashboard = "ui_view_assistantregistrar_user_dashboard";
+    public const string UIViewSRAuditorUserDashboard = "ui_view_srauditor_user_dashboard";
+    public const string UIViewAuditInspectorUserDashboard = "ui_view_auditinspector_user_dashboard";
+    public const string UIViewInspectorUserDashboard = "ui_view_inspector_user_dashboard";
+    public const string UIViewAccountofficerUserDashboard = "ui_view_accountofficer_user_dashboard";
+    public const string UIViewDealingHandUserDashboard = "ui_view_dealinghand_user_dashboard";
+    public const string UIViewReturningOfficerUserDashboard = "ui_view_returningofficer_user_dashboard";
+    public const string UIViewLiquidatorUserDashboard = "ui_view_liquidator_user_dashboard";
     public const string UIViewSocietyDashboard = "ui_view_society_dashboard";
-    public const string UIViewPublicDashboard = "ui_view_public_dashboard";
+    public const string UIViewApplicantDashboard = "ui_view_Applicant_dashboard";
     
 
     //user Management

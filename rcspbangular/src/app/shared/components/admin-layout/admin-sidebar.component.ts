@@ -155,7 +155,9 @@ export class AdminSidebarComponent {
     initialValue: null,
   });
 
-  private readonly expandedSections = signal(new Set<string>(['Main', 'Management']));
+  private readonly expandedSections = signal(
+    new Set<string>(['Main', 'Management'])
+  );
 
   readonly permissionKeys = computed(() => {
     const permissions = this.currentUser()?.permissions ?? [];

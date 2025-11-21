@@ -1,6 +1,6 @@
 <section class="bg-[#e8f0fb]">
   <div class="flex min-h-screen">
-    2<app-sidebar-menu
+    <app-portal-sidebar
       headerLabel="Punjab e-RCS Portal"
       headerTitle="e-RCS Portal"
       headerSubtitle="Dept. of Cooperation, Punjab"
@@ -22,132 +22,23 @@
           <span>{{ logoutProcessing() ? "Logging out..." : "Logout" }}</span>
         </button>
       </ng-container>
-    </app-sidebar-menu>
+    </app-portal-sidebar>
 
     <div class="flex flex-1 flex-col">
-      <header
-        class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white px-6 py-5"
-      >
-        <div>
-          <p class="text-[11px] uppercase tracking-[0.4em] text-slate-400">
-            Punjab e-RCS Portal
-          </p>
-          <h2 class="text-2xl font-semibold text-slate-900">Dashboard</h2>
-        </div>
-        <div class="flex flex-wrap items-center gap-3">
-          @let user = currentUser(); @if (user) {
-          <div
-            class="hidden items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-left sm:flex"
-          >
-            <div
-              class="grid h-10 w-10 place-items-center rounded-2xl bg-sky-100 text-sm font-semibold text-sky-800"
-            >
-              {{ user?.name ? user.name[0] : "A" }}
-            </div>
-            <div>
-              <p class="text-sm font-semibold text-slate-900">
-                {{ user?.name }}
-              </p>
-              <p class="text-xs text-slate-500">
-                {{ user?.email || user?.mobile || "Applicant User" }}
-              </p>
-            </div>
-          </div>
-          }
-          <div class="relative">
-            <span
-              class="pointer-events-none absolute left-3 top-2.5 text-lg text-slate-400"
-            >
-              <span class="ux-icon ux-icon--sm" aria-hidden="true">search</span>
-            </span>
-            <input
-              type="search"
-              placeholder="Search services or applications"
-              class="h-11 w-56 rounded-full border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm text-slate-600 outline-none focus:border-sky-400 focus:bg-white"
-            />
-          </div>
-          <div class="relative">
-            <button
-              type="button"
-              class="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-sm font-semibold text-slate-700 shadow-sm transition hover:border-sky-200"
-              (click)="toggleUserMenu($event)"
-            >
-              <span class="uppercase">{{ getInitials(user?.name) }}</span>
-            </button>
-            @if (userMenuOpen()) {
-            <div
-              class="absolute right-0 z-20 mt-3 w-64 rounded-2xl border border-slate-200 bg-white shadow-xl"
-              (click)="$event.stopPropagation()"
-            >
-              <div class="border-b border-slate-100 px-4 py-3">
-                <p class="text-sm font-semibold text-slate-900">
-                  {{ user?.name || "Applicant User" }}
-                </p>
-                <p class="text-xs text-slate-500">
-                  {{ user?.email || user?.mobile || "No contact info" }}
-                </p>
-                <p class="pt-1 text-xs text-slate-500">
-                  Role: {{ user?.userType?.toLowerCase() || "applicant" }}
-                </p>
-              </div>
-              <div class="flex flex-col text-sm text-slate-700">
-                <button
-                  type="button"
-                  class="flex items-center gap-2 px-4 py-2 text-left transition hover:bg-slate-50"
-                  (click)="navigateToProfile()"
-                >
-                  <span class="ux-icon text-slate-500" aria-hidden="true"
-                    >account_circle</span
-                  >
-                  Manage Profile
-                </button>
-                <button
-                  type="button"
-                  class="flex items-center gap-2 px-4 py-2 text-left transition hover:bg-slate-50"
-                  (click)="navigateToResetPassword()"
-                >
-                  <span class="ux-icon text-slate-500" aria-hidden="true"
-                    >lock_reset</span
-                  >
-                  Reset Password
-                </button>
-                <button
-                  type="button"
-                  class="flex items-center gap-2 px-4 py-2 text-left transition hover:bg-slate-50"
-                  (click)="navigateToBilling()"
-                >
-                  <span class="ux-icon text-slate-500" aria-hidden="true"
-                    >credit_card</span
-                  >
-                  Billing
-                </button>
-                <button
-                  type="button"
-                  class="flex items-center gap-2 px-4 py-2 text-left transition hover:bg-slate-50"
-                  (click)="navigateToSettings()"
-                >
-                  <span class="ux-icon text-slate-500" aria-hidden="true"
-                    >settings</span
-                  >
-                  Settings
-                </button>
-              </div>
-              <div class="border-t border-slate-100">
-                <button
-                  type="button"
-                  class="flex w-full items-center gap-2 px-4 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-50"
-                  (click)="logout()"
-                  [disabled]="logoutProcessing()"
-                >
-                  <span class="ux-icon" aria-hidden="true">logout</span>
-                  {{ logoutProcessing() ? "Signing out..." : "Log out" }}
-                </button>
-              </div>
-            </div>
-            }
-          </div>
-        </div>
-      </header>
+      <app-portal-header
+        [title]="'Dashboard'"
+        [strapline]="'Punjab e-RCS Portal'"
+        [user]="currentUser()"
+        [userMenuOpen]="userMenuOpen()"
+        [logoutProcessing]="logoutProcessing()"
+        (toggleUserMenu)="toggleUserMenu($event)"
+        (closeUserMenu)="closeUserMenu()"
+        (navigateProfile)="navigateToProfile()"
+        (navigateResetPassword)="navigateToResetPassword()"
+        (navigateBilling)="navigateToBilling()"
+        (navigateSettings)="navigateToSettings()"
+        (logout)="logout()"
+      ></app-portal-header>
 
       @if (showResetPanel()) {
       <div class="border-b border-slate-200 bg-white px-6 py-5">
@@ -596,6 +487,220 @@
             </div>
           </article>
         </div>
+
+        <section class="mt-6 space-y-4" id="access-management">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-xs uppercase tracking-[0.4em] text-slate-500">
+                Access Management
+              </p>
+              <h3 class="text-xl font-semibold text-slate-900">
+                Modules, users, and roles at a glance.
+              </h3>
+              <p class="text-sm text-slate-500">
+                Same controls from Admin &gt; User Management surfaced here.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <a
+                routerLink="/admin/user-management"
+                class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:border-sky-200"
+              >
+                Open User Directory
+              </a>
+              <button
+                type="button"
+                class="rounded-full bg-sky-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+                (click)="refreshAccessData()"
+                [disabled]="usersLoading() || rolesLoading() || permissionsLoading()"
+              >
+                Refresh access data
+              </button>
+            </div>
+          </div>
+
+          <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            @for (card of adminStatCards(); track card.label) {
+            <article
+              class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm"
+            >
+              <div class="flex items-center justify-between">
+                <div class="text-sm font-semibold text-slate-500">
+                  {{ card.label }}
+                </div>
+                <span
+                  class="rounded-full px-3 py-1 text-xs"
+                  [ngClass]="card.accent"
+                >
+                  <span class="ux-icon ux-icon--sm mr-1 align-middle">
+                    {{ card.icon }}
+                  </span>
+                  Live
+                </span>
+              </div>
+              <p class="mt-3 text-3xl font-semibold text-slate-900">
+                {{ card.value }}
+              </p>
+              <p class="text-sm text-slate-500">{{ card.change }}</p>
+            </article>
+            }
+          </div>
+
+          <div class="grid gap-6 lg:grid-cols-2">
+            <article
+              class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+            >
+              <header class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">
+                    Recent access activity
+                  </p>
+                  <p class="text-xs text-slate-500">
+                    Snapshot of staff, society, and applicant accounts.
+                  </p>
+                </div>
+                <a
+                  routerLink="/admin/user-management"
+                  class="rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-slate-300"
+                >
+                  Manage users & roles
+                </a>
+              </header>
+
+              @if (usersLoading()) {
+              <div class="py-8 text-center text-sm text-slate-500">
+                Loading users…
+              </div>
+              } @else if (usersError()) {
+              <div class="py-8 text-center text-sm text-rose-600">
+                {{ usersError() }}
+              </div>
+              } @else {
+              <div class="mt-5 overflow-hidden rounded-2xl border border-slate-100">
+                <table class="min-w-full divide-y divide-slate-100 text-sm">
+                  <thead
+                    class="bg-slate-50 text-left text-xs font-semibold uppercase"
+                  >
+                    <tr>
+                      <th class="px-4 py-3 text-slate-500">User</th>
+                      <th class="px-4 py-3 text-slate-500">Contact</th>
+                      <th class="px-4 py-3 text-slate-500">Role Type</th>
+                      <th class="px-4 py-3 text-slate-500">District</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 bg-white">
+                    @for (user of recentUsers(); track user.id) {
+                    <tr>
+                      <td class="px-4 py-3 font-semibold text-slate-900">
+                        {{ user.name }}
+                      </td>
+                      <td class="px-4 py-3 text-slate-500">
+                        {{ user.email || user.mobile || "—" }}
+                      </td>
+                      <td class="px-4 py-3">
+                        <span
+                          class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600"
+                        >
+                          {{ user.userType || "n/a" }}
+                        </span>
+                      </td>
+                      <td class="px-4 py-3 text-slate-500">
+                        {{ user.district || "State wide" }}
+                      </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                      <td
+                        colspan="4"
+                        class="px-4 py-6 text-center text-sm text-slate-500"
+                      >
+                        No users found for your scope.
+                      </td>
+                    </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              }
+            </article>
+
+            <article
+              class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+            >
+              <header class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">
+                    Role coverage & hierarchy
+                  </p>
+                  <p class="text-xs text-slate-500">
+                    Live data from
+                    <code class="rounded bg-slate-100 px-1.5 py-0.5"
+                      >/api/roles</code
+                    >
+                  </p>
+                  <p class="text-[11px] text-slate-400">
+                    @if (permissionsLoading()) {
+                    Loading permission catalog…
+                    } @else if (permissionsError()) {
+                    {{ permissionsError() }}
+                    } @else {
+                    {{ permissionCount() }} permissions catalogued
+                    }
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-slate-300 disabled:cursor-not-allowed disabled:opacity-60"
+                  (click)="refreshAccessData()"
+                  [disabled]="rolesLoading()"
+                >
+                  {{ rolesLoading() ? "Syncing…" : "Refresh snapshot" }}
+                </button>
+              </header>
+              @if (rolesLoading()) {
+              <div class="py-8 text-center text-sm text-slate-500">
+                Loading roles…
+              </div>
+              } @else if (rolesError()) {
+              <div class="py-8 text-center text-sm text-rose-600">
+                {{ rolesError() }}
+              </div>
+              } @else {
+              <ul class="mt-4 space-y-3">
+                @for (role of roleSnapshot(); track role.roleName ?? role.id) {
+                <li
+                  class="flex items-start gap-3 rounded-2xl border border-slate-100 px-4 py-3"
+                >
+                  <span
+                    class="mt-1 grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-slate-500"
+                  >
+                    <span class="ux-icon" aria-hidden="true">verified_user</span>
+                  </span>
+                  <div class="flex-1">
+                    <p class="font-semibold text-slate-900">
+                      {{ role.roleName }}
+                    </p>
+                    <p class="text-xs text-slate-500">
+                      Scope: {{ role.scopeLevel || "N/A" }} · Level:
+                      {{ role.hierarchyLevel || "—" }}
+                    </p>
+                    <p class="text-xs text-slate-500">
+                      {{ role.description || "No description available." }}
+                    </p>
+                  </div>
+                </li>
+                } @empty {
+                <li
+                  class="rounded-2xl border border-slate-100 px-4 py-4 text-sm text-slate-500"
+                >
+                  No roles returned by the API.
+                </li>
+                }
+              </ul>
+              }
+            </article>
+          </div>
+        </section>
 
         <article
           class="mt-6 rounded-[28px] bg-white p-6 shadow-[0_25px_60px_rgba(15,23,42,0.08)]"

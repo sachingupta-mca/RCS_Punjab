@@ -7,7 +7,6 @@ import { ProfileComponent } from './pages/profile/profile.component';
 import { ManagedUsersComponent } from './pages/managed-users/managed-users.component';
 import { UserAccessComponent } from './pages/user-access/user-access.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
-import { AdminDashboardComponent } from './pages/admin-dashboard/admin-dashboard.component';
 import {
   authGuard,
   redirectIfAuthenticatedGuard,
@@ -25,37 +24,198 @@ export const routes: Routes = [
     canActivate: [redirectIfAuthenticatedGuard],
   },
   {
+    path: 'home',
+    component: DashboardComponent,
+    canActivate: [authGuard, roleGuard],
+    data: {
+      context: 'superadmin',
+      permissions: ['ui_view_super_admin_dashboard'],
+    },
+  },
+  {
     path: 'register',
     component: RegisterComponent,
     canActivate: [redirectIfAuthenticatedGuard],
   },
   {
-    path: 'dashboard',
-    component: HomeComponent,
-    canActivate: [workspaceRedirectGuard],
-  },
-  {
     path: 'superadmin/dashboard',
-    component: AdminDashboardComponent,
+    component: DashboardComponent,
     canActivate: [authGuard, roleGuard],
     data: {
+      context: 'superadmin',
       permissions: ['ui_view_super_admin_dashboard'],
     },
   },
   {
     path: 'admin/dashboard',
-    component: AdminDashboardComponent,
-    canActivate: [authGuard],
-  },
-  {
-    path: 'societies/dashboard',
     component: DashboardComponent,
     canActivate: [authGuard],
+    data: {
+      context: 'admin',
+      permissions: ['ui_view_admin_dashboard'],
+    },
+  },
+  {
+    path: 'nodalofficer/dashboard',
+    component: DashboardComponent,
+    canActivate: [authGuard, roleGuard],
+    data: {
+      context: 'nodal',
+      permissions: ['ui_view_nodalofficer_user_dashboard'],
+    },
+  },
+  {
+    path: 'registrar/dashboard',
+    component: DashboardComponent,
+    canActivate: [authGuard, roleGuard],
+    data: {
+      context: 'registrar',
+      permissions: ['ui_view_registrar_user_dashboard'],
+    },
+  },
+  {
+    path: 'chiefauditor/dashboard',
+    component: DashboardComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'chiefauditor',
+      permissions: ['ui_view_chiefauditor_user_dashboard'],
+    },
+  },
+  {
+    path: 'jointregistrar/dashboard',
+    component: DashboardComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'jointregistrar',
+      permissions: ['ui_view_jointregistrar_user_dashboard'],
+    },
+  },
+  {
+    path: 'deputyregistrar/dashboard',
+    component: DashboardComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'deputyregistrar',
+      permissions: ['ui_view_deputyregistrar_user_dashboard'],
+    },
+  },
+  {
+    path: 'chiefauditor/dashboard',
+    component: DashboardComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'chiefauditor',
+      permissions: ['ui_view_chiefauditor_user_dashboard'],
+    },
+  },
+  {
+    path: 'jointregistrar/dashboard',
+    component: DashboardComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'jointregistrar',
+      permissions: ['ui_view_jointregistrar_user_dashboard'],
+    },
+  },
+  {
+    path: 'deputyregistrar/dashboard',
+    component: DashboardComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'deputyregistrar',
+      permissions: ['ui_view_deputyregistrar_user_dashboard'],
+    },
+  },
+  {
+    path: 'assistantregistrar/dashboard',
+    component: DashboardComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'assistantregistrar',
+      permissions: ['ui_view_assistantregistrar_user_dashboard'],
+    },
+  },
+  {
+    path: 'srauditor/dashboard',
+    component: DashboardComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'srauditor',
+      permissions: ['ui_view_srauditor_user_dashboard'],
+    },
+  },
+  {
+    path: 'auditinspector/dashboard',
+    component: DashboardComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'auditinspector',
+      permissions: ['ui_view_auditinspector_user_dashboard'],
+    },
+  },
+  {
+    path: 'inspector/dashboard',
+    component: DashboardComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'inspector',
+      permissions: ['ui_view_inspector_user_dashboard'],
+    },
+  },
+  {
+    path: 'accountofficer/dashboard',
+    component: DashboardComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'accountofficer',
+      permissions: ['ui_view_accountofficer_user_dashboard'],
+    },
+  },
+  {
+    path: 'dealinghand/dashboard',
+    component: DashboardComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'dealinghand',
+      permissions: ['ui_view_dealinghand_user_dashboard'],
+    },
+  },
+  {
+    path: 'returningofficer/dashboard',
+    component: DashboardComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'returningofficer',
+      permissions: ['ui_view_returningofficer_user_dashboard'],
+    },
+  },
+  {
+    path: 'liquidator/dashboard',
+    component: DashboardComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'liquidator',
+      permissions: ['ui_view_liquidator_user_dashboard'],
+    },
+  },
+  {
+    path: 'society/dashboard',
+    component: DashboardComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'society',
+      permissions: ['ui_view_society_dashboard'],
+    },
   },
   {
     path: 'applicant/dashboard',
     component: DashboardComponent,
     canActivate: [authGuard],
+    data: {
+      context: 'applicant',
+      permissions: ['ui_view_society_dashboard'],
+    },
   },
   {
     path: 'applicant/profile',

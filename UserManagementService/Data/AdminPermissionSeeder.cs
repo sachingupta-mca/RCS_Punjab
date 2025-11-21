@@ -33,9 +33,22 @@ public class AdminPermissionSeeder
         var dashboardPermissionKeys = new[]
         {
             AppPermissions.UIViewAdminDashboard,
-            AppPermissions.UIViewInternalUserDashboard,
+            AppPermissions.UIViewNodalOfficerUserDashboard,
+            AppPermissions.UIViewRegistrarUserDashboard,
+            AppPermissions.UIViewChiefauditorUserDashboard,
+            AppPermissions.UIViewJointregistrarUserDashboard,
+            AppPermissions.UIViewDeputyregistrarUserDashboard,
+            AppPermissions.UIViewAssistantRegistrarUserDashboard,
+            AppPermissions.UIViewSRAuditorUserDashboard,
+            AppPermissions.UIViewAuditInspectorUserDashboard,
+            AppPermissions.UIViewInspectorUserDashboard,
+            AppPermissions.UIViewAccountofficerUserDashboard,
+            AppPermissions.UIViewDealingHandUserDashboard,
+            AppPermissions.UIViewReturningOfficerUserDashboard,
+            AppPermissions.UIViewLiquidatorUserDashboard,
             AppPermissions.UIViewSocietyDashboard,
-            AppPermissions.UIViewPublicDashboard
+            AppPermissions.UIViewApplicantDashboard
+
         };
 
         var dashboardPermissionIds = new HashSet<Guid>(await _db.QueryAsync<Guid>(
