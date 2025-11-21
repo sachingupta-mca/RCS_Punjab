@@ -31,9 +31,13 @@ export class RolePermissionsService {
   }
 
   removePermissions(payload: BulkPermissionPayload) {
-    return this.http.request<void>('delete', this.buildUrl('/role-permissions/bulk'), {
-      body: payload,
-    });
+    return this.http.request<void>(
+      'delete',
+      this.buildUrl('/role-permissions/bulk'),
+      {
+        body: payload,
+      }
+    );
   }
 
   private buildUrl(path: string): string {

@@ -19,10 +19,7 @@ import { UserRolesService } from '../../core/services/user-roles.service';
 import { ManagedUserSummary } from '../../core/models/user.models';
 import { SystemRole } from '../../core/models/role.models';
 import { ActivatedRoute } from '@angular/router';
-import {
-  SidebarMenuItem,
-  SidebarSupportItem,
-} from '../../shared/models/sidebar-menu.models';
+
 type ManagementContext = 'admin' | 'nodal';
 
 @Component({
@@ -84,96 +81,6 @@ export class UserRoleManagementComponent implements OnInit {
         (user.mobile ?? '').toLowerCase().includes(search)
     );
   });
-  readonly sidebarNav: SidebarMenuItem[] = [
-    {
-      label: 'Dashboard',
-      description: 'Overview of all activity',
-      icon: 'space_dashboard',
-      accent: 'bg-sky-500/20 text-sky-100',
-      href: '/applicant/dashboard',
-    },
-    {
-      label: 'Registration',
-      description: 'Application workflow',
-      icon: 'app_registration',
-      accent: 'bg-emerald-500/20 text-emerald-100',
-      href: '/applicant/registration/new',
-    },
-    {
-      label: 'Amendment',
-      description: 'Bye-law updates',
-      icon: 'contract_edit',
-      accent: 'bg-amber-500/20 text-amber-100',
-    },
-    {
-      label: 'Liquidation',
-      description: 'Closure requests',
-      icon: 'science',
-      accent: 'bg-fuchsia-500/20 text-fuchsia-100',
-    },
-    {
-      label: 'Inspections',
-      description: 'Department notices',
-      icon: 'fact_check',
-      accent: 'bg-indigo-500/20 text-indigo-100',
-    },
-    {
-      label: 'Grievances',
-      description: 'Raise & track issues',
-      icon: 'support_agent',
-      accent: 'bg-rose-500/20 text-rose-100',
-    },
-    {
-      label: 'Team Access',
-      description: 'Manage linked users & roles',
-      icon: 'groups',
-      accent: 'bg-violet-500/20 text-violet-100',
-      href: '/applicant/users',
-    },
-    {
-      label: 'User Management',
-      description: 'Admin directory & role mapping',
-      icon: 'manage_accounts',
-      accent: 'bg-rose-500/20 text-rose-100',
-      href: '/admin/user-management',
-    },
-    {
-      label: 'Role Permissions',
-      description: 'Assign capabilities per role',
-      icon: 'workspace_premium',
-      accent: 'bg-amber-500/20 text-amber-100',
-      href: '/admin/role-permissions',
-    },
-  ];
-
-  readonly sidebarSupport: SidebarSupportItem[] = [
-    {
-      label: 'Payments',
-      description: 'Complete online payments',
-      icon: 'credit_card',
-      accent: 'bg-white/15',
-    },
-    {
-      label: 'Profile',
-      description: 'Manage applicant details',
-      icon: 'account_circle',
-      accent: 'bg-white/15',
-      href: '/applicant/profile',
-    },
-    {
-      label: 'User Access',
-      description: 'Assign workspace roles',
-      icon: 'workspace_premium',
-      accent: 'bg-white/15',
-      href: '/applicant/users/access',
-    },
-    {
-      label: 'Help & FAQ',
-      description: 'Guides and escalation',
-      icon: 'contact_support',
-      accent: 'bg-white/15',
-    },
-  ];
   readonly assignmentInProgress = signal(false);
   readonly removalInProgress = signal<number | null>(null);
   readonly statusMessage = signal('');

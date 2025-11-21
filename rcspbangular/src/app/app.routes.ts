@@ -26,11 +26,7 @@ export const routes: Routes = [
   {
     path: 'home',
     component: DashboardComponent,
-    canActivate: [authGuard, roleGuard],
-    data: {
-      context: 'superadmin',
-      permissions: ['ui_view_super_admin_dashboard'],
-    },
+    canActivate: [redirectIfAuthenticatedGuard],
   },
   {
     path: 'register',

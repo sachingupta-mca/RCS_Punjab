@@ -6,6 +6,9 @@ export interface SidebarMenuItem {
   href?: string;
   badge?: string;
   requiredPermissions?: string[];
+  children?: SidebarMenuItem[];
+  group?: string;
 }
 
 export type SidebarSupportItem = SidebarMenuItem;
+export type DashboardMenuItem = SidebarMenuItem;

@@ -3,15 +3,18 @@ import {
   Component,
   Input,
   OnChanges,
+  OnInit,
   SimpleChanges,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import {
+  DashboardMenuItem,
   SidebarMenuItem,
   SidebarSupportItem,
 } from '../../models/sidebar-menu.models';
 import { UserPermission } from '../../../core/models/user.models';
+import { PermissionService } from '../../../core/services/permission.service';
 
 @Component({
   selector: 'app-sidebar-menu',
@@ -21,12 +24,13 @@ import { UserPermission } from '../../../core/models/user.models';
   styleUrl: './sidebar-menu.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SidebarMenuComponent implements OnChanges {
+export class SidebarMenuComponent implements OnChanges, OnInit {
   @Input() headerLabel = 'Punjab e-RCS Portal';
   @Input() headerTitle = 'e-RCS Portal';
   @Input() headerSubtitle = 'Dept. of Cooperation, Punjab';
   @Input() navTitle = 'Modules';
   @Input() supportTitle = 'Support';
+  @Input() dashboardnavItems: DashboardMenuItem[] = [];
   @Input() navItems: SidebarMenuItem[] = [];
   @Input() supportItems: SidebarSupportItem[] = [];
   @Input() activeNav: string | null = null;
@@ -37,8 +41,16 @@ export class SidebarMenuComponent implements OnChanges {
 
   private permissionKeys = new Set<string>();
 
+  constructor(private readonly permissionService: PermissionService) {}
+
   ngOnChanges(changes: SimpleChanges): void {
     if ('permissions' in changes) {
+      this.permissionKeys = this.buildPermissionSet(this.permissions);
+    }
+  }
+
+  ngOnInit(): void {
+    if (!this.permissionKeys.size) {
       this.permissionKeys = this.buildPermissionSet(this.permissions);
     }
   }
@@ -77,14 +89,21 @@ export class SidebarMenuComponent implements OnChanges {
     permissions?: UserPermission[] | null
   ): Set<string> {
     const keys = new Set<string>();
-    if (!permissions?.length) {
+    const source =
+      permissions?.length && permissions[0]
+        ? permissions
+        : this.permissionService.currentUser?.permissions;
+
+    if (!source?.length) {
       return keys;
     }
-    for (const permission of permissions) {
+
+    for (const permission of source) {
       if (typeof permission === 'string') {
         keys.add(permission.toLowerCase());
         continue;
       }
+
       const key = permission?.permissionKey ?? permission?.id ?? '';
       if (key) {
         keys.add(key.toLowerCase());

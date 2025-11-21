@@ -72,7 +72,7 @@ function extractPermissionKeys(
     const key =
       typeof permission === 'string'
         ? permission
-        : permission?.permissionKey ?? '';
+        : permission?.permissionKey ?? permission?.id ?? '';
     if (key) {
       keys.add(key.toLowerCase());
     }
