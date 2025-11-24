@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable, OnInit, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { Permission } from '../models/permission.models';
 
@@ -9,7 +9,10 @@ interface BulkPermissionPayload {
 }
 
 @Injectable({ providedIn: 'root' })
-export class RolePermissionsService {
+export class RolePermissionsService implements OnInit {
+  ngOnInit(): void {
+    // Initialization logic if needed
+  }
   private readonly http = inject(HttpClient);
   private readonly apiBase = environment.apiBaseUrl.replace(/\/$/, '');
 
@@ -17,6 +20,11 @@ export class RolePermissionsService {
     return this.http.get<Permission[]>(this.buildUrl('/permissions'));
   }
 
+  // getPermissionsForRole(roleId: number) {
+  //   return this.http.get<Permission[]>(
+  //     this.buildUrl(`/role-permissions/roles/${roleId}/permissions`)
+  //   );
+  // }
   getPermissionsForRole(roleId: number) {
     return this.http.get<Permission[]>(
       this.buildUrl(`/role-permissions/roles/${roleId}/permissions`)
@@ -43,5 +51,6 @@ export class RolePermissionsService {
   private buildUrl(path: string): string {
     const normalized = path.startsWith('/') ? path : `/${path}`;
     return `${this.apiBase}${normalized}`;
+    // return 'http://localhost:7144/api' + normalized;
   }
 }

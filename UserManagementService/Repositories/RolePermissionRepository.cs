@@ -16,7 +16,7 @@ namespace UserManagementService.Repositories
 
         public async Task<IEnumerable<Permission>> GetPermissionsByRoleId(int roleId)
         {
-            var sql = @"SELECT p.* FROM permissions p
+            var sql = @"SELECT p.id,p.description,p.permission_key FROM permissions p
                     INNER JOIN role_permissions rp ON rp.permission_id = p.id
                     WHERE rp.role_id = @RoleId";
             return await _db.QueryAsync<Permission>(sql, new { RoleId = roleId });

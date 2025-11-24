@@ -8,169 +8,194 @@ import {
 } from '../../models/sidebar-menu.models';
 import { UserPermission } from '../../../core/models/user.models';
 import { SystemRole } from '../../../core/models/role.models';
+import { RolePermissionsService } from '../../../core/services/role-permissions.service';
+import { Permission } from '../../../core/models/permission.models';
+import { SelectedUserStateService } from '../../../core/services/selected-user-state.service';
 
 // make the dynamic dashboard menu items from check the user role and assign the dashboard menu items accordingly
-const DASHBOARD_MENU_ITEMS: DashboardMenuItem[] = [
+let DASHBOARD_MENU_ITEMS: DashboardMenuItem[] = [
   {
     label: 'Super Admin Dashboard',
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    // requiredPermissions: ['ui_view_super_admin_dashboard'],
+    requiredPermissions: ['workspace:super_admin_dashboard'],
     href: '/superadmin/dashboard',
+    isVisible: false,
   },
   {
     label: 'Admin Dashboard NIC',
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    requiredPermissions: ['ui_view_admin_dashboard'],
+    requiredPermissions: ['workspace:super_admin_dashboard'],
     href: '/admin-nic/dashboard',
+    isVisible: false,
   },
   {
     label: 'Nodal Officer Dashboard NIC',
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    requiredPermissions: ['ui_view_nodalofficer_user_dashboard'],
+    requiredPermissions: ['workspace:nodalofficer_user_dashboard'],
     href: '/nodalofficer/dashboard',
+    isVisible: false,
   },
   {
     label: 'SR Auditor Dashboard',
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    requiredPermissions: ['ui_view_srauditor_user_dashboard'],
+    requiredPermissions: ['WorkspaceSRAuditorUserDashboard'],
     href: '/srauditor/dashboard',
+    isVisible: false,
   },
   {
     label: 'Audit Inspector Dashboard',
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    requiredPermissions: ['ui_view_auditinspector_user_dashboard'],
+    requiredPermissions: ['workspace:chiefauditor_user_dashboard'],
     href: '/auditinspector/dashboard',
+    isVisible: false,
   },
   {
     label: 'Inspector Dashboard',
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    requiredPermissions: ['ui_view_inspector_user_dashboard'],
+    requiredPermissions: ['WorkspaceInspectorUserDashboard'],
     href: '/inspector/dashboard',
+    isVisible: false,
   },
   {
     label: 'Account Officer Dashboard',
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    requiredPermissions: ['ui_view_accountofficer_user_dashboard'],
+    requiredPermissions: ['WorkspaceAccountofficerUserDashboard'],
     href: '/accountofficer/dashboard',
+    isVisible: false,
   },
   {
     label: 'Dealing Hand Dashboard',
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    requiredPermissions: ['ui_view_dealinghand_user_dashboard'],
+    requiredPermissions: ['WorkspaceDealingHandUserDashboard'],
     href: '/dealinghand/dashboard',
+    isVisible: false,
   },
   {
     label: 'System Administrator NIC Dashboard',
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    requiredPermissions: ['ui_view_systemadministrator_user_dashboard'],
+    requiredPermissions: ['WorkspaceAdminDashboard'],
     href: '/systemadministratornic/dashboard',
+    isVisible: false,
   },
   {
     label: 'Registrar Dashboard',
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    requiredPermissions: ['ui_view_registrar_user_dashboard'],
+    requiredPermissions: ['workspace:registrar_user_dashboard'],
     href: '/registrar/dashboard',
+    isVisible: false,
   },
   {
     label: 'Chief Auditor Dashboard',
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    requiredPermissions: ['ui_view_chiefauditor_user_dashboard'],
+    requiredPermissions: ['workspace:chiefauditor_user_dashboard'],
     href: '/chiefauditor/dashboard',
+    isVisible: false,
   },
   {
     label: 'Joint Registrar Dashboard',
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    requiredPermissions: ['ui_view_jointregistrar_user_dashboard'],
+    requiredPermissions: ['workspace:jointregistrar_user_dashboard'],
     href: '/jointregistrar/dashboard',
+    isVisible: false,
   },
   {
     label: 'Deputy Registrar Dashboard',
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    requiredPermissions: ['ui_view_deputyregistrar_user_dashboard'],
+    requiredPermissions: ['workspace:deputyregistrar_user_dashboard'],
     href: '/deputyregistrar/dashboard',
+    isVisible: false,
   },
   {
     label: 'Assistant Registrar Dashboard',
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    requiredPermissions: ['ui_view_assistantregistrar_user_dashboard'],
+    requiredPermissions: ['workspace:assistantregistrar_user_dashboard'],
     href: '/assistantregistrar/dashboard',
+    isVisible: false,
   },
   {
     label: 'Returning Officer Dashboard',
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    requiredPermissions: ['ui_view_returningofficer_user_dashboard'],
+    requiredPermissions: ['workspace:returningofficer_user_dashboard'],
     href: '/returningofficer/dashboard',
+    isVisible: false,
   },
   {
     label: 'Liquidator Dashboard',
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    requiredPermissions: ['ui_view_liquidator_user_dashboard'],
+    requiredPermissions: ['workspace:liquidator_user_dashboard'],
     href: '/liquidator/dashboard',
+    isVisible: false,
   },
   {
     label: 'Admin Dashboard',
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    requiredPermissions: ['ui_view_admin_dashboard'],
+    requiredPermissions: ['workspace:admin_dashboard'],
     href: '/admin/dashboard',
+    isVisible: false,
   },
   {
     label: 'Society User Dashboard',
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    requiredPermissions: ['ui_view_society_dashboard'],
+    requiredPermissions: ['workspace:society_dashboard'],
     href: '/societyuser/dashboard',
+    isVisible: false,
   },
   {
     label: 'Applicant Dashboard',
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    requiredPermissions: ['ui_view_society_dashboard'],
+    requiredPermissions: ['workspace:applicant_dashboard'],
     href: '/applicant/dashboard',
+    isVisible: false,
   },
 ];
-const sidebarmenuitem: SidebarMenuItem[] = [
+
+let sidebarmenuitem: SidebarMenuItem[] = [
   {
     label: 'Registration',
     description: 'Application workflow',
     icon: 'app_registration',
     accent: 'bg-emerald-500/20 text-emerald-100',
+    requiredPermissions: ['workspace:super_admin_dashboard'],
     href: '/applicant/registration/new',
+    isVisible: false,
   },
   {
     label: 'Audit of Cooperative Societies',
@@ -178,6 +203,7 @@ const sidebarmenuitem: SidebarMenuItem[] = [
     icon: 'gavel',
     accent: 'bg-cyan-500/20 text-cyan-100',
     href: '/admin/audit-cooperative-societies',
+    isVisible: false,
   },
   {
     label: 'Settlement of Disputes',
@@ -185,6 +211,7 @@ const sidebarmenuitem: SidebarMenuItem[] = [
     icon: 'balance',
     accent: 'bg-orange-500/20 text-orange-100',
     href: '/admin/settlement-of-disputes',
+    isVisible: false,
   },
   {
     label: 'Appeals',
@@ -192,12 +219,14 @@ const sidebarmenuitem: SidebarMenuItem[] = [
     icon: 'gavel',
     accent: 'bg-red-500/20 text-red-100',
     href: '/admin/appeals',
+    isVisible: false,
   },
   {
     label: 'Inspections',
     description: 'Department notices',
     icon: 'fact_check',
     accent: 'bg-indigo-500/20 text-indigo-100',
+    isVisible: false,
   },
   {
     label: 'Elections',
@@ -205,12 +234,14 @@ const sidebarmenuitem: SidebarMenuItem[] = [
     icon: 'how_to_vote',
     accent: 'bg-green-500/20 text-green-100',
     href: '/admin/elections',
+    isVisible: false,
   },
   {
     label: 'Complaints / Grievances',
     description: 'Raise & track issues',
     icon: 'support_agent',
     accent: 'bg-rose-500/20 text-rose-100',
+    isVisible: false,
   },
   {
     label: 'Annual Return',
@@ -218,18 +249,21 @@ const sidebarmenuitem: SidebarMenuItem[] = [
     icon: 'assignment_turned_in',
     accent: 'bg-purple-500/20 text-purple-100',
     href: '/admin/annual-return',
+    isVisible: false,
   },
   {
     label: 'Amendment',
     description: 'Bye-law updates',
     icon: 'contract_edit',
     accent: 'bg-amber-500/20 text-amber-100',
+    isVisible: false,
   },
   {
     label: 'Liquidation',
     description: 'Closure requests',
     icon: 'science',
     accent: 'bg-fuchsia-500/20 text-fuchsia-100',
+    isVisible: false,
   },
   {
     label: 'Team Access',
@@ -237,6 +271,7 @@ const sidebarmenuitem: SidebarMenuItem[] = [
     icon: 'groups',
     accent: 'bg-violet-500/20 text-violet-100',
     href: '/applicant/users',
+    isVisible: false,
   },
   {
     label: 'User Management',
@@ -244,6 +279,7 @@ const sidebarmenuitem: SidebarMenuItem[] = [
     icon: 'manage_accounts',
     accent: 'bg-rose-500/20 text-rose-100',
     href: '/admin/user-management',
+    isVisible: false,
   },
   {
     label: 'Role Permissions',
@@ -251,14 +287,16 @@ const sidebarmenuitem: SidebarMenuItem[] = [
     icon: 'workspace_premium',
     accent: 'bg-amber-500/20 text-amber-100',
     href: '/admin/role-permissions',
+    isVisible: false,
   },
 ];
-const sidebarSupport: SidebarSupportItem[] = [
+let sidebarSupport: SidebarSupportItem[] = [
   {
     label: 'Payments',
     description: 'Complete online payments',
     icon: 'credit_card',
     accent: 'bg-white/15',
+    isVisible: false,
   },
   {
     label: 'Profile',
@@ -266,6 +304,7 @@ const sidebarSupport: SidebarSupportItem[] = [
     icon: 'account_circle',
     accent: 'bg-white/15',
     href: '/applicant/profile',
+    isVisible: false,
   },
   {
     label: 'User Access',
@@ -273,12 +312,14 @@ const sidebarSupport: SidebarSupportItem[] = [
     icon: 'workspace_premium',
     accent: 'bg-white/15',
     href: '/applicant/users/access',
+    isVisible: false,
   },
   {
     label: 'Help & FAQ',
     description: 'Guides and escalation',
     icon: 'contact_support',
     accent: 'bg-white/15',
+    isVisible: false,
   },
 ];
 
@@ -301,6 +342,39 @@ export class PortalSidebarComponent {
   @Input() activeSupport: string | null = null;
   @Input() permissions: UserPermission[] | null = null;
   @Input() showActiveBadge = false;
+
+  constructor(
+    selectedUserStateService: SelectedUserStateService,
+    rolePermissionsService: RolePermissionsService
+  ) {
+    //i want here role id how i can get it with current login user check
+
+    rolePermissionsService
+      .getPermissionsForRole(1)
+      .subscribe((data: Permission[]) => {
+        this.dashboardnavItems = DASHBOARD_MENU_ITEMS.map((item) => {
+          const hasPermission = data.some((p) =>
+            item.requiredPermissions?.some(
+              (rp) =>
+                rp.toLowerCase().trim() === p.permissionKey.toLowerCase().trim()
+            )
+          );
+
+          return { ...item, isVisible: hasPermission };
+        });
+
+        this.navItems = sidebarmenuitem.map((item) => {
+          const hasPermission = data.some((p) =>
+            item.requiredPermissions?.some(
+              (rp) =>
+                rp.toLowerCase().trim() === p.permissionKey.toLowerCase().trim()
+            )
+          );
+
+          return { ...item, isVisible: hasPermission };
+        });
+      });
+  }
 
   get effectivePermissions(): UserPermission[] | null {
     const roleKeys =

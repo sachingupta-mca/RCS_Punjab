@@ -8,6 +8,7 @@ export interface SidebarMenuItem {
   requiredPermissions?: string[];
   children?: SidebarMenuItem[];
   group?: string;
+  isVisible?: boolean;
 }
 
 export type SidebarSupportItem = SidebarMenuItem;

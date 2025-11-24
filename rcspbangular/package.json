@@ -7,6 +7,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "testaot": "ng serve --aot",
     "serve:ssr:rcspbangular": "node dist/rcspbangular/server/server.mjs"
   },
   "private": true,

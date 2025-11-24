@@ -19,6 +19,7 @@ import { UserRolesService } from '../../core/services/user-roles.service';
 import { hasSystemWideAccess } from '../../core/utils/user-access';
 import { AuthService } from '../../core/services/auth.service';
 import { ActivatedRoute } from '@angular/router';
+import { SelectedUserStateService } from '../../core/services/selected-user-state.service';
 
 type ViewMode = 'scope' | 'global';
 
@@ -38,6 +39,7 @@ export class UserAccessComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly selectedUserState = inject(SelectedUserStateService);
 
   readonly currentUser = toSignal(this.authService.currentUser$, {
     initialValue: null,
@@ -90,7 +92,9 @@ export class UserAccessComponent implements OnInit {
   });
 
   readonly availableRoles = computed(() =>
-    [...this.roles()].sort((a, b) => (a.hierarchyLevel ?? 0) - (b.hierarchyLevel ?? 0))
+    [...this.roles()].sort(
+      (a, b) => (a.hierarchyLevel ?? 0) - (b.hierarchyLevel ?? 0)
+    )
   );
 
   ngOnInit(): void {
@@ -130,6 +134,7 @@ export class UserAccessComponent implements OnInit {
 
   selectUser(user: ManagedUserSummary): void {
     this.selectedUser.set(user);
+    this.selectedUserState.setUser(user);
     this.assignmentStatus.set('');
     this.assignmentError.set('');
     this.selectedRoleId.set('');
@@ -232,7 +237,9 @@ export class UserAccessComponent implements OnInit {
     if (!userId) {
       return;
     }
-    const user = this.activeUsers().find((candidate) => candidate.id === userId);
+    const user = this.activeUsers().find(
+      (candidate) => candidate.id === userId
+    );
     if (user) {
       this.selectUser(user);
       this.pendingUserId.set(null);
@@ -254,6 +261,8 @@ export class UserAccessComponent implements OnInit {
     if (!this.activeUsers().length) {
       this.selectedUser.set(null);
       this.userRoles.set([]);
+      this.selectedUserState.setUser(null);
+      this.selectedUserState.setRoles([]);
     }
     const source$ =
       mode === 'global'
@@ -315,10 +324,12 @@ export class UserAccessComponent implements OnInit {
       .subscribe({
         next: (roles) => {
           this.userRoles.set(roles ?? []);
+          this.selectedUserState.setRoles(roles);
           this.userRolesLoading.set(false);
         },
         error: (error) => {
           this.userRoles.set([]);
+          this.selectedUserState.setRoles([]);
           this.userRolesLoading.set(false);
           this.userRolesError.set(
             error?.error ?? 'Unable to fetch user role assignments.'

@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   Input,
   OnChanges,
@@ -15,6 +16,8 @@ import {
 } from '../../models/sidebar-menu.models';
 import { UserPermission } from '../../../core/models/user.models';
 import { PermissionService } from '../../../core/services/permission.service';
+import { RolePermissionsService } from '../../../core/services/role-permissions.service';
+import { Permission } from '../../../core/models/permission.models';
 
 @Component({
   selector: 'app-sidebar-menu',
@@ -24,7 +27,7 @@ import { PermissionService } from '../../../core/services/permission.service';
   styleUrl: './sidebar-menu.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SidebarMenuComponent implements OnChanges, OnInit {
+export class SidebarMenuComponent implements OnInit {
   @Input() headerLabel = 'Punjab e-RCS Portal';
   @Input() headerTitle = 'e-RCS Portal';
   @Input() headerSubtitle = 'Dept. of Cooperation, Punjab';
@@ -38,10 +41,17 @@ export class SidebarMenuComponent implements OnChanges, OnInit {
   @Input() permissions: UserPermission[] | null = null;
   @Input() showActiveBadge = false;
   @Input() footerVisible = true;
+  IsServiceCalled = false;
+
+  permissionData: Permission[] = [];
+  permissionDataUpdate: Permission[] = [];
 
   private permissionKeys = new Set<string>();
 
-  constructor(private readonly permissionService: PermissionService) {}
+  constructor(
+    private readonly permissionService: PermissionService,
+    cd: ChangeDetectorRef
+  ) {}
 
   ngOnChanges(changes: SimpleChanges): void {
     if ('permissions' in changes) {
@@ -55,17 +65,25 @@ export class SidebarMenuComponent implements OnChanges, OnInit {
     }
   }
 
-  canDisplay(item: SidebarMenuItem | SidebarSupportItem): boolean {
-    if (!item.requiredPermissions?.length) {
-      return true;
-    }
-    if (!this.permissionKeys.size) {
-      return false;
-    }
-    return item.requiredPermissions.some((permission) =>
-      this.permissionKeys.has(permission.toLowerCase())
-    );
-  }
+  // canDisplay(item: SidebarMenuItem | SidebarSupportItem): boolean {
+  //   // debugger;
+  //   if (this.IsServiceCalled) {
+  //     if (item.hasOwnProperty('isVisible')) {
+  //       return (item as any).isVisible;
+  //     }
+  //   }
+
+  //   return false;
+  //   // if (!item.requiredPermissions?.length) {
+  //   //   return true;
+  //   // }
+  //   // if (!this.permissionKeys.size) {
+  //   //   return false;
+  //   // }
+  //   // return item.requiredPermissions.some((permission) =>
+  //   //   this.permissionKeys.has(permission.toLowerCase())
+  //   // );
+  // }
 
   isNavActive(label: string | null | undefined): boolean {
     if (!label || !this.activeNav) {

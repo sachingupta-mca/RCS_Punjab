@@ -3,23 +3,23 @@ namespace Authorization.Common.Authorization;
 public static class AppPermissions
 {
     //Dashboard Permissions UI
-    public const string UIViewSuperAdminDashboard = "ui_view_super_admin_dashboard";
-    public const string UIViewAdminDashboard = "ui_view_admin_dashboard";
-    public const string UIViewNodalOfficerUserDashboard = "ui_view_nodalofficer_user_dashboard";
-    public const string UIViewRegistrarUserDashboard = "ui_view_registrar_user_dashboard";
-    public const string UIViewChiefauditorUserDashboard = "ui_view_chiefauditor_user_dashboard";
-    public const string UIViewJointregistrarUserDashboard = "ui_view_jointregistrar_user_dashboard";
-    public const string UIViewDeputyregistrarUserDashboard = "ui_view_deputyregistrar_user_dashboard";
-    public const string UIViewAssistantRegistrarUserDashboard = "ui_view_assistantregistrar_user_dashboard";
-    public const string UIViewSRAuditorUserDashboard = "ui_view_srauditor_user_dashboard";
-    public const string UIViewAuditInspectorUserDashboard = "ui_view_auditinspector_user_dashboard";
-    public const string UIViewInspectorUserDashboard = "ui_view_inspector_user_dashboard";
-    public const string UIViewAccountofficerUserDashboard = "ui_view_accountofficer_user_dashboard";
-    public const string UIViewDealingHandUserDashboard = "ui_view_dealinghand_user_dashboard";
-    public const string UIViewReturningOfficerUserDashboard = "ui_view_returningofficer_user_dashboard";
-    public const string UIViewLiquidatorUserDashboard = "ui_view_liquidator_user_dashboard";
-    public const string UIViewSocietyDashboard = "ui_view_society_dashboard";
-    public const string UIViewApplicantDashboard = "ui_view_Applicant_dashboard";
+    public const string WorkspaceSuperAdminDashboard = "workspace:super_admin_dashboard";
+    public const string WorkspaceAdminDashboard = "workspace:admin_dashboard";
+    public const string WorkspaceNodalOfficerUserDashboard = "workspace:nodalofficer_user_dashboard";
+    public const string WorkspaceRegistrarUserDashboard = "workspace:registrar_user_dashboard";
+    public const string WorkspaceChiefauditorUserDashboard = "workspace:chiefauditor_user_dashboard";
+    public const string WorkspaceJointregistrarUserDashboard = "workspace:jointregistrar_user_dashboard";
+    public const string WorkspaceDeputyregistrarUserDashboard = "workspace:deputyregistrar_user_dashboard";
+    public const string WorkspaceAssistantRegistrarUserDashboard = "workspace:assistantregistrar_user_dashboard";
+    public const string WorkspaceSRAuditorUserDashboard = "workspace:srauditor_user_dashboard";
+    public const string WorkspaceAuditInspectorUserDashboard = "workspace:auditinspector_user_dashboard";
+    public const string WorkspaceInspectorUserDashboard = "workspace:inspector_user_dashboard";
+    public const string WorkspaceAccountofficerUserDashboard = "workspace:accountofficer_user_dashboard";
+    public const string WorkspaceDealingHandUserDashboard = "workspace:dealinghand_user_dashboard";
+    public const string WorkspaceReturningOfficerUserDashboard = "workspace:returningofficer_user_dashboard";
+    public const string WorkspaceLiquidatorUserDashboard = "workspace:liquidator_user_dashboard";
+    public const string WorkspaceSocietyDashboard = "workspace:society_dashboard";
+    public const string WorkspaceApplicantDashboard = "workspace:applicant_dashboard";
     
 
     //user Management
@@ -30,9 +30,6 @@ public static class AppPermissions
     public const string ManageUserRoleMapping = "manage_user_role_mapping";
     public const string ViewUserRoleMapping = "view_user_role_mapping";
     public const string AssignPermissions = "assign_permissions";
-    public const string WorkspaceAdmin = "workspace:admin";
-    public const string WorkspaceNodal = "workspace:nodal";
-    public const string WorkspaceInternal = "workspace:internal";
     public const string ViewAuditLogs = "view_audit_logs";
     public const string ManageSessions = "manage_sessions";
     public const string ViewAllUsers = "view_all_users";

@@ -37,7 +37,7 @@ const NAV_SECTIONS: AdminSidebarSection[] = [
         description: 'Command center',
         icon: 'space_dashboard',
         href: '/admin/dashboard',
-        requiredPermissions: ['workspace:admin', 'ui_view_admin_dashboard'],
+        requiredPermissions: ['WorkspaceAdminDashboard'],
       },
     ],
   },

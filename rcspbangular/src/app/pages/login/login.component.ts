@@ -11,10 +11,10 @@ import { AuthService } from '../../core/services/auth.service';
 import { OtpChannel } from '../../core/models/auth.models';
 
 @Component({
-    selector: 'app-login',
-    imports: [CommonModule, ReactiveFormsModule, RouterLink],
-    templateUrl: './login.component.html',
-    styleUrl: './login.component.scss'
+  selector: 'app-login',
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  templateUrl: './login.component.html',
+  styleUrl: './login.component.scss',
 })
 export class LoginComponent {
   private readonly fb = inject(NonNullableFormBuilder);
@@ -45,7 +45,9 @@ export class LoginComponent {
     this.loginForm.controls.channel.value ?? OtpChannel.Email
   );
   readonly channelLabel = computed(() =>
-    this.selectedChannel() === OtpChannel.Email ? 'Email Address' : 'Mobile Number'
+    this.selectedChannel() === OtpChannel.Email
+      ? 'Email Address'
+      : 'Mobile Number'
   );
 
   onSubmit(): void {
@@ -53,7 +55,9 @@ export class LoginComponent {
     this.resetMessages();
 
     if (!this.otpSent()) {
-      this.errorMessage.set('Please request and validate an OTP before logging in.');
+      this.errorMessage.set(
+        'Please request and validate an OTP before logging in.'
+      );
       return;
     }
 
@@ -78,14 +82,18 @@ export class LoginComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.statusMessage.set('Login successful. Redirecting to your dashboard...');
+          this.statusMessage.set(
+            'Login successful. Redirecting to your dashboard...'
+          );
           this.errorMessage.set('');
           this.authenticating.set(false);
           const target = this.returnUrl || this.defaultDashboardRoute;
           this.router.navigateByUrl(target, { replaceUrl: true });
         },
         error: (err) => {
-          this.errorMessage.set(err?.error ?? 'Unable to login with the provided OTP.');
+          this.errorMessage.set(
+            err?.error ?? 'Unable to login with the provided OTP.'
+          );
           this.authenticating.set(false);
         },
       });
@@ -123,7 +131,9 @@ export class LoginComponent {
         },
         error: (err) => {
           this.sendingOtp.set(false);
-          this.errorMessage.set(err?.error ?? 'Unable to send OTP. Please retry.');
+          this.errorMessage.set(
+            err?.error ?? 'Unable to send OTP. Please retry.'
+          );
         },
       });
   }
@@ -175,7 +185,8 @@ export class LoginComponent {
     try {
       const parsed = new URL(raw, window.location.origin);
       return parsed.origin === window.location.origin
-        ? parsed.pathname + parsed.search + parsed.hash || this.defaultDashboardRoute
+        ? parsed.pathname + parsed.search + parsed.hash ||
+            this.defaultDashboardRoute
         : this.defaultDashboardRoute;
     } catch {
       return this.defaultDashboardRoute;

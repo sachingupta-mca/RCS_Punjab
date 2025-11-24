@@ -11,7 +11,7 @@ namespace UserManagementService.Repositories
         private readonly IDbConnection _db;
         public PermissionRepository(IDbConnection db) => _db = db;
 
-        public async Task<IEnumerable<Permission>> GetAllAsync() => await _db.QueryAsync<Permission>("SELECT * FROM permissions");
+        public async Task<IEnumerable<Permission>> GetAllAsync() => await _db.QueryAsync<Permission>("SELECT id,description as Description,permission_key as PermissionKey FROM permissions");
         public async Task<Permission?> GetByIdAsync(Guid id) => await _db.QueryFirstOrDefaultAsync<Permission>("SELECT * FROM permissions WHERE id = @id", new { id });
         public async Task<Permission?> GetByKeyAsync(string permissionKey)
             => await _db.QueryFirstOrDefaultAsync<Permission>("SELECT * FROM permissions WHERE permission_key = @permissionKey", new { permissionKey });
