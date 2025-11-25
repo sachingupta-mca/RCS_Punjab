@@ -65,25 +65,25 @@ export class SidebarMenuComponent implements OnInit {
     }
   }
 
-  // canDisplay(item: SidebarMenuItem | SidebarSupportItem): boolean {
-  //   // debugger;
-  //   if (this.IsServiceCalled) {
-  //     if (item.hasOwnProperty('isVisible')) {
-  //       return (item as any).isVisible;
-  //     }
-  //   }
+  canDisplay(item: SidebarMenuItem | SidebarSupportItem): boolean {
+    // debugger;
+    if (this.IsServiceCalled) {
+      if (item.hasOwnProperty('isVisible')) {
+        return (item as any).isVisible;
+      }
+    }
 
-  //   return false;
-  //   // if (!item.requiredPermissions?.length) {
-  //   //   return true;
-  //   // }
-  //   // if (!this.permissionKeys.size) {
-  //   //   return false;
-  //   // }
-  //   // return item.requiredPermissions.some((permission) =>
-  //   //   this.permissionKeys.has(permission.toLowerCase())
-  //   // );
-  // }
+    return false;
+    // if (!item.requiredPermissions?.length) {
+    //   return true;
+    // }
+    // if (!this.permissionKeys.size) {
+    //   return false;
+    // }
+    // return item.requiredPermissions.some((permission) =>
+    //   this.permissionKeys.has(permission.toLowerCase())
+    // );
+  }
 
   isNavActive(label: string | null | undefined): boolean {
     if (!label || !this.activeNav) {

@@ -2,6 +2,7 @@
 {
     public class RoleDto
     {
+        public required string Id { get; set; }
         public required string RoleName { get; set; }
         public string? RoleKey { get; set; }
         public string? Category { get; set; }

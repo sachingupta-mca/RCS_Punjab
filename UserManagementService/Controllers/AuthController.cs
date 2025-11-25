@@ -15,6 +15,7 @@ namespace UserManagementService.Controllers
     [Route("api/[controller]")]
     public class AuthController : ControllerBase
     {
+        private readonly IUserRoleService _userRoleService;
         private readonly IUserService _userService;
         private readonly IOtpService _otpService;
         private readonly ITokenService _tokenService;
@@ -22,9 +23,10 @@ namespace UserManagementService.Controllers
         private readonly ISessionEventService _sessionEventService;
         private readonly IPasswordService _passwordService;
 
-        public AuthController(IUserService userService, IOtpService otpService, ITokenService tokenService,
+        public AuthController(IUserRoleService userRoleService, IUserService userService, IOtpService otpService, ITokenService tokenService,
             ILoginSessionService loginSessionService, ISessionEventService sessionEventService, IPasswordService passwordService)
         {
+            _userRoleService = userRoleService;
             _userService = userService;
             _otpService = otpService;
             _tokenService = tokenService;
@@ -99,9 +101,8 @@ namespace UserManagementService.Controllers
                     };
                     newUser.ConfirmPassword = null;
                     mobileUser = await _userService.RegisterAsync(newUser);
-
-                    // assign a default role to the user.
-
+                    var UserData = await _userService.GetUserByMobileNumberAsync(normalizedMobileNumber);
+                    await _userRoleService.AssignRoleAsync(UserData.Id, 17);
                     return Ok(new { message = "User Registered Successfully", mobileUser });
                 }else
                 {
@@ -133,8 +134,10 @@ namespace UserManagementService.Controllers
                     };
                     newUser.ConfirmPassword = null;
                     emailUser = await _userService.RegisterAsync(newUser);
-
-                    return Ok(new { message = "User Registered Successfully" });
+                    var UserData = await _userService.GetUserByEmailAsync(normalizedEmail);
+                    await _userRoleService.AssignRoleAsync(UserData.Id, 17);
+                    return Ok(new { message = "User Registered Successfully",emailUser });
+                    
 
                 }else
                 {

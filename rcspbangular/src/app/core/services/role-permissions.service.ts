@@ -20,11 +20,6 @@ export class RolePermissionsService implements OnInit {
     return this.http.get<Permission[]>(this.buildUrl('/permissions'));
   }
 
-  // getPermissionsForRole(roleId: number) {
-  //   return this.http.get<Permission[]>(
-  //     this.buildUrl(`/role-permissions/roles/${roleId}/permissions`)
-  //   );
-  // }
   getPermissionsForRole(roleId: number) {
     return this.http.get<Permission[]>(
       this.buildUrl(`/role-permissions/roles/${roleId}/permissions`)
@@ -51,6 +46,5 @@ export class RolePermissionsService implements OnInit {
   private buildUrl(path: string): string {
     const normalized = path.startsWith('/') ? path : `/${path}`;
     return `${this.apiBase}${normalized}`;
-    // return 'http://localhost:7144/api' + normalized;
   }
 }

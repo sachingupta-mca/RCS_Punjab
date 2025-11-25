@@ -156,6 +156,18 @@ namespace UserManagementService.Repositories
 
             return await _db.QueryFirstOrDefaultAsync<User>(sql, new { userId = userId });
         }
+        public async Task<User?> GetUserByMobileNumberAsync(string Mobile)
+        {
+            var sql = $"SELECT * FROM users where is_active = true and mobile = @mobile";
+
+            return await _db.QueryFirstOrDefaultAsync<User>(sql, new { mobile = Mobile });
+        }
+        public async Task<User?> GetUserByEmailAsync(string EmailID)
+        {
+            var sql = $"SELECT * FROM users where is_active = true and email = @emailid";
+
+            return await _db.QueryFirstOrDefaultAsync<User>(sql, new { emailid = EmailID });
+        }
         public async Task<User?> GetDeactivateUserByIdAsync(Guid userId)
         {
             var sql = $"SELECT * FROM users where is_active = false and id = @userId";

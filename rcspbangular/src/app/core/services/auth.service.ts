@@ -457,8 +457,10 @@ export class AuthService {
         return null;
       }
     }
-    const normalizedHeaders =
-      headers as Record<string, string | string[] | undefined>;
+    const normalizedHeaders = headers as Record<
+      string,
+      string | string[] | undefined
+    >;
     const cookieValue =
       normalizedHeaders['cookie'] ??
       normalizedHeaders['Cookie'] ??

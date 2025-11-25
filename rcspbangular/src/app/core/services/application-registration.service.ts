@@ -6,7 +6,7 @@ import {
   ApplicationRegistrationDetail,
   ApplicationRegistrationStatus,
   ApplicationRegistrationSummary,
-  RegistrationApplicationDraft
+  RegistrationApplicationDraft,
 } from '../models/application-registration.models';
 
 @Injectable({ providedIn: 'root' })
@@ -38,7 +38,7 @@ export class ApplicationRegistrationService {
       statusId: ApplicationRegistrationStatus.Draft,
       statusName: 'Draft Saved',
       createdOn: new Date().toISOString(),
-      submittedOn: null
+      submittedOn: null,
     };
 
     console.info('Simulated registration payload', payload);

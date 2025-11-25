@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Input,
+  inject,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SidebarMenuComponent } from '../sidebar-menu/sidebar-menu.component';
 import {
@@ -11,6 +16,8 @@ import { SystemRole } from '../../../core/models/role.models';
 import { RolePermissionsService } from '../../../core/services/role-permissions.service';
 import { Permission } from '../../../core/models/permission.models';
 import { SelectedUserStateService } from '../../../core/services/selected-user-state.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { UserRolesService } from '../../../core/services/user-roles.service';
 
 // make the dynamic dashboard menu items from check the user role and assign the dashboard menu items accordingly
 let DASHBOARD_MENU_ITEMS: DashboardMenuItem[] = [
@@ -186,7 +193,6 @@ let DASHBOARD_MENU_ITEMS: DashboardMenuItem[] = [
     isVisible: false,
   },
 ];
-
 let sidebarmenuitem: SidebarMenuItem[] = [
   {
     label: 'Registration',
@@ -279,6 +285,7 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     icon: 'manage_accounts',
     accent: 'bg-rose-500/20 text-rose-100',
     href: '/admin/user-management',
+    requiredPermissions: ['workspace:super_admin_dashboard'],
     isVisible: false,
   },
   {
@@ -342,38 +349,50 @@ export class PortalSidebarComponent {
   @Input() activeSupport: string | null = null;
   @Input() permissions: UserPermission[] | null = null;
   @Input() showActiveBadge = false;
-
+  private readonly auth = inject(AuthService);
   constructor(
+    // private authService: AuthService,
+    private userRolesService: UserRolesService,
     selectedUserStateService: SelectedUserStateService,
     rolePermissionsService: RolePermissionsService
   ) {
-    //i want here role id how i can get it with current login user check
+    // i want here role id how i can get it with current login user check
 
-    rolePermissionsService
-      .getPermissionsForRole(1)
-      .subscribe((data: Permission[]) => {
-        this.dashboardnavItems = DASHBOARD_MENU_ITEMS.map((item) => {
-          const hasPermission = data.some((p) =>
-            item.requiredPermissions?.some(
-              (rp) =>
-                rp.toLowerCase().trim() === p.permissionKey.toLowerCase().trim()
-            )
-          );
+    const currentUser = this.auth.currentUser;
+    if (!currentUser) {
+      console.log('No current user');
+    } else {
+      const currentRole = userRolesService.getRolesForUser(currentUser?.id);
+      currentRole.subscribe((data: any) => {
+        rolePermissionsService
+          .getPermissionsForRole(data[0].id)
+          .subscribe((data: Permission[]) => {
+            this.dashboardnavItems = DASHBOARD_MENU_ITEMS.map((item) => {
+              const hasPermission = data.some((p) =>
+                item.requiredPermissions?.some(
+                  (rp) =>
+                    rp.toLowerCase().trim() ===
+                    p.permissionKey.toLowerCase().trim()
+                )
+              );
 
-          return { ...item, isVisible: hasPermission };
-        });
+              return { ...item, isVisible: hasPermission };
+            });
 
-        this.navItems = sidebarmenuitem.map((item) => {
-          const hasPermission = data.some((p) =>
-            item.requiredPermissions?.some(
-              (rp) =>
-                rp.toLowerCase().trim() === p.permissionKey.toLowerCase().trim()
-            )
-          );
+            this.navItems = sidebarmenuitem.map((item) => {
+              const hasPermission = data.some((p) =>
+                item.requiredPermissions?.some(
+                  (rp) =>
+                    rp.toLowerCase().trim() ===
+                    p.permissionKey.toLowerCase().trim()
+                )
+              );
 
-          return { ...item, isVisible: hasPermission };
-        });
+              return { ...item, isVisible: hasPermission };
+            });
+          });
       });
+    }
   }
 
   get effectivePermissions(): UserPermission[] | null {

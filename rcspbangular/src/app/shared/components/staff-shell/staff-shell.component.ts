@@ -16,7 +16,7 @@ import {
   StaffSupportItem,
 } from '../../models/staff-shell.models';
 import { PortalHeaderComponent } from '../../../shared/components/portal-header/portal-header.component';
-import { PortalSidebarComponent } from '../../../shared/components/portal-sidebar/portal-sidebar.component';
+import { PortalSidebarComponent } from '../portal-sidebar/portal-sidebar.component';
 @Component({
   selector: 'app-staff-shell',
   standalone: true,

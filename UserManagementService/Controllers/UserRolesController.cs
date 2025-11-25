@@ -54,12 +54,14 @@ namespace UserManagementService.Controllers
             if (targetRole == null)
                 return BadRequest("Invalid role.");
 
-            if (targetRole.HierarchyLevel <= actorHierarchyLevel)
+            if(actorHierarchyLevel != 1)
+            {
+                if (targetRole.HierarchyLevel <= actorHierarchyLevel)
                 return Forbid("You cannot assign this role.");
-
-            var eligibleUsers = await _userRoleService.GetUsersUnderScope(actorUserId, targetRole.ScopeLevel);
-            if (!eligibleUsers.Any(u => u.Id == targetUserId))
-                return Forbid("User not in your scope.");
+                var eligibleUsers = await _userRoleService.GetUsersUnderScope(actorUserId, targetRole.ScopeLevel);
+                if (!eligibleUsers.Any(u => u.Id == targetUserId))
+                    return Forbid("User not in your scope.");
+            }
 
             await _userRoleService.AssignRoleAsync(targetUserId, roleId);
             return Ok("Role assigned successfully.");

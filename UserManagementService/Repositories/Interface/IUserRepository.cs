@@ -14,6 +14,8 @@ namespace UserManagementService.Repositories.Interface
         Task UpdateEmailIDAsync(Guid userId, string EmailID);
         Task<IEnumerable<User>> GetAllUserAsync();
         Task<User?> GetUserByIdAsync(Guid userId);
+        Task<User?> GetUserByMobileNumberAsync(string Mobile);
+        Task<User?> GetUserByEmailAsync(string EmailID);
         Task<User?> GetDeactivateUserByIdAsync(Guid userId);
         Task<IEnumerable<User>> GetUserByNameAsync(string userName);
         Task UpdateUserAsync(Guid userId, User user);

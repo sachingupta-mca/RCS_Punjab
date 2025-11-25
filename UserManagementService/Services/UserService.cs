@@ -85,6 +85,16 @@ namespace UserManagementService.Services
             var users = await _userRepository.GetUserByIdAsync(userId);
             return users == null ? null : _mapper.Map<UserViewModel>(users);
         }
+        public async Task<UserViewModel?> GetUserByMobileNumberAsync(string Mobile)
+        {
+            var users = await _userRepository.GetUserByMobileNumberAsync(Mobile);
+            return users == null ? null : _mapper.Map<UserViewModel>(users);
+        }
+        public async Task<UserViewModel?> GetUserByEmailAsync(string EmailID)
+        {
+            var users = await _userRepository.GetUserByEmailAsync(EmailID);
+            return users == null ? null : _mapper.Map<UserViewModel>(users);
+        }
         public async Task<UserViewModel?> GetDeactivateUserByIdAsync(Guid userId)
         {
             var users = await _userRepository.GetDeactivateUserByIdAsync(userId);

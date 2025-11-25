@@ -13,7 +13,8 @@ export class RoleService {
   }
 
   getRoleById(id: number) {
-    return this.http.get<SystemRole>(this.buildUrl(`/roles/${id}`));
+    const url = this.buildUrl(`/roles/${id}`);
+    return this.http.get<SystemRole>(url);
   }
 
   private buildUrl(path: string): string {

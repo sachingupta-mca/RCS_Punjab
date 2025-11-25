@@ -19,6 +19,7 @@ import { UserRolesService } from '../../core/services/user-roles.service';
 import { ManagedUserSummary } from '../../core/models/user.models';
 import { SystemRole } from '../../core/models/role.models';
 import { ActivatedRoute } from '@angular/router';
+import { AuthService } from '../../core/services/auth.service';
 
 type ManagementContext = 'admin' | 'nodal';
 
@@ -31,6 +32,7 @@ type ManagementContext = 'admin' | 'nodal';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserRoleManagementComponent implements OnInit {
+  private readonly auth = inject(AuthService);
   private readonly roleService = inject(RoleService);
   private readonly userRolesService = inject(UserRolesService);
   private readonly destroyRef = inject(DestroyRef);
@@ -87,6 +89,8 @@ export class UserRoleManagementComponent implements OnInit {
   readonly actionError = signal('');
 
   ngOnInit(): void {
+    const currentUser = this.auth.currentUser;
+    console.log('Current user roles', currentUser?.roles);
     this.route.data
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((data) => {
