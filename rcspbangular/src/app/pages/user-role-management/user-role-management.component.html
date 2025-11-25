@@ -1,10 +1,27 @@
-<app-staff-shell
-  [pageTitle]="pageTitle()"
-  headerLabel="Punjab e-RCS Portal"
-  headerTitle="e-RCS Portal"
-  headerSubtitle="Dept. of Cooperation, Punjab"
-  activeNav="User Management"
->
+<section class="bg-[#e8f0fb]">
+  <div class="flex min-h-screen">
+    <app-portal-sidebar
+      headerLabel="Punjab e-RCS Portal"
+      headerTitle="e-RCS Portal"
+      headerSubtitle="Dept. of Cooperation, Punjab"
+      [activeNav]="'Dashboard'"
+      [permissions]="currentUser()?.permissions ?? null"
+      [showActiveBadge]="true">
+      <ng-container sidebar-footer>
+        <button
+          type="button"
+          class="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold text-white/80 transition hover:bg-white/10 disabled:opacity-70"
+          (click)="logout()"
+          [disabled]="logoutProcessing()"
+        >
+          <span class="grid h-9 w-9 place-items-center rounded-xl bg-white/10"
+            >⇦</span
+          >
+          <span>{{ logoutProcessing() ? "Logging out..." : "Logout" }}</span>
+        </button>
+      </ng-container>
+    </app-portal-sidebar>
+
   <div class="space-y-6">
     <section class="grid gap-6 lg:grid-cols-3">
       <article
@@ -271,4 +288,5 @@
       </article>
     </section>
   </div>
-</app-staff-shell>
+  </div>
+</section>

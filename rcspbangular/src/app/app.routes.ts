@@ -39,7 +39,7 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: {
       context: 'superadmin',
-      permissions: ['ui_view_super_admin_dashboard'],
+      permissions: ['workspace:super_admin_dashboard'],
     },
   },
   {
@@ -48,7 +48,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: {
       context: 'admin',
-      permissions: ['ui_view_admin_dashboard'],
+      permissions: ['workspace:admin_dashboard'],
     },
   },
   {
@@ -57,7 +57,7 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: {
       context: 'nodal',
-      permissions: ['ui_view_nodalofficer_user_dashboard'],
+      permissions: ['workspace:nodalofficer_user_dashboard'],
     },
   },
   {
@@ -102,7 +102,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: {
       context: 'chiefauditor',
-      permissions: ['ui_view_chiefauditor_user_dashboard'],
+      permissions: ['workspace:chiefauditor_user_dashboard'],
     },
   },
   {
@@ -138,7 +138,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: {
       context: 'srauditor',
-      permissions: ['ui_view_srauditor_user_dashboard'],
+      permissions: ['Workspace:SRAuditorUserDashboard'],
     },
   },
   {
@@ -156,7 +156,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: {
       context: 'inspector',
-      permissions: ['ui_view_inspector_user_dashboard'],
+      permissions: ['Workspace:InspectorUserDashboard'],
     },
   },
   {
@@ -165,7 +165,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: {
       context: 'accountofficer',
-      permissions: ['ui_view_accountofficer_user_dashboard'],
+      permissions: ['Workspace:AccountofficerUserDashboard'],
     },
   },
   {
@@ -174,7 +174,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: {
       context: 'dealinghand',
-      permissions: ['ui_view_dealinghand_user_dashboard'],
+      permissions: ['Workspace:DealingHandUserDashboard'],
     },
   },
   {
@@ -240,7 +240,8 @@ export const routes: Routes = [
     data: {
       context: 'admin',
       permissions: [
-        'workspace:admin',
+        'workspace:super_admin_dashboard',
+        'workspace:admin_dashboard',
         'view_all_users',
         'manage_users',
         'manage_user_role_mapping',
@@ -252,7 +253,10 @@ export const routes: Routes = [
     component: RolePermissionsComponent,
     canActivate: [authGuard, roleGuard],
     data: {
-      permissions: ['workspace:admin'],
+      permissions: [
+        'workspace:super_admin_dashboard',
+        'workspace:admin_dashboard',
+      ],
     },
   },
   {

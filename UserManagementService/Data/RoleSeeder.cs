@@ -22,7 +22,7 @@ public class RoleSeeder
 
         var roles = new[]
         {
-            new Role { RoleName = "Admin", RoleKey = "admin", Category="Admin",      HierarchyLevel = 1,  ScopeLevel = "country",   Description = "User Category: SuperAdmin. Business configuration and technical health configuration." },
+            new Role { RoleName = "Admin", RoleKey = "admin", Category="Super Admin",      HierarchyLevel = 1,  ScopeLevel = "country",   Description = "User Category: SuperAdmin. Business configuration and technical health configuration." },
             new Role { RoleName = "System Administrator NIC", RoleKey = "systemadministratornic", Category="Admin",      HierarchyLevel = 2,  ScopeLevel = "country",       Description = "User Category: Admin. Technical health; no business data." },
             new Role { RoleName = "Nodalofficer", RoleKey = "nodalofficer", Category="Admin",             HierarchyLevel = 3,  ScopeLevel = "state",   Description = "User Category: Admin. Business configuration." },
             new Role { RoleName = "Registrar", RoleKey = "registrar", Category="Internal",                 HierarchyLevel = 4,  ScopeLevel = "district",   Description = "User Category: Internal RCS Staff Roles. Overall administration across the state." },

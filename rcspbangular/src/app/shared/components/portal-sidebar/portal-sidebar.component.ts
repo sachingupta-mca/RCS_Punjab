@@ -35,7 +35,7 @@ let DASHBOARD_MENU_ITEMS: DashboardMenuItem[] = [
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    requiredPermissions: ['workspace:super_admin_dashboard'],
+    requiredPermissions: ['workspace:admin_dashboard'],
     href: '/admin-nic/dashboard',
     isVisible: false,
   },
@@ -53,7 +53,7 @@ let DASHBOARD_MENU_ITEMS: DashboardMenuItem[] = [
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    requiredPermissions: ['WorkspaceSRAuditorUserDashboard'],
+    requiredPermissions: ['Workspace:SRAuditorUserDashboard'],
     href: '/srauditor/dashboard',
     isVisible: false,
   },
@@ -71,7 +71,7 @@ let DASHBOARD_MENU_ITEMS: DashboardMenuItem[] = [
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    requiredPermissions: ['WorkspaceInspectorUserDashboard'],
+    requiredPermissions: ['Workspace:InspectorUserDashboard'],
     href: '/inspector/dashboard',
     isVisible: false,
   },
@@ -80,7 +80,7 @@ let DASHBOARD_MENU_ITEMS: DashboardMenuItem[] = [
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    requiredPermissions: ['WorkspaceAccountofficerUserDashboard'],
+    requiredPermissions: ['Workspace:AccountofficerUserDashboard'],
     href: '/accountofficer/dashboard',
     isVisible: false,
   },
@@ -89,7 +89,7 @@ let DASHBOARD_MENU_ITEMS: DashboardMenuItem[] = [
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    requiredPermissions: ['WorkspaceDealingHandUserDashboard'],
+    requiredPermissions: ['Workspace:DealingHandUserDashboard'],
     href: '/dealinghand/dashboard',
     isVisible: false,
   },
@@ -98,7 +98,7 @@ let DASHBOARD_MENU_ITEMS: DashboardMenuItem[] = [
     description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
-    requiredPermissions: ['WorkspaceAdminDashboard'],
+    requiredPermissions: ['Workspace:AdminDashboard'],
     href: '/systemadministratornic/dashboard',
     isVisible: false,
   },
@@ -199,7 +199,10 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     description: 'Application workflow',
     icon: 'app_registration',
     accent: 'bg-emerald-500/20 text-emerald-100',
-    requiredPermissions: ['workspace:super_admin_dashboard'],
+    requiredPermissions: [
+      'workspace:super_admin_dashboard',
+      'workspace:nodalofficer_user_dashboard',
+    ],
     href: '/applicant/registration/new',
     isVisible: false,
   },
@@ -208,6 +211,10 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     description: 'Schedule and manage audits',
     icon: 'gavel',
     accent: 'bg-cyan-500/20 text-cyan-100',
+    requiredPermissions: [
+      'workspace:super_admin_dashboard',
+      'workspace:nodalofficer_user_dashboard',
+    ],
     href: '/admin/audit-cooperative-societies',
     isVisible: false,
   },
@@ -216,6 +223,10 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     description: 'Manage dispute resolutions',
     icon: 'balance',
     accent: 'bg-orange-500/20 text-orange-100',
+    requiredPermissions: [
+      'workspace:super_admin_dashboard',
+      'workspace:nodalofficer_user_dashboard',
+    ],
     href: '/admin/settlement-of-disputes',
     isVisible: false,
   },
@@ -224,6 +235,10 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     description: 'Handle appeal cases',
     icon: 'gavel',
     accent: 'bg-red-500/20 text-red-100',
+    requiredPermissions: [
+      'workspace:super_admin_dashboard',
+      'workspace:nodalofficer_user_dashboard',
+    ],
     href: '/admin/appeals',
     isVisible: false,
   },
@@ -232,6 +247,11 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     description: 'Department notices',
     icon: 'fact_check',
     accent: 'bg-indigo-500/20 text-indigo-100',
+    requiredPermissions: [
+      'workspace:super_admin_dashboard',
+      'workspace:nodalofficer_user_dashboard',
+    ],
+    href: '/admin/appeals',
     isVisible: false,
   },
   {
@@ -239,6 +259,10 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     description: 'Manage cooperative elections',
     icon: 'how_to_vote',
     accent: 'bg-green-500/20 text-green-100',
+    requiredPermissions: [
+      'workspace:super_admin_dashboard',
+      'workspace:nodalofficer_user_dashboard',
+    ],
     href: '/admin/elections',
     isVisible: false,
   },
@@ -247,6 +271,11 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     description: 'Raise & track issues',
     icon: 'support_agent',
     accent: 'bg-rose-500/20 text-rose-100',
+    requiredPermissions: [
+      'workspace:super_admin_dashboard',
+      'workspace:nodalofficer_user_dashboard',
+    ],
+    href: '/admin/annual-return',
     isVisible: false,
   },
   {
@@ -254,6 +283,10 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     description: 'Review submitted returns',
     icon: 'assignment_turned_in',
     accent: 'bg-purple-500/20 text-purple-100',
+    requiredPermissions: [
+      'workspace:super_admin_dashboard',
+      'workspace:nodalofficer_user_dashboard',
+    ],
     href: '/admin/annual-return',
     isVisible: false,
   },
@@ -262,6 +295,11 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     description: 'Bye-law updates',
     icon: 'contract_edit',
     accent: 'bg-amber-500/20 text-amber-100',
+    requiredPermissions: [
+      'workspace:super_admin_dashboard',
+      'workspace:nodalofficer_user_dashboard',
+    ],
+    href: '/admin/annual-return',
     isVisible: false,
   },
   {
@@ -269,6 +307,11 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     description: 'Closure requests',
     icon: 'science',
     accent: 'bg-fuchsia-500/20 text-fuchsia-100',
+    requiredPermissions: [
+      'workspace:super_admin_dashboard',
+      'workspace:nodalofficer_user_dashboard',
+    ],
+    href: '/admin/annual-return',
     isVisible: false,
   },
   {
@@ -276,6 +319,10 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     description: 'Manage linked users & roles',
     icon: 'groups',
     accent: 'bg-violet-500/20 text-violet-100',
+    requiredPermissions: [
+      'workspace:super_admin_dashboard',
+      'workspace:nodalofficer_user_dashboard',
+    ],
     href: '/applicant/users',
     isVisible: false,
   },
@@ -285,7 +332,10 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     icon: 'manage_accounts',
     accent: 'bg-rose-500/20 text-rose-100',
     href: '/admin/user-management',
-    requiredPermissions: ['workspace:super_admin_dashboard'],
+    requiredPermissions: [
+      'workspace:super_admin_dashboard',
+      'workspace:nodalofficer_user_dashboard',
+    ],
     isVisible: false,
   },
   {
@@ -293,6 +343,10 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     description: 'Assign capabilities per role',
     icon: 'workspace_premium',
     accent: 'bg-amber-500/20 text-amber-100',
+    requiredPermissions: [
+      'workspace:super_admin_dashboard',
+      'workspace:nodalofficer_user_dashboard',
+    ],
     href: '/admin/role-permissions',
     isVisible: false,
   },
@@ -303,6 +357,10 @@ let sidebarSupport: SidebarSupportItem[] = [
     description: 'Complete online payments',
     icon: 'credit_card',
     accent: 'bg-white/15',
+    requiredPermissions: [
+      'workspace:admin_dashboard',
+      'workspace:super_admin_dashboard',
+    ],
     isVisible: false,
   },
   {
@@ -311,6 +369,10 @@ let sidebarSupport: SidebarSupportItem[] = [
     icon: 'account_circle',
     accent: 'bg-white/15',
     href: '/applicant/profile',
+    requiredPermissions: [
+      'workspace:admin_dashboard',
+      'workspace:super_admin_dashboard',
+    ],
     isVisible: false,
   },
   {
@@ -319,6 +381,10 @@ let sidebarSupport: SidebarSupportItem[] = [
     icon: 'workspace_premium',
     accent: 'bg-white/15',
     href: '/applicant/users/access',
+    requiredPermissions: [
+      'workspace:admin_dashboard',
+      'workspace:super_admin_dashboard',
+    ],
     isVisible: false,
   },
   {
@@ -326,6 +392,10 @@ let sidebarSupport: SidebarSupportItem[] = [
     description: 'Guides and escalation',
     icon: 'contact_support',
     accent: 'bg-white/15',
+    requiredPermissions: [
+      'workspace:admin_dashboard',
+      'workspace:super_admin_dashboard',
+    ],
     isVisible: false,
   },
 ];
@@ -364,10 +434,23 @@ export class PortalSidebarComponent {
     } else {
       const currentRole = userRolesService.getRolesForUser(currentUser?.id);
       currentRole.subscribe((data: any) => {
+        // console.log(data[0].id);
         rolePermissionsService
           .getPermissionsForRole(data[0].id)
           .subscribe((data: Permission[]) => {
-            this.dashboardnavItems = DASHBOARD_MENU_ITEMS.map((item) => {
+            // this.dashboardnavItems = DASHBOARD_MENU_ITEMS.map((item) => {
+            //   const hasPermission = data.some((p) =>
+            //     item.requiredPermissions?.some(
+            //       (rp) =>
+            //         rp.toLowerCase().trim() ===
+            //         p.permissionKey.toLowerCase().trim()
+            //     )
+            //   );
+
+            //   return { ...item, isVisible: hasPermission };
+            // });
+
+            this.navItems = sidebarmenuitem.map((item) => {
               const hasPermission = data.some((p) =>
                 item.requiredPermissions?.some(
                   (rp) =>
@@ -379,7 +462,7 @@ export class PortalSidebarComponent {
               return { ...item, isVisible: hasPermission };
             });
 
-            this.navItems = sidebarmenuitem.map((item) => {
+            this.supportItems = sidebarSupport.map((item) => {
               const hasPermission = data.some((p) =>
                 item.requiredPermissions?.some(
                   (rp) =>

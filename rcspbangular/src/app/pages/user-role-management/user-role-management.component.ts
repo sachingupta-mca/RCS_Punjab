@@ -8,25 +8,23 @@ import {
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { StaffShellComponent } from '../../shared/components/staff-shell/staff-shell.component';
-import {
-  ADMIN_NAV_ITEMS,
-  STAFF_SUPPORT_ITEMS,
-} from '../../shared/config/staff-navigation';
+
 import { RoleService } from '../../core/services/role.service';
 import { UserRolesService } from '../../core/services/user-roles.service';
 import { ManagedUserSummary } from '../../core/models/user.models';
 import { SystemRole } from '../../core/models/role.models';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { PortalSidebarComponent } from '../../shared/components/portal-sidebar/portal-sidebar.component';
 
 type ManagementContext = 'admin' | 'nodal';
 
 @Component({
   selector: 'app-user-role-management',
   standalone: true,
-  imports: [CommonModule, StaffShellComponent],
+  imports: [CommonModule, PortalSidebarComponent],
   templateUrl: './user-role-management.component.html',
   styleUrl: './user-role-management.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,11 +34,15 @@ export class UserRoleManagementComponent implements OnInit {
   private readonly roleService = inject(RoleService);
   private readonly userRolesService = inject(UserRolesService);
   private readonly destroyRef = inject(DestroyRef);
+  readonly errorMessage = signal('');
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  readonly logoutProcessing = signal(false);
+  readonly currentUser = toSignal(this.auth.currentUser$, {
+    initialValue: null,
+  });
 
   readonly context = signal<ManagementContext>('admin');
-  readonly navItems = computed(() => ADMIN_NAV_ITEMS);
-  readonly supportItems = STAFF_SUPPORT_ITEMS;
   readonly pageTitle = computed(() =>
     this.context() === 'nodal'
       ? 'Scope Role Management'
@@ -98,6 +100,29 @@ export class UserRoleManagementComponent implements OnInit {
         this.context.set(context);
       });
     this.loadRoles();
+  }
+  logout(): void {
+    if (this.logoutProcessing()) {
+      return;
+    }
+
+    this.logoutProcessing.set(true);
+    this.auth
+      .logout()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.logoutProcessing.set(false);
+          this.auth.clearSession();
+          this.router.navigate(['/login']);
+        },
+        error: (error) => {
+          this.logoutProcessing.set(false);
+          this.errorMessage.set(
+            error?.error ?? 'Unable to logout at the moment.'
+          );
+        },
+      });
   }
 
   selectRole(role: SystemRole): void {

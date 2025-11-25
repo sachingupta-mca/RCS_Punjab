@@ -41,8 +41,8 @@ function hasGlobalPermission(permissions?: UserPermission[] | null): boolean {
     return (
       normalized.includes('admin') ||
       normalized.includes('superadmin') ||
-      normalized === 'workspace:admin' ||
-      normalized === 'workspace:nodal'
+      normalized === 'workspace:admin_dashboard' ||
+      normalized === 'workspace:super_admin_dashboard'
     );
   });
 }

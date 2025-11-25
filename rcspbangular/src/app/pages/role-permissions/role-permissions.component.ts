@@ -2,19 +2,16 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  HostListener,
   OnInit,
   computed,
   inject,
   signal,
 } from '@angular/core';
 import { CommonModule, NgClass } from '@angular/common';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { StaffShellComponent } from '../../shared/components/staff-shell/staff-shell.component';
-import {
-  ADMIN_NAV_ITEMS,
-  STAFF_SUPPORT_ITEMS,
-} from '../../shared/config/staff-navigation';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { RoleService } from '../../core/services/role.service';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SystemRole } from '../../core/models/role.models';
 import {
   Permission,
@@ -22,22 +19,32 @@ import {
 } from '../../core/models/permission.models';
 import { RolePermissionsService } from '../../core/services/role-permissions.service';
 import { forkJoin, of, Observable } from 'rxjs';
+import { PortalSidebarComponent } from '../../shared/components/portal-sidebar/portal-sidebar.component';
+import { AuthService } from '../../core/services/auth.service';
+import { PortalHeaderComponent } from '../../shared/components/portal-header/portal-header.component';
 
 @Component({
   selector: 'app-role-permissions',
   standalone: true,
-  imports: [CommonModule, StaffShellComponent, NgClass],
+  imports: [
+    CommonModule,
+    NgClass,
+    PortalSidebarComponent,
+    PortalHeaderComponent,
+  ],
   templateUrl: './role-permissions.component.html',
   styleUrl: './role-permissions.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RolePermissionsComponent implements OnInit {
+  private readonly auth = inject(AuthService);
   private readonly roleService = inject(RoleService);
   private readonly rolePermissionsService = inject(RolePermissionsService);
   private readonly destroyRef = inject(DestroyRef);
+  readonly errorMessage = signal('');
+  private readonly router = inject(Router);
+  readonly userMenuOpen = signal(false);
 
-  readonly navItems = ADMIN_NAV_ITEMS;
-  readonly supportItems = STAFF_SUPPORT_ITEMS;
   readonly pageTitle = 'Role Permissions';
   readonly workspaceTag = 'Administrative Command Center';
   readonly categoryLabels: Record<string, string> = {
@@ -56,9 +63,15 @@ export class RolePermissionsComponent implements OnInit {
     calendar: 'Calendar',
     societies: 'Society Registry',
   };
+  readonly logoutProcessing = signal(false);
+  readonly currentUser = toSignal(this.auth.currentUser$, {
+    initialValue: null,
+  });
+
   readonly roles = signal<SystemRole[]>([]);
   readonly rolesLoading = signal(true);
   readonly rolesError = signal('');
+  readonly showResetPanel = signal(false);
   readonly selectedRole = signal<SystemRole | null>(null);
 
   readonly permissions = signal<Permission[]>([]);
@@ -112,6 +125,60 @@ export class RolePermissionsComponent implements OnInit {
     this.loadAllPermissions();
   }
 
+  logout(): void {
+    if (this.logoutProcessing()) {
+      return;
+    }
+
+    this.logoutProcessing.set(true);
+    this.auth
+      .logout()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.logoutProcessing.set(false);
+          this.auth.clearSession();
+          this.router.navigate(['/login']);
+        },
+        error: (error) => {
+          this.logoutProcessing.set(false);
+          this.errorMessage.set(
+            error?.error ?? 'Unable to logout at the moment.'
+          );
+        },
+      });
+  }
+  toggleUserMenu(event: MouseEvent): void {
+    event.stopPropagation();
+    this.userMenuOpen.update((open) => !open);
+  }
+
+  @HostListener('document:click')
+  closeUserMenu(): void {
+    this.userMenuOpen.set(false);
+  }
+  navigateToProfile(): void {
+    this.closeUserMenu();
+    this.router.navigate(['/applicant/profile']);
+  }
+  navigateToResetPassword(): void {
+    this.closeUserMenu();
+    this.showResetPanel.set(true);
+  }
+
+  navigateToBilling(): void {
+    this.closeUserMenu();
+    this.router.navigate(['/admin/dashboard'], {
+      queryParams: { section: 'billing' },
+    });
+  }
+
+  navigateToSettings(): void {
+    this.closeUserMenu();
+    this.router.navigate(['/admin/dashboard'], {
+      queryParams: { section: 'settings' },
+    });
+  }
   selectRole(role: SystemRole): void {
     if (this.selectedRole()?.id === role.id) {
       return;

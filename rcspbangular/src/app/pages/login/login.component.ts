@@ -23,7 +23,7 @@ export class LoginComponent {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   readonly OtpChannel = OtpChannel;
-  private readonly defaultDashboardRoute = '/admin/dashboard';
+  private readonly defaultDashboardRoute = '/superadmin/dashboard';
   private readonly returnUrl = this.normalizeReturnUrl(
     this.route.snapshot.queryParamMap.get('returnUrl')
   );

@@ -66,7 +66,10 @@ const NAV_SECTIONS: AdminSidebarSection[] = [
         description: 'Operational audits',
         icon: 'assignment',
         href: '/admin/role-permissions',
-        requiredPermissions: ['workspace:admin'],
+        requiredPermissions: [
+          'workspace:admin_dashboard',
+          'workspace:super_admin_dashboard',
+        ],
       },
       {
         label: 'Compliance',
@@ -85,7 +88,8 @@ const NAV_SECTIONS: AdminSidebarSection[] = [
         icon: 'groups',
         href: '/admin/user-management',
         requiredPermissions: [
-          'workspace:admin',
+          'workspace:super_admin_dashboard',
+          'workspace:admin_dashboard',
           'view_all_users',
           'manage_users',
         ],
@@ -95,7 +99,10 @@ const NAV_SECTIONS: AdminSidebarSection[] = [
         description: 'Capabilities guardrails',
         icon: 'workspace_premium',
         href: '/admin/role-permissions',
-        requiredPermissions: ['workspace:admin'],
+        requiredPermissions: [
+          'workspace:admin_dashboard',
+          'workspace:super_admin_dashboard',
+        ],
       },
       {
         label: 'Integration',

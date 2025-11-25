@@ -3,6 +3,7 @@ import { hasSystemWideAccess, isStaffUser } from './user-access';
 
 const SUPER_ADMIN_DASHBOARD_ROUTE = '/superadmin/dashboard';
 const ADMIN_DASHBOARD_ROUTE = '/admin/dashboard';
+const NODALOFFICER_DASHBOARD_ROUTE = '/nodalofficer/dashboard';
 const SOCIETIES_DASHBOARD_ROUTE = '/societies/dashboard';
 const APPLICANT_DASHBOARD_ROUTE = '/applicant/dashboard';
 const APPLICANT_PROFILE_ROUTE = '/applicant/profile';
@@ -15,27 +16,23 @@ const PERMISSION_ROUTE_PRIORITY: Array<{
   route: string;
 }> = [
   {
-    matcher: (keys) => keys.has('workspace:admin'),
-    route: ADMIN_DASHBOARD_ROUTE,
-  },
-  {
-    matcher: (keys) => keys.has('ui_view_super_admin_dashboard'),
+    matcher: (keys) => keys.has('workspace:super_admin_dashboard'),
     route: SUPER_ADMIN_DASHBOARD_ROUTE,
   },
   {
-    matcher: (keys) => keys.has('ui_view_admin_dashboard'),
+    matcher: (keys) => keys.has('workspace:admin_dashboard'),
     route: ADMIN_DASHBOARD_ROUTE,
   },
   {
-    matcher: (keys) => keys.has('ui_view_internal_user_dashboard'),
-    route: ADMIN_DASHBOARD_ROUTE,
+    matcher: (keys) => keys.has('workspace:nodalofficer_user_dashboard'),
+    route: NODALOFFICER_DASHBOARD_ROUTE,
   },
   {
-    matcher: (keys) => keys.has('ui_view_society_dashboard'),
+    matcher: (keys) => keys.has('workspace:society_dashboard'),
     route: SOCIETIES_DASHBOARD_ROUTE,
   },
   {
-    matcher: (keys) => keys.has('ui_view_public_dashboard'),
+    matcher: (keys) => keys.has('workspace:applicant_dashboard'),
     route: [PUBLIC_DASHBOARD_ROUTE, APPLICANT_PROFILE_ROUTE].join(','),
   },
   {
@@ -47,7 +44,9 @@ const PERMISSION_ROUTE_PRIORITY: Array<{
   },
   {
     matcher: (keys) =>
-      keys.has('view_permissions') || keys.has('manage_permissions'),
+      keys.has('view_permissions') ||
+      keys.has('manage_permissions') ||
+      keys.has('workspace:super_admin_dashboard'),
     route: '/admin/role-permissions',
   },
   {
