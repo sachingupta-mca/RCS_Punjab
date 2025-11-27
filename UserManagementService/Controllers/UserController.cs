@@ -29,7 +29,7 @@ namespace UserManagementService.Controllers
             _passwordService = passwordService;
         }
 
-        [Authorize(Policy = AppPermissions.ViewAllUsers)]
+        [Authorize(Policy = AppPermissions.UserManagementViewAllUsers)]
         [HttpGet("mobile/{mobile}")]
         public async Task<IActionResult> GetByMobile(string mobile, string channel)
         {
@@ -37,7 +37,7 @@ namespace UserManagementService.Controllers
             return result == null ? NotFound() : Ok(result);
         }
 
-        [Authorize(Policy = AppPermissions.ViewAllUsers)]
+        [Authorize(Policy = AppPermissions.UserManagementViewAllUsers)]
         [HttpGet("email/{email}")]
         public async Task<IActionResult> GetByEmail(string email, string channel)
         {
@@ -45,7 +45,7 @@ namespace UserManagementService.Controllers
             return result == null ? NotFound() : Ok(result);
         }
 
-        [Authorize(Policy = AppPermissions.ViewLimitedUsers)]
+        [Authorize(Policy = AppPermissions.UserManagementViewLimitedUsers)]
         [HttpGet("GetAllUsersUnderMe")]
         public async Task<IActionResult> GetAllUsersUnderMe()
         {
@@ -61,7 +61,7 @@ namespace UserManagementService.Controllers
             return Ok(usersResult);
         }
 
-        [Authorize(Policy = AppPermissions.ViewLimitedUsers)]
+        [Authorize(Policy = AppPermissions.UserManagementViewLimitedUsers)]
         [HttpGet("GetUserUnderMeById/{userId}")]
         public async Task<IActionResult> GetUserUnderMeById(Guid userId)
         {
@@ -76,7 +76,7 @@ namespace UserManagementService.Controllers
             return Ok(usersResult.Single(x => x.Id == userId));
         }
 
-        [Authorize(Policy = AppPermissions.ViewLimitedUsers)]
+        [Authorize(Policy = AppPermissions.UserManagementViewLimitedUsers)]
         [HttpGet("GetUserUnderMeByName/{userName}")]
         public async Task<IActionResult> GetUserUnderMeByName(string userName)
         {
@@ -91,7 +91,7 @@ namespace UserManagementService.Controllers
             return Ok(usersResult.Where(x => x.Name == userName));
         }
 
-        [Authorize(Policy = AppPermissions.ViewLimitedUsers)]
+        [Authorize(Policy = AppPermissions.UserManagementViewLimitedUsers)]
         [HttpGet("GetAllUsers")]
         public async Task<IActionResult> GetAllUsers()
         {
@@ -116,7 +116,7 @@ namespace UserManagementService.Controllers
             return Ok(usersResult);
         }
 
-        [Authorize(Policy = AppPermissions.ViewAllUsers)]
+        [Authorize(Policy = AppPermissions.UserManagementViewAllUsers)]
         [HttpGet("GetUserByName/{userName}")]
         public async Task<IActionResult> GetUserByName(string userName)
         {
@@ -128,7 +128,7 @@ namespace UserManagementService.Controllers
             return Ok(usersResult);
         }
 
-        [Authorize(Policy = AppPermissions.ManageUsers)]
+        [Authorize(Policy = AppPermissions.UserManagementManageUsers)]
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterOfficerDto model)
         {
@@ -214,7 +214,7 @@ namespace UserManagementService.Controllers
             return BadRequest("Invalid Request");
         }
 
-        [Authorize(Policy = AppPermissions.ManagePasswordReset)]
+        [Authorize(Policy = AppPermissions.UserManagementManagePasswordReset)]
         [HttpPut("password-reset/{userId}")]
         public async Task<IActionResult> PasswordReset(Guid userId, [FromBody] PasswordResetOfficerDto model)
         {
@@ -253,7 +253,7 @@ namespace UserManagementService.Controllers
             return Ok(new { message = "Password reset successfully" });
         }
 
-        [Authorize(Policy = AppPermissions.ManageUsers)]
+        [Authorize(Policy = AppPermissions.UserManagementManageUsers)]
         [HttpPut("Update/{userId}")]
         public async Task<IActionResult> UpdateUser(Guid userId, [FromBody] UserUpdateByOfficerDto model)
         {
@@ -284,7 +284,7 @@ namespace UserManagementService.Controllers
             }
         }
 
-        [Authorize(Policy = AppPermissions.ManageUsers)]
+        [Authorize(Policy = AppPermissions.UserManagementManageUsers)]
         [HttpPut("deactivate/{userId}")]
         public async Task<IActionResult> DeactivateUser(Guid userId)
         {
@@ -307,7 +307,7 @@ namespace UserManagementService.Controllers
             return Ok(new { message = "User Deactivate Successfully", user });
         }
 
-        [Authorize(Policy = AppPermissions.ManageUsers)]
+        [Authorize(Policy = AppPermissions.UserManagementManageUsers)]
         [HttpPut("Activate/{userId}")]
         public async Task<IActionResult> ActiveUser(Guid userId)
         {
@@ -330,7 +330,7 @@ namespace UserManagementService.Controllers
             return Ok(new { message = "User Activate Successfully", user });
         }
 
-        [Authorize(Policy = AppPermissions.ManageUsers)]
+        [Authorize(Policy = AppPermissions.UserManagementManageUsers)]
         [HttpDelete]
         [Route("{userId}")]
         public async Task<IActionResult> DeleteUser(Guid userId)

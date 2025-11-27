@@ -13,7 +13,7 @@ namespace UserManagementService.Controllers
         private readonly IPermissionService _service;
         public PermissionController(IPermissionService service) => _service = service;
 
-        [Authorize(Policy = AppPermissions.ManagePermissions)]
+        [Authorize(Policy = AppPermissions.UserManagementManagePermissions)]
         [HttpPost]
         public async Task<IActionResult> CreatePermission([FromBody] PermissionDto dto)
         {
@@ -43,7 +43,7 @@ namespace UserManagementService.Controllers
             return Ok(permissions);
         }
 
-        [Authorize(Policy = AppPermissions.ViewPermissions)]
+        [Authorize(Policy = AppPermissions.UserManagementViewPermissions)]
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetPermission(Guid id)
         {
@@ -56,7 +56,7 @@ namespace UserManagementService.Controllers
             return Ok(permission);
         }
 
-        [Authorize(Policy = AppPermissions.ManagePermissions)]
+        [Authorize(Policy = AppPermissions.UserManagementManagePermissions)]
         [HttpPut("{id:guid}")]
         public async Task<IActionResult> UpdatePermission(Guid id, [FromBody] PermissionDto dto)
         {
@@ -84,7 +84,7 @@ namespace UserManagementService.Controllers
             return Ok("Permission updated successfully.");
         }
 
-        [Authorize(Policy = AppPermissions.ManagePermissions)]
+        [Authorize(Policy = AppPermissions.UserManagementManagePermissions)]
         [HttpDelete("{id:guid}")]
         public async Task<IActionResult> DeletePermission(Guid id)
         {

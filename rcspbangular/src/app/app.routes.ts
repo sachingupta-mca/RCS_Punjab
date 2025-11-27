@@ -66,34 +66,7 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: {
       context: 'registrar',
-      permissions: ['ui_view_registrar_user_dashboard'],
-    },
-  },
-  {
-    path: 'chiefauditor/dashboard',
-    component: DashboardComponent,
-    canActivate: [authGuard],
-    data: {
-      context: 'chiefauditor',
-      permissions: ['ui_view_chiefauditor_user_dashboard'],
-    },
-  },
-  {
-    path: 'jointregistrar/dashboard',
-    component: DashboardComponent,
-    canActivate: [authGuard],
-    data: {
-      context: 'jointregistrar',
-      permissions: ['ui_view_jointregistrar_user_dashboard'],
-    },
-  },
-  {
-    path: 'deputyregistrar/dashboard',
-    component: DashboardComponent,
-    canActivate: [authGuard],
-    data: {
-      context: 'deputyregistrar',
-      permissions: ['ui_view_deputyregistrar_user_dashboard'],
+      permissions: ['workspace:registrar_user_dashboard'],
     },
   },
   {
@@ -111,7 +84,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: {
       context: 'jointregistrar',
-      permissions: ['ui_view_jointregistrar_user_dashboard'],
+      permissions: ['workspace:jointregistrar_user_dashboard'],
     },
   },
   {
@@ -120,7 +93,16 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: {
       context: 'deputyregistrar',
-      permissions: ['ui_view_deputyregistrar_user_dashboard'],
+      permissions: ['workspace:deputyregistrar_user_dashboard'],
+    },
+  },
+  {
+    path: 'chiefauditor/dashboard',
+    component: DashboardComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'chiefauditor',
+      permissions: ['workspace:chiefauditor_user_dashboard'],
     },
   },
   {
@@ -129,7 +111,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: {
       context: 'assistantregistrar',
-      permissions: ['ui_view_assistantregistrar_user_dashboard'],
+      permissions: ['workspace:assistantregistrar_user_dashboard'],
     },
   },
   {
@@ -138,7 +120,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: {
       context: 'srauditor',
-      permissions: ['Workspace:SRAuditorUserDashboard'],
+      permissions: ['workspace:srauditor_user_dashboard'],
     },
   },
   {
@@ -147,7 +129,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: {
       context: 'auditinspector',
-      permissions: ['ui_view_auditinspector_user_dashboard'],
+      permissions: ['workspace:auditinspector_user_dashboard'],
     },
   },
   {
@@ -156,7 +138,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: {
       context: 'inspector',
-      permissions: ['Workspace:InspectorUserDashboard'],
+      permissions: ['workspace:inspector_user_dashboard'],
     },
   },
   {
@@ -192,7 +174,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: {
       context: 'liquidator',
-      permissions: ['ui_view_liquidator_user_dashboard'],
+      permissions: ['workspace:liquidator_user_dashboard'],
     },
   },
   {
@@ -201,7 +183,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: {
       context: 'society',
-      permissions: ['ui_view_society_dashboard'],
+      permissions: ['workspace:society_dashboard'],
     },
   },
   {
@@ -210,7 +192,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: {
       context: 'applicant',
-      permissions: ['ui_view_society_dashboard'],
+      permissions: ['workspace:applicant_dashboard'],
     },
   },
   {
@@ -240,11 +222,9 @@ export const routes: Routes = [
     data: {
       context: 'admin',
       permissions: [
-        'workspace:super_admin_dashboard',
-        'workspace:admin_dashboard',
-        'view_all_users',
-        'manage_users',
-        'manage_user_role_mapping',
+        'usermanagement:view_all_users',
+        'usermanagement:manage_users',
+        'usermanagement:manage_user_role_mapping',
       ],
     },
   },
@@ -254,8 +234,10 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: {
       permissions: [
-        'workspace:super_admin_dashboard',
-        'workspace:admin_dashboard',
+        'sidebar:role_permissions',
+        'usermanagement:assign_permissions',
+        'usermanagement:manage_permissions',
+        'usermanagement:view_permissions',
       ],
     },
   },

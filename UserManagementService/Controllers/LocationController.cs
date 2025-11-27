@@ -55,7 +55,7 @@ namespace UserManagementService.Controllers
             return Ok(state);
         }
 
-        [Authorize(Policy = AppPermissions.ManageLocations)]
+        [Authorize(Policy = AppPermissions.UserManagementManageLocations)]
         [HttpPost("states")]
         public async Task<IActionResult> CreateState([FromBody] StateUpsertRequest request)
         {
@@ -63,7 +63,7 @@ namespace UserManagementService.Controllers
             return CreatedAtAction(nameof(GetState), new { stateId = state.StateId }, state);
         }
 
-        [Authorize(Policy = AppPermissions.ManageLocations)]
+        [Authorize(Policy = AppPermissions.UserManagementManageLocations)]
         [HttpPut("states/{stateId:long}")]
         public async Task<IActionResult> UpdateState(long stateId, [FromBody] StateUpsertRequest request)
         {
@@ -76,7 +76,7 @@ namespace UserManagementService.Controllers
             return Ok(state);
         }
 
-        [Authorize(Policy = AppPermissions.ManageLocations)]
+        [Authorize(Policy = AppPermissions.UserManagementManageLocations)]
         [HttpDelete("states/{stateId:long}")]
         public async Task<IActionResult> DeleteState(long stateId)
         {
@@ -104,7 +104,7 @@ namespace UserManagementService.Controllers
             }
         }
 
-        [Authorize(Policy = AppPermissions.ManageLocations)]
+        [Authorize(Policy = AppPermissions.UserManagementManageLocations)]
         [HttpPost("states/{stateId:long}/districts")]
         public async Task<IActionResult> CreateDistrict(long stateId, [FromBody] DistrictUpsertRequest request)
         {
@@ -119,7 +119,7 @@ namespace UserManagementService.Controllers
             }
         }
 
-        [Authorize(Policy = AppPermissions.ManageLocations)]
+        [Authorize(Policy = AppPermissions.UserManagementManageLocations)]
         [HttpPut("districts/{districtId:long}")]
         public async Task<IActionResult> UpdateDistrict(long districtId, [FromBody] DistrictUpsertRequest request)
         {
@@ -132,7 +132,7 @@ namespace UserManagementService.Controllers
             return Ok(district);
         }
 
-        [Authorize(Policy = AppPermissions.ManageLocations)]
+        [Authorize(Policy = AppPermissions.UserManagementManageLocations)]
         [HttpDelete("districts/{districtId:long}")]
         public async Task<IActionResult> DeleteDistrict(long districtId)
         {
@@ -160,7 +160,7 @@ namespace UserManagementService.Controllers
             }
         }
 
-        [Authorize(Policy = AppPermissions.ManageLocations)]
+        [Authorize(Policy = AppPermissions.UserManagementManageLocations)]
         [HttpPost("districts/{districtId:long}/tehsils")]
         public async Task<IActionResult> CreateTehsil(long districtId, [FromBody] TehsilUpsertRequest request)
         {
@@ -175,7 +175,7 @@ namespace UserManagementService.Controllers
             }
         }
 
-        [Authorize(Policy = AppPermissions.ManageLocations)]
+        [Authorize(Policy = AppPermissions.UserManagementManageLocations)]
         [HttpPut("tehsils/{tehsilId:long}")]
         public async Task<IActionResult> UpdateTehsil(long tehsilId, [FromBody] TehsilUpsertRequest request)
         {
@@ -188,7 +188,7 @@ namespace UserManagementService.Controllers
             return Ok(tehsil);
         }
 
-        [Authorize(Policy = AppPermissions.ManageLocations)]
+        [Authorize(Policy = AppPermissions.UserManagementManageLocations)]
         [HttpDelete("tehsils/{tehsilId:long}")]
         public async Task<IActionResult> DeleteTehsil(long tehsilId)
         {
@@ -216,7 +216,7 @@ namespace UserManagementService.Controllers
             }
         }
 
-        [Authorize(Policy = AppPermissions.ManageLocations)]
+        [Authorize(Policy = AppPermissions.UserManagementManageLocations)]
         [HttpPost("tehsils/{tehsilId:long}/circles")]
         public async Task<IActionResult> CreateCircle(long tehsilId, [FromBody] CircleUpsertRequest request)
         {
@@ -231,7 +231,7 @@ namespace UserManagementService.Controllers
             }
         }
 
-        [Authorize(Policy = AppPermissions.ManageLocations)]
+        [Authorize(Policy = AppPermissions.UserManagementManageLocations)]
         [HttpPut("circles/{circleId:long}")]
         public async Task<IActionResult> UpdateCircle(long circleId, [FromBody] CircleUpsertRequest request)
         {
@@ -244,7 +244,7 @@ namespace UserManagementService.Controllers
             return Ok(circle);
         }
 
-        [Authorize(Policy = AppPermissions.ManageLocations)]
+        [Authorize(Policy = AppPermissions.UserManagementManageLocations)]
         [HttpDelete("circles/{circleId:long}")]
         public async Task<IActionResult> DeleteCircle(long circleId)
         {

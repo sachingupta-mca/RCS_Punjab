@@ -21,106 +21,125 @@ public static class AppPermissions
     public const string WorkspaceSocietyDashboard = "workspace:society_dashboard";
     public const string WorkspaceApplicantDashboard = "workspace:applicant_dashboard";
     
+    public const string SidebarRegistration = "sidebar:registration";
+    public const string SidebarAuditOfCooperativeSocieties = "sidebar:audit_of_cooperative_societies";
+    public const string SidebarSettlementOfDisputes = "sidebar:settlement_of_disputes";
+    public const string SidebarAppeals = "sidebar:appeals";
+    public const string SidebarInspections = "sidebar:inspections";
+    public const string SidebarElections = "sidebar:elections";
+    public const string SidebarComplaintsGrievances = "sidebar:complaints_grievances";
+    public const string SidebarAnnualReturn = "sidebar:annual_return";
+    public const string SidebarAmendment = "sidebar:amendment";
+    public const string SidebarLiquidation = "sidebar:liquidation";
+    public const string SidebarTeamAccess = "sidebar:team_access";
+    public const string SidebarUserManagement = "sidebar:user_management";
+    public const string SidebarRolePermissions = "sidebar:role_permissions";
+    public const string SidebarPayments = "sidebar:payments";
+    public const string SidebarProfile = "sidebar:profile";
+    public const string SidebarUserAccess = "sidebar:user_access";
+    public const string SidebarHelpAndFaq = "sidebar:help_and_faq";
 
     //user Management
-    public const string ViewRoles = "view_roles";
-    public const string ManageRoles = "manage_roles";
-    public const string ViewPermissions = "view_permissions";
-    public const string ManagePermissions = "manage_permissions";
-    public const string ManageUserRoleMapping = "manage_user_role_mapping";
-    public const string ViewUserRoleMapping = "view_user_role_mapping";
-    public const string AssignPermissions = "assign_permissions";
-    public const string ViewAuditLogs = "view_audit_logs";
-    public const string ManageSessions = "manage_sessions";
-    public const string ViewAllUsers = "view_all_users";
-    public const string ViewLimitedUsers = "view_limited_users";
-    public const string ManageUsers = "manage_users";
-    public const string ViewNotifications = "view_notifications";
-    public const string ManageNotifications = "manage_notifications";
-    public const string ManageEmailNotifications = "manage_email_notifications";
-    public const string ManageSmsNotifications = "manage_sms_notifications";
-    public const string ManagePasswordReset = "manage_password_reset";
-    public const string ManagePasswordResetOtp = "manage_password_reset_otp";
-    public const string ViewLocations = "view_locations";
-    public const string ManageLocations = "manage_locations";
+    // User Management permissions
+    public const string UserManagementViewRoles                = "usermanagement:view_roles";
+    public const string UserManagementManageRoles              = "usermanagement:manage_roles";
+    public const string UserManagementViewPermissions          = "usermanagement:view_permissions";
+    public const string UserManagementManagePermissions        = "usermanagement:manage_permissions";
+    public const string UserManagementManageUserRoleMapping    = "usermanagement:manage_user_role_mapping";
+    public const string UserManagementViewUserRoleMapping      = "usermanagement:view_user_role_mapping";
+    public const string UserManagementAssignPermissions        = "usermanagement:assign_permissions";
+    public const string UserManagementViewAuditLogs            = "usermanagement:view_audit_logs";
+    public const string UserManagementManageSessions           = "usermanagement:manage_sessions";
+    public const string UserManagementViewAllUsers             = "usermanagement:view_all_users";
+    public const string UserManagementViewLimitedUsers         = "usermanagement:view_limited_users";
+    public const string UserManagementManageUsers              = "usermanagement:manage_users";
+    public const string UserManagementViewNotifications        = "usermanagement:view_notifications";
+    public const string UserManagementManageNotifications      = "usermanagement:manage_notifications";
+    public const string UserManagementManageEmailNotifications = "usermanagement:manage_email_notifications";
+    public const string UserManagementManageSmsNotifications   = "usermanagement:manage_sms_notifications";
+    public const string UserManagementManagePasswordReset      = "usermanagement:manage_password_reset";
+    public const string UserManagementManagePasswordResetOtp   = "usermanagement:manage_password_reset_otp";
+    public const string UserManagementViewLocations            = "usermanagement:view_locations";
+    public const string UserManagementManageLocations          = "usermanagement:manage_locations";
+
 
     // Public & Society experiences
-    public const string ViewPublicInformation = "view_public_information";
-    public const string ApplySocietyRegistration = "apply_society_registration";
-    public const string TrackOwnCases = "track_own_cases";
+    public const string PublicSocietyViewPublicInformation = "publicsocietyview_public_information";
+    public const string PublicSocietyApplySocietyRegistration = "publicsocietyapply_society_registration";
+    public const string PublicSocietyTrackOwnCases = "publicsocietytrack_own_cases";
 
     // Module 1 : Registration
-    public const string RegistrationCreate = "registration_create";
-    public const string RegistrationRead = "registration_read";
-    public const string RegistrationUpdate = "registration_update";
-    public const string RegistrationApprove = "registration_approve";
-    public const string RegistrationSign = "registration_sign";
+    public const string RegistrationCreate = "registration:create";
+    public const string RegistrationRead = "registration:read";
+    public const string RegistrationUpdate = "registration:update";
+    public const string RegistrationApprove = "registration:approve";
+    public const string RegistrationSign = "registration:sign";
 
     // Module 2 : Audit
-    public const string AuditCreate = "audit_create";
-    public const string AuditRead = "audit_read";
-    public const string AuditUpdate = "audit_update";
-    public const string AuditApprove = "audit_approve";
+    public const string AuditCreate = "audit:create";
+    public const string AuditRead = "audit:read";
+    public const string AuditUpdate = "audit:update";
+    public const string AuditApprove = "audit:approve";
 
     // Module 3 : Disputes
-    public const string DisputesCreate = "disputes_create";
-    public const string DisputesRead = "disputes_read";
-    public const string DisputesUpdate = "disputes_update";
-    public const string DisputesApprove = "disputes_approve";
+    public const string DisputesCreate = "disputes:create";
+    public const string DisputesRead = "disputes:read";
+    public const string DisputesUpdate = "disputes:update";
+    public const string DisputesApprove = "disputes:approve";
 
     // Module 4 : Appeals
-    public const string AppealCreate = "appeal_create";
-    public const string AppealRead = "appeal_read";
-    public const string AppealUpdate = "appeal_update";
-    public const string AppealApprove = "appeal_approve";
+    public const string AppealCreate = "appeal:create";
+    public const string AppealRead = "appeal:read";
+    public const string AppealUpdate = "appeal:update";
+    public const string AppealApprove = "appeal:approve";
 
     // Module 5 : Inspection of Records
-    public const string InspectionCreate = "inspection_create";
-    public const string InspectionRead = "inspection_read";
-    public const string InspectionUpdate = "inspection_update";
-    public const string InspectionApprove = "inspection_approve";
+    public const string InspectionCreate = "inspection:create";
+    public const string InspectionRead = "inspection:read";
+    public const string InspectionUpdate = "inspection:update";
+    public const string InspectionApprove = "inspection:approve";
 
     // Module 6 : Elections
-    public const string ElectionsCreate = "elections_create";
-    public const string ElectionsRead = "elections_read";
-    public const string ElectionsUpdate = "elections_update";
-    public const string ElectionsApprove = "elections_approve";
-    public const string ElectionsSign = "elections_sign";
+    public const string ElectionsCreate = "elections:create";
+    public const string ElectionsRead = "elections:read";
+    public const string ElectionsUpdate = "elections:update";
+    public const string ElectionsApprove = "elections:approve";
+    public const string ElectionsSign = "elections:sign";
 
     // Module 7 : Complaints / Grievances
-    public const string ComplaintsCreate = "complaints_create";
-    public const string ComplaintsRead = "complaints_read";
-    public const string ComplaintsUpdate = "complaints_update";
-    public const string ComplaintsApprove = "complaints_approve";
+    public const string ComplaintsCreate = "complaints:create";
+    public const string ComplaintsRead = "complaints:read";
+    public const string ComplaintsUpdate = "complaints:update";
+    public const string ComplaintsApprove = "complaints:approve";
 
     // Module 8 : Annual Return Filing
-    public const string AnnualReturnCreate = "annual_return_create";
-    public const string AnnualReturnRead = "annual_return_read";
-    public const string AnnualReturnUpdate = "annual_return_update";
-    public const string AnnualReturnApprove = "annual_return_approve";
-    public const string AnnualReturnSign = "annual_return_sign";
+    public const string AnnualReturnCreate = "annual_return:create";
+    public const string AnnualReturnRead = "annual_return:read";
+    public const string AnnualReturnUpdate = "annual_return:update";
+    public const string AnnualReturnApprove = "annual_return:approve";
+    public const string AnnualReturnSign = "annual_return:sign";
 
     // Module 9 : Amendments of Bye-Laws
-    public const string AmendmentCreate = "amendment_create";
-    public const string AmendmentRead = "amendment_read";
-    public const string AmendmentUpdate = "amendment_update";
-    public const string AmendmentApprove = "amendment_approve";
-    public const string AmendmentSign = "amendment_sign";
+    public const string AmendmentCreate = "amendment:create";
+    public const string AmendmentRead = "amendment:read";
+    public const string AmendmentUpdate = "amendment:update";
+    public const string AmendmentApprove = "amendment:approve";
+    public const string AmendmentSign = "amendment:sign";
 
     // Module 10 : Liquidation
-    public const string LiquidationCreate = "liquidation_create";
-    public const string LiquidationRead = "liquidation_read";
-    public const string LiquidationUpdate = "liquidation_update";
-    public const string LiquidationApprove = "liquidation_approve";
-    public const string LiquidationSign = "liquidation_sign";
+    public const string LiquidationCreate = "liquidation:create";
+    public const string LiquidationRead = "liquidation:read";
+    public const string LiquidationUpdate = "liquidation:update";
+    public const string LiquidationApprove = "liquidation:approve";
+    public const string LiquidationSign = "liquidation:sign";
 
     // Elections / Liquidation special actors
     public const string ManageAssignedElection = "manage_assigned_election";
     public const string ManageAssignedLiquidation = "manage_assigned_liquidation";
 
     // Administration & configuration
-    public const string ManageBusinessConfiguration = "manage_business_configuration";
-    public const string ManageSystemSecurity = "manage_system_security";
-    public const string ManageReports = "manage_reports";
+    public const string ManageBusinessConfiguration = "manage:business_configuration";
+    public const string ManageSystemSecurity = "manage:system_security";
+    public const string ManageReports = "manage:reports";
     public const string ViewSystemWideData = "view_system_wide_data";
 }

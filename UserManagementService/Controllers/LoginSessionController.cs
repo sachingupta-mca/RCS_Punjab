@@ -78,7 +78,7 @@ namespace UserManagementService.Controllers
             return Ok("Logout successful.");
         }
 
-        [Authorize(Policy = AppPermissions.ManageSessions)]
+        [Authorize(Policy = AppPermissions.UserManagementManageSessions)]
         [HttpPost("terminate")]
         public async Task<IActionResult> ForceLogout([FromBody] Guid targetUserId)
         {

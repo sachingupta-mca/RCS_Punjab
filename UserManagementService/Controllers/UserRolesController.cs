@@ -32,7 +32,7 @@ namespace UserManagementService.Controllers
             _roleService = roleService;
         }
 
-        [Authorize(Policy = AppPermissions.ManageUserRoleMapping)]
+        [Authorize(Policy = AppPermissions.UserManagementManageUserRoleMapping)]
         [HttpPost]
         public async Task<IActionResult> AssignRoleToUser(Guid targetUserId, int roleId)
         {
@@ -68,7 +68,7 @@ namespace UserManagementService.Controllers
             return Ok("Role assigned successfully.");
         }
 
-        [Authorize(Policy = AppPermissions.ManageUserRoleMapping)]
+        [Authorize(Policy = AppPermissions.UserManagementManageUserRoleMapping)]
         [HttpDelete]
         public async Task<IActionResult> RemoveRoleFromUser(Guid targetUserId, int roleId)
         {
@@ -130,7 +130,7 @@ namespace UserManagementService.Controllers
             return Ok(result);
         }
 
-        [Authorize(Policy = AppPermissions.ViewUserRoleMapping)]
+        [Authorize(Policy = AppPermissions.UserManagementViewUserRoleMapping)]
         [HttpGet("assignable-users/{roleId}")]
         public async Task<IActionResult> GetAssignableUsers(int roleId)
         {
