@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.IdentityModel.Tokens.Jwt;
@@ -171,7 +172,7 @@ namespace UserManagementService.Controllers
             bool isLocked = await _loginSessionService.IsLockedOutAsync(user.Id, model.Target);
             if (isLocked)
             {
-                return Forbid("Too many failed login attempts. Please try again later.");
+                return StatusCode(StatusCodes.Status403Forbidden, "Too many failed login attempts. Please try again later.");
             }
 
             if (string.IsNullOrWhiteSpace(user.Password) || !_passwordService.Verify(user.Password, model.Password))

@@ -1,5 +1,6 @@
 using Authorization.Common.Authorization;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.IdentityModel.Tokens.Jwt;
 using System.Data;
@@ -57,10 +58,10 @@ namespace UserManagementService.Controllers
             if(actorHierarchyLevel != 1)
             {
                 if (targetRole.HierarchyLevel <= actorHierarchyLevel)
-                return Forbid("You cannot assign this role.");
+                return StatusCode(StatusCodes.Status403Forbidden, "You cannot assign this role.");
                 var eligibleUsers = await _userRoleService.GetUsersUnderScope(actorUserId, targetRole.ScopeLevel);
                 if (!eligibleUsers.Any(u => u.Id == targetUserId))
-                    return Forbid("User not in your scope.");
+                    return StatusCode(StatusCodes.Status403Forbidden, "User not in your scope.333");
             }
 
             await _userRoleService.AssignRoleAsync(targetUserId, roleId);
@@ -88,13 +89,15 @@ namespace UserManagementService.Controllers
             var targetRole = await _roleService.GetByIdAsync(roleId);
             if (targetRole == null)
                 return BadRequest("Invalid role.");
+            if(actorHierarchyLevel != 1)
+            {
+                if (targetRole.HierarchyLevel <= actorHierarchyLevel)
+                    return StatusCode(StatusCodes.Status403Forbidden, "You cannot remove this role for the user");
 
-            if (targetRole.HierarchyLevel <= actorHierarchyLevel)
-                return Forbid("You cannot remove this role for the user");
-
-            var eligibleUsers = await _userRoleService.GetUsersUnderScope(actorUserId, targetRole.ScopeLevel);
-            if (!eligibleUsers.Any(u => u.Id == targetUserId))
-                return Forbid("User not in your scope.");
+                var eligibleUsers = await _userRoleService.GetUsersUnderScope(actorUserId, targetRole.ScopeLevel);
+                if (!eligibleUsers.Any(u => u.Id == targetUserId))
+                    return StatusCode(StatusCodes.Status403Forbidden, "User not in your scope.222");
+            }
 
             await _userRoleService.RemoveRoleAsync(targetUserId, roleId);
             return Ok("Role Removed Successfully.");
@@ -104,12 +107,24 @@ namespace UserManagementService.Controllers
         [HttpGet("users/{userId}/roles")]
         public async Task<IActionResult> GetRolesForUser(Guid userId)
         {
-            var actorUserId = userId;
-            var (actorHierarchyLevel, actorScopeLevel) = await _userRoleService.GetUserHighestRoleInfo(actorUserId);
+            if (!TryGetTokenContext(out var actorUserId, out _))
+            {
+                return Unauthorized("Unable to resolve the current user.");
+            }
 
-            var eligibleUsers = await _userRoleService.GetUsersUnderScope(actorUserId, actorScopeLevel);
-            if (!eligibleUsers.Any(u => u.Id == userId))
-                return Forbid("User not in your scope.");
+            if (actorUserId != userId)
+            {
+                var (actorHierarchyLevel, actorScopeLevel) = await _userRoleService.GetUserHighestRoleInfo(actorUserId);
+                if(actorHierarchyLevel != 1)
+                {   
+                    if (string.IsNullOrWhiteSpace(actorScopeLevel))
+                        return StatusCode(StatusCodes.Status403Forbidden, "User scope is not configured for the current user.");
+
+                    var eligibleUsers = await _userRoleService.GetUsersUnderScope(actorUserId, actorScopeLevel);
+                    if (!eligibleUsers.Any(u => u.Id == userId))
+                        return StatusCode(StatusCodes.Status403Forbidden, "User not in your scope.111");
+                }
+            }
 
             var result = await _userRoleService.GetRolesForUserAsync(userId);
             return Ok(result);
