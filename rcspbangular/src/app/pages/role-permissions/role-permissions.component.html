@@ -247,6 +247,35 @@
           </section>
           } }
         </div>
+         @if (isEditing()) {
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              class="min-h-[44px] rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600"
+              (click)="toggleEditing()"
+              [disabled]="saving()"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              class="min-h-[44px] rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+              (click)="saveChanges()"
+              [disabled]="saving()"
+            >
+              {{ saving() ? "Saving…" : "Save changes" }}
+            </button>
+          </div>
+          } @else {
+          <button
+            type="button"
+            class="min-h-[44px] rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
+            (click)="toggleEditing()"
+            [disabled]="!canModifySelectedRole()"
+          >
+            Edit permissions
+          </button>
+          }
       </article>
     </section>
   </div>

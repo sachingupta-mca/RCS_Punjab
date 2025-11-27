@@ -18,13 +18,14 @@ import { SystemRole } from '../../core/models/role.models';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { PortalSidebarComponent } from '../../shared/components/portal-sidebar/portal-sidebar.component';
+import { RoleAssignmentPanelComponent } from './role-assignment-panel.component';
 
 type ManagementContext = 'admin' | 'nodal';
 
 @Component({
   selector: 'app-user-role-management',
   standalone: true,
-  imports: [CommonModule, PortalSidebarComponent],
+  imports: [CommonModule, PortalSidebarComponent, RoleAssignmentPanelComponent],
   templateUrl: './user-role-management.component.html',
   styleUrl: './user-role-management.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
