@@ -97,15 +97,6 @@ export const routes: Routes = [
     },
   },
   {
-    path: 'chiefauditor/dashboard',
-    component: DashboardComponent,
-    canActivate: [authGuard],
-    data: {
-      context: 'chiefauditor',
-      permissions: ['workspace:chiefauditor_user_dashboard'],
-    },
-  },
-  {
     path: 'assistantregistrar/dashboard',
     component: DashboardComponent,
     canActivate: [authGuard],
@@ -165,7 +156,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: {
       context: 'returningofficer',
-      permissions: ['ui_view_returningofficer_user_dashboard'],
+      permissions: ['Workspace:returningofficer_user_dashboard'],
     },
   },
   {

@@ -4,6 +4,18 @@ import { hasSystemWideAccess, isStaffUser } from './user-access';
 const SUPER_ADMIN_DASHBOARD_ROUTE = '/superadmin/dashboard';
 const ADMIN_DASHBOARD_ROUTE = '/admin/dashboard';
 const NODALOFFICER_DASHBOARD_ROUTE = '/nodalofficer/dashboard';
+const REGISTRAR_DASHBOARD_ROUTE = 'registrar/dashboard';
+const CHIEFAUDITOR_DASHBOARD_ROUTE = 'chiefauditor/dashboard';
+const JOINTREGISTRAR_DASHBOARD_ROUTE = 'jointregistrar/dashboard';
+const DEPUTY_REGISTRAR_DASHBOARD_ROUTE = '/deputyregistrar/dashboard';
+const ASSISTANT_REGISTRAR_DASHBOARD_ROUTE = '/assistantregistrar/dashboard';
+const SR_AUDITOR_DASHBOARD_ROUTE = '/srauditor/dashboard';
+const AUDIT_INSPECTOR_DASHBOARD_ROUTE = '/auditinspector/dashboard';
+const INSPECTOR_DASHBOARD_ROUTE = '/inspector/dashboard';
+const ACCOUNT_OFFICER_DASHBOARD_ROUTE = '/accountofficer/dashboard';
+const DEALING_HAND_DASHBOARD_ROUTE = '/dealinghand/dashboard';
+const RETURNING_OFFICER_DASHBOARD_ROUTE = '/returningofficer/dashboard';
+const LIQUIDATOR_DASHBOARD_ROUTE = '/liquidator/dashboard';
 const SOCIETIES_DASHBOARD_ROUTE = '/societies/dashboard';
 const APPLICANT_DASHBOARD_ROUTE = '/applicant/dashboard';
 const APPLICANT_PROFILE_ROUTE = '/applicant/profile';
@@ -20,12 +32,60 @@ const PERMISSION_ROUTE_PRIORITY: Array<{
     route: SUPER_ADMIN_DASHBOARD_ROUTE,
   },
   {
+    matcher: (keys) => keys.has('workspace:admin_dashboard'),
+    route: ADMIN_DASHBOARD_ROUTE,
+  },
+  {
     matcher: (keys) => keys.has('workspace:nodalofficer_user_dashboard'),
     route: NODALOFFICER_DASHBOARD_ROUTE,
   },
   {
-    matcher: (keys) => keys.has('workspace:admin_dashboard'),
-    route: ADMIN_DASHBOARD_ROUTE,
+    matcher: (keys) => keys.has('workspace:registrar_user_dashboard'),
+    route: REGISTRAR_DASHBOARD_ROUTE,
+  },
+  {
+    matcher: (keys) => keys.has('workspace:chiefauditor_user_dashboard'),
+    route: CHIEFAUDITOR_DASHBOARD_ROUTE,
+  },
+  {
+    matcher: (keys) => keys.has('workspace:jointregistrar_user_dashboard'),
+    route: JOINTREGISTRAR_DASHBOARD_ROUTE,
+  },
+  {
+    matcher: (keys) => keys.has('workspace:deputyregistrar_user_dashboard'),
+    route: DEPUTY_REGISTRAR_DASHBOARD_ROUTE,
+  },
+  {
+    matcher: (keys) => keys.has('workspace:assistantregistrar_user_dashboard'),
+    route: ASSISTANT_REGISTRAR_DASHBOARD_ROUTE,
+  },
+  {
+    matcher: (keys) => keys.has('workspace:srauditor_user_dashboard'),
+    route: SR_AUDITOR_DASHBOARD_ROUTE,
+  },
+  {
+    matcher: (keys) => keys.has('workspace:auditinspector_user_dashboard'),
+    route: AUDIT_INSPECTOR_DASHBOARD_ROUTE,
+  },
+  {
+    matcher: (keys) => keys.has('workspace:inspector_user_dashboard'),
+    route: INSPECTOR_DASHBOARD_ROUTE,
+  },
+  {
+    matcher: (keys) => keys.has('workspace:AccountofficerUserDashboard'),
+    route: ACCOUNT_OFFICER_DASHBOARD_ROUTE,
+  },
+  {
+    matcher: (keys) => keys.has('workspace:DealingHandUserDashboard'),
+    route: DEALING_HAND_DASHBOARD_ROUTE,
+  },
+  {
+    matcher: (keys) => keys.has('workspace:returningofficer_user_dashboard'),
+    route: RETURNING_OFFICER_DASHBOARD_ROUTE,
+  },
+  {
+    matcher: (keys) => keys.has('workspace:liquidator_user_dashboard'),
+    route: LIQUIDATOR_DASHBOARD_ROUTE,
   },
   {
     matcher: (keys) => keys.has('workspace:society_dashboard'),
@@ -33,7 +93,7 @@ const PERMISSION_ROUTE_PRIORITY: Array<{
   },
   {
     matcher: (keys) => keys.has('workspace:applicant_dashboard'),
-    route: [PUBLIC_DASHBOARD_ROUTE, APPLICANT_PROFILE_ROUTE].join(','),
+    route: APPLICANT_DASHBOARD_ROUTE,
   },
   {
     matcher: (keys) =>
