@@ -1,5 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { SystemRole } from '../models/role.models';
 import { ManagedUserSummary } from '../models/user.models';
@@ -11,9 +12,9 @@ export class UserRolesService {
   private readonly apiBase = environment.apiBaseUrl.replace(/\/$/, '');
 
   getRolesForUser(userId: string) {
-    return this.http.get<SystemRole[]>(
-      this.buildUrl(`/user-roles/users/${userId}/roles`)
-    );
+    return this.http
+      .get<SystemRole[]>(this.buildUrl(`/user-roles/users/${userId}/roles`))
+      .pipe(map((roles) => this.normalizeRoles(roles)));
   }
 
   getAssignableUsers(roleId: number) {
@@ -45,5 +46,20 @@ export class UserRolesService {
   private buildUrl(path: string): string {
     const normalized = path.startsWith('/') ? path : `/${path}`;
     return `${this.apiBase}${normalized}`;
+  }
+
+  private normalizeRoles(roles: SystemRole[] | null | undefined): SystemRole[] {
+    if (!roles?.length) {
+      return [];
+    }
+    return roles
+      .filter(Boolean)
+      .map((role) => {
+        const numericId = Number(role?.id);
+        return {
+          ...role,
+          id: Number.isFinite(numericId) ? numericId : undefined,
+        };
+      });
   }
 }

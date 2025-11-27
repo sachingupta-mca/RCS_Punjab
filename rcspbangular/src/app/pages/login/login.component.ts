@@ -27,6 +27,7 @@ export class LoginComponent {
   private readonly returnUrl = this.normalizeReturnUrl(
     this.route.snapshot.queryParamMap.get('returnUrl')
   );
+  readonly title = 'prashant';
 
   readonly loginForm = this.fb.group({
     identifier: ['', [Validators.required]],

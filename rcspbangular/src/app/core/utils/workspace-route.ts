@@ -20,12 +20,12 @@ const PERMISSION_ROUTE_PRIORITY: Array<{
     route: SUPER_ADMIN_DASHBOARD_ROUTE,
   },
   {
-    matcher: (keys) => keys.has('workspace:admin_dashboard'),
-    route: ADMIN_DASHBOARD_ROUTE,
-  },
-  {
     matcher: (keys) => keys.has('workspace:nodalofficer_user_dashboard'),
     route: NODALOFFICER_DASHBOARD_ROUTE,
+  },
+  {
+    matcher: (keys) => keys.has('workspace:admin_dashboard'),
+    route: ADMIN_DASHBOARD_ROUTE,
   },
   {
     matcher: (keys) => keys.has('workspace:society_dashboard'),

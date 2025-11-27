@@ -56,13 +56,17 @@ namespace UserManagementService.Repositories
 
         public async Task RemovePermissionsAsync(int roleId, IEnumerable<Guid> permissionIds)
         {
-            var ids = permissionIds?.Distinct().ToList();
-            if (ids == null || ids.Count == 0)
+            var ids = permissionIds?.Distinct().ToArray();
+            if (ids == null || ids.Length == 0)
             {
                 return;
             }
 
-            const string sql = "DELETE FROM role_permissions WHERE role_id = @RoleId AND permission_id IN @PermissionIds";
+            const string sql = @"
+                DELETE FROM role_permissions
+                WHERE role_id = @RoleId
+                AND permission_id = ANY(@PermissionIds)"; // array match
+
             await _db.ExecuteAsync(sql, new { RoleId = roleId, PermissionIds = ids });
         }
     }

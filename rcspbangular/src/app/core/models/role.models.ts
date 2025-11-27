@@ -1,5 +1,5 @@
 export interface SystemRole {
-  id?: number;
+  id?: number | string;
   roleName: string;
   hierarchyLevel: number;
   scopeLevel: string;

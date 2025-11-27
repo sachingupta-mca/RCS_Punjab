@@ -1,7 +1,10 @@
 import {
+  ChangeDetectorRef,
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   Input,
+  OnInit,
   inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -18,6 +21,8 @@ import { Permission } from '../../../core/models/permission.models';
 import { SelectedUserStateService } from '../../../core/services/selected-user-state.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { UserRolesService } from '../../../core/services/user-roles.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter, of, switchMap } from 'rxjs';
 
 // make the dynamic dashboard menu items from check the user role and assign the dashboard menu items accordingly
 let DASHBOARD_MENU_ITEMS: DashboardMenuItem[] = [
@@ -407,7 +412,7 @@ let sidebarSupport: SidebarSupportItem[] = [
   templateUrl: './portal-sidebar.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PortalSidebarComponent {
+export class PortalSidebarComponent implements OnInit {
   @Input() headerLabel = 'Punjab e-RCS Portal';
   @Input() headerTitle = 'e-RCS Portal';
   @Input() headerSubtitle = 'Dept. of Cooperation, Punjab';
@@ -420,62 +425,40 @@ export class PortalSidebarComponent {
   @Input() permissions: UserPermission[] | null = null;
   @Input() showActiveBadge = false;
   private readonly auth = inject(AuthService);
-  constructor(
-    // private authService: AuthService,
-    private userRolesService: UserRolesService,
-    selectedUserStateService: SelectedUserStateService,
-    rolePermissionsService: RolePermissionsService
-  ) {
-    // i want here role id how i can get it with current login user check
+  private readonly userRolesService = inject(UserRolesService);
+  private readonly rolePermissionsService = inject(RolePermissionsService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly cdr = inject(ChangeDetectorRef);
 
-    const currentUser = this.auth.currentUser;
-    if (!currentUser) {
-      console.log('No current user');
-    } else {
-      const currentRole = userRolesService.getRolesForUser(currentUser?.id);
-      currentRole.subscribe((data: any) => {
-        // console.log(data[0].id);
-        rolePermissionsService
-          .getPermissionsForRole(data[0].id)
-          .subscribe((data: Permission[]) => {
-            // this.dashboardnavItems = DASHBOARD_MENU_ITEMS.map((item) => {
-            //   const hasPermission = data.some((p) =>
-            //     item.requiredPermissions?.some(
-            //       (rp) =>
-            //         rp.toLowerCase().trim() ===
-            //         p.permissionKey.toLowerCase().trim()
-            //     )
-            //   );
+  ngOnInit(): void {
+    this.auth.currentUser$
+      .pipe(
+        filter((user): user is NonNullable<typeof user> => !!user),
+        switchMap((user) =>
+          this.userRolesService.getRolesForUser(user.id).pipe(
+            switchMap((roles: any[]) => {
+              const roleId = roles?.[0]?.id;
+              if (!roleId) {
+                return of<Permission[]>([]);
+              }
+              return this.rolePermissionsService.getPermissionsForRole(roleId);
+            })
+          )
+        ),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((permissions: Permission[]) => {
+        this.dashboardnavItems = this.applyVisibility(
+          DASHBOARD_MENU_ITEMS,
+          permissions
+        );
 
-            //   return { ...item, isVisible: hasPermission };
-            // });
+        this.navItems = this.applyVisibility(sidebarmenuitem, permissions);
 
-            this.navItems = sidebarmenuitem.map((item) => {
-              const hasPermission = data.some((p) =>
-                item.requiredPermissions?.some(
-                  (rp) =>
-                    rp.toLowerCase().trim() ===
-                    p.permissionKey.toLowerCase().trim()
-                )
-              );
+        this.supportItems = this.applyVisibility(sidebarSupport, permissions);
 
-              return { ...item, isVisible: hasPermission };
-            });
-
-            this.supportItems = sidebarSupport.map((item) => {
-              const hasPermission = data.some((p) =>
-                item.requiredPermissions?.some(
-                  (rp) =>
-                    rp.toLowerCase().trim() ===
-                    p.permissionKey.toLowerCase().trim()
-                )
-              );
-
-              return { ...item, isVisible: hasPermission };
-            });
-          });
+        this.cdr.markForCheck();
       });
-    }
   }
 
   get effectivePermissions(): UserPermission[] | null {
@@ -487,5 +470,21 @@ export class PortalSidebarComponent {
       return null;
     }
     return [...(this.permissions ?? []), ...roleKeys.filter(Boolean)];
+  }
+
+  private applyVisibility<T extends { requiredPermissions?: string[] }>(
+    items: T[],
+    permissions: Permission[]
+  ): T[] {
+    return items.map((item) => {
+      const hasPermission = permissions.some((p) =>
+        item.requiredPermissions?.some(
+          (rp) =>
+            rp.toLowerCase().trim() === p.permissionKey.toLowerCase().trim()
+        )
+      );
+
+      return { ...item, isVisible: hasPermission };
+    });
   }
 }
