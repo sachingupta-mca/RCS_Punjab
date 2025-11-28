@@ -30,38 +30,9 @@ public class AdminPermissionSeeder
             return;
         }
 
-        var dashboardPermissionKeys = new[]
-        {
-            AppPermissions.WorkspaceAdminDashboard,
-            AppPermissions.WorkspaceNodalOfficerUserDashboard,
-            AppPermissions.WorkspaceRegistrarUserDashboard,
-            AppPermissions.WorkspaceChiefauditorUserDashboard,
-            AppPermissions.WorkspaceJointregistrarUserDashboard,
-            AppPermissions.WorkspaceDeputyregistrarUserDashboard,
-            AppPermissions.WorkspaceAssistantRegistrarUserDashboard,
-            AppPermissions.WorkspaceSRAuditorUserDashboard,
-            AppPermissions.WorkspaceAuditInspectorUserDashboard,
-            AppPermissions.WorkspaceInspectorUserDashboard,
-            AppPermissions.WorkspaceAccountofficerUserDashboard,
-            AppPermissions.WorkspaceDealingHandUserDashboard,
-            AppPermissions.WorkspaceReturningOfficerUserDashboard,
-            AppPermissions.WorkspaceLiquidatorUserDashboard,
-            AppPermissions.WorkspaceSocietyDashboard,
-            AppPermissions.WorkspaceApplicantDashboard
-
-        };
-
-        var dashboardPermissionIds = new HashSet<Guid>(await _db.QueryAsync<Guid>(
-            @"SELECT id FROM permissions WHERE permission_key = ANY(@PermissionKeys)",
-            new { PermissionKeys = dashboardPermissionKeys }));
 
         foreach (var permissionId in allPermissionIds)
         {
-            if (dashboardPermissionIds.Contains(permissionId))
-            {
-                continue;
-            }
-
             bool alreadyExists = await _db.ExecuteScalarAsync<bool>(
                 @"SELECT EXISTS (
                     SELECT 1 FROM role_permissions

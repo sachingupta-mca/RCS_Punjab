@@ -4,23 +4,23 @@ import {
   DestroyRef,
   computed,
   inject,
-  signal
+  signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import {
   NonNullableFormBuilder,
   ReactiveFormsModule,
-  Validators
+  Validators,
 } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApplicationRegistrationService } from '../../core/services/application-registration.service';
 import {
   RegistrationApplicationDraft,
   RegistrationDocumentInput,
-  RegistrationMemberInput
+  RegistrationMemberInput,
 } from '../../core/models/application-registration.models';
-import { ApplicantShellComponent } from '../../shared/components/applicant-shell/applicant-shell.component';
+import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
 
 type DocumentRequirement = {
   key: string;
@@ -38,10 +38,15 @@ type SectorOption = {
 @Component({
   selector: 'app-registration-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, ApplicantShellComponent],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    RouterLink,
+    PortalShellComponent,
+  ],
   templateUrl: './registration-form.component.html',
   styleUrl: './registration-form.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RegistrationFormComponent {
   private readonly fb = inject(NonNullableFormBuilder);
@@ -53,37 +58,57 @@ export class RegistrationFormComponent {
     {
       id: 'sec_agri',
       name: 'Agriculture',
-      description: 'Farming, cultivation, and allied co-ops.'
+      description: 'Farming, cultivation, and allied co-ops.',
     },
     {
       id: 'sec_housing',
       name: 'Housing',
-      description: 'Residential and township societies.'
+      description: 'Residential and township societies.',
     },
     {
       id: 'sec_credit',
       name: 'Credit',
-      description: 'Thrift and credit societies.'
+      description: 'Thrift and credit societies.',
     },
     {
       id: 'sec_producers',
       name: 'Producers',
-      description: 'Producer co-ops such as handloom and dairy.'
+      description: 'Producer co-ops such as handloom and dairy.',
     },
     {
       id: 'sec_other',
       name: 'Other',
-      description: 'For all other society types.'
-    }
+      description: 'For all other society types.',
+    },
   ];
 
   readonly documentRequirements: DocumentRequirement[] = [
-    { key: 'proofOfAddress', label: 'Proof of Office Address *', required: true },
-    { key: 'bankCertificate', label: 'Bank Certificate (Share Capital) *', required: true },
+    {
+      key: 'proofOfAddress',
+      label: 'Proof of Office Address *',
+      required: true,
+    },
+    {
+      key: 'bankCertificate',
+      label: 'Bank Certificate (Share Capital) *',
+      required: true,
+    },
     { key: 'draftByeLaws', label: 'Draft Bye-Laws *', required: true },
-    { key: 'noticeBoardPhoto', label: 'Photo of Notice Board *', required: true },
-    { key: 'memberListCSV', label: 'Member List with Signatures *', required: true },
-    { key: 'resolutionUpload', label: `Promoters' Meeting Resolution *`, required: true }
+    {
+      key: 'noticeBoardPhoto',
+      label: 'Photo of Notice Board *',
+      required: true,
+    },
+    {
+      key: 'memberListCSV',
+      label: 'Member List with Signatures *',
+      required: true,
+    },
+    {
+      key: 'resolutionUpload',
+      label: `Promoters' Meeting Resolution *`,
+      required: true,
+    },
   ];
 
   readonly societyForm = this.fb.group({
@@ -95,7 +120,7 @@ export class RegistrationFormComponent {
     pinCode: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
     contactEmail: ['', [Validators.required, Validators.email]],
     contactMobile: ['', [Validators.required, Validators.pattern(/^\d{10}$/)]],
-    primaryContactPerson: ['', [Validators.required]]
+    primaryContactPerson: ['', [Validators.required]],
   });
 
   readonly newMemberForm = this.fb.group({
@@ -103,7 +128,7 @@ export class RegistrationFormComponent {
     aadhaar: ['', [Validators.required, Validators.pattern(/^\d{12}$/)]],
     shareCapital: ['', [Validators.required, Validators.min(1)]],
     designation: ['Promoter Member', [Validators.required]],
-    address: ['']
+    address: [''],
   });
 
   readonly members = signal<RegistrationMemberInput[]>([]);
@@ -121,7 +146,7 @@ export class RegistrationFormComponent {
   readonly documentStates = computed(() =>
     this.documentRequirements.map((req) => ({
       ...req,
-      value: this.documents()[req.key]
+      value: this.documents()[req.key],
     }))
   );
 
@@ -129,7 +154,9 @@ export class RegistrationFormComponent {
     this.errorMessage.set('');
     if (this.newMemberForm.invalid) {
       this.newMemberForm.markAllAsTouched();
-      this.errorMessage.set('Please fill all required member fields before adding.');
+      this.errorMessage.set(
+        'Please fill all required member fields before adding.'
+      );
       return;
     }
     const value = this.newMemberForm.getRawValue();
@@ -139,7 +166,7 @@ export class RegistrationFormComponent {
       aadhaar: value.aadhaar.trim(),
       address: value.address?.trim(),
       designation: value.designation?.trim() || 'Promoter Member',
-      shareCapital: Number(value.shareCapital)
+      shareCapital: Number(value.shareCapital),
     };
 
     this.members.update((current) => [...current, member]);
@@ -148,12 +175,14 @@ export class RegistrationFormComponent {
       aadhaar: '',
       shareCapital: '',
       designation: 'Promoter Member',
-      address: ''
+      address: '',
     });
   }
 
   removeMember(memberId: string): void {
-    this.members.update((current) => current.filter((member) => member.id !== memberId));
+    this.members.update((current) =>
+      current.filter((member) => member.id !== memberId)
+    );
   }
 
   handleDocumentChange(key: string, event: Event): void {
@@ -166,9 +195,9 @@ export class RegistrationFormComponent {
             key,
             name: file.name,
             type: file.type || 'document',
-            status: 'Uploaded'
+            status: 'Uploaded',
           }
-        : null
+        : null,
     }));
   }
 
@@ -182,12 +211,16 @@ export class RegistrationFormComponent {
 
     if (this.societyForm.invalid) {
       this.societyForm.markAllAsTouched();
-      this.errorMessage.set('Please fill in the highlighted fields to continue.');
+      this.errorMessage.set(
+        'Please fill in the highlighted fields to continue.'
+      );
       return;
     }
 
     if (!this.members().length) {
-      this.errorMessage.set('Add at least one promoter member before submitting.');
+      this.errorMessage.set(
+        'Add at least one promoter member before submitting.'
+      );
       return;
     }
 
@@ -207,7 +240,7 @@ export class RegistrationFormComponent {
       contactMobile: formValue.contactMobile.trim(),
       primaryContactPerson: formValue.primaryContactPerson.trim(),
       members: this.members(),
-      documents: this.documents()
+      documents: this.documents(),
     };
 
     this.registrationService
@@ -224,9 +257,10 @@ export class RegistrationFormComponent {
         error: (error) => {
           this.isSubmitting.set(false);
           this.errorMessage.set(
-            error?.error ?? 'Unable to submit the application right now. Please try again.'
+            error?.error ??
+              'Unable to submit the application right now. Please try again.'
           );
-        }
+        },
       });
   }
 
@@ -240,14 +274,14 @@ export class RegistrationFormComponent {
       pinCode: '',
       contactEmail: '',
       contactMobile: '',
-      primaryContactPerson: ''
+      primaryContactPerson: '',
     });
     this.newMemberForm.reset({
       name: '',
       aadhaar: '',
       shareCapital: '',
       designation: 'Promoter Member',
-      address: ''
+      address: '',
     });
     this.members.set([]);
     this.documents.set(this.createEmptyDocumentMap());
@@ -259,7 +293,9 @@ export class RegistrationFormComponent {
     this.errorMessage.set('');
   }
 
-  hasSocietyError(controlName: keyof typeof this.societyForm.controls): boolean {
+  hasSocietyError(
+    controlName: keyof typeof this.societyForm.controls
+  ): boolean {
     const control = this.societyForm.get(controlName);
     return !!control && control.invalid && (control.dirty || control.touched);
   }
@@ -274,13 +310,15 @@ export class RegistrationFormComponent {
     return member.id;
   }
 
-  private createEmptyDocumentMap(): Record<string, RegistrationDocumentInput | null> {
-    return this.documentRequirements.reduce<Record<string, RegistrationDocumentInput | null>>(
-      (acc, req) => {
-        acc[req.key] = null;
-        return acc;
-      },
-      {}
-    );
+  private createEmptyDocumentMap(): Record<
+    string,
+    RegistrationDocumentInput | null
+  > {
+    return this.documentRequirements.reduce<
+      Record<string, RegistrationDocumentInput | null>
+    >((acc, req) => {
+      acc[req.key] = null;
+      return acc;
+    }, {});
   }
 }

@@ -9,7 +9,6 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { StaffShellComponent } from '../../shared/components/staff-shell/staff-shell.component';
 
 import { RoleService } from '../../core/services/role.service';
 import { UserRolesService } from '../../core/services/user-roles.service';
@@ -17,15 +16,15 @@ import { ManagedUserSummary } from '../../core/models/user.models';
 import { SystemRole } from '../../core/models/role.models';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
-import { PortalSidebarComponent } from '../../shared/components/portal-sidebar/portal-sidebar.component';
 import { RoleAssignmentPanelComponent } from './role-assignment-panel.component';
+import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
 
 type ManagementContext = 'admin' | 'nodal';
 
 @Component({
   selector: 'app-user-role-management',
   standalone: true,
-  imports: [CommonModule, PortalSidebarComponent, RoleAssignmentPanelComponent],
+  imports: [CommonModule, PortalShellComponent, RoleAssignmentPanelComponent],
   templateUrl: './user-role-management.component.html',
   styleUrl: './user-role-management.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -101,29 +100,6 @@ export class UserRoleManagementComponent implements OnInit {
         this.context.set(context);
       });
     this.loadRoles();
-  }
-  logout(): void {
-    if (this.logoutProcessing()) {
-      return;
-    }
-
-    this.logoutProcessing.set(true);
-    this.auth
-      .logout()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.logoutProcessing.set(false);
-          this.auth.clearSession();
-          this.router.navigate(['/login']);
-        },
-        error: (error) => {
-          this.logoutProcessing.set(false);
-          this.errorMessage.set(
-            error?.error ?? 'Unable to logout at the moment.'
-          );
-        },
-      });
   }
 
   selectRole(role: SystemRole): void {

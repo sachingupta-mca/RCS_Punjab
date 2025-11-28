@@ -16,7 +16,6 @@ import {
 } from '../../models/sidebar-menu.models';
 import { UserPermission } from '../../../core/models/user.models';
 import { PermissionService } from '../../../core/services/permission.service';
-import { RolePermissionsService } from '../../../core/services/role-permissions.service';
 import { Permission } from '../../../core/models/permission.models';
 
 @Component({

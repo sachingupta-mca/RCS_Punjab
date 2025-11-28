@@ -10,7 +10,6 @@ import {
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { ApplicantShellComponent } from '../../shared/components/applicant-shell/applicant-shell.component';
 import { UserService } from '../../core/services/user.service';
 import { ManagedUserSummary } from '../../core/models/user.models';
 import { RoleService } from '../../core/services/role.service';
@@ -20,13 +19,14 @@ import { hasSystemWideAccess } from '../../core/utils/user-access';
 import { AuthService } from '../../core/services/auth.service';
 import { ActivatedRoute } from '@angular/router';
 import { SelectedUserStateService } from '../../core/services/selected-user-state.service';
+import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
 
 type ViewMode = 'scope' | 'global';
 
 @Component({
   selector: 'app-user-access',
   standalone: true,
-  imports: [CommonModule, RouterLink, ApplicantShellComponent],
+  imports: [CommonModule, RouterLink, PortalShellComponent],
   templateUrl: './user-access.component.html',
   styleUrl: './user-access.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

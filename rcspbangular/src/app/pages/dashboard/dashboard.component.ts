@@ -26,12 +26,10 @@ import {
   ApplicationRegistrationStatus,
   ApplicationRegistrationSummary,
 } from '../../core/models/application-registration.models';
-import { ApplicantShellComponent } from '../../shared/components/applicant-shell/applicant-shell.component';
-import { PortalSidebarComponent } from '../../shared/components/portal-sidebar/portal-sidebar.component';
 import { ManagedUserSummary } from '../../core/models/user.models';
 import { SystemRole } from '../../core/models/role.models';
 import { Permission } from '../../core/models/permission.models';
-import { PortalHeaderComponent } from '../../shared/components/portal-header/portal-header.component';
+import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
 
 type DashboardAlert = {
   title: string;
@@ -48,13 +46,12 @@ type QuickAction = {
 };
 
 @Component({
-  selector: 'app-applicant-dashboard',
+  selector: 'app-applicant-super-admin-dashboard',
   imports: [
     CommonModule,
     RouterLink,
     ReactiveFormsModule,
-    PortalSidebarComponent,
-    PortalHeaderComponent,
+    PortalShellComponent,
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
@@ -343,30 +340,6 @@ export class DashboardComponent implements OnInit {
       });
   }
 
-  logout(): void {
-    if (this.logoutProcessing()) {
-      return;
-    }
-
-    this.logoutProcessing.set(true);
-    this.authService
-      .logout()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.logoutProcessing.set(false);
-          this.authService.clearSession();
-          this.router.navigate(['/login']);
-        },
-        error: (error) => {
-          this.logoutProcessing.set(false);
-          this.errorMessage.set(
-            error?.error ?? 'Unable to logout at the moment.'
-          );
-        },
-      });
-  }
-
   toggleUserMenu(event: MouseEvent): void {
     event.stopPropagation();
     this.userMenuOpen.update((open) => !open);
@@ -386,30 +359,6 @@ export class DashboardComponent implements OnInit {
     const last =
       parts.length > 1 ? parts[parts.length - 1][0]?.toUpperCase() ?? 'D' : 'D';
     return `${first}${last}`;
-  }
-
-  navigateToProfile(): void {
-    this.closeUserMenu();
-    this.router.navigate(['/applicant/profile']);
-  }
-
-  navigateToResetPassword(): void {
-    this.closeUserMenu();
-    this.showResetPanel.set(true);
-  }
-
-  navigateToBilling(): void {
-    this.closeUserMenu();
-    this.router.navigate(['/admin/dashboard'], {
-      queryParams: { section: 'billing' },
-    });
-  }
-
-  navigateToSettings(): void {
-    this.closeUserMenu();
-    this.router.navigate(['/admin/dashboard'], {
-      queryParams: { section: 'settings' },
-    });
   }
 
   private loadApplications(): void {

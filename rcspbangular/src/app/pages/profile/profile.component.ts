@@ -21,13 +21,13 @@ import { AuthService } from '../../core/services/auth.service';
 import { UserService } from '../../core/services/user.service';
 import { OtpChannel } from '../../core/models/auth.models';
 import { UserProfile, UserUpdatePayload } from '../../core/models/user.models';
-import { ApplicantShellComponent } from '../../shared/components/applicant-shell/applicant-shell.component';
 import { LocationService } from '../../core/services/location.service';
 import {
   CircleOption,
   DistrictOption,
   TehsilOption,
 } from '../../core/models/location.models';
+import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
 
 @Component({
   selector: 'app-profile',
@@ -36,7 +36,7 @@ import {
     CommonModule,
     RouterLink,
     ReactiveFormsModule,
-    ApplicantShellComponent,
+    PortalShellComponent,
   ],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.scss',

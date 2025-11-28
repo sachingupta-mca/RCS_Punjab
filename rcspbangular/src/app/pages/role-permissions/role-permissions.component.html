@@ -1,41 +1,9 @@
-<section class="bg-[#e8f0fb]">
-  <div class="flex min-h-screen">
-    <app-portal-sidebar
-      headerLabel="Punjab e-RCS Portal"
-      headerTitle="e-RCS Portal"
-      headerSubtitle="Dept. of Cooperation, Punjab"
-      [activeNav]="'Dashboard'"
-      [permissions]="currentUser()?.permissions ?? null"
-      [showActiveBadge]="true">
-      <ng-container sidebar-footer>
-        <button
-          type="button"
-          class="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold text-white/80 transition hover:bg-white/10 disabled:opacity-70"
-          (click)="logout()"
-          [disabled]="logoutProcessing()"
-        >
-          <span class="grid h-9 w-9 place-items-center rounded-xl bg-white/10"
-            >⇦</span
-          >
-          <span>{{ logoutProcessing() ? "Logging out..." : "Logout" }}</span>
-        </button>
-      </ng-container>
-    </app-portal-sidebar>
-  <div class="space-y-6">
-    <app-portal-header
-        [title]="'Dashboard'"
-        [strapline]="'Punjab e-RCS Portal'"
-        [user]="currentUser()"
-        [userMenuOpen]="userMenuOpen()"
-        [logoutProcessing]="logoutProcessing()"
-        (toggleUserMenu)="toggleUserMenu($event)"
-        (closeUserMenu)="closeUserMenu()"
-        (navigateProfile)="navigateToProfile()"
-        (navigateResetPassword)="navigateToResetPassword()"
-        (navigateBilling)="navigateToBilling()"
-        (navigateSettings)="navigateToSettings()"
-        (logout)="logout()"
-      ></app-portal-header>
+<app-portal-shell
+  pageTitle="Access Control"
+  breadcrumbLabel="Role Assignments"
+  [activeNav]="'Team Access'"
+  [activeSupport]="'Team Support'"
+>
     <section class="grid gap-6 lg:grid-cols-3">
       <article
         class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
@@ -206,7 +174,7 @@
           >
             <header class="mb-3">
               <p class="text-sm font-semibold text-slate-900">
-                {{ group.label }}
+                {{ group.label | uppercase}}
               </p>
               <p class="text-xs text-slate-500">
                 {{ group.permissions.length }} permission{{
@@ -214,7 +182,7 @@
                 }}
               </p>
             </header>
-            <div class="grid grid-cols-2 gap-">
+            <div class="grid grid-cols-2 gap-2">
               @for (permission of group.permissions; track permission.id) {
               <label
                 class="flex gap-3 rounded-2xl border border-slate-200 bg-white p-3 text-sm"
@@ -278,6 +246,4 @@
           }
       </article>
     </section>
-  </div>
-</div>
-</section>
+</app-portal-shell>

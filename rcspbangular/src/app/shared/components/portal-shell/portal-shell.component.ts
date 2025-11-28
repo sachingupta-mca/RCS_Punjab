@@ -15,14 +15,14 @@ import { PortalSidebarComponent } from '../portal-sidebar/portal-sidebar.compone
 import { PortalHeaderComponent } from '../portal-header/portal-header.component';
 
 @Component({
-  selector: 'app-applicant-shell',
+  selector: 'app-portal-shell',
   standalone: true,
   imports: [CommonModule, PortalSidebarComponent, PortalHeaderComponent],
-  templateUrl: './applicant-shell.component.html',
-  styleUrl: './applicant-shell.component.scss',
+  templateUrl: './portal-shell.component.html',
+  styleUrl: './portal-shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ApplicantShellComponent {
+export class PortalShellComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   readonly currentUser = toSignal(this.authService.currentUser$, {

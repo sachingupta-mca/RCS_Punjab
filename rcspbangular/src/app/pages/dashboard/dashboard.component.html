@@ -1,766 +1,730 @@
-<section class="bg-[#e8f0fb]">
-  <div class="flex min-h-screen">
-    <app-portal-sidebar
-      headerLabel="Punjab e-RCS Portal"
-      headerTitle="e-RCS Portal"
-      headerSubtitle="Dept. of Cooperation, Punjab"
-      [activeNav]="'Dashboard'"
-      [permissions]="currentUser()?.permissions ?? null"
-      [showActiveBadge]="true">
-      <ng-container sidebar-footer>
-        <button
-          type="button"
-          class="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold text-white/80 transition hover:bg-white/10 disabled:opacity-70"
-          (click)="logout()"
-          [disabled]="logoutProcessing()"
+<app-portal-shell
+  pageTitle="Access Control"
+  breadcrumbLabel="Role Assignments"
+  [activeNav]="'Team Access'"
+  [activeSupport]="'Team Support'"
+>
+@if (showResetPanel()) {
+<div class="border-b border-slate-200 bg-white px-6 py-5">
+  <form
+    class="space-y-4"
+    [formGroup]="resetPasswordForm"
+    (ngSubmit)="submitResetPassword()"
+  >
+    <div class="grid gap-4 md:grid-cols-3">
+      <label class="text-sm font-semibold text-slate-700">
+        <span
+          class="mb-1 block text-xs uppercase tracking-wide text-slate-500"
         >
-          <span class="grid h-9 w-9 place-items-center rounded-xl bg-white/10"
-            >⇦</span
-          >
-          <span>{{ logoutProcessing() ? "Logging out..." : "Logout" }}</span>
-        </button>
-      </ng-container>
-    </app-portal-sidebar>
-
-    <div class="flex flex-1 flex-col">
-      <app-portal-header
-        [title]="'Dashboard'"
-        [strapline]="'Punjab e-RCS Portal'"
-        [user]="currentUser()"
-        [userMenuOpen]="userMenuOpen()"
-        [logoutProcessing]="logoutProcessing()"
-        (toggleUserMenu)="toggleUserMenu($event)"
-        (closeUserMenu)="closeUserMenu()"
-        (navigateProfile)="navigateToProfile()"
-        (navigateResetPassword)="navigateToResetPassword()"
-        (navigateBilling)="navigateToBilling()"
-        (navigateSettings)="navigateToSettings()"
-        (logout)="logout()"
-      ></app-portal-header>
-
-      @if (showResetPanel()) {
-      <div class="border-b border-slate-200 bg-white px-6 py-5">
-        <form
-          class="space-y-4"
-          [formGroup]="resetPasswordForm"
-          (ngSubmit)="submitResetPassword()"
+          Current Password
+        </span>
+        <input
+          type="password"
+          formControlName="oldPassword"
+          class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
+        />
+      </label>
+      <label class="text-sm font-semibold text-slate-700">
+        <span
+          class="mb-1 block text-xs uppercase tracking-wide text-slate-500"
         >
-          <div class="grid gap-4 md:grid-cols-3">
-            <label class="text-sm font-semibold text-slate-700">
-              <span
-                class="mb-1 block text-xs uppercase tracking-wide text-slate-500"
-              >
-                Current Password
-              </span>
-              <input
-                type="password"
-                formControlName="oldPassword"
-                class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
-              />
-            </label>
-            <label class="text-sm font-semibold text-slate-700">
-              <span
-                class="mb-1 block text-xs uppercase tracking-wide text-slate-500"
-              >
-                New Password
-              </span>
-              <input
-                type="password"
-                formControlName="password"
-                class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
-              />
-            </label>
-            <label class="text-sm font-semibold text-slate-700">
-              <span
-                class="mb-1 block text-xs uppercase tracking-wide text-slate-500"
-              >
-                Confirm Password
-              </span>
-              <input
-                type="password"
-                formControlName="confirmPassword"
-                class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
-              />
-            </label>
-          </div>
-          <div class="flex flex-wrap items-center gap-3">
-            <button
-              class="rounded-full bg-sky-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
-              type="submit"
-              [disabled]="resetSubmitting()"
-            >
-              {{ resetSubmitting() ? "Updating..." : "Update Password" }}
-            </button>
-            <button
-              class="rounded-full border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-600 hover:border-slate-300"
-              type="button"
-              (click)="toggleResetPanel()"
-            >
-              Cancel
-            </button>
-            @if (resetStatusMessage()) {
-            <p class="text-sm text-emerald-600">
-              {{ resetStatusMessage() }}
-            </p>
-            } @if (resetErrorMessage()) {
-            <p class="text-sm text-rose-600">
-              {{ resetErrorMessage() }}
-            </p>
-            }
-          </div>
-        </form>
-      </div>
+          New Password
+        </span>
+        <input
+          type="password"
+          formControlName="password"
+          class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
+        />
+      </label>
+      <label class="text-sm font-semibold text-slate-700">
+        <span
+          class="mb-1 block text-xs uppercase tracking-wide text-slate-500"
+        >
+          Confirm Password
+        </span>
+        <input
+          type="password"
+          formControlName="confirmPassword"
+          class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
+        />
+      </label>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        class="rounded-full bg-sky-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+        type="submit"
+        [disabled]="resetSubmitting()"
+      >
+        {{ resetSubmitting() ? "Updating..." : "Update Password" }}
+      </button>
+      <button
+        class="rounded-full border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-600 hover:border-slate-300"
+        type="button"
+        (click)="toggleResetPanel()"
+      >
+        Cancel
+      </button>
+      @if (resetStatusMessage()) {
+      <p class="text-sm text-emerald-600">
+        {{ resetStatusMessage() }}
+      </p>
+      } @if (resetErrorMessage()) {
+      <p class="text-sm text-rose-600">
+        {{ resetErrorMessage() }}
+      </p>
       }
+    </div>
+  </form>
+</div>
+}
 
-      <main class="flex-1 overflow-y-auto px-4 py-6 md:px-10">
-        @if (errorMessage()) {
-        <div
-          class="mb-6 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
-        >
-          {{ errorMessage() }}
+<main class="flex-1 overflow-y-auto px-4 py-6 md:px-10">
+  @if (errorMessage()) {
+  <div
+    class="mb-6 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+  >
+    {{ errorMessage() }}
+  </div>
+  } @if (loading()) {
+  <div
+    class="rounded-3xl border border-slate-200 bg-white px-6 py-10 text-center text-sm text-slate-500 shadow-sm"
+  >
+    Loading your dashboard data...
+  </div>
+  } @if (!loading()) {
+  <article
+    class="rounded-[32px] bg-gradient-to-r from-[#0b4f93] via-[#0a3f78] to-[#072c54] p-8 text-white shadow-[0_35px_80px_rgba(7,44,84,0.45)]"
+  >
+    @if (heroLoading()) {
+    <div class="space-y-4">
+      <div class="h-5 w-32 animate-pulse rounded-full bg-white/20"></div>
+      <div class="h-8 w-1/2 animate-pulse rounded-full bg-white/20"></div>
+      <div
+        class="h-32 w-full animate-pulse rounded-2xl bg-white/10"
+      ></div>
+    </div>
+    } @if (!heroLoading()) { @if (heroErrorMessage()) {
+    <div
+      class="mb-4 rounded-2xl border border-white/30 bg-white/10 px-4 py-3 text-sm"
+    >
+      {{ heroErrorMessage() }}
+    </div>
+    } @if (highlightedApplication(); as highlighted) {
+    <div class="space-y-8">
+      <div class="flex flex-wrap items-start justify-between gap-6">
+        <div class="space-y-2">
+          <p class="text-sm text-white/70">
+            Welcome, {{ heroApplicantName() }}!
+          </p>
+          <h2 class="text-3xl font-semibold">
+            Society: {{ heroSocietyName() }}
+          </h2>
+          <p class="text-sm text-white/70">
+            Registration # {{ heroRegistrationNumber() }}
+          </p>
         </div>
-        } @if (loading()) {
-        <div
-          class="rounded-3xl border border-slate-200 bg-white px-6 py-10 text-center text-sm text-slate-500 shadow-sm"
-        >
-          Loading your dashboard data...
-        </div>
-        } @if (!loading()) {
-        <article
-          class="rounded-[32px] bg-gradient-to-r from-[#0b4f93] via-[#0a3f78] to-[#072c54] p-8 text-white shadow-[0_35px_80px_rgba(7,44,84,0.45)]"
-        >
-          @if (heroLoading()) {
-          <div class="space-y-4">
-            <div class="h-5 w-32 animate-pulse rounded-full bg-white/20"></div>
-            <div class="h-8 w-1/2 animate-pulse rounded-full bg-white/20"></div>
+        <div class="w-full max-w-sm rounded-2xl bg-white/10 p-5 text-sm">
+          <p class="text-xs uppercase tracking-[0.4em] text-white/70">
+            Current Status
+          </p>
+          <p class="text-xl font-semibold">{{ heroStatus() }}</p>
+          <div class="mt-4 h-2 rounded-full bg-white/20">
             <div
-              class="h-32 w-full animate-pulse rounded-2xl bg-white/10"
+              class="h-2 rounded-full bg-white"
+              [style.width.%]="progressPercent()"
             ></div>
           </div>
-          } @if (!heroLoading()) { @if (heroErrorMessage()) {
           <div
-            class="mb-4 rounded-2xl border border-white/30 bg-white/10 px-4 py-3 text-sm"
+            class="mt-3 flex justify-between text-[11px] uppercase tracking-wide text-white/60"
           >
-            {{ heroErrorMessage() }}
-          </div>
-          } @if (highlightedApplication(); as highlighted) {
-          <div class="space-y-8">
-            <div class="flex flex-wrap items-start justify-between gap-6">
-              <div class="space-y-2">
-                <p class="text-sm text-white/70">
-                  Welcome, {{ heroApplicantName() }}!
-                </p>
-                <h2 class="text-3xl font-semibold">
-                  Society: {{ heroSocietyName() }}
-                </h2>
-                <p class="text-sm text-white/70">
-                  Registration # {{ heroRegistrationNumber() }}
-                </p>
-              </div>
-              <div class="w-full max-w-sm rounded-2xl bg-white/10 p-5 text-sm">
-                <p class="text-xs uppercase tracking-[0.4em] text-white/70">
-                  Current Status
-                </p>
-                <p class="text-xl font-semibold">{{ heroStatus() }}</p>
-                <div class="mt-4 h-2 rounded-full bg-white/20">
-                  <div
-                    class="h-2 rounded-full bg-white"
-                    [style.width.%]="progressPercent()"
-                  ></div>
-                </div>
-                <div
-                  class="mt-3 flex justify-between text-[11px] uppercase tracking-wide text-white/60"
-                >
-                  @for (step of progressSteps; track step) {
-                  <span>{{ step }}</span>
-                  }
-                </div>
-              </div>
-            </div>
-
-            <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-              <div class="rounded-2xl bg-white/5 p-4">
-                <p class="text-xs uppercase tracking-[0.4em] text-white/70">
-                  Type
-                </p>
-                <p class="text-xl font-semibold">
-                  {{
-                    highlighted.societyContactDetails?.typeOfSocietyName ||
-                      "Society"
-                  }}
-                </p>
-                <p class="text-sm text-white/70">New Registration</p>
-              </div>
-              <div class="rounded-2xl bg-white/5 p-4">
-                <p class="text-xs uppercase tracking-[0.4em] text-white/70">
-                  District
-                </p>
-                <p class="text-xl font-semibold">
-                  {{
-                    highlighted.societyContactDetails?.districtName ||
-                      "Not Provided"
-                  }}
-                </p>
-                <p class="text-sm text-white/70">Jurisdiction</p>
-              </div>
-              <div class="rounded-2xl bg-white/5 p-4">
-                <p class="text-xs uppercase tracking-[0.4em] text-white/70">
-                  Members
-                </p>
-                <p class="text-xl font-semibold">
-                  {{ highlighted.members.length }}
-                </p>
-                <p class="text-sm text-white/70">Registered</p>
-              </div>
-              <div class="rounded-2xl bg-white/5 p-4">
-                <p class="text-xs uppercase tracking-[0.4em] text-white/70">
-                  Fee Estimate
-                </p>
-                <p class="text-xl font-semibold">
-                  {{
-                    highlighted.feeDetail?.estimatedRegistrationFee || 0
-                      | currency : "INR" : "symbol" : "1.0-0"
-                  }}
-                </p>
-                <p class="text-sm text-white/70">Registration Fee</p>
-              </div>
-            </div>
-          </div>
-          } @else {
-          <div class="space-y-4">
-            <p class="text-sm uppercase tracking-[0.4em] text-white/70">
-              No Active Application
-            </p>
-            <h2 class="text-3xl font-semibold">
-              Start your first application registration.
-            </h2>
-            <p class="text-white/90">
-              Initiate a new society registration to see progress, alerts, and
-              tasks tailored for you.
-            </p>
-            <a
-              routerLink="/register"
-              class="inline-flex items-center gap-3 rounded-2xl bg-white px-6 py-3 font-semibold text-slate-900"
-            >
-              Begin Registration
-              <span aria-hidden="true">→</span>
-            </a>
-          </div>
-          } }
-        </article>
-
-        <div class="mt-6 grid gap-4 lg:grid-cols-4">
-          <article
-            class="rounded-[24px] bg-white p-6 shadow-[0_20px_45px_rgba(15,23,42,0.08)] lg:col-span-1"
-          >
-            <p class="text-sm font-semibold text-slate-500">
-              Applications In Progress
-            </p>
-            <p class="mt-4 text-4xl font-bold text-slate-900">
-              {{ inProgressCount() }}
-            </p>
-            <p class="mt-1 text-sm text-slate-500">
-              Active applications requiring attention.
-            </p>
-            <button
-              type="button"
-              class="mt-4 inline-flex items-center gap-2 rounded-full bg-sky-100 px-4 py-2 text-xs font-semibold text-sky-800"
-            >
-              View Applications
-              <span aria-hidden="true">→</span>
-            </button>
-          </article>
-
-          <article
-            class="rounded-[24px] bg-white p-6 shadow-[0_20px_45px_rgba(15,23,42,0.08)] lg:col-span-1"
-          >
-            <p class="text-sm font-semibold text-slate-500">Payments Due</p>
-            <p class="mt-4 text-4xl font-bold text-slate-900">
-              {{ paymentDueAmount() | currency : "INR" : "symbol" : "1.0-0" }}
-            </p>
-            <p class="mt-1 text-sm text-slate-500">
-              Example: Fee for inspection request.
-            </p>
-            <button
-              type="button"
-              class="mt-4 inline-flex items-center gap-2 rounded-full bg-sky-600 px-4 py-2 text-xs font-semibold text-white"
-            >
-              Go to Payments
-              <span aria-hidden="true">→</span>
-            </button>
-          </article>
-
-          <article
-            class="rounded-[24px] bg-white p-6 shadow-[0_20px_45px_rgba(15,23,42,0.08)] lg:col-span-1"
-          >
-            <p class="text-sm font-semibold text-slate-500">
-              Queries to Answer
-            </p>
-            <p class="mt-4 text-4xl font-bold text-slate-900">
-              {{ queryCount() }}
-            </p>
-            <p class="mt-1 text-sm text-slate-500">
-              Respond to departmental queries.
-            </p>
-            <button
-              type="button"
-              class="mt-4 inline-flex items-center gap-2 rounded-full bg-amber-100 px-4 py-2 text-xs font-semibold text-amber-800"
-            >
-              View Queries
-              <span aria-hidden="true">→</span>
-            </button>
-          </article>
-
-          <article
-            class="rounded-[24px] bg-white p-6 shadow-[0_20px_45px_rgba(15,23,42,0.08)] lg:col-span-1"
-          >
-            <p class="text-sm font-semibold text-slate-500">
-              Completed Applications
-            </p>
-            <p class="mt-4 text-4xl font-bold text-slate-900">
-              {{ completedCount() }}
-            </p>
-            <p class="mt-1 text-sm text-slate-500">
-              Approved or finalized applications.
-            </p>
-            <button
-              type="button"
-              class="mt-4 inline-flex items-center gap-2 rounded-full bg-emerald-100 px-4 py-2 text-xs font-semibold text-emerald-800"
-            >
-              View History
-              <span aria-hidden="true">→</span>
-            </button>
-          </article>
-        </div>
-
-        <div class="mt-6 grid gap-6 lg:grid-cols-3">
-          <article
-            class="lg:col-span-2 rounded-[28px] bg-white p-6 shadow-[0_25px_60px_rgba(15,23,42,0.08)]"
-          >
-            <div class="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <p class="text-xs uppercase tracking-[0.4em] text-slate-500">
-                  Application Timeline
-                </p>
-                <h3 class="text-2xl font-semibold text-slate-900">
-                  Track your key applications.
-                </h3>
-              </div>
-              <button
-                type="button"
-                class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:border-slate-300"
-              >
-                View All Application History
-              </button>
-            </div>
-
-            @if (timelineApplications().length) {
-            <div class="mt-6">
-              <ul class="space-y-4">
-                @for ( application of timelineApplications(); track
-                trackByApplicationId($index, application) ) {
-                <li
-                  class="flex items-start gap-4 rounded-2xl border border-slate-100 p-4"
-                >
-                  <div
-                    class="mt-1 h-3 w-3 rounded-full"
-                    [ngClass]="
-                      timelineDotClasses(
-                        application.statusId,
-                        application.statusName
-                      )
-                    "
-                  ></div>
-                  <div class="flex-1">
-                    <p class="text-sm font-semibold text-slate-900">
-                      {{ application.applicationNumber }}
-                    </p>
-                    <p class="text-xs text-slate-500">
-                      Submitted:
-                      {{ application.createdOn | date : "mediumDate" }}
-                    </p>
-                    <p
-                      class="mt-1 inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold"
-                      [ngClass]="
-                        statusAccentClasses(
-                          application.statusId,
-                          application.statusName
-                        )
-                      "
-                    >
-                      {{ application.statusName || "Draft" }}
-                    </p>
-                  </div>
-                  <div class="flex flex-col items-end gap-2">
-                    <button
-                      type="button"
-                      class="text-sm font-semibold text-sky-700 hover:text-sky-900"
-                      (click)="viewApplication(application)"
-                    >
-                      View Details
-                    </button>
-                    @if (application.statusId === Status.Approved) {
-                    <button
-                      type="button"
-                      class="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700"
-                    >
-                      Download Certificate
-                    </button>
-                    } @if (isQueryStatus(application.statusName)) {
-                    <button
-                      type="button"
-                      class="rounded-full bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-700"
-                    >
-                      Respond to Query
-                    </button>
-                    } @if (application.statusId === Status.Rejected) {
-                    <button
-                      type="button"
-                      class="rounded-full bg-rose-50 px-3 py-1 text-[11px] font-semibold text-rose-700"
-                    >
-                      View Reason
-                    </button>
-                    }
-                  </div>
-                </li>
-                }
-              </ul>
-            </div>
-            } @else {
-            <div
-              class="rounded-2xl bg-slate-50 p-6 text-center text-sm text-slate-500"
-            >
-              No applications to display yet. Start a new application to see it
-              here.
-            </div>
-            }
-          </article>
-
-          <article
-            class="rounded-[28px] bg-white p-6 shadow-[0_25px_60px_rgba(15,23,42,0.08)]"
-          >
-            <div class="flex items-center justify-between">
-              <div>
-                <p class="text-xs uppercase tracking-[0.4em] text-slate-500">
-                  Important Alerts
-                </p>
-                <h3 class="text-xl font-semibold text-slate-900">
-                  Key updates
-                </h3>
-              </div>
-              <button
-                class="text-sm font-semibold text-sky-700 hover:text-sky-900"
-              >
-                View All
-              </button>
-            </div>
-            <div class="mt-4 space-y-3">
-              @for (alert of alerts; track alert.title) {
-              <div
-                class="rounded-2xl border px-4 py-3"
-                [ngClass]="{
-                  'border-sky-100 bg-sky-50/80 text-slate-800':
-                    alert.type === 'info',
-                  'border-amber-100 bg-amber-50 text-amber-800':
-                    alert.type === 'warning',
-                  'border-rose-100 bg-rose-50 text-rose-800':
-                    alert.type === 'danger'
-                }"
-              >
-                <p class="text-xs font-semibold uppercase tracking-wide">
-                  {{ alert.date }}
-                </p>
-                <p class="mt-1 text-sm font-semibold">
-                  {{ alert.title }}
-                </p>
-                <p class="text-xs text-slate-700">{{ alert.description }}</p>
-                <button
-                  class="mt-2 text-xs font-semibold text-sky-700 hover:text-sky-900"
-                  type="button"
-                >
-                  View Details
-                </button>
-              </div>
-              }
-            </div>
-          </article>
-        </div>
-
-        <section class="mt-6 space-y-4" id="access-management">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p class="text-xs uppercase tracking-[0.4em] text-slate-500">
-                Access Management
-              </p>
-              <h3 class="text-xl font-semibold text-slate-900">
-                Modules, users, and roles at a glance.
-              </h3>
-              <p class="text-sm text-slate-500">
-                Same controls from Admin &gt; User Management surfaced here.
-              </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <a
-                routerLink="/admin/user-management"
-                class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:border-sky-200"
-              >
-                Open User Directory
-              </a>
-              <button
-                type="button"
-                class="rounded-full bg-sky-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
-                (click)="refreshAccessData()"
-                [disabled]="usersLoading() || rolesLoading() || permissionsLoading()"
-              >
-                Refresh access data
-              </button>
-            </div>
-          </div>
-
-          <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            @for (card of adminStatCards(); track card.label) {
-            <article
-              class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm"
-            >
-              <div class="flex items-center justify-between">
-                <div class="text-sm font-semibold text-slate-500">
-                  {{ card.label }}
-                </div>
-                <span
-                  class="rounded-full px-3 py-1 text-xs"
-                  [ngClass]="card.accent"
-                >
-                  <span class="ux-icon ux-icon--sm mr-1 align-middle">
-                    {{ card.icon }}
-                  </span>
-                  Live
-                </span>
-              </div>
-              <p class="mt-3 text-3xl font-semibold text-slate-900">
-                {{ card.value }}
-              </p>
-              <p class="text-sm text-slate-500">{{ card.change }}</p>
-            </article>
+            @for (step of progressSteps; track step) {
+            <span>{{ step }}</span>
             }
           </div>
+        </div>
+      </div>
 
-          <div class="grid gap-6 lg:grid-cols-2">
-            <article
-              class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
-            >
-              <header class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p class="text-sm font-semibold text-slate-900">
-                    Recent access activity
-                  </p>
-                  <p class="text-xs text-slate-500">
-                    Snapshot of staff, society, and applicant accounts.
-                  </p>
-                </div>
-                <a
-                  routerLink="/admin/user-management"
-                  class="rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-slate-300"
-                >
-                  Manage users & roles
-                </a>
-              </header>
-
-              @if (usersLoading()) {
-              <div class="py-8 text-center text-sm text-slate-500">
-                Loading users…
-              </div>
-              } @else if (usersError()) {
-              <div class="py-8 text-center text-sm text-rose-600">
-                {{ usersError() }}
-              </div>
-              } @else {
-              <div class="mt-5 overflow-hidden rounded-2xl border border-slate-100">
-                <table class="min-w-full divide-y divide-slate-100 text-sm">
-                  <thead
-                    class="bg-slate-50 text-left text-xs font-semibold uppercase"
-                  >
-                    <tr>
-                      <th class="px-4 py-3 text-slate-500">User</th>
-                      <th class="px-4 py-3 text-slate-500">Contact</th>
-                      <th class="px-4 py-3 text-slate-500">Role Type</th>
-                      <th class="px-4 py-3 text-slate-500">District</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-100 bg-white">
-                    @for (user of recentUsers(); track user.id) {
-                    <tr>
-                      <td class="px-4 py-3 font-semibold text-slate-900">
-                        {{ user.name }}
-                      </td>
-                      <td class="px-4 py-3 text-slate-500">
-                        {{ user.email || user.mobile || "—" }}
-                      </td>
-                      <td class="px-4 py-3">
-                        <span
-                          class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600"
-                        >
-                          {{ user.userType || "n/a" }}
-                        </span>
-                      </td>
-                      <td class="px-4 py-3 text-slate-500">
-                        {{ user.district || "State wide" }}
-                      </td>
-                    </tr>
-                    } @empty {
-                    <tr>
-                      <td
-                        colspan="4"
-                        class="px-4 py-6 text-center text-sm text-slate-500"
-                      >
-                        No users found for your scope.
-                      </td>
-                    </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-              }
-            </article>
-
-            <article
-              class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
-            >
-              <header class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p class="text-sm font-semibold text-slate-900">
-                    Role coverage & hierarchy
-                  </p>
-                  <p class="text-xs text-slate-500">
-                    Live data from
-                    <code class="rounded bg-slate-100 px-1.5 py-0.5"
-                      >/api/roles</code
-                    >
-                  </p>
-                  <p class="text-[11px] text-slate-400">
-                    @if (permissionsLoading()) {
-                    Loading permission catalog…
-                    } @else if (permissionsError()) {
-                    {{ permissionsError() }}
-                    } @else {
-                    {{ permissionCount() }} permissions catalogued
-                    }
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  class="rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-slate-300 disabled:cursor-not-allowed disabled:opacity-60"
-                  (click)="refreshAccessData()"
-                  [disabled]="rolesLoading()"
-                >
-                  {{ rolesLoading() ? "Syncing…" : "Refresh snapshot" }}
-                </button>
-              </header>
-              @if (rolesLoading()) {
-              <div class="py-8 text-center text-sm text-slate-500">
-                Loading roles…
-              </div>
-              } @else if (rolesError()) {
-              <div class="py-8 text-center text-sm text-rose-600">
-                {{ rolesError() }}
-              </div>
-              } @else {
-              <ul class="mt-4 space-y-3">
-                @for (role of roleSnapshot(); track role.roleName ?? role.id) {
-                <li
-                  class="flex items-start gap-3 rounded-2xl border border-slate-100 px-4 py-3"
-                >
-                  <span
-                    class="mt-1 grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-slate-500"
-                  >
-                    <span class="ux-icon" aria-hidden="true">verified_user</span>
-                  </span>
-                  <div class="flex-1">
-                    <p class="font-semibold text-slate-900">
-                      {{ role.roleName }}
-                    </p>
-                    <p class="text-xs text-slate-500">
-                      Scope: {{ role.scopeLevel || "N/A" }} · Level:
-                      {{ role.hierarchyLevel || "—" }}
-                    </p>
-                    <p class="text-xs text-slate-500">
-                      {{ role.description || "No description available." }}
-                    </p>
-                  </div>
-                </li>
-                } @empty {
-                <li
-                  class="rounded-2xl border border-slate-100 px-4 py-4 text-sm text-slate-500"
-                >
-                  No roles returned by the API.
-                </li>
-                }
-              </ul>
-              }
-            </article>
-          </div>
-        </section>
-
-        <article
-          class="mt-6 rounded-[28px] bg-white p-6 shadow-[0_25px_60px_rgba(15,23,42,0.08)]"
-        >
-          <div class="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p class="text-xs uppercase tracking-[0.4em] text-slate-500">
-                Quick Actions
-              </p>
-              <h3 class="text-2xl font-semibold text-slate-900">
-                Access common services quickly.
-              </h3>
-            </div>
-            <a
-              routerLink="/applicant/registration/new"
-              class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:border-slate-300"
-            >
-              Start New Application
-              <span aria-hidden="true">→</span>
-            </a>
-          </div>
-          <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            @for (action of quickActions; track action.label) { @if
-            (isInternalLink(action.href)) {
-            <a
-              [routerLink]="action.href"
-              class="rounded-2xl border border-slate-100 px-4 py-5 transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-sky-50/60"
-            >
-              <p class="text-xl">
-                <span class="ux-icon" aria-hidden="true">{{
-                  action.icon
-                }}</span>
-              </p>
-              <p class="mt-2 text-sm font-semibold text-slate-900">
-                {{ action.label }}
-              </p>
-              <p class="text-xs text-slate-500">
-                {{ action.description }}
-              </p>
-            </a>
-            } @else {
-            <a
-              [attr.href]="action.href"
-              class="rounded-2xl border border-slate-100 px-4 py-5 transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-sky-50/60"
-            >
-              <p class="text-xl">
-                <span class="ux-icon" aria-hidden="true">{{
-                  action.icon
-                }}</span>
-              </p>
-              <p class="mt-2 text-sm font-semibold text-slate-900">
-                {{ action.label }}
-              </p>
-              <p class="text-xs text-slate-500">
-                {{ action.description }}
-              </p>
-            </a>
-            } }
-          </div>
-        </article>
-        }
-      </main>
+      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-2xl bg-white/5 p-4">
+          <p class="text-xs uppercase tracking-[0.4em] text-white/70">
+            Type
+          </p>
+          <p class="text-xl font-semibold">
+            {{
+              highlighted.societyContactDetails?.typeOfSocietyName ||
+                "Society"
+            }}
+          </p>
+          <p class="text-sm text-white/70">New Registration</p>
+        </div>
+        <div class="rounded-2xl bg-white/5 p-4">
+          <p class="text-xs uppercase tracking-[0.4em] text-white/70">
+            District
+          </p>
+          <p class="text-xl font-semibold">
+            {{
+              highlighted.societyContactDetails?.districtName ||
+                "Not Provided"
+            }}
+          </p>
+          <p class="text-sm text-white/70">Jurisdiction</p>
+        </div>
+        <div class="rounded-2xl bg-white/5 p-4">
+          <p class="text-xs uppercase tracking-[0.4em] text-white/70">
+            Members
+          </p>
+          <p class="text-xl font-semibold">
+            {{ highlighted.members.length }}
+          </p>
+          <p class="text-sm text-white/70">Registered</p>
+        </div>
+        <div class="rounded-2xl bg-white/5 p-4">
+          <p class="text-xs uppercase tracking-[0.4em] text-white/70">
+            Fee Estimate
+          </p>
+          <p class="text-xl font-semibold">
+            {{
+              highlighted.feeDetail?.estimatedRegistrationFee || 0
+                | currency : "INR" : "symbol" : "1.0-0"
+            }}
+          </p>
+          <p class="text-sm text-white/70">Registration Fee</p>
+        </div>
+      </div>
     </div>
+    } @else {
+    <div class="space-y-4">
+      <p class="text-sm uppercase tracking-[0.4em] text-white/70">
+        No Active Application
+      </p>
+      <h2 class="text-3xl font-semibold">
+        Start your first application registration.
+      </h2>
+      <p class="text-white/90">
+        Initiate a new society registration to see progress, alerts, and
+        tasks tailored for you.
+      </p>
+      <a
+        routerLink="/register"
+        class="inline-flex items-center gap-3 rounded-2xl bg-white px-6 py-3 font-semibold text-slate-900"
+      >
+        Begin Registration
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+    } }
+  </article>
+
+  <div class="mt-6 grid gap-4 lg:grid-cols-4">
+    <article
+      class="rounded-[24px] bg-white p-6 shadow-[0_20px_45px_rgba(15,23,42,0.08)] lg:col-span-1"
+    >
+      <p class="text-sm font-semibold text-slate-500">
+        Applications In Progress
+      </p>
+      <p class="mt-4 text-4xl font-bold text-slate-900">
+        {{ inProgressCount() }}
+      </p>
+      <p class="mt-1 text-sm text-slate-500">
+        Active applications requiring attention.
+      </p>
+      <button
+        type="button"
+        class="mt-4 inline-flex items-center gap-2 rounded-full bg-sky-100 px-4 py-2 text-xs font-semibold text-sky-800"
+      >
+        View Applications
+        <span aria-hidden="true">→</span>
+      </button>
+    </article>
+
+    <article
+      class="rounded-[24px] bg-white p-6 shadow-[0_20px_45px_rgba(15,23,42,0.08)] lg:col-span-1"
+    >
+      <p class="text-sm font-semibold text-slate-500">Payments Due</p>
+      <p class="mt-4 text-4xl font-bold text-slate-900">
+        {{ paymentDueAmount() | currency : "INR" : "symbol" : "1.0-0" }}
+      </p>
+      <p class="mt-1 text-sm text-slate-500">
+        Example: Fee for inspection request.
+      </p>
+      <button
+        type="button"
+        class="mt-4 inline-flex items-center gap-2 rounded-full bg-sky-600 px-4 py-2 text-xs font-semibold text-white"
+      >
+        Go to Payments
+        <span aria-hidden="true">→</span>
+      </button>
+    </article>
+
+    <article
+      class="rounded-[24px] bg-white p-6 shadow-[0_20px_45px_rgba(15,23,42,0.08)] lg:col-span-1"
+    >
+      <p class="text-sm font-semibold text-slate-500">
+        Queries to Answer
+      </p>
+      <p class="mt-4 text-4xl font-bold text-slate-900">
+        {{ queryCount() }}
+      </p>
+      <p class="mt-1 text-sm text-slate-500">
+        Respond to departmental queries.
+      </p>
+      <button
+        type="button"
+        class="mt-4 inline-flex items-center gap-2 rounded-full bg-amber-100 px-4 py-2 text-xs font-semibold text-amber-800"
+      >
+        View Queries
+        <span aria-hidden="true">→</span>
+      </button>
+    </article>
+
+    <article
+      class="rounded-[24px] bg-white p-6 shadow-[0_20px_45px_rgba(15,23,42,0.08)] lg:col-span-1"
+    >
+      <p class="text-sm font-semibold text-slate-500">
+        Completed Applications
+      </p>
+      <p class="mt-4 text-4xl font-bold text-slate-900">
+        {{ completedCount() }}
+      </p>
+      <p class="mt-1 text-sm text-slate-500">
+        Approved or finalized applications.
+      </p>
+      <button
+        type="button"
+        class="mt-4 inline-flex items-center gap-2 rounded-full bg-emerald-100 px-4 py-2 text-xs font-semibold text-emerald-800"
+      >
+        View History
+        <span aria-hidden="true">→</span>
+      </button>
+    </article>
   </div>
-</section>
+
+  <div class="mt-6 grid gap-6 lg:grid-cols-3">
+    <article
+      class="lg:col-span-2 rounded-[28px] bg-white p-6 shadow-[0_25px_60px_rgba(15,23,42,0.08)]"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="text-xs uppercase tracking-[0.4em] text-slate-500">
+            Application Timeline
+          </p>
+          <h3 class="text-2xl font-semibold text-slate-900">
+            Track your key applications.
+          </h3>
+        </div>
+        <button
+          type="button"
+          class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:border-slate-300"
+        >
+          View All Application History
+        </button>
+      </div>
+
+      @if (timelineApplications().length) {
+      <div class="mt-6">
+        <ul class="space-y-4">
+          @for ( application of timelineApplications(); track
+          trackByApplicationId($index, application) ) {
+          <li
+            class="flex items-start gap-4 rounded-2xl border border-slate-100 p-4"
+          >
+            <div
+              class="mt-1 h-3 w-3 rounded-full"
+              [ngClass]="
+                timelineDotClasses(
+                  application.statusId,
+                  application.statusName
+                )
+              "
+            ></div>
+            <div class="flex-1">
+              <p class="text-sm font-semibold text-slate-900">
+                {{ application.applicationNumber }}
+              </p>
+              <p class="text-xs text-slate-500">
+                Submitted:
+                {{ application.createdOn | date : "mediumDate" }}
+              </p>
+              <p
+                class="mt-1 inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold"
+                [ngClass]="
+                  statusAccentClasses(
+                    application.statusId,
+                    application.statusName
+                  )
+                "
+              >
+                {{ application.statusName || "Draft" }}
+              </p>
+            </div>
+            <div class="flex flex-col items-end gap-2">
+              <button
+                type="button"
+                class="text-sm font-semibold text-sky-700 hover:text-sky-900"
+                (click)="viewApplication(application)"
+              >
+                View Details
+              </button>
+              @if (application.statusId === Status.Approved) {
+              <button
+                type="button"
+                class="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700"
+              >
+                Download Certificate
+              </button>
+              } @if (isQueryStatus(application.statusName)) {
+              <button
+                type="button"
+                class="rounded-full bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-700"
+              >
+                Respond to Query
+              </button>
+              } @if (application.statusId === Status.Rejected) {
+              <button
+                type="button"
+                class="rounded-full bg-rose-50 px-3 py-1 text-[11px] font-semibold text-rose-700"
+              >
+                View Reason
+              </button>
+              }
+            </div>
+          </li>
+          }
+        </ul>
+      </div>
+      } @else {
+      <div
+        class="rounded-2xl bg-slate-50 p-6 text-center text-sm text-slate-500"
+      >
+        No applications to display yet. Start a new application to see it
+        here.
+      </div>
+      }
+    </article>
+
+    <article
+      class="rounded-[28px] bg-white p-6 shadow-[0_25px_60px_rgba(15,23,42,0.08)]"
+    >
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-xs uppercase tracking-[0.4em] text-slate-500">
+            Important Alerts
+          </p>
+          <h3 class="text-xl font-semibold text-slate-900">
+            Key updates
+          </h3>
+        </div>
+        <button
+          class="text-sm font-semibold text-sky-700 hover:text-sky-900"
+        >
+          View All
+        </button>
+      </div>
+      <div class="mt-4 space-y-3">
+        @for (alert of alerts; track alert.title) {
+        <div
+          class="rounded-2xl border px-4 py-3"
+          [ngClass]="{
+            'border-sky-100 bg-sky-50/80 text-slate-800':
+              alert.type === 'info',
+            'border-amber-100 bg-amber-50 text-amber-800':
+              alert.type === 'warning',
+            'border-rose-100 bg-rose-50 text-rose-800':
+              alert.type === 'danger'
+          }"
+        >
+          <p class="text-xs font-semibold uppercase tracking-wide">
+            {{ alert.date }}
+          </p>
+          <p class="mt-1 text-sm font-semibold">
+            {{ alert.title }}
+          </p>
+          <p class="text-xs text-slate-700">{{ alert.description }}</p>
+          <button
+            class="mt-2 text-xs font-semibold text-sky-700 hover:text-sky-900"
+            type="button"
+          >
+            View Details
+          </button>
+        </div>
+        }
+      </div>
+    </article>
+  </div>
+
+  <!-- <section class="mt-6 space-y-4" id="access-management">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="text-xs uppercase tracking-[0.4em] text-slate-500">
+          Access Management
+        </p>
+        <h3 class="text-xl font-semibold text-slate-900">
+          Modules, users, and roles at a glance.
+        </h3>
+        <p class="text-sm text-slate-500">
+          Same controls from Admin &gt; User Management surfaced here.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <a
+          routerLink="/admin/user-management"
+          class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:border-sky-200"
+        >
+          Open User Directory
+        </a>
+        <button
+          type="button"
+          class="rounded-full bg-sky-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+          (click)="refreshAccessData()"
+          [disabled]="usersLoading() || rolesLoading() || permissionsLoading()"
+        >
+          Refresh access data
+        </button>
+      </div>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      @for (card of adminStatCards(); track card.label) {
+      <article
+        class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm"
+      >
+        <div class="flex items-center justify-between">
+          <div class="text-sm font-semibold text-slate-500">
+            {{ card.label }}
+          </div>
+          <span
+            class="rounded-full px-3 py-1 text-xs"
+            [ngClass]="card.accent"
+          >
+            <span class="ux-icon ux-icon--sm mr-1 align-middle">
+              {{ card.icon }}
+            </span>
+            Live
+          </span>
+        </div>
+        <p class="mt-3 text-3xl font-semibold text-slate-900">
+          {{ card.value }}
+        </p>
+        <p class="text-sm text-slate-500">{{ card.change }}</p>
+      </article>
+      }
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      <article
+        class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+      >
+        <header class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-semibold text-slate-900">
+              Recent access activity
+            </p>
+            <p class="text-xs text-slate-500">
+              Snapshot of staff, society, and applicant accounts.
+            </p>
+          </div>
+          <a
+            routerLink="/admin/user-management"
+            class="rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-slate-300"
+          >
+            Manage users & roles
+          </a>
+        </header>
+
+        @if (usersLoading()) {
+        <div class="py-8 text-center text-sm text-slate-500">
+          Loading users…
+        </div>
+        } @else if (usersError()) {
+        <div class="py-8 text-center text-sm text-rose-600">
+          {{ usersError() }}
+        </div>
+        } @else {
+        <div class="mt-5 overflow-hidden rounded-2xl border border-slate-100">
+          <table class="min-w-full divide-y divide-slate-100 text-sm">
+            <thead
+              class="bg-slate-50 text-left text-xs font-semibold uppercase"
+            >
+              <tr>
+                <th class="px-4 py-3 text-slate-500">User</th>
+                <th class="px-4 py-3 text-slate-500">Contact</th>
+                <th class="px-4 py-3 text-slate-500">Role Type</th>
+                <th class="px-4 py-3 text-slate-500">District</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 bg-white">
+              @for (user of recentUsers(); track user.id) {
+              <tr>
+                <td class="px-4 py-3 font-semibold text-slate-900">
+                  {{ user.name }}
+                </td>
+                <td class="px-4 py-3 text-slate-500">
+                  {{ user.email || user.mobile || "—" }}
+                </td>
+                <td class="px-4 py-3">
+                  <span
+                    class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600"
+                  >
+                    {{ user.userType || "n/a" }}
+                  </span>
+                </td>
+                <td class="px-4 py-3 text-slate-500">
+                  {{ user.district || "State wide" }}
+                </td>
+              </tr>
+              } @empty {
+              <tr>
+                <td
+                  colspan="4"
+                  class="px-4 py-6 text-center text-sm text-slate-500"
+                >
+                  No users found for your scope.
+                </td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        }
+      </article>
+
+      <article
+        class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+      >
+        <header class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-semibold text-slate-900">
+              Role coverage & hierarchy
+            </p>
+            <p class="text-xs text-slate-500">
+              Live data from
+              <code class="rounded bg-slate-100 px-1.5 py-0.5"
+                >/api/roles</code
+              >
+            </p>
+            <p class="text-[11px] text-slate-400">
+              @if (permissionsLoading()) {
+              Loading permission catalog…
+              } @else if (permissionsError()) {
+              {{ permissionsError() }}
+              } @else {
+              {{ permissionCount() }} permissions catalogued
+              }
+            </p>
+          </div>
+          <button
+            type="button"
+            class="rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-slate-300 disabled:cursor-not-allowed disabled:opacity-60"
+            (click)="refreshAccessData()"
+            [disabled]="rolesLoading()"
+          >
+            {{ rolesLoading() ? "Syncing…" : "Refresh snapshot" }}
+          </button>
+        </header>
+        @if (rolesLoading()) {
+        <div class="py-8 text-center text-sm text-slate-500">
+          Loading roles…
+        </div>
+        } @else if (rolesError()) {
+        <div class="py-8 text-center text-sm text-rose-600">
+          {{ rolesError() }}
+        </div>
+        } @else {
+        <ul class="mt-4 space-y-3">
+          @for (role of roleSnapshot(); track role.roleName ?? role.id) {
+          <li
+            class="flex items-start gap-3 rounded-2xl border border-slate-100 px-4 py-3"
+          >
+            <span
+              class="mt-1 grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-slate-500"
+            >
+              <span class="ux-icon" aria-hidden="true">verified_user</span>
+            </span>
+            <div class="flex-1">
+              <p class="font-semibold text-slate-900">
+                {{ role.roleName }}
+              </p>
+              <p class="text-xs text-slate-500">
+                Scope: {{ role.scopeLevel || "N/A" }} · Level:
+                {{ role.hierarchyLevel || "—" }}
+              </p>
+              <p class="text-xs text-slate-500">
+                {{ role.description || "No description available." }}
+              </p>
+            </div>
+          </li>
+          } @empty {
+          <li
+            class="rounded-2xl border border-slate-100 px-4 py-4 text-sm text-slate-500"
+          >
+            No roles returned by the API.
+          </li>
+          }
+        </ul>
+        }
+      </article>
+    </div>
+  </section> -->
+
+  <article
+    class="mt-6 rounded-[28px] bg-white p-6 shadow-[0_25px_60px_rgba(15,23,42,0.08)]"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p class="text-xs uppercase tracking-[0.4em] text-slate-500">
+          Quick Actions
+        </p>
+        <h3 class="text-2xl font-semibold text-slate-900">
+          Access common services quickly.
+        </h3>
+      </div>
+      <a
+        routerLink="/applicant/registration/new"
+        class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:border-slate-300"
+      >
+        Start New Application
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+    <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      @for (action of quickActions; track action.label) { @if
+      (isInternalLink(action.href)) {
+      <a
+        [routerLink]="action.href"
+        class="rounded-2xl border border-slate-100 px-4 py-5 transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-sky-50/60"
+      >
+        <p class="text-xl">
+          <span class="ux-icon" aria-hidden="true">{{
+            action.icon
+          }}</span>
+        </p>
+        <p class="mt-2 text-sm font-semibold text-slate-900">
+          {{ action.label }}
+        </p>
+        <p class="text-xs text-slate-500">
+          {{ action.description }}
+        </p>
+      </a>
+      } @else {
+      <a
+        [attr.href]="action.href"
+        class="rounded-2xl border border-slate-100 px-4 py-5 transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-sky-50/60"
+      >
+        <p class="text-xl">
+          <span class="ux-icon" aria-hidden="true">{{
+            action.icon
+          }}</span>
+        </p>
+        <p class="mt-2 text-sm font-semibold text-slate-900">
+          {{ action.label }}
+        </p>
+        <p class="text-xs text-slate-500">
+          {{ action.description }}
+        </p>
+      </a>
+      } }
+    </div>
+  </article>
+  }
+</main>
+</app-portal-shell>

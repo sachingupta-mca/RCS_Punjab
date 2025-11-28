@@ -34,182 +34,26 @@ export const routes: Routes = [
     canActivate: [redirectIfAuthenticatedGuard],
   },
   {
-    path: 'superadmin/dashboard',
+    path: 'dashboard',
     component: DashboardComponent,
     canActivate: [authGuard, roleGuard],
     data: {
       context: 'superadmin',
-      permissions: ['workspace:super_admin_dashboard'],
+      permissions: ['workspace:dashboard'],
     },
   },
   {
-    path: 'admin/dashboard',
+    path: 'applicant/registration/new',
     component: DashboardComponent,
-    canActivate: [authGuard],
     data: {
-      context: 'admin',
-      permissions: ['workspace:admin_dashboard'],
-    },
-  },
-  {
-    path: 'nodalofficer/dashboard',
-    component: DashboardComponent,
-    canActivate: [authGuard, roleGuard],
-    data: {
-      context: 'nodal',
-      permissions: ['workspace:nodalofficer_user_dashboard'],
-    },
-  },
-  {
-    path: 'registrar/dashboard',
-    component: DashboardComponent,
-    canActivate: [authGuard, roleGuard],
-    data: {
-      context: 'registrar',
-      permissions: ['workspace:registrar_user_dashboard'],
-    },
-  },
-  {
-    path: 'chiefauditor/dashboard',
-    component: DashboardComponent,
-    canActivate: [authGuard],
-    data: {
-      context: 'chiefauditor',
-      permissions: ['workspace:chiefauditor_user_dashboard'],
-    },
-  },
-  {
-    path: 'jointregistrar/dashboard',
-    component: DashboardComponent,
-    canActivate: [authGuard],
-    data: {
-      context: 'jointregistrar',
-      permissions: ['workspace:jointregistrar_user_dashboard'],
-    },
-  },
-  {
-    path: 'deputyregistrar/dashboard',
-    component: DashboardComponent,
-    canActivate: [authGuard],
-    data: {
-      context: 'deputyregistrar',
-      permissions: ['workspace:deputyregistrar_user_dashboard'],
-    },
-  },
-  {
-    path: 'assistantregistrar/dashboard',
-    component: DashboardComponent,
-    canActivate: [authGuard],
-    data: {
-      context: 'assistantregistrar',
-      permissions: ['workspace:assistantregistrar_user_dashboard'],
-    },
-  },
-  {
-    path: 'srauditor/dashboard',
-    component: DashboardComponent,
-    canActivate: [authGuard],
-    data: {
-      context: 'srauditor',
-      permissions: ['workspace:srauditor_user_dashboard'],
-    },
-  },
-  {
-    path: 'auditinspector/dashboard',
-    component: DashboardComponent,
-    canActivate: [authGuard],
-    data: {
-      context: 'auditinspector',
-      permissions: ['workspace:auditinspector_user_dashboard'],
-    },
-  },
-  {
-    path: 'inspector/dashboard',
-    component: DashboardComponent,
-    canActivate: [authGuard],
-    data: {
-      context: 'inspector',
-      permissions: ['workspace:inspector_user_dashboard'],
-    },
-  },
-  {
-    path: 'accountofficer/dashboard',
-    component: DashboardComponent,
-    canActivate: [authGuard],
-    data: {
-      context: 'accountofficer',
-      permissions: ['Workspace:AccountofficerUserDashboard'],
-    },
-  },
-  {
-    path: 'dealinghand/dashboard',
-    component: DashboardComponent,
-    canActivate: [authGuard],
-    data: {
-      context: 'dealinghand',
-      permissions: ['Workspace:DealingHandUserDashboard'],
-    },
-  },
-  {
-    path: 'returningofficer/dashboard',
-    component: DashboardComponent,
-    canActivate: [authGuard],
-    data: {
-      context: 'returningofficer',
-      permissions: ['Workspace:returningofficer_user_dashboard'],
-    },
-  },
-  {
-    path: 'liquidator/dashboard',
-    component: DashboardComponent,
-    canActivate: [authGuard],
-    data: {
-      context: 'liquidator',
-      permissions: ['workspace:liquidator_user_dashboard'],
-    },
-  },
-  {
-    path: 'society/dashboard',
-    component: DashboardComponent,
-    canActivate: [authGuard],
-    data: {
-      context: 'society',
-      permissions: ['workspace:society_dashboard'],
-    },
-  },
-  {
-    path: 'applicant/dashboard',
-    component: DashboardComponent,
-    canActivate: [authGuard],
-    data: {
-      context: 'applicant',
-      permissions: ['workspace:applicant_dashboard'],
+      context: 'superadmin',
+      permissions: ['workspace:dashboard'],
     },
   },
   {
     path: 'applicant/profile',
     component: ProfileComponent,
     canActivate: [authGuard],
-  },
-  {
-    path: 'applicant/registration/new',
-    component: RegistrationFormComponent,
-    canActivate: [authGuard],
-  },
-  {
-    path: 'applicant/users',
-    component: ManagedUsersComponent,
-    canActivate: [authGuard],
-  },
-  {
-    path: 'applicant/users/access',
-    component: UserAccessComponent,
-    canActivate: [authGuard],
-  },
-  {
-    path: 'admin/user-management',
-    component: UserRoleManagementComponent,
-    canActivate: [authGuard, roleGuard],
     data: {
       context: 'admin',
       permissions: [
@@ -220,22 +64,76 @@ export const routes: Routes = [
     },
   },
   {
-    path: 'admin/role-permissions',
+    path: 'applicant/registration/new',
+    component: RegistrationFormComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'admin',
+      permissions: [
+        'usermanagement:view_all_users',
+        'usermanagement:manage_users',
+        'usermanagement:manage_user_role_mapping',
+      ],
+    },
+  },
+  {
+    path: 'applicant/users',
+    component: ManagedUsersComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'admin',
+      permissions: [
+        'usermanagement:view_all_users',
+        'usermanagement:manage_users',
+        'usermanagement:manage_user_role_mapping',
+      ],
+    },
+  },
+  {
+    path: 'applicant/users/access',
+    component: UserAccessComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'admin',
+      permissions: [
+        'usermanagement:view_all_users',
+        'usermanagement:manage_users',
+        'usermanagement:manage_user_role_mapping',
+      ],
+    },
+  },
+  {
+    path: 'admin/user-management',
+    component: UserRoleManagementComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'admin',
+      permissions: [
+        'usermanagement:view_all_users',
+        'usermanagement:manage_users',
+        'usermanagement:manage_user_role_mapping',
+      ],
+    },
+  },
+  {
+    path: 'superadmin/role-permissions',
     component: RolePermissionsComponent,
-    canActivate: [authGuard, roleGuard],
+    canActivate: [authGuard],
     data: {
       permissions: [
         'sidebar:role_permissions',
         'usermanagement:assign_permissions',
         'usermanagement:manage_permissions',
         'usermanagement:view_permissions',
+        'sidebar:role_permissions',
+        'workspace:dashboard',
       ],
     },
   },
   {
     path: 'nodal/user-management',
     component: UserRoleManagementComponent,
-    canActivate: [authGuard, roleGuard],
+    canActivate: [authGuard],
     data: {
       context: 'nodal',
       permissions: ['workspace:nodal'],

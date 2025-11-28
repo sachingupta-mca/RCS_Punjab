@@ -225,7 +225,7 @@ export const ADMIN_SIDEBAR_ITEMS: SidebarMenuItem[] = [
     label: 'Role Permissions',
     icon: 'workspace_premium',
     accent: 'bg-amber-500/20 text-amber-50',
-    href: '/admin/role-permissions',
+    href: '/superadmin/role-permissions',
   },
   {
     group: 'Management',

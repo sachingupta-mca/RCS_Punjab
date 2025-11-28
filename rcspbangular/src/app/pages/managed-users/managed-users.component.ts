@@ -10,21 +10,18 @@ import {
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { ApplicantShellComponent } from '../../shared/components/applicant-shell/applicant-shell.component';
 import { UserService } from '../../core/services/user.service';
 import { ManagedUserSummary } from '../../core/models/user.models';
 import { AuthService } from '../../core/services/auth.service';
-import {
-  hasSystemWideAccess,
-  isStaffUser,
-} from '../../core/utils/user-access';
+import { hasSystemWideAccess, isStaffUser } from '../../core/utils/user-access';
+import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
 
 type ViewMode = 'scope' | 'global';
 
 @Component({
   selector: 'app-managed-users',
   standalone: true,
-  imports: [CommonModule, RouterLink, ApplicantShellComponent],
+  imports: [CommonModule, RouterLink, PortalShellComponent],
   templateUrl: './managed-users.component.html',
   styleUrl: './managed-users.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -72,8 +69,7 @@ export class ManagedUsersComponent implements OnInit {
 
   readonly totalUsers = computed(() => this.activeUsers().length);
   readonly staffCount = computed(
-    () =>
-      this.activeUsers().filter((user) => isStaffUser(user.userType)).length
+    () => this.activeUsers().filter((user) => isStaffUser(user.userType)).length
   );
   readonly applicantCount = computed(
     () =>

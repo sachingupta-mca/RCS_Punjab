@@ -65,7 +65,7 @@ const NAV_SECTIONS: AdminSidebarSection[] = [
         label: 'Audit Reports',
         description: 'Operational audits',
         icon: 'assignment',
-        href: '/admin/role-permissions',
+        href: '/superadmin/role-permissions',
         requiredPermissions: [
           'workspace:admin_dashboard',
           'workspace:super_admin_dashboard',
@@ -98,7 +98,7 @@ const NAV_SECTIONS: AdminSidebarSection[] = [
         label: 'Role & Permissions',
         description: 'Capabilities guardrails',
         icon: 'workspace_premium',
-        href: '/admin/role-permissions',
+        href: '/superadmin/role-permissions',
         requiredPermissions: [
           'workspace:admin_dashboard',
           'workspace:super_admin_dashboard',

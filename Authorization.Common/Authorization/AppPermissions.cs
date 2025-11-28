@@ -3,24 +3,7 @@ namespace Authorization.Common.Authorization;
 public static class AppPermissions
 {
     //Dashboard Permissions UI
-    public const string WorkspaceSuperAdminDashboard = "workspace:super_admin_dashboard";
-    public const string WorkspaceAdminDashboard = "workspace:admin_dashboard";
-    public const string WorkspaceNodalOfficerUserDashboard = "workspace:nodalofficer_user_dashboard";
-    public const string WorkspaceRegistrarUserDashboard = "workspace:registrar_user_dashboard";
-    public const string WorkspaceChiefauditorUserDashboard = "workspace:chiefauditor_user_dashboard";
-    public const string WorkspaceJointregistrarUserDashboard = "workspace:jointregistrar_user_dashboard";
-    public const string WorkspaceDeputyregistrarUserDashboard = "workspace:deputyregistrar_user_dashboard";
-    public const string WorkspaceAssistantRegistrarUserDashboard = "workspace:assistantregistrar_user_dashboard";
-    public const string WorkspaceSRAuditorUserDashboard = "workspace:srauditor_user_dashboard";
-    public const string WorkspaceAuditInspectorUserDashboard = "workspace:auditinspector_user_dashboard";
-    public const string WorkspaceInspectorUserDashboard = "workspace:inspector_user_dashboard";
-    public const string WorkspaceAccountofficerUserDashboard = "workspace:accountofficer_user_dashboard";
-    public const string WorkspaceDealingHandUserDashboard = "workspace:dealinghand_user_dashboard";
-    public const string WorkspaceReturningOfficerUserDashboard = "workspace:returningofficer_user_dashboard";
-    public const string WorkspaceLiquidatorUserDashboard = "workspace:liquidator_user_dashboard";
-    public const string WorkspaceSocietyDashboard = "workspace:society_dashboard";
-    public const string WorkspaceApplicantDashboard = "workspace:applicant_dashboard";
-    
+    public const string WorkspaceDashboard = "workspace:dashboard";    
     public const string SidebarRegistration = "sidebar:registration";
     public const string SidebarAuditOfCooperativeSocieties = "sidebar:audit_of_cooperative_societies";
     public const string SidebarSettlementOfDisputes = "sidebar:settlement_of_disputes";

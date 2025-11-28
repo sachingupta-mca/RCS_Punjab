@@ -19,19 +19,13 @@ import {
 } from '../../core/models/permission.models';
 import { RolePermissionsService } from '../../core/services/role-permissions.service';
 import { forkJoin, of, Observable } from 'rxjs';
-import { PortalSidebarComponent } from '../../shared/components/portal-sidebar/portal-sidebar.component';
 import { AuthService } from '../../core/services/auth.service';
-import { PortalHeaderComponent } from '../../shared/components/portal-header/portal-header.component';
+import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
 
 @Component({
   selector: 'app-role-permissions',
   standalone: true,
-  imports: [
-    CommonModule,
-    NgClass,
-    PortalSidebarComponent,
-    PortalHeaderComponent,
-  ],
+  imports: [CommonModule, NgClass, PortalShellComponent],
   templateUrl: './role-permissions.component.html',
   styleUrl: './role-permissions.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -125,60 +119,6 @@ export class RolePermissionsComponent implements OnInit {
     this.loadAllPermissions();
   }
 
-  logout(): void {
-    if (this.logoutProcessing()) {
-      return;
-    }
-
-    this.logoutProcessing.set(true);
-    this.auth
-      .logout()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.logoutProcessing.set(false);
-          this.auth.clearSession();
-          this.router.navigate(['/login']);
-        },
-        error: (error) => {
-          this.logoutProcessing.set(false);
-          this.errorMessage.set(
-            error?.error ?? 'Unable to logout at the moment.'
-          );
-        },
-      });
-  }
-  toggleUserMenu(event: MouseEvent): void {
-    event.stopPropagation();
-    this.userMenuOpen.update((open) => !open);
-  }
-
-  @HostListener('document:click')
-  closeUserMenu(): void {
-    this.userMenuOpen.set(false);
-  }
-  navigateToProfile(): void {
-    this.closeUserMenu();
-    this.router.navigate(['/applicant/profile']);
-  }
-  navigateToResetPassword(): void {
-    this.closeUserMenu();
-    this.showResetPanel.set(true);
-  }
-
-  navigateToBilling(): void {
-    this.closeUserMenu();
-    this.router.navigate(['/admin/dashboard'], {
-      queryParams: { section: 'billing' },
-    });
-  }
-
-  navigateToSettings(): void {
-    this.closeUserMenu();
-    this.router.navigate(['/admin/dashboard'], {
-      queryParams: { section: 'settings' },
-    });
-  }
   selectRole(role: SystemRole): void {
     if (this.selectedRole()?.id === role.id) {
       return;
