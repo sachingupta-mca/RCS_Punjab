@@ -65,12 +65,12 @@ export class PortalShellComponent {
 
   navigateToProfile(): void {
     this.closeUserMenu();
-    this.router.navigate(['/applicant/profile']);
+    this.router.navigate(['/dashboard/profile']);
   }
 
   navigateToResetPassword(): void {
     this.closeUserMenu();
-    this.router.navigate(['/applicant/profile'], {
+    this.router.navigate(['/dashboard/profile'], {
       queryParams: { reset: '1' },
     });
   }

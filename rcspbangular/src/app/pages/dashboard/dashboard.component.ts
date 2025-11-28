@@ -78,19 +78,19 @@ export class DashboardComponent implements OnInit {
     {
       label: 'Start New Application',
       description: 'Begin a new society registration workflow',
-      href: '/applicant/registration/new',
+      href: '/dashboard/registration/new',
       icon: 'add_circle',
     },
     {
       label: 'Manage Profile',
       description: 'Update applicant contact and address details',
-      href: '/applicant/profile',
+      href: '/dashboard/profile',
       icon: 'account_circle',
     },
     {
       label: 'Team & Roles',
       description: 'View workspace users and assign access',
-      href: '/applicant/users',
+      href: '/dashboard/users',
       icon: 'groups',
     },
     {

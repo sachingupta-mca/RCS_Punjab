@@ -218,14 +218,14 @@ export const ADMIN_SIDEBAR_ITEMS: SidebarMenuItem[] = [
     label: 'User Management',
     icon: 'groups',
     accent: 'bg-rose-500/20 text-rose-50',
-    href: '/admin/user-management',
+    href: '/dashboard/user-management',
   },
   {
     group: 'Management',
     label: 'Role Permissions',
     icon: 'workspace_premium',
     accent: 'bg-amber-500/20 text-amber-50',
-    href: '/superadmin/role-permissions',
+    href: '/dashboard/role-permissions',
   },
   {
     group: 'Management',

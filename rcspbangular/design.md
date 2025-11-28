@@ -39,7 +39,7 @@ export default function AddUserPage() {
   const { toast } = useToast();
   const router = useRouter();
   const [isLoading, setIsLoading] = React.useState(false);
-  
+
   const form = useForm<NewUserFormValues>({
     resolver: zodResolver(newUserSchema),
     defaultValues: {
@@ -66,7 +66,7 @@ export default function AddUserPage() {
         description: `An account for ${data.fullName} (${data.role}) has been created.`,
       });
       form.reset();
-      router.push('/admin/user-management/all-users');
+      router.push('/dashboard/user-management/all-users');
     } catch(error) {
       toast({
         variant: "destructive",

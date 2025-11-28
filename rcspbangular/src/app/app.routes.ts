@@ -43,15 +43,7 @@ export const routes: Routes = [
     },
   },
   {
-    path: 'applicant/registration/new',
-    component: DashboardComponent,
-    data: {
-      context: 'superadmin',
-      permissions: ['workspace:dashboard'],
-    },
-  },
-  {
-    path: 'applicant/profile',
+    path: 'dashboard/profile',
     component: ProfileComponent,
     canActivate: [authGuard],
     data: {
@@ -60,11 +52,12 @@ export const routes: Routes = [
         'usermanagement:view_all_users',
         'usermanagement:manage_users',
         'usermanagement:manage_user_role_mapping',
+        'workspace:dashboard',
       ],
     },
   },
   {
-    path: 'applicant/registration/new',
+    path: 'dashboard/registration/new',
     component: RegistrationFormComponent,
     canActivate: [authGuard],
     data: {
@@ -77,7 +70,7 @@ export const routes: Routes = [
     },
   },
   {
-    path: 'applicant/users',
+    path: 'dashboard/users',
     component: ManagedUsersComponent,
     canActivate: [authGuard],
     data: {
@@ -90,7 +83,7 @@ export const routes: Routes = [
     },
   },
   {
-    path: 'applicant/users/access',
+    path: 'dashboard/users/access',
     component: UserAccessComponent,
     canActivate: [authGuard],
     data: {
@@ -103,7 +96,7 @@ export const routes: Routes = [
     },
   },
   {
-    path: 'admin/user-management',
+    path: 'dashboard/user-management',
     component: UserRoleManagementComponent,
     canActivate: [authGuard],
     data: {
@@ -116,7 +109,7 @@ export const routes: Routes = [
     },
   },
   {
-    path: 'superadmin/role-permissions',
+    path: 'dashboard/role-permissions',
     component: RolePermissionsComponent,
     canActivate: [authGuard],
     data: {

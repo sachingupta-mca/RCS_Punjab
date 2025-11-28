@@ -2,8 +2,8 @@ import { UserProfile, UserPermission } from '../models/user.models';
 import { hasSystemWideAccess, isStaffUser } from './user-access';
 
 const DASHBOARD_ROUTE = '/dashboard';
-const APPLICANT_PROFILE_ROUTE = '/applicant/profile';
-const APPLICANT_REGISTRATION_ROUTE = '/applicant/registration/new';
+const APPLICANT_PROFILE_ROUTE = '/dashboard/profile';
+const APPLICANT_REGISTRATION_ROUTE = '/dashboard/registration/new';
 const DEFAULT_WORKSPACE_ROUTE = DASHBOARD_ROUTE;
 
 const PERMISSION_ROUTE_PRIORITY: Array<{
@@ -15,14 +15,14 @@ const PERMISSION_ROUTE_PRIORITY: Array<{
       keys.has('view_all_users') ||
       keys.has('manage_users') ||
       keys.has('manage_user_role_mapping'),
-    route: '/admin/user-management',
+    route: '/dashboard/user-management',
   },
   {
     matcher: (keys) =>
       keys.has('view_permissions') ||
       keys.has('manage_permissions') ||
       keys.has('workspace:super_admin_dashboard'),
-    route: '/superadmin/role-permissions',
+    route: '/dashboard/role-permissions',
   },
   {
     matcher: (keys) =>
