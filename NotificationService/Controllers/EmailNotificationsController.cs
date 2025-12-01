@@ -28,7 +28,7 @@ public class EmailNotificationsController : ControllerBase
     }
 
     [HttpPost("send")]
-    [Authorize(Policy = AppPermissions.ManageEmailNotifications)]
+    [Authorize(Policy = AppPermissions.UserManagementManageEmailNotifications)]
     [ProducesResponseType(typeof(NotificationResponse), StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Send([FromBody] EmailSendNotificationRequest request, CancellationToken cancellationToken)
     {
@@ -40,7 +40,7 @@ public class EmailNotificationsController : ControllerBase
     }
 
     [HttpPost("schedule")]
-    [Authorize(Policy = AppPermissions.ManageEmailNotifications)]
+    [Authorize(Policy = AppPermissions.UserManagementManageEmailNotifications)]
     [ProducesResponseType(typeof(NotificationResponse), StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Schedule([FromBody] EmailScheduleNotificationRequest request, CancellationToken cancellationToken)
     {
@@ -52,7 +52,7 @@ public class EmailNotificationsController : ControllerBase
     }
 
     [HttpPost("{id:guid}/retry")]
-    [Authorize(Policy = AppPermissions.ManageEmailNotifications)]
+    [Authorize(Policy = AppPermissions.UserManagementManageEmailNotifications)]
     [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Retry(Guid id, [FromQuery] string? provider, CancellationToken cancellationToken)
     {
@@ -61,7 +61,7 @@ public class EmailNotificationsController : ControllerBase
     }
 
     [HttpGet]
-    [Authorize(Policy = AppPermissions.ViewNotifications)]
+    [Authorize(Policy = AppPermissions.UserManagementViewNotifications)]
     [ProducesResponseType(typeof(PagedResult<NotificationResponse>), StatusCodes.Status200OK)]
     public async Task<IActionResult> Query([FromQuery] NotificationQueryRequest request, CancellationToken cancellationToken)
     {
@@ -71,7 +71,7 @@ public class EmailNotificationsController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
-    [Authorize(Policy = AppPermissions.ViewNotifications)]
+    [Authorize(Policy = AppPermissions.UserManagementViewNotifications)]
     [ProducesResponseType(typeof(NotificationDetailResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)

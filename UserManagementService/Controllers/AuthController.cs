@@ -90,7 +90,8 @@ namespace UserManagementService.Controllers
                         Name = model.Name,
                         Mobile = normalizedMobileNumber,
                         Email = normalizedEmail,
-                        AadhaarNumber = string.IsNullOrEmpty(model.AadhaarNumber) ? string.Empty : "********" + model.AadhaarNumber.TakeLast(4),
+                        // AadhaarNumber = string.IsNullOrEmpty(model.AadhaarNumber) ? string.Empty : "********" + model.AadhaarNumber.TakeLast(4),
+                        AadhaarNumber = string.IsNullOrEmpty(model.AadhaarNumber) ? string.Empty : "********" + new string(model.AadhaarNumber.TakeLast(4).ToArray()),
                         UserType = "applicant",
                         Country = "India",
                         State = "Punjab",
@@ -104,6 +105,7 @@ namespace UserManagementService.Controllers
                     mobileUser = await _userService.RegisterAsync(newUser);
                     var UserData = await _userService.GetUserByMobileNumberAsync(normalizedMobileNumber);
                     await _userRoleService.AssignRoleAsync(UserData.Id, 17);
+                    //await _userRoleService.AssignRoleAsync(UserData.Id, model.RoleID);
                     return Ok(new { message = "User Registered Successfully", mobileUser });
                 }else
                 {
@@ -123,7 +125,8 @@ namespace UserManagementService.Controllers
                         Name = model.Name,
                         Mobile = normalizedMobileNumber,
                         Email = normalizedEmail,
-                        AadhaarNumber = string.IsNullOrEmpty(model.AadhaarNumber) ? string.Empty : "********" + model.AadhaarNumber.TakeLast(4),
+                        // AadhaarNumber = string.IsNullOrEmpty(model.AadhaarNumber) ? string.Empty : "********" + model.AadhaarNumber.TakeLast(4),
+                        AadhaarNumber = string.IsNullOrEmpty(model.AadhaarNumber) ? string.Empty : "********" + new string(model.AadhaarNumber.TakeLast(4).ToArray()),
                         UserType = "applicant",
                         Country = "India",
                         State = "Punjab",

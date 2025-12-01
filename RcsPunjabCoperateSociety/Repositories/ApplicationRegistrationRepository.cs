@@ -513,11 +513,15 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
                 fd.calculated_by AS CalculatedBy
             FROM fees_details fd
             WHERE fd.application_id = @ApplicationId;";
-
+        
+        // Execute multiple queries to fetch all related data using Dapper's QueryMultipleAsync
         var multi = await connection.QueryMultipleAsync(sql, new { ApplicationId = applicationId });
+
+        // Map the Results from Each SELECT, If no row -> throw error.
         var application = await multi.ReadFirstOrDefaultAsync<ApplicationRegistration>()
             ?? throw new InvalidOperationException($"Application {applicationId} was not found.");
 
+        // If no result -> null (allowed)
         application.SocietyContactDetails = await multi.ReadFirstOrDefaultAsync<SocietyContactDetails>();
         application.Members = (await multi.ReadAsync<MemberDetail>()).ToList();
         application.Documents = (await multi.ReadAsync<DocumentUploadDetail>()).ToList();

@@ -88,4 +88,5 @@ public class ApplicationRegistrationService : IApplicationRegistrationService
         var applications = await _repository.GetByApplicantAsync(applicantUserId, cancellationToken);
         return applications.Select(_mapper.Map<ApplicationRegistrationSummaryDto>).ToList();
     }
+
 }
