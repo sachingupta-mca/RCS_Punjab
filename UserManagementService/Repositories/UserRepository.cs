@@ -194,7 +194,8 @@ namespace UserManagementService.Repositories
         }
         public async Task UpdateByUserAsync(Guid userId, User user)
         {
-            const string sql = "UPDATE users SET name = @Name, aadhaar_number = @AadhaarNumber, district = @District, tehsil = @Tehsil, circle = @Circle WHERE id = @UserId";
+            //const string sql = "UPDATE users SET name = @Name, aadhaar_number = @AadhaarNumber, district = @District, tehsil = @Tehsil, circle = @Circle WHERE id = @UserId";
+            const string sql = "UPDATE users SET name = @Name, aadhaar_number = COALESCE(NULLIF(@AadhaarNumber, ''), aadhaar_number), district = @District, tehsil = @Tehsil, circle = @Circle WHERE id = @UserId";
             var affectedRows = await _db.ExecuteAsync(sql, new { UserId = userId, Name = user.Name, AadhaarNumber = user.AadhaarNumber, District = user.District, Tehsil = user.Tehsil, Circle = user.Circle });
 
             if (affectedRows == 0)
