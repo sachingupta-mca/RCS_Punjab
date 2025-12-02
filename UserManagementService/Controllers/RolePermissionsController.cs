@@ -71,7 +71,7 @@ namespace UserManagementService.Controllers
             return Ok();
         }
 
-        [Authorize(Policy = AppPermissions.UserManagementViewPermissions)]
+        // [Authorize(Policy = AppPermissions.UserManagementViewPermissions)]
         [HttpGet("roles/{roleId}/permissions")]
         public async Task<IActionResult> GetPermissionsForRole(int roleId)
         {
@@ -79,7 +79,7 @@ namespace UserManagementService.Controllers
             return Ok(result);
         }
         
-        [Authorize(Policy = AppPermissions.UserManagementViewPermissions)]
+        // [Authorize(Policy = AppPermissions.UserManagementViewPermissions)]
         [HttpGet("users/{userId}/permissions")]
         public async Task<IActionResult> GetPermissionsForUser(Guid userId)
         {

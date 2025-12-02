@@ -91,10 +91,17 @@
           >
             {{ sendingOtp() ? "Sending OTP..." : "Send OTP" }}
           </button>
-          <p class="text-xs text-slate-500 text-center">
-            OTP is required before you can log in.
-          </p>
-        </div>
+        <p class="text-xs text-slate-500 text-center">
+          OTP is required before you can log in.
+        </p>
+        <p class="text-center text-xs">
+          <a
+            routerLink="/forgot-password"
+            class="font-semibold text-sky-700 underline-offset-2 hover:underline"
+            >Forgot password?</a
+          >
+        </p>
+      </div>
 
         @if (otpSent()) {
         <div class="space-y-4">
