@@ -27,6 +27,7 @@ secrets.json
 # Packages / tooling
 packages/
 .nuget/
+.vs/
 
 # OS generated files
 .DS_Store
