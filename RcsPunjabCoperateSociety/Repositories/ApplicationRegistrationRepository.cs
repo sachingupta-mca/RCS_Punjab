@@ -30,10 +30,12 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
         try
         {
             var applicationId = contactDetails.ApplicationId == Guid.Empty ? Guid.NewGuid() : contactDetails.ApplicationId;
-            var isNewApplication = contactDetails.ApplicationId == Guid.Empty;
             var applicationNumber = $"RCS-{DateTime.UtcNow:yyyyMMddHHmmssfff}";
 
-            if (isNewApplication)
+            const string applicationExistsSql = @"SELECT EXISTS (SELECT 1 FROM application_registration WHERE application_id = @ApplicationId);";
+            var applicationExists = await connection.ExecuteScalarAsync<bool>(applicationExistsSql, new { ApplicationId = applicationId }, transaction);
+
+            if (!applicationExists)
             {
                 const string insertApplicationSql = @"
                     INSERT INTO application_registration (application_id, applicant_user_id, status_id, created_on, created_by, application_number, last_updated_on, last_updated_by)

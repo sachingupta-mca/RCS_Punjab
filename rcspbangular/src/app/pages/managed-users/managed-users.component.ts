@@ -9,19 +9,35 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import {
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { UserService } from '../../core/services/user.service';
-import { ManagedUserSummary } from '../../core/models/user.models';
+import {
+  AdminPasswordResetPayload,
+  AdminUserUpdatePayload,
+  ManagedUserSummary,
+} from '../../core/models/user.models';
 import { AuthService } from '../../core/services/auth.service';
 import { hasSystemWideAccess, isStaffUser } from '../../core/utils/user-access';
 import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
+import { Router } from '@angular/router';
 
 type ViewMode = 'scope' | 'global';
+type StatusFilter = 'all' | 'active' | 'inactive';
 
 @Component({
   selector: 'app-managed-users',
   standalone: true,
-  imports: [CommonModule, RouterLink, PortalShellComponent],
+  imports: [
+    CommonModule,
+    RouterLink,
+    ReactiveFormsModule,
+    PortalShellComponent,
+  ],
   templateUrl: './managed-users.component.html',
   styleUrl: './managed-users.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,7 +45,9 @@ type ViewMode = 'scope' | 'global';
 export class ManagedUsersComponent implements OnInit {
   private readonly userService = inject(UserService);
   private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly fb = inject(NonNullableFormBuilder);
 
   readonly currentUser = toSignal(this.authService.currentUser$, {
     initialValue: null,
@@ -42,6 +60,22 @@ export class ManagedUsersComponent implements OnInit {
   readonly error = signal('');
   readonly searchTerm = signal('');
   readonly selectedUser = signal<ManagedUserSummary | null>(null);
+  readonly actionMessage = signal('');
+  readonly actionError = signal('');
+  readonly actionBusyUserId = signal<string | null>(null);
+  readonly actionMenuUserId = signal<string | null>(null);
+  readonly statusFilter = signal<StatusFilter>('all');
+  readonly editForm = this.fb.group({
+    name: ['', [Validators.required, Validators.maxLength(256)]],
+    userType: ['', [Validators.required]],
+    district: ['', [Validators.required]],
+    tehsil: ['', [Validators.required]],
+    circle: ['', [Validators.required]],
+  });
+  readonly passwordForm = this.fb.group({
+    password: ['', [Validators.required, Validators.minLength(8)]],
+    confirmPassword: ['', [Validators.required, Validators.minLength(8)]],
+  });
 
   readonly canViewGlobal = computed(() =>
     hasSystemWideAccess(this.currentUser())
@@ -54,16 +88,20 @@ export class ManagedUsersComponent implements OnInit {
   readonly filteredUsers = computed(() => {
     const list = this.activeUsers();
     const search = this.searchTerm().trim().toLowerCase();
-    if (!search) {
-      return list;
-    }
+    const status = this.statusFilter();
     return list.filter((user) => {
-      return (
+      const matchesSearch =
+        !search ||
         user.name.toLowerCase().includes(search) ||
         (user.email ?? '').toLowerCase().includes(search) ||
         (user.mobile ?? '').toLowerCase().includes(search) ||
-        (user.district ?? '').toLowerCase().includes(search)
-      );
+        (user.district ?? '').toLowerCase().includes(search);
+      const isActive = user.isActive;
+      const matchesStatus =
+        status === 'all' ||
+        (status === 'active' && isActive === true) ||
+        (status === 'inactive' && isActive === false);
+      return matchesSearch && matchesStatus;
     });
   });
 
@@ -118,10 +156,54 @@ export class ManagedUsersComponent implements OnInit {
 
   selectUser(user: ManagedUserSummary): void {
     this.selectedUser.set(user);
+    this.actionMenuUserId.set(null);
+    this.editForm.patchValue({
+      name: user.name || '',
+      userType: user.userType || '',
+      district: user.district || '',
+      tehsil: user.tehsil || '',
+      circle: user.circle || '',
+    });
+    this.passwordForm.reset({
+      password: '',
+      confirmPassword: '',
+    });
   }
 
   trackByUserId(_: number, user: ManagedUserSummary): string {
     return user.id;
+  }
+
+  setStatusFilter(event: Event): void {
+    const target = event.target as HTMLSelectElement | null;
+    const value = (target?.value as StatusFilter) ?? 'all';
+    this.statusFilter.set(value);
+  }
+
+  saveProfile(): void {
+    const user = this.selectedUser();
+    if (!user) return;
+    if (this.editForm.invalid) {
+      this.editForm.markAllAsTouched();
+      return;
+    }
+    const payload: AdminUserUpdatePayload = this.editForm.getRawValue();
+    this.performAction(user.id, () =>
+      this.userService.updateUserByAdmin(user.id, payload)
+    );
+  }
+
+  submitPasswordReset(): void {
+    const user = this.selectedUser();
+    if (!user) return;
+    if (this.passwordForm.invalid) {
+      this.passwordForm.markAllAsTouched();
+      return;
+    }
+    const payload = this.passwordForm.getRawValue();
+    this.performAction(user.id, () =>
+      this.userService.resetPasswordByAdmin(user.id, payload)
+    );
   }
 
   private loadUsers(mode: ViewMode): void {
@@ -162,5 +244,87 @@ export class ManagedUsersComponent implements OnInit {
         }
       },
     });
+  }
+
+  toggleActionMenu(userId: string): void {
+    this.actionMenuUserId.update((current) =>
+      current === userId ? null : userId
+    );
+  }
+
+  navigateToEditProfile(user: ManagedUserSummary): void {
+    this.router.navigate(['/dashboard/profile'], {
+      queryParams: { userId: user.id },
+    });
+  }
+
+  resetPassword(user: ManagedUserSummary): void {
+    const password = prompt('Enter new password for this user');
+    if (!password) {
+      return;
+    }
+    const confirmPassword = prompt('Confirm the new password');
+    if (!confirmPassword) {
+      return;
+    }
+    const payload: AdminPasswordResetPayload = {
+      password,
+      confirmPassword,
+    };
+    this.performAction(user.id, () =>
+      this.userService.resetPasswordByAdmin(user.id, payload)
+    );
+  }
+
+  deactivateUser(user: ManagedUserSummary): void {
+    if (!confirm('Deactivate this user?')) {
+      return;
+    }
+    this.performAction(user.id, () => this.userService.deactivateUser(user.id));
+  }
+
+  activateUser(user: ManagedUserSummary): void {
+    if (!confirm('Activate this user?')) {
+      return;
+    }
+    this.performAction(user.id, () => this.userService.activateUser(user.id));
+  }
+
+  deleteUser(user: ManagedUserSummary): void {
+    if (
+      !confirm(
+        'Delete this user? This action cannot be undone and will revoke access.'
+      )
+    ) {
+      return;
+    }
+    this.performAction(user.id, () => this.userService.deleteUser(user.id));
+  }
+
+  private performAction(
+    userId: string,
+    action: () => ReturnType<UserService['deactivateUser']>
+  ): void {
+    this.actionMessage.set('');
+    this.actionError.set('');
+    this.actionBusyUserId.set(userId);
+    action()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res: any) => {
+          this.actionMessage.set(res?.message || 'Action completed.');
+          this.actionError.set('');
+          this.actionMenuUserId.set(null);
+          this.refresh();
+        },
+        error: (err) => {
+          this.actionError.set(
+            err?.error || 'Unable to complete the action right now.'
+          );
+        },
+      })
+      .add(() => {
+        this.actionBusyUserId.set(null);
+      });
   }
 }

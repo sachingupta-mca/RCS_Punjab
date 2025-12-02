@@ -54,12 +54,44 @@
     </div>
     }
 
+    <div
+      class="grid gap-3 rounded-3xl border border-slate-200 bg-white px-4 py-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4"
+    >
+      @for (step of steps; track step.key; let idx = $index) {
+      <div
+        class="rounded-2xl border px-3 py-3"
+        [ngClass]="{
+          'border-sky-300 bg-sky-50 text-sky-800': idx === currentStepIndex(),
+          'border-emerald-200 bg-emerald-50 text-emerald-800':
+            idx < currentStepIndex(),
+          'border-slate-200 bg-white text-slate-700': idx > currentStepIndex()
+        }"
+      >
+        <div class="flex items-center justify-between text-xs font-semibold">
+          <span>{{ step.title }}</span>
+          <span
+            class="ux-icon text-base"
+            [ngClass]="{
+              'text-emerald-600': idx < currentStepIndex(),
+              'text-sky-600': idx === currentStepIndex(),
+              'text-slate-300': idx > currentStepIndex()
+            }"
+            aria-hidden="true"
+            >{{ idx < currentStepIndex() ? 'check_circle' : 'navigate_next' }}</span
+          >
+        </div>
+        <p class="mt-1 text-[13px] text-slate-500">{{ step.caption }}</p>
+      </div>
+      }
+    </div>
+
     <form
       class="space-y-8"
       [formGroup]="societyForm"
-      (ngSubmit)="submitApplication()"
+      (ngSubmit)="handleNextStep()"
       novalidate
     >
+      @if (currentStep() === 'details') {
       <section
         class="rounded-[32px] border border-slate-200 bg-white shadow-[0_20px_45px_rgba(15,23,42,0.08)]"
       >
@@ -102,9 +134,14 @@
           </label>
           <label class="form-field">
             <span>District *</span>
-            <input type="text" formControlName="district" class="form-input" />
-            @if (hasSocietyError('district')) {
-            <small class="error-text">District is required.</small>
+            <input
+              type="number"
+              formControlName="districtId"
+              class="form-input"
+              placeholder="Enter District Id"
+            />
+            @if (hasSocietyError('districtId')) {
+            <small class="error-text">District Id is required.</small>
             }
           </label>
           <label class="form-field">
@@ -174,7 +211,9 @@
           </label>
         </div>
       </section>
+      }
 
+      @if (currentStep() === 'members') {
       <section
         class="rounded-[32px] border border-slate-200 bg-white shadow-[0_20px_45px_rgba(15,23,42,0.08)]"
       >
@@ -280,7 +319,9 @@
           }
         </div>
       </section>
+      }
 
+      @if (currentStep() === 'documents') {
       <section
         class="rounded-[32px] border border-slate-200 bg-white shadow-[0_20px_45px_rgba(15,23,42,0.08)]"
       >
@@ -336,24 +377,87 @@
           }
         </div>
       </section>
+      }
+
+      @if (currentStep() === 'submit') {
+      <section
+        class="rounded-[32px] border border-emerald-200 bg-emerald-50 px-6 py-6 shadow-[0_20px_45px_rgba(15,23,42,0.08)]"
+      >
+        <div class="flex items-center gap-3">
+          <span class="ux-icon text-xl text-emerald-600" aria-hidden="true"
+            >task_alt</span
+          >
+          <div>
+            <h2 class="text-xl font-semibold text-emerald-800">
+              Ready to submit
+            </h2>
+            <p class="text-sm text-emerald-700">
+              Society, members, and documents are captured. Submit to finalize.
+            </p>
+          </div>
+        </div>
+        <div class="mt-4 grid gap-3 text-sm text-emerald-800 md:grid-cols-2">
+          <div class="rounded-2xl bg-white px-4 py-3 shadow-sm">
+            <p class="font-semibold text-slate-800">Application ID</p>
+            <p class="font-mono text-sm text-slate-600">
+              {{ applicationId() || 'Not generated' }}
+            </p>
+          </div>
+          <div class="rounded-2xl bg-white px-4 py-3 shadow-sm">
+            <p class="font-semibold text-slate-800">Members Added</p>
+            <p class="text-slate-700">{{ members().length }}</p>
+          </div>
+          <div class="rounded-2xl bg-white px-4 py-3 shadow-sm">
+            <p class="font-semibold text-slate-800">Documents Uploaded</p>
+            <p class="text-slate-700">
+              {{ uploadedDocumentsCount() }}
+              / {{ documentRequirements.length }}
+            </p>
+          </div>
+          <div class="rounded-2xl bg-white px-4 py-3 shadow-sm">
+            <p class="font-semibold text-slate-800">Total Share Capital</p>
+            <p class="text-slate-700">
+              ₹{{ totalShareCapital() | number : "1.0-2" }}
+            </p>
+          </div>
+        </div>
+      </section>
+      }
 
       <div
         class="flex flex-wrap items-center justify-between gap-3 rounded-[28px] border border-slate-200 bg-white px-6 py-5 shadow-sm"
       >
         <div>
-          <p class="text-sm font-semibold text-slate-800">Ready to submit?</p>
+          <p class="text-sm font-semibold text-slate-800">
+            Step {{ currentStepIndex() + 1 }} of {{ steps.length }}
+          </p>
           <p class="text-xs text-slate-500">
-            Ensure all fields, members, and documents are complete before
-            submission.
+            {{ steps[currentStepIndex()]?.caption }}
           </p>
         </div>
-        <button
-          class="rounded-full bg-sky-600 px-6 py-2 text-sm font-semibold text-white shadow hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
-          type="submit"
-          [disabled]="isSubmitting()"
-        >
-          {{ isSubmitting() ? "Submitting..." : "Submit Application" }}
-        </button>
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:border-slate-300 disabled:cursor-not-allowed disabled:opacity-50"
+            (click)="goToPreviousStep()"
+            [disabled]="currentStepIndex() === 0 || isSubmitting()"
+          >
+            Back
+          </button>
+          <button
+            class="rounded-full bg-sky-600 px-6 py-2 text-sm font-semibold text-white shadow hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+            type="submit"
+            [disabled]="isSubmitting()"
+          >
+            {{
+              isSubmitting()
+                ? 'Working...'
+                : currentStep() === 'submit'
+                  ? 'Submit Application'
+                  : 'Save & Continue'
+            }}
+          </button>
+        </div>
       </div>
     </form>
   </div>

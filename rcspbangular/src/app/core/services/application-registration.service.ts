@@ -1,18 +1,19 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { delay, of } from 'rxjs';
 import {
   ApplicationRegistrationDetail,
-  ApplicationRegistrationStatus,
   ApplicationRegistrationSummary,
-  RegistrationApplicationDraft,
+  ApplicationSubmissionRequest,
+  DocumentsAndFeeRequest,
+  MembersUpsertRequest,
+  SocietyContactDetailsRequest,
 } from '../models/application-registration.models';
 
 @Injectable({ providedIn: 'root' })
 export class ApplicationRegistrationService {
   private readonly http = inject(HttpClient);
-  private readonly apiBase = environment.apiBaseUrl.replace(/\/$/, '');
+  private readonly apiBase = environment.rcsapiBaseUrl.replace(/\/$/, '');
 
   getApplicationsForApplicant(applicantUserId: string) {
     return this.http.get<ApplicationRegistrationSummary[]>(
@@ -26,27 +27,37 @@ export class ApplicationRegistrationService {
     );
   }
 
-  createDraftApplication(payload: RegistrationApplicationDraft) {
-    // TODO: Replace this mocked response with a real API call when the backend endpoint is available.
-    const applicationId =
-      typeof crypto !== 'undefined' && 'randomUUID' in crypto
-        ? crypto.randomUUID()
-        : `app-${Date.now()}`;
-    const response: ApplicationRegistrationSummary = {
-      applicationId,
-      applicationNumber: `TMP-${Math.floor(Math.random() * 900000 + 100000)}`,
-      statusId: ApplicationRegistrationStatus.Draft,
-      statusName: 'Draft Saved',
-      createdOn: new Date().toISOString(),
-      submittedOn: null,
-    };
+  saveSocietyContactDetails(payload: SocietyContactDetailsRequest) {
+    return this.http.post<ApplicationRegistrationSummary>(
+      this.buildUrl('/ApplicationRegistration/society-contact-details'),
+      payload
+    );
+  }
 
-    console.info('Simulated registration payload', payload);
-    return of(response).pipe(delay(900));
+  saveMembers(payload: MembersUpsertRequest) {
+    return this.http.put<ApplicationRegistrationSummary>(
+      this.buildUrl('/ApplicationRegistration/members'),
+      payload
+    );
+  }
+
+  saveDocumentsAndFees(payload: DocumentsAndFeeRequest) {
+    return this.http.put<ApplicationRegistrationSummary>(
+      this.buildUrl('/ApplicationRegistration/documents-and-fees'),
+      payload
+    );
+  }
+
+  submitApplication(payload: ApplicationSubmissionRequest) {
+    return this.http.post<ApplicationRegistrationSummary>(
+      this.buildUrl('/ApplicationRegistration/submit'),
+      payload
+    );
   }
 
   private buildUrl(path: string): string {
     const normalized = path.startsWith('/') ? path : `/${path}`;
+    console.log('apis    == ' + `${this.apiBase}${normalized}`);
     return `${this.apiBase}${normalized}`;
   }
 }

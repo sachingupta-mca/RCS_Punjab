@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   computed,
   inject,
   signal,
@@ -13,26 +12,41 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { firstValueFrom } from 'rxjs';
 import { ApplicationRegistrationService } from '../../core/services/application-registration.service';
 import {
-  RegistrationApplicationDraft,
+  ApplicationSubmissionRequest,
+  DocumentsAndFeeRequest,
+  MemberDetailRequest,
+  MembersUpsertRequest,
   RegistrationDocumentInput,
   RegistrationMemberInput,
+  SocietyContactDetailsRequest,
 } from '../../core/models/application-registration.models';
 import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
+import { AuthService } from '../../core/services/auth.service';
 
 type DocumentRequirement = {
   key: string;
   label: string;
   helper?: string;
   required?: boolean;
+  documentTypeId: number;
 };
 
 type SectorOption = {
   id: string;
   name: string;
   description: string;
+  typeId: number;
+};
+
+type StepKey = 'details' | 'members' | 'documents' | 'submit';
+
+type Step = {
+  key: StepKey;
+  title: string;
+  caption: string;
 };
 
 @Component({
@@ -50,8 +64,8 @@ type SectorOption = {
 })
 export class RegistrationFormComponent {
   private readonly fb = inject(NonNullableFormBuilder);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly registrationService = inject(ApplicationRegistrationService);
+  private readonly authService = inject(AuthService);
 
   readonly minMembersRequired = 21;
   readonly sectors: SectorOption[] = [
@@ -59,26 +73,31 @@ export class RegistrationFormComponent {
       id: 'sec_agri',
       name: 'Agriculture',
       description: 'Farming, cultivation, and allied co-ops.',
+      typeId: 1,
     },
     {
       id: 'sec_housing',
       name: 'Housing',
       description: 'Residential and township societies.',
+      typeId: 2,
     },
     {
       id: 'sec_credit',
       name: 'Credit',
       description: 'Thrift and credit societies.',
+      typeId: 3,
     },
     {
       id: 'sec_producers',
       name: 'Producers',
       description: 'Producer co-ops such as handloom and dairy.',
+      typeId: 4,
     },
     {
       id: 'sec_other',
       name: 'Other',
       description: 'For all other society types.',
+      typeId: 5,
     },
   ];
 
@@ -87,34 +106,67 @@ export class RegistrationFormComponent {
       key: 'proofOfAddress',
       label: 'Proof of Office Address *',
       required: true,
+      documentTypeId: 2, // AddressProof in DB seed
     },
     {
       key: 'bankCertificate',
       label: 'Bank Certificate (Share Capital) *',
       required: true,
+      documentTypeId: 4, // BankCertificate in DB seed
     },
-    { key: 'draftByeLaws', label: 'Draft Bye-Laws *', required: true },
+    {
+      key: 'draftByeLaws',
+      label: 'Draft Bye-Laws *',
+      required: true,
+      documentTypeId: 1, // ByeLaws in DB seed
+    },
     {
       key: 'noticeBoardPhoto',
       label: 'Photo of Notice Board *',
       required: true,
+      documentTypeId: 5, // NoticeBoardPhoto in DB seed
     },
     {
       key: 'memberListCSV',
       label: 'Member List with Signatures *',
       required: true,
+      documentTypeId: 5, // reuse existing type to stay within seeded IDs
     },
     {
       key: 'resolutionUpload',
       label: `Promoters' Meeting Resolution *`,
       required: true,
+      documentTypeId: 3, // ResolutionCopy in DB seed
+    },
+  ];
+
+  readonly steps: Step[] = [
+    {
+      key: 'details',
+      title: 'Society & Contact',
+      caption: 'Basic information and contact details',
+    },
+    {
+      key: 'members',
+      title: 'Promoter Members',
+      caption: 'Add all members with Aadhaar and share capital',
+    },
+    {
+      key: 'documents',
+      title: 'Documents & Fees',
+      caption: 'Upload mandatory documents',
+    },
+    {
+      key: 'submit',
+      title: 'Submit Application',
+      caption: 'Review and finalize submission',
     },
   ];
 
   readonly societyForm = this.fb.group({
     proposedSocietyName: ['', [Validators.required, Validators.maxLength(256)]],
     sector: ['', [Validators.required]],
-    district: ['', [Validators.required]],
+    districtId: ['', [Validators.required]],
     areaOfOperations: ['', [Validators.required]],
     officeAddress: ['', [Validators.required]],
     pinCode: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
@@ -138,6 +190,11 @@ export class RegistrationFormComponent {
   readonly statusMessage = signal('');
   readonly errorMessage = signal('');
   readonly isSubmitting = signal(false);
+  readonly currentStepIndex = signal(0);
+  readonly currentStep = computed<StepKey>(
+    () => this.steps[this.currentStepIndex()]?.key ?? 'details'
+  );
+  readonly applicationId = signal<string | null>(null);
 
   readonly totalShareCapital = computed(() =>
     this.members().reduce((sum, member) => sum + (member.shareCapital || 0), 0)
@@ -149,9 +206,34 @@ export class RegistrationFormComponent {
       value: this.documents()[req.key],
     }))
   );
+  readonly uploadedDocumentsCount = computed(() =>
+    this.documentRequirements.filter((req) => !!this.documents()[req.key]).length
+  );
 
   addMember(): void {
     this.errorMessage.set('');
+
+    // Normalize inputs so minor formatting (spaces, commas) doesn't block validation.
+    const nameCtrl = this.newMemberForm.get('name');
+    const aadhaarCtrl = this.newMemberForm.get('aadhaar');
+    const shareCapitalCtrl = this.newMemberForm.get('shareCapital');
+    const addressCtrl = this.newMemberForm.get('address');
+
+    if (nameCtrl) {
+      nameCtrl.setValue(nameCtrl.value.trim());
+    }
+    if (aadhaarCtrl) {
+      aadhaarCtrl.setValue((aadhaarCtrl.value || '').replace(/\D/g, ''));
+    }
+    if (shareCapitalCtrl) {
+      const parsed = Number(String(shareCapitalCtrl.value).replace(/,/g, ''));
+      shareCapitalCtrl.setValue(Number.isFinite(parsed) ? String(parsed) : '');
+    }
+    if (addressCtrl && addressCtrl.value) {
+      addressCtrl.setValue(addressCtrl.value.trim());
+    }
+    this.newMemberForm.updateValueAndValidity();
+
     if (this.newMemberForm.invalid) {
       this.newMemberForm.markAllAsTouched();
       this.errorMessage.set(
@@ -196,6 +278,8 @@ export class RegistrationFormComponent {
             name: file.name,
             type: file.type || 'document',
             status: 'Uploaded',
+            sizeBytes: file.size,
+            file,
           }
         : null,
     }));
@@ -205,7 +289,33 @@ export class RegistrationFormComponent {
     this.documents.update((current) => ({ ...current, [key]: null }));
   }
 
-  submitApplication(): void {
+  async handleNextStep(): Promise<void> {
+    switch (this.currentStep()) {
+      case 'details':
+        await this.saveSocietyDetailsStep();
+        break;
+      case 'members':
+        await this.saveMembersStep();
+        break;
+      case 'documents':
+        await this.saveDocumentsStep();
+        break;
+      case 'submit':
+        await this.submitApplication();
+        break;
+    }
+  }
+
+  goToPreviousStep(): void {
+    if (this.currentStepIndex() === 0) {
+      return;
+    }
+    this.statusMessage.set('');
+    this.errorMessage.set('');
+    this.currentStepIndex.update((value) => Math.max(0, value - 1));
+  }
+
+  private async saveSocietyDetailsStep(): Promise<void> {
     this.statusMessage.set('');
     this.errorMessage.set('');
 
@@ -217,58 +327,264 @@ export class RegistrationFormComponent {
       return;
     }
 
-    if (!this.members().length) {
+    const currentUserId =
+      this.authService.currentUser?.id ?? this.authService.userId;
+    if (!currentUserId) {
       this.errorMessage.set(
-        'Add at least one promoter member before submitting.'
+        'Unable to identify the logged-in user. Please sign in again.'
       );
       return;
     }
 
-    this.isSubmitting.set(true);
     const formValue = this.societyForm.getRawValue();
-    const payload: RegistrationApplicationDraft = {
+    const selectedSector = this.sectors.find(
+      (sector) => sector.name === formValue.sector
+    );
+    const typeOfSocietyId = selectedSector?.typeId ?? 0;
+    const districtId = Number(formValue.districtId);
+    if (!typeOfSocietyId || Number.isNaN(districtId)) {
+      this.errorMessage.set(
+        'Select a valid society type and district before continuing.'
+      );
+      return;
+    }
+
+    const societyPayload: SocietyContactDetailsRequest = {
+      applicationId: this.applicationId(),
+      applicantUserId: currentUserId,
+      createdByUserId: currentUserId,
       proposedSocietyName: formValue.proposedSocietyName.trim(),
-      sector: formValue.sector,
-      district: formValue.district.trim(),
-      areaOfOperations: formValue.areaOfOperations
-        .split(',')
-        .map((entry) => entry.trim())
-        .filter(Boolean),
-      officeAddress: formValue.officeAddress.trim(),
-      pinCode: formValue.pinCode.trim(),
-      contactEmail: formValue.contactEmail.trim(),
+      typeOfSocietyId,
+      areaOfOperations: formValue.areaOfOperations.trim(),
+      districtId,
+      primaryContactPersonName: formValue.primaryContactPerson.trim(),
       contactMobile: formValue.contactMobile.trim(),
-      primaryContactPerson: formValue.primaryContactPerson.trim(),
-      members: this.members(),
-      documents: this.documents(),
+      societyEmail: formValue.contactEmail.trim(),
+      proposedRegisteredAddress: formValue.officeAddress.trim(),
+      pinCode: formValue.pinCode.trim(),
     };
 
-    this.registrationService
-      .createDraftApplication(payload)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (summary) => {
-          this.isSubmitting.set(false);
-          this.statusMessage.set(
-            `Application draft ${summary.applicationNumber} saved successfully. You can continue from the dashboard under Drafts.`
-          );
-          this.resetForms();
-        },
-        error: (error) => {
-          this.isSubmitting.set(false);
-          this.errorMessage.set(
-            error?.error ??
-              'Unable to submit the application right now. Please try again.'
-          );
-        },
+    this.isSubmitting.set(true);
+    this.currentStepIndex.set(0);
+
+    try {
+      const contactResponse = await firstValueFrom(
+        this.registrationService.saveSocietyContactDetails(societyPayload)
+      );
+      this.applicationId.set(contactResponse.applicationId);
+      this.statusMessage.set(
+        'Society & contact details saved. Continue to add promoter members.'
+      );
+      this.currentStepIndex.set(1);
+      this.errorMessage.set('');
+    } catch (error: any) {
+      const message =
+        error?.error?.message ||
+        error?.error ||
+        'Unable to submit the application right now. Please try again.';
+      this.errorMessage.set(message);
+    } finally {
+      this.isSubmitting.set(false);
+    }
+  }
+
+  private async saveMembersStep(): Promise<void> {
+    this.statusMessage.set('');
+    this.errorMessage.set('');
+
+    if (!this.applicationId()) {
+      this.errorMessage.set(
+        'Save society details first to generate an application ID.'
+      );
+      this.currentStepIndex.set(0);
+      return;
+    }
+
+    if (!this.members().length) {
+      this.errorMessage.set(
+        'Add at least one promoter member before continuing.'
+      );
+      return;
+    }
+
+    const currentUserId =
+      this.authService.currentUser?.id ?? this.authService.userId;
+    if (!currentUserId) {
+      this.errorMessage.set(
+        'Unable to identify the logged-in user. Please sign in again.'
+      );
+      return;
+    }
+
+    const membersPayload: MemberDetailRequest[] = this.members().map(
+      (member) => ({
+        // new members should send null so backend can create IDs
+        memberId: this.isGuid(member.id) ? member.id : null,
+        fullName: member.name,
+        aadhaar: member.aadhaar,
+        fullAddress: member.address ?? '',
+        shareCapital: member.shareCapital,
+        designationId: 1,
+      })
+    );
+
+    const membersRequest: MembersUpsertRequest = {
+      applicationId: this.applicationId()!,
+      updatedByUserId: currentUserId,
+      members: membersPayload,
+      memberCsvFileUrl: null,
+    };
+
+    this.isSubmitting.set(true);
+    try {
+      await firstValueFrom(this.registrationService.saveMembers(membersRequest));
+      this.statusMessage.set(
+        'Members saved successfully. Continue to upload documents.'
+      );
+      this.currentStepIndex.set(2);
+      this.errorMessage.set('');
+    } catch (error: any) {
+      const message =
+        error?.error?.message ||
+        error?.error ||
+        'Unable to save members right now. Please try again.';
+      this.errorMessage.set(message);
+    } finally {
+      this.isSubmitting.set(false);
+    }
+  }
+
+  private async saveDocumentsStep(): Promise<void> {
+    this.statusMessage.set('');
+    this.errorMessage.set('');
+
+    if (!this.applicationId()) {
+      this.errorMessage.set(
+        'Save society details first to generate an application ID.'
+      );
+      this.currentStepIndex.set(0);
+      return;
+    }
+
+    const missingDocuments = this.documentRequirements.filter(
+      (doc) => doc.required && !this.documents()[doc.key]
+    );
+    if (missingDocuments.length) {
+      this.errorMessage.set(
+        'Upload all mandatory documents before continuing.'
+      );
+      return;
+    }
+
+    const currentUserId =
+      this.authService.currentUser?.id ?? this.authService.userId;
+    if (!currentUserId) {
+      this.errorMessage.set(
+        'Unable to identify the logged-in user. Please sign in again.'
+      );
+      return;
+    }
+
+    const documentsPayload = Object.values(this.documents())
+      .filter((doc): doc is RegistrationDocumentInput => !!doc)
+      .map((doc) => {
+        const requirement = this.documentRequirements.find(
+          (req) => req.key === doc.key
+        );
+        return {
+          documentId: null,
+          documentTypeId: requirement?.documentTypeId ?? 0,
+          originalFileName: doc.name,
+          storagePath: `/uploads/${doc.name}`,
+          fileSizeBytes: doc.sizeBytes ?? 0,
+        };
       });
+
+    const documentsAndFeesPayload: DocumentsAndFeeRequest = {
+      applicationId: this.applicationId()!,
+      updatedByUserId: currentUserId,
+      documents: documentsPayload,
+      feeDetail: {
+        totalMembers: this.members().length,
+        shareCapital: this.totalShareCapital(),
+        estimatedRegistrationFee: 0,
+        calculatedRegistrationFee: 0,
+      },
+    };
+
+    this.isSubmitting.set(true);
+    try {
+      await firstValueFrom(
+        this.registrationService.saveDocumentsAndFees(documentsAndFeesPayload)
+      );
+      this.statusMessage.set(
+        'Documents saved. Review and submit your application.'
+      );
+      this.currentStepIndex.set(3);
+      this.errorMessage.set('');
+    } catch (error: any) {
+      const message =
+        error?.error?.message ||
+        error?.error ||
+        'Unable to save documents right now. Please try again.';
+      this.errorMessage.set(message);
+    } finally {
+      this.isSubmitting.set(false);
+    }
+  }
+
+  private async submitApplication(): Promise<void> {
+    this.statusMessage.set('');
+    this.errorMessage.set('');
+
+    if (!this.applicationId()) {
+      this.errorMessage.set(
+        'Save society details first to generate an application ID.'
+      );
+      this.currentStepIndex.set(0);
+      return;
+    }
+
+    const currentUserId =
+      this.authService.currentUser?.id ?? this.authService.userId;
+    if (!currentUserId) {
+      this.errorMessage.set(
+        'Unable to identify the logged-in user. Please sign in again.'
+      );
+      return;
+    }
+
+    const submissionPayload: ApplicationSubmissionRequest = {
+      applicationId: this.applicationId()!,
+      submittedByUserId: currentUserId,
+      remarks: 'Submitted via portal',
+    };
+
+    this.isSubmitting.set(true);
+    try {
+      const submissionResult = await firstValueFrom(
+        this.registrationService.submitApplication(submissionPayload)
+      );
+      this.statusMessage.set(
+        `Application ${submissionResult.applicationNumber} submitted successfully.`
+      );
+      this.resetForms();
+    } catch (error: any) {
+      const message =
+        error?.error?.message ||
+        error?.error ||
+        'Unable to submit the application right now. Please try again.';
+      this.errorMessage.set(message);
+    } finally {
+      this.isSubmitting.set(false);
+    }
   }
 
   resetForms(): void {
     this.societyForm.reset({
       proposedSocietyName: '',
       sector: '',
-      district: '',
+      districtId: '',
       areaOfOperations: '',
       officeAddress: '',
       pinCode: '',
@@ -285,6 +601,8 @@ export class RegistrationFormComponent {
     });
     this.members.set([]);
     this.documents.set(this.createEmptyDocumentMap());
+    this.applicationId.set(null);
+    this.currentStepIndex.set(0);
   }
 
   handleResetRequest(): void {
@@ -320,5 +638,12 @@ export class RegistrationFormComponent {
       acc[req.key] = null;
       return acc;
     }, {});
+  }
+
+  private isGuid(value: string | null | undefined): boolean {
+    if (!value) return false;
+    return /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(
+      value
+    );
   }
 }
