@@ -6,5 +6,6 @@ namespace PaymentGatewayService.Interface
     {
         Task<object> CreatePayment(PaymentRequest request);
         Task<bool> VerifyPayment(object verifyPayload);
+        
     }
 }

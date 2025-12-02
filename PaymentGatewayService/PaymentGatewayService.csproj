@@ -1,46 +1,43 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
-  <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-  </PropertyGroup>
+	<PropertyGroup>
+		<TargetFramework>net8.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+	</PropertyGroup>
 
-  <ItemGroup>
-    <Compile Remove="Domain\**" />
-    <Compile Remove="DTOs\**" />
-    <Compile Remove="Infrastructure\**" />
-    <Compile Remove="logs\**" />
-    <Compile Remove="Mapping\**" />
-    <Content Remove="Domain\**" />
-    <Content Remove="DTOs\**" />
-    <Content Remove="Infrastructure\**" />
-    <Content Remove="logs\**" />
-    <Content Remove="Mapping\**" />
-    <EmbeddedResource Remove="Domain\**" />
-    <EmbeddedResource Remove="DTOs\**" />
-    <EmbeddedResource Remove="Infrastructure\**" />
-    <EmbeddedResource Remove="logs\**" />
-    <EmbeddedResource Remove="Mapping\**" />
-    <None Remove="Domain\**" />
-    <None Remove="DTOs\**" />
-    <None Remove="Infrastructure\**" />
-    <None Remove="logs\**" />
-    <None Remove="Mapping\**" />
-  </ItemGroup>
+	<ItemGroup>
+		<Compile Remove="Domain\**" />
+		<Compile Remove="DTOs\**" />
+		<Compile Remove="Infrastructure\**" />
+		<Compile Remove="logs\**" />
+		<Compile Remove="Mapping\**" />
+		<Content Remove="Domain\**" />
+		<Content Remove="DTOs\**" />
+		<Content Remove="Infrastructure\**" />
+		<Content Remove="logs\**" />
+		<Content Remove="Mapping\**" />
+		<EmbeddedResource Remove="Domain\**" />
+		<EmbeddedResource Remove="DTOs\**" />
+		<EmbeddedResource Remove="Infrastructure\**" />
+		<EmbeddedResource Remove="logs\**" />
+		<EmbeddedResource Remove="Mapping\**" />
+		<None Remove="Domain\**" />
+		<None Remove="DTOs\**" />
+		<None Remove="Infrastructure\**" />
+		<None Remove="logs\**" />
+		<None Remove="Mapping\**" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Swashbuckle.AspNetCore" Version="9.0.3" />
-  </ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Npgsql" Version="9.0.3" />
+		<PackageReference Include="Swashbuckle.AspNetCore" Version="9.0.3" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\AuditLoggerService\AuditLoggerService.csproj" />
-    <ProjectReference Include="..\Authorization.Common\Authorization.Common.csproj" />
-    <ProjectReference Include="..\UserManagementService\UserManagementService.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Repositories\" />
-  </ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\AuditLoggerService\AuditLoggerService.csproj" />
+		<ProjectReference Include="..\Authorization.Common\Authorization.Common.csproj" />
+		<!-- UserManagementService project reference removed to prevent its controllers from being discovered -->
+	</ItemGroup>
 
 </Project>

@@ -1,52 +1,76 @@
+using Microsoft.AspNetCore.Mvc.ApplicationParts;
+using Npgsql;
+using PaymentGatewayService.Interface;
+using PaymentGatewayService.Repositories;
 using PaymentGatewayService.Services;
+using System.Data;
+using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// keep the same local URL pattern used by NotificationService
-builder.WebHost.UseUrls("http://127.0.0.1:0", "http://[::1]:0");
+builder.Services.AddScoped<IDbConnection>(sp =>
+    new NpgsqlConnection(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .ConfigureApplicationPartManager(apm =>
+    {
+        apm.ApplicationParts.Clear();
+        apm.ApplicationParts.Add(new AssemblyPart(Assembly.GetExecutingAssembly()));
+    });
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Register named/typed HttpClients
-builder.Services.AddHttpClient(nameof(RazorpayClient), client =>
+
+builder.Services.AddHttpClient<RazorpayGateway>(client =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["PaymentGateways:Razorpay:ApiUrl"] ?? "https://api.razorpay.com/v1/");
+    client.BaseAddress = new Uri(
+        builder.Configuration["PaymentGateways:Razorpay:ApiUrl"]
+        ?? "https://api.razorpay.com/v1/"
+    );
 });
 
-builder.Services.AddHttpClient(nameof(SbiepayClient), client =>
+builder.Services.AddTransient<IPaymentGateway>(sp =>
 {
-    var url = builder.Configuration["PaymentGateways:SBIEpay:ApiUrl"] ?? string.Empty;
-    if (!string.IsNullOrEmpty(url) && Uri.TryCreate(url, UriKind.Absolute, out var b))
-    {
-        client.BaseAddress = b;
-    }
+    var http = sp.GetRequiredService<HttpClient>();
+    var cfg = sp.GetRequiredService<IConfiguration>();
+    var repo = sp.GetRequiredService<IPaymentRepository>();
+
+    return new RazorpayGateway(http, cfg, repo);
 });
 
-// Register gateway implementations and factory
-builder.Services.AddTransient<RazorpayGateway>();
-builder.Services.AddTransient<SbiepayGateway>();
+builder.Services.AddHttpClient<SbiepayGateway>(client =>
+{
+    var url = builder.Configuration["PaymentGateways:SBIEpay:ApiUrl"] ?? "";
+    if (!string.IsNullOrWhiteSpace(url) && Uri.TryCreate(url, UriKind.Absolute, out var baseUrl))
+        client.BaseAddress = baseUrl;
+});
+
+builder.Services.AddTransient<SbiepayGateway>(sp =>
+{
+    var http = sp.GetRequiredService<HttpClient>();
+    var cfg = sp.GetRequiredService<IConfiguration>();
+    var repo = sp.GetRequiredService<IPaymentRepository>();
+
+    var merchantId = cfg["PaymentGateways:SBIEpay:MerchantId"];
+    var merchantKey = cfg["PaymentGateways:SBIEpay:MerchantKey"];
+
+    return new SbiepayGateway(http, merchantId, merchantKey, repo);
+});
+
+
+builder.Services.AddTransient<IPaymentRepository, SbiepayPaymentRepository>();
 builder.Services.AddTransient<IPaymentGatewayFactory, PaymentGatewayFactory>();
-
-// Register RazorpayClient and SbiepayClient instances via factory to inject credentials
-builder.Services.AddTransient(sp =>
-{
-    var cfg = sp.GetRequiredService<IConfiguration>();
-    var key = cfg["PaymentGateways:Razorpay:KeyId"] ?? throw new InvalidOperationException("Razorpay:KeyId missing");
-    var secret = cfg["PaymentGateways:Razorpay:KeySecret"] ?? throw new InvalidOperationException("Razorpay:KeySecret missing");
-    var http = sp.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(RazorpayClient));
-    return new RazorpayClient(http, key, secret);
-});
-
-builder.Services.AddTransient(sp =>
-{
-    var cfg = sp.GetRequiredService<IConfiguration>();
-    var merchantId = cfg["PaymentGateways:SBIEpay:MerchantId"] ?? throw new InvalidOperationException("SBIEpay:MerchantId missing");
-    var merchantKey = cfg["PaymentGateways:SBIEpay:MerchantKey"] ?? throw new InvalidOperationException("SBIEpay:MerchantKey missing");
-    var http = sp.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(SbiepayClient));
-    return new SbiepayClient(http, merchantId, merchantKey);
-});
 
 var app = builder.Build();
 
@@ -57,6 +81,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("AllowAll");
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.Run();
