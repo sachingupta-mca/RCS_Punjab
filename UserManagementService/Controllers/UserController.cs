@@ -257,7 +257,6 @@ namespace UserManagementService.Controllers
         [HttpPut("Update/{userId}")]
         public async Task<IActionResult> UpdateUser(Guid userId, [FromBody] UserUpdateByOfficerDto model)
         {
-            var normalizedUserType = model.UserType.ToString().ToLower();
             var usersResult = await _userService.GetUserByIdAsync(userId);
 
             if (usersResult != null)
@@ -265,7 +264,6 @@ namespace UserManagementService.Controllers
                 var newUser = new UserDto
                 {
                     Name = model.Name,
-                    UserType = normalizedUserType,
                     Country = "India",
                     State = "Punjab",
                     District = model.District,

@@ -41,8 +41,8 @@ Authorization.Common/bin
 Authorization.Common/obj
 AuditLoggerService/bin
 AuditLoggerService/obj
-
-
-
-
+RcsPunjabCoperateSociety/appsettings.json
+UserManagementService/appsettings.Development.json
+UserManagementService/appsettings.json
+Properties/launchSettings.json
 

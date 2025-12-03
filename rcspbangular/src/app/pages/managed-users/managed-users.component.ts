@@ -208,7 +208,6 @@ export class ManagedUsersComponent implements OnInit {
     const raw = this.editForm.getRawValue();
     const payload: AdminUserUpdatePayload = {
       ...raw,
-      userType: this.normalizeUserType(raw.userType),
     };
     this.performAction(user.id, () =>
       this.userService.updateUserByAdmin(user.id, payload)
@@ -421,6 +420,10 @@ export class ManagedUsersComponent implements OnInit {
       chiefauditor: 10,
       registrarrcs: 11,
       nodalofficer: 12,
+      liquidator: 13,
+      returningofficer: 14,
+      systemadministratornic: 15,
+      admin: 16,
     };
 
     if (normalized in roleMap) {

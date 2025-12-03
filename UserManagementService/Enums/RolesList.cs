@@ -19,7 +19,11 @@ namespace UserManagementService.Enums
         jointregistrar = 9,
         chiefauditor = 10,
         registrarrcs = 11,
-        nodalofficer = 12
+        nodalofficer = 12,
+        liquidator = 13,
+        returningofficer = 14,
+        systemadministratornic = 15,
+        admin = 16
         
     }
 }
