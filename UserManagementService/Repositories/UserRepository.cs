@@ -145,7 +145,8 @@ namespace UserManagementService.Repositories
 
         public async Task<IEnumerable<User>> GetAllUserAsync()
         {
-            var sql = $"SELECT * FROM users Where is_active = true";
+            // var sql = $"SELECT * FROM users Where is_active = true";
+            var sql = $"SELECT * FROM users";
 
             return await _db.QueryAsync<User>(sql);
         }

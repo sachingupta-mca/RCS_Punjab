@@ -38,9 +38,25 @@ export interface ManagedUserSummary {
   email: string;
   mobile?: string | null;
   userType?: string | null;
+  isActive?: boolean | null;
+  lastLogin?: string | null;
+  roles?: string[] | null;
   country: string;
   state: string;
   district?: string | null;
   tehsil?: string | null;
   circle?: string | null;
+}
+
+export interface AdminUserUpdatePayload {
+  name: string;
+  userType: string;
+  district: string;
+  tehsil: string;
+  circle: string;
+}
+
+export interface AdminPasswordResetPayload {
+  password: string;
+  confirmPassword: string;
 }

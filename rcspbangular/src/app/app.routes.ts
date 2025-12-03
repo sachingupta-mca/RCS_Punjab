@@ -7,6 +7,7 @@ import { ProfileComponent } from './pages/profile/profile.component';
 import { ManagedUsersComponent } from './pages/managed-users/managed-users.component';
 import { UserAccessComponent } from './pages/user-access/user-access.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
+import { ForgotPasswordComponent } from './pages/forgot-password/forgot-password.component';
 import {
   authGuard,
   redirectIfAuthenticatedGuard,
@@ -21,6 +22,11 @@ export const routes: Routes = [
   {
     path: 'login',
     component: LoginComponent,
+    canActivate: [redirectIfAuthenticatedGuard],
+  },
+  {
+    path: 'forgot-password',
+    component: ForgotPasswordComponent,
     canActivate: [redirectIfAuthenticatedGuard],
   },
   {

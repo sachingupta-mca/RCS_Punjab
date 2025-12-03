@@ -67,6 +67,65 @@ export interface ApplicationRegistrationDetail extends ApplicationRegistrationSu
   feeDetail?: FeeDetail | null;
 }
 
+export interface SocietyContactDetailsRequest {
+  applicationId?: string | null;
+  applicantUserId: string;
+  createdByUserId: string;
+  proposedSocietyName: string;
+  typeOfSocietyId: number;
+  areaOfOperations: string;
+  districtId: number;
+  primaryContactPersonName: string;
+  contactMobile: string;
+  societyEmail: string;
+  proposedRegisteredAddress: string;
+  pinCode: string;
+}
+
+export interface MemberDetailRequest {
+  memberId?: string | null;
+  fullName: string;
+  aadhaar: string;
+  fullAddress?: string | null;
+  shareCapital: number;
+  designationId: number;
+}
+
+export interface MembersUpsertRequest {
+  applicationId: string;
+  updatedByUserId: string;
+  members: MemberDetailRequest[];
+  memberCsvFileUrl?: string | null;
+}
+
+export interface DocumentUploadRequest {
+  documentId?: string | null;
+  documentTypeId: number;
+  originalFileName: string;
+  storagePath: string;
+  fileSizeBytes: number;
+}
+
+export interface FeeDetailRequest {
+  totalMembers: number;
+  shareCapital: number;
+  estimatedRegistrationFee: number;
+  calculatedRegistrationFee: number;
+}
+
+export interface DocumentsAndFeeRequest {
+  applicationId: string;
+  updatedByUserId: string;
+  documents: DocumentUploadRequest[];
+  feeDetail: FeeDetailRequest;
+}
+
+export interface ApplicationSubmissionRequest {
+  applicationId: string;
+  submittedByUserId: string;
+  remarks?: string | null;
+}
+
 export interface RegistrationMemberInput {
   id: string;
   name: string;
@@ -82,6 +141,8 @@ export interface RegistrationDocumentInput {
   type: string;
   status: 'Pending' | 'Uploaded';
   url?: string;
+  sizeBytes?: number;
+  file?: File;
 }
 
 export interface RegistrationApplicationDraft {
