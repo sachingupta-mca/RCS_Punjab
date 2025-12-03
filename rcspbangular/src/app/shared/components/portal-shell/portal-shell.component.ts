@@ -32,7 +32,7 @@ export class PortalShellComponent {
   @Input() pageTitle = 'Applicant Workspace';
   @Input() breadcrumbLabel = 'Applicant Workspace';
   @Input() breadcrumbParentLabel = 'Dashboard';
-  @Input() breadcrumbParentLink = '/admin/dashboard';
+  @Input() breadcrumbParentLink = '/dashboard';
   @Input() activeNav: string | null = null;
   @Input() activeSupport: string | null = null;
 
@@ -77,14 +77,14 @@ export class PortalShellComponent {
 
   navigateToBilling(): void {
     this.closeUserMenu();
-    this.router.navigate(['/admin/dashboard'], {
+    this.router.navigate(['/dashboard'], {
       queryParams: { view: 'billing' },
     });
   }
 
   navigateToSettings(): void {
     this.closeUserMenu();
-    this.router.navigate(['/admin/dashboard'], {
+    this.router.navigate(['/dashboard'], {
       queryParams: { view: 'settings' },
     });
   }

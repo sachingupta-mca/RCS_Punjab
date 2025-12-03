@@ -50,10 +50,10 @@ export interface ManagedUserSummary {
 
 export interface AdminUserUpdatePayload {
   name: string;
-  userType: string;
-  district: string;
-  tehsil: string;
-  circle: string;
+  userType: string | number;
+  district: string | number;
+  tehsil: string | number;
+  circle: string | number;
 }
 
 export interface AdminPasswordResetPayload {

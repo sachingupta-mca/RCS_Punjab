@@ -10,11 +10,13 @@ using Npgsql;
 using Microsoft.EntityFrameworkCore;
 using System.Data;
 using System.Text;
+using System.Text.Json.Serialization;
 using UserManagementService.Configuration;
 using UserManagementService.Repositories;
 using UserManagementService.Repositories.Interface;
 using UserManagementService.Services;
 using UserManagementService.Services.Interface;
+using Newtonsoft.Json.Converters;
 
 namespace UserManagementService
 {
@@ -30,8 +32,15 @@ namespace UserManagementService
             builder.Services.AddScoped<IDbConnection>(sp =>
             new NpgsqlConnection(
                 builder.Configuration.GetConnectionString("DefaultConnection")));
-
-            builder.Services.AddControllers();
+            builder.Services.AddControllers()
+                .AddJsonOptions(options =>
+                {
+                    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+                })
+                .AddNewtonsoftJson(options =>
+                {
+                    options.SerializerSettings.Converters.Add(new StringEnumConverter());
+                });
             builder.Services.AddAutoMapper(typeof(Program));
             builder.Services.AddMemoryCache();
             builder.Services.AddHttpContextAccessor();

@@ -11,3 +11,8 @@ table {
 tbody tr {
   transition: background-color 0.2s ease;
 }
+input[disabled] {
+  cursor: not-allowed;
+  background-color: #e5e7eb; /* light grey */
+  color: #9ca3af; /* grey text */
+}

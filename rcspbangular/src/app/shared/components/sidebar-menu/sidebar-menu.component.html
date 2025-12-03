@@ -21,9 +21,12 @@
           @if (item.href && isInternalLink(item.href)) {
           <a
             [routerLink]="item.href"
+            routerLinkActive
+            #dashboardActive="routerLinkActive"
+            [routerLinkActiveOptions]="{ exact: true }"
             class="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold transition hover:bg-white/10"
             [ngClass]="
-              isSupportActive(item.label)
+              dashboardActive.isActive || isSupportActive(item.label)
                 ? 'bg-white/15 text-white'
                 : 'text-white/75'
             "
@@ -100,9 +103,14 @@
           @if (item.href && isInternalLink(item.href)) {
           <a
             [routerLink]="item.href"
+            routerLinkActive
+            #navActive="routerLinkActive"
+            [routerLinkActiveOptions]="{ exact: true }"
             class="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold transition hover:bg-white/10"
             [ngClass]="
-              isNavActive(item.label) ? 'bg-white/15 text-white' : 'text-white/70'
+              navActive.isActive || isNavActive(item.label)
+                ? 'bg-white/15 text-white'
+                : 'text-white/70'
             "
           >
             <span
@@ -119,7 +127,7 @@
                 {{ item.description }}
               </p>
             </div>
-            @if (showActiveBadge && isNavActive(item.label)) {
+            @if (showActiveBadge && (navActive.isActive || isNavActive(item.label))) {
             <span
               class="rounded-full bg-white/10 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wide"
             >
@@ -194,9 +202,12 @@
           @if (item.href && isInternalLink(item.href)) {
           <a
             [routerLink]="item.href"
+            routerLinkActive
+            #supportActive="routerLinkActive"
+            [routerLinkActiveOptions]="{ exact: true }"
             class="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold transition hover:bg-white/10"
             [ngClass]="
-              isSupportActive(item.label)
+              supportActive.isActive || isSupportActive(item.label)
                 ? 'bg-white/15 text-white'
                 : 'text-white/75'
             "
