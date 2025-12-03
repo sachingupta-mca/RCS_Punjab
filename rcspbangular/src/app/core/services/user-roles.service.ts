@@ -27,20 +27,28 @@ export class UserRolesService {
     const params = new HttpParams()
       .set('targetUserId', targetUserId)
       .set('roleId', String(roleId));
-    return this.http.post<MessageResponse>(
-      this.buildUrl('/user-roles'),
-      {},
-      { params }
-    );
+    return this.http
+      .post<MessageResponse>(
+        this.buildUrl('/user-roles'),
+        {},
+        {
+          params,
+          responseType: 'text' as 'json',
+        }
+      )
+      .pipe(map((response) => this.normalizeMessageResponse(response)));
   }
 
   removeRoleFromUser(targetUserId: string, roleId: number) {
     const params = new HttpParams()
       .set('targetUserId', targetUserId)
       .set('roleId', String(roleId));
-    return this.http.delete<MessageResponse>(this.buildUrl('/user-roles'), {
-      params,
-    });
+    return this.http
+      .delete<MessageResponse>(this.buildUrl('/user-roles'), {
+        params,
+        responseType: 'text' as 'json',
+      })
+      .pipe(map((response) => this.normalizeMessageResponse(response)));
   }
 
   private buildUrl(path: string): string {
@@ -52,14 +60,27 @@ export class UserRolesService {
     if (!roles?.length) {
       return [];
     }
-    return roles
-      .filter(Boolean)
-      .map((role) => {
-        const numericId = Number(role?.id);
-        return {
-          ...role,
-          id: Number.isFinite(numericId) ? numericId : undefined,
-        };
-      });
+    return roles.filter(Boolean).map((role) => {
+      const numericId = Number(role?.id);
+      return {
+        ...role,
+        id: Number.isFinite(numericId) ? numericId : undefined,
+      };
+    });
+  }
+
+  private normalizeMessageResponse(response: unknown): MessageResponse {
+    if (typeof response === 'string') {
+      return { message: response };
+    }
+    if (response && typeof response === 'object') {
+      const typed = response as Record<string, unknown>;
+      const message =
+        typeof typed['message'] === 'string'
+          ? typed['message']
+          : 'Operation completed.';
+      return { message, ...typed };
+    }
+    return { message: 'Operation completed.' };
   }
 }

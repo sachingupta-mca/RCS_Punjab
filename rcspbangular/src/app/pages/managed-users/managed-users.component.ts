@@ -208,7 +208,6 @@ export class ManagedUsersComponent implements OnInit {
     const raw = this.editForm.getRawValue();
     const payload: AdminUserUpdatePayload = {
       ...raw,
-      userType: this.normalizeUserType(raw.userType),
     };
     this.performAction(user.id, () =>
       this.userService.updateUserByAdmin(user.id, payload)
@@ -395,44 +394,6 @@ export class ManagedUsersComponent implements OnInit {
     }
     // Default to active when API omits the flag so the UI doesn't show "Unknown".
     return true;
-  }
-
-  private normalizeUserType(value: unknown): string | number {
-    if (typeof value === 'number') {
-      return value;
-    }
-
-    const normalized = value?.toString().trim().toLowerCase();
-    if (!normalized) {
-      return 0;
-    }
-
-    const roleMap: Record<string, number> = {
-      applicant: 0,
-      societyuseradmin: 1,
-      dealinghandclerk: 2,
-      accountofficer: 3,
-      inspector: 4,
-      auditinspector: 5,
-      srauditor: 6,
-      assistantregistrar: 7,
-      deputyregistrar: 8,
-      jointregistrar: 9,
-      chiefauditor: 10,
-      registrarrcs: 11,
-      nodalofficer: 12,
-    };
-
-    if (normalized in roleMap) {
-      return roleMap[normalized];
-    }
-
-    const numeric = Number(normalized);
-    if (Number.isFinite(numeric)) {
-      return numeric;
-    }
-
-    return normalized;
   }
 
   private loadLocationHierarchy(): void {

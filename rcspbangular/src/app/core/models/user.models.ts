@@ -50,7 +50,6 @@ export interface ManagedUserSummary {
 
 export interface AdminUserUpdatePayload {
   name: string;
-  userType: string | number;
   district: string | number;
   tehsil: string | number;
   circle: string | number;

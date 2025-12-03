@@ -92,9 +92,9 @@ export class UserAccessComponent implements OnInit {
   });
 
   readonly availableRoles = computed(() =>
-    [...this.roles()].sort(
-      (a, b) => (a.hierarchyLevel ?? 0) - (b.hierarchyLevel ?? 0)
-    )
+    [...this.roles()]
+      .filter((role) => !this.isAdminRole(role))
+      .sort((a, b) => (a.hierarchyLevel ?? 0) - (b.hierarchyLevel ?? 0))
   );
 
   ngOnInit(): void {
@@ -336,5 +336,17 @@ export class UserAccessComponent implements OnInit {
           );
         },
       });
+  }
+
+  private isAdminRole(role: SystemRole | null | undefined): boolean {
+    if (!role) {
+      return false;
+    }
+    const key = role.roleKey?.toUpperCase();
+    if (key === 'ADM' || key === 'ADMIN') {
+      return true;
+    }
+    const name = role.roleName?.toUpperCase() ?? '';
+    return name === 'ADMIN' || name.includes('MASTER ADMIN');
   }
 }
