@@ -10,7 +10,7 @@ export const ADMIN_SIDEBAR_ITEMS: SidebarMenuItem[] = [
     label: 'Admin Dashboard',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-50',
-    href: '/admin/dashboard',
+    href: '/dashboard',
   },
   {
     group: 'Main',

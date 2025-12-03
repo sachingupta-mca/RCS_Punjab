@@ -1,5 +1,10 @@
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
+
 namespace UserManagementService.Enums
 {
+
+    [JsonConverter(typeof(StringEnumConverter))]
     public enum RolesList
     {   
         applicant = 0,
@@ -12,7 +17,9 @@ namespace UserManagementService.Enums
         assistantregistrar = 7,
         deputyregistrar = 8,
         jointregistrar = 9,
-        chiefauditor=  10,
-        registrarrcs = 11
+        chiefauditor = 10,
+        registrarrcs = 11,
+        nodalofficer = 12
+        
     }
 }
