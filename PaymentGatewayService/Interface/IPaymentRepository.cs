@@ -6,6 +6,6 @@ namespace PaymentGatewayService.Interface
     {
         Task InsertPaymentLogAsync(PaymentLog log);
         Task UpdatePaymentStatusAsync(PaymentLogUpdate log);
-        Task<List<PaymentLog>> GetPaymentsDetails(string userId);
+        Task<List<PaymentLog>> GetPaymentsDetails(Guid guidUserId);
     }
 }

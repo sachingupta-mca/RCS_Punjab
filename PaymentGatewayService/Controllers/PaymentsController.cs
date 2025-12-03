@@ -110,19 +110,18 @@ public class PaymentsController : ControllerBase
     [HttpGet("PaymentDetails")]
     public async Task<IActionResult> GetMyPayments(string userId)
     {
-        //var userId = User.FindFirst("sub")?.Value ?? User.FindFirst("userId")?.Value;
+        if (!Guid.TryParse(userId, out Guid guidUserId))
+            return BadRequest("Invalid userId format");
 
-        //if (userId == null)
-        //    return Unauthorized("Invalid or missing user identity in token.");
-
-        var data = await _repo.GetPaymentsDetails(userId);
+        var data = await _repo.GetPaymentsDetails(guidUserId);
 
         return Ok(new
         {
-            userId,
+            userId = guidUserId,
             count = data.Count,
             payments = data
         });
     }
+
 
 }
