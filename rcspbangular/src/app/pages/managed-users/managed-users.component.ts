@@ -21,10 +21,16 @@ import {
   AdminUserUpdatePayload,
   ManagedUserSummary,
 } from '../../core/models/user.models';
+import {
+  CircleOption,
+  DistrictOption,
+  TehsilOption,
+} from '../../core/models/location.models';
 import { AuthService } from '../../core/services/auth.service';
 import { hasSystemWideAccess, isStaffUser } from '../../core/utils/user-access';
 import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
 import { Router } from '@angular/router';
+import { LocationService } from '../../core/services/location.service';
 
 type ViewMode = 'scope' | 'global';
 type StatusFilter = 'all' | 'active' | 'inactive';
@@ -48,6 +54,7 @@ export class ManagedUsersComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly locationService = inject(LocationService);
 
   readonly currentUser = toSignal(this.authService.currentUser$, {
     initialValue: null,
@@ -67,7 +74,7 @@ export class ManagedUsersComponent implements OnInit {
   readonly statusFilter = signal<StatusFilter>('all');
   readonly editForm = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(256)]],
-    userType: ['', [Validators.required]],
+    userType: [{ value: '', disabled: true }],
     district: ['', [Validators.required]],
     tehsil: ['', [Validators.required]],
     circle: ['', [Validators.required]],
@@ -76,6 +83,13 @@ export class ManagedUsersComponent implements OnInit {
     password: ['', [Validators.required, Validators.minLength(8)]],
     confirmPassword: ['', [Validators.required, Validators.minLength(8)]],
   });
+
+  readonly districtOptions = signal<DistrictOption[]>([]);
+  readonly tehsilOptions = signal<TehsilOption[]>([]);
+  readonly circleOptions = signal<CircleOption[]>([]);
+  readonly locationLoading = signal(false);
+  readonly locationError = signal('');
+  private locationReady = false;
 
   readonly canViewGlobal = computed(() =>
     hasSystemWideAccess(this.currentUser())
@@ -97,6 +111,7 @@ export class ManagedUsersComponent implements OnInit {
         (user.mobile ?? '').toLowerCase().includes(search) ||
         (user.district ?? '').toLowerCase().includes(search);
       const isActive = user.isActive;
+      console.log(isActive);
       const matchesStatus =
         status === 'all' ||
         (status === 'active' && isActive === true) ||
@@ -123,6 +138,8 @@ export class ManagedUsersComponent implements OnInit {
   );
 
   ngOnInit(): void {
+    this.registerLocationListeners();
+    this.loadLocationHierarchy();
     this.loadUsers('scope');
     this.authService
       .loadCurrentUser()
@@ -164,6 +181,7 @@ export class ManagedUsersComponent implements OnInit {
       tehsil: user.tehsil || '',
       circle: user.circle || '',
     });
+    this.syncLocationSelections();
     this.passwordForm.reset({
       password: '',
       confirmPassword: '',
@@ -187,20 +205,31 @@ export class ManagedUsersComponent implements OnInit {
       this.editForm.markAllAsTouched();
       return;
     }
-    const payload: AdminUserUpdatePayload = this.editForm.getRawValue();
+    const raw = this.editForm.getRawValue();
+    const payload: AdminUserUpdatePayload = {
+      ...raw,
+    };
     this.performAction(user.id, () =>
       this.userService.updateUserByAdmin(user.id, payload)
     );
+    console.log(payload);
   }
 
   submitPasswordReset(): void {
     const user = this.selectedUser();
+
     if (!user) return;
     if (this.passwordForm.invalid) {
       this.passwordForm.markAllAsTouched();
+      this.actionError.set('Invalid Password.');
       return;
     }
+    console.log(user);
     const payload = this.passwordForm.getRawValue();
+    if (payload.password !== payload.confirmPassword) {
+      this.actionError.set('Passwords must match.');
+      return;
+    }
     this.performAction(user.id, () =>
       this.userService.resetPasswordByAdmin(user.id, payload)
     );
@@ -222,7 +251,7 @@ export class ManagedUsersComponent implements OnInit {
 
     source$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (users) => {
-        const list = users ?? [];
+        const list = this.normalizeUsers(users ?? []);
         if (mode === 'global') {
           this.globalUsers.set(list);
         } else {
@@ -326,5 +355,125 @@ export class ManagedUsersComponent implements OnInit {
       .add(() => {
         this.actionBusyUserId.set(null);
       });
+  }
+
+  private normalizeUsers(users: ManagedUserSummary[]): ManagedUserSummary[] {
+    return users.map((user) => ({
+      ...user,
+      isActive: this.normalizeIsActive(user.isActive),
+    }));
+  }
+
+  private normalizeIsActive(value: unknown): boolean {
+    if (typeof value === 'boolean') {
+      return value;
+    }
+    if (typeof value === 'number') {
+      return value !== 0;
+    }
+    if (typeof value === 'string') {
+      const normalized = value.trim().toLowerCase();
+      if (['active', 'true', '1', 'yes', 'y', 'enabled'].includes(normalized)) {
+        return true;
+      }
+      if (
+        [
+          'inactive',
+          'false',
+          '0',
+          'no',
+          'n',
+          'disabled',
+          'deactive',
+          'deactivated',
+          'de-activated',
+        ].includes(normalized)
+      ) {
+        return false;
+      }
+    }
+    // Default to active when API omits the flag so the UI doesn't show "Unknown".
+    return true;
+  }
+
+  private loadLocationHierarchy(): void {
+    this.locationLoading.set(true);
+    this.locationError.set('');
+    this.locationService
+      .getPunjabHierarchy()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (hierarchy) => {
+          this.locationLoading.set(false);
+          this.locationReady = true;
+          this.districtOptions.set(hierarchy.districts ?? []);
+          this.syncLocationSelections();
+        },
+        error: () => {
+          this.locationLoading.set(false);
+          this.locationError.set('Unable to load locations right now.');
+          this.districtOptions.set([]);
+          this.tehsilOptions.set([]);
+          this.circleOptions.set([]);
+        },
+      });
+  }
+
+  private registerLocationListeners(): void {
+    this.editForm.controls.district.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => this.handleDistrictSelection(value));
+
+    this.editForm.controls.tehsil.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => this.handleTehsilSelection(value));
+  }
+
+  private handleDistrictSelection(districtId: string | null): void {
+    if (!this.locationReady) {
+      return;
+    }
+    const district = this.districtOptions().find(
+      (entry) => entry.id === districtId
+    );
+    const tehsils = district?.tehsils ?? [];
+    this.tehsilOptions.set(tehsils);
+
+    const tehsilControl = this.editForm.controls.tehsil;
+    const tehsilMatch = tehsils.find(
+      (option: TehsilOption) => option.id === tehsilControl.value
+    );
+    if (!tehsilMatch) {
+      tehsilControl.setValue(tehsils[0]?.id ?? '', { emitEvent: false });
+    }
+    this.handleTehsilSelection(tehsilControl.value);
+  }
+
+  private handleTehsilSelection(tehsilId: string | null): void {
+    if (!this.locationReady) {
+      return;
+    }
+    const tehsils = this.tehsilOptions();
+    const tehsil = tehsils.find((entry) => entry.id === tehsilId);
+    const circles = tehsil?.circles ?? [];
+    this.circleOptions.set(circles);
+
+    const circleControl = this.editForm.controls.circle;
+    const circleMatch = circles.find(
+      (option: CircleOption) => option.id === circleControl.value
+    );
+    if (!circleMatch) {
+      circleControl.setValue(circles[0]?.id ?? '', { emitEvent: false });
+    }
+  }
+
+  private syncLocationSelections(): void {
+    if (!this.locationReady) {
+      return;
+    }
+    const districtValue = this.editForm.controls.district.value;
+    this.handleDistrictSelection(districtValue);
+    const tehsilValue = this.editForm.controls.tehsil.value;
+    this.handleTehsilSelection(tehsilValue);
   }
 }

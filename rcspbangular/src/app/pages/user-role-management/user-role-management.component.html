@@ -1,8 +1,6 @@
 <app-portal-shell
   pageTitle="Access Control"
   breadcrumbLabel="Role Assignments"
-  [activeNav]="'Team Access'"
-  [activeSupport]="'Team Support'"
 >
   <div class="space-y-6">
     <section class="grid gap-6 lg:grid-cols-3">
@@ -27,13 +25,13 @@
         } @else {
         <div class="mt-4 space-y-3 text-sm">
           <label class="flex flex-col gap-1 text-slate-600">
-            Role
+            Role11
             <select
               class="rounded-2xl border border-slate-200 px-3 py-2 text-sm text-slate-800"
               [value]="getSelectedRoleValue()"
               (change)="handleRoleChange($event)"
             >
-              @for (role of roles(); track role.roleName ?? role.id) {
+              @for (role of availableRoles(); track role.roleName ?? role.id) {
               <option [value]="roleOptionValue(role)">
                 {{ role.roleName }} (Scope: {{ role.scopeLevel || "N/A" }})
               </option>

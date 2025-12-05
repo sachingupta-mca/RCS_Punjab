@@ -60,6 +60,11 @@ export class UserRoleManagementComponent implements OnInit {
   readonly roles = signal<SystemRole[]>([]);
   readonly rolesLoading = signal(true);
   readonly rolesError = signal('');
+  readonly availableRoles = computed(() =>
+    [...this.roles()]
+      .filter((role) => !this.isAdminRole(role))
+      .sort((a, b) => (a.hierarchyLevel ?? 0) - (b.hierarchyLevel ?? 0))
+  );
 
   readonly selectedRole = signal<SystemRole | null>(null);
   readonly assignableUsers = signal<ManagedUserSummary[]>([]);
@@ -103,6 +108,10 @@ export class UserRoleManagementComponent implements OnInit {
   }
 
   selectRole(role: SystemRole): void {
+    if (this.isAdminRole(role)) {
+      this.actionError.set('Admin role cannot be selected for assignment.');
+      return;
+    }
     this.selectedUser.set(null);
     this.userRoles.set([]);
     this.userRolesError.set('');
@@ -195,9 +204,11 @@ export class UserRoleManagementComponent implements OnInit {
           const list = roles ?? [];
           this.roles.set(list);
           this.rolesLoading.set(false);
-          if (list.length) {
+          const filtered = this.availableRoles();
+          if (filtered.length) {
             const defaultRole =
-              list.find((role) => typeof role.id === 'number') ?? list[0];
+              filtered.find((role) => typeof role.id === 'number') ??
+              filtered[0];
             this.selectRole(defaultRole);
           }
         },
@@ -266,7 +277,7 @@ export class UserRoleManagementComponent implements OnInit {
     if (!value) {
       return;
     }
-    const role = this.roles().find(
+    const role = this.availableRoles().find(
       (candidate) => this.roleOptionValue(candidate) === value
     );
     if (role) {
@@ -281,5 +292,17 @@ export class UserRoleManagementComponent implements OnInit {
 
   roleOptionValue(role: SystemRole): string {
     return typeof role.id === 'number' ? String(role.id) : role.roleName;
+  }
+
+  private isAdminRole(role: SystemRole | null | undefined): boolean {
+    if (!role) {
+      return false;
+    }
+    const key = role.roleKey?.toUpperCase();
+    if (key === 'ADM' || key === 'ADMIN') {
+      return true;
+    }
+    const name = role.roleName?.toUpperCase() ?? '';
+    return name === 'ADMIN' || name.includes('MASTER ADMIN');
   }
 }

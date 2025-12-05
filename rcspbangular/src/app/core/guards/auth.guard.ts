@@ -18,12 +18,13 @@ export const authGuard: CanActivateFn = (_route, state) => {
   });
 };
 
-export const redirectIfAuthenticatedGuard: CanActivateFn = () => {
+export const redirectIfAuthenticatedGuard: CanActivateFn = (route) => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
   if (auth.accessToken) {
-    const target = resolveWorkspaceRoute(auth.currentUser);
+    const returnUrl = route.queryParams?.['returnUrl'];
+    const target = returnUrl || resolveWorkspaceRoute(auth.currentUser);
     return router.parseUrl(target);
   }
 

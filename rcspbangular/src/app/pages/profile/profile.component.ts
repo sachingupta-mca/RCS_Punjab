@@ -348,28 +348,29 @@ export class ProfileComponent implements OnInit {
     this.profileLoading.set(true);
     this.profileErrorMessage.set('');
 
-    this.authService
-      .loadCurrentUser()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (profile) => {
-          if (profile) {
-            this.populateProfileForm(profile);
-            this.profileStatusMessage.set(
-              'Profile synced with latest information.'
-            );
-          } else {
-            this.profileErrorMessage.set('Unable to load profile information.');
-          }
-          this.profileLoading.set(false);
-        },
-        error: (error) => {
-          this.profileLoading.set(false);
-          this.profileErrorMessage.set(
-            error?.error ?? 'Unable to load profile information.'
-          );
-        },
-      });
+    const userId = this.route.snapshot.queryParamMap.get('userId');
+
+    const source$ = userId
+      ? this.userService.getUserById(userId)
+      : this.authService.loadCurrentUser();
+
+    source$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (profile) => {
+        if (profile) {
+          this.populateProfileForm(profile as UserProfile);
+          this.profileStatusMessage.set('Profile synced with latest information.');
+        } else {
+          this.profileErrorMessage.set('Unable to load profile information.');
+        }
+        this.profileLoading.set(false);
+      },
+      error: (error) => {
+        this.profileLoading.set(false);
+        this.profileErrorMessage.set(
+          error?.error ?? 'Unable to load profile information.'
+        );
+      },
+    });
   }
 
   private populateProfileForm(profile: UserProfile): void {
