@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  OnInit,
   computed,
   inject,
   signal,
@@ -25,6 +26,10 @@ import {
 } from '../../core/models/application-registration.models';
 import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
 import { AuthService } from '../../core/services/auth.service';
+import { LocationService } from '../../core/services/location.service';
+import { DistrictOption } from '../../core/models/location.models';
+import { TypeOfSociety } from '../../core/models/type-of-society.models';
+import { TypeOfSocietyService } from '../../core/services/type-of-society.service';
 
 type DocumentRequirement = {
   key: string;
@@ -34,12 +39,7 @@ type DocumentRequirement = {
   documentTypeId: number;
 };
 
-type SectorOption = {
-  id: string;
-  name: string;
-  description: string;
-  typeId: number;
-};
+type SectorOption = TypeOfSociety;
 
 type StepKey = 'details' | 'members' | 'documents' | 'submit';
 
@@ -62,44 +62,17 @@ type Step = {
   styleUrl: './registration-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RegistrationFormComponent {
+export class RegistrationFormComponent implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly registrationService = inject(ApplicationRegistrationService);
   private readonly authService = inject(AuthService);
+  private readonly locationService = inject(LocationService);
+  private readonly typeOfSocietyService = inject(TypeOfSocietyService);
 
   readonly minMembersRequired = 21;
-  readonly sectors: SectorOption[] = [
-    {
-      id: 'sec_agri',
-      name: 'Agriculture',
-      description: 'Farming, cultivation, and allied co-ops.',
-      typeId: 1,
-    },
-    {
-      id: 'sec_housing',
-      name: 'Housing',
-      description: 'Residential and township societies.',
-      typeId: 2,
-    },
-    {
-      id: 'sec_credit',
-      name: 'Credit',
-      description: 'Thrift and credit societies.',
-      typeId: 3,
-    },
-    {
-      id: 'sec_producers',
-      name: 'Producers',
-      description: 'Producer co-ops such as handloom and dairy.',
-      typeId: 4,
-    },
-    {
-      id: 'sec_other',
-      name: 'Other',
-      description: 'For all other society types.',
-      typeId: 5,
-    },
-  ];
+  readonly sectors = signal<SectorOption[]>([]);
+  readonly sectorsLoading = signal(true);
+  readonly sectorsError = signal('');
 
   readonly documentRequirements: DocumentRequirement[] = [
     {
@@ -206,9 +179,20 @@ export class RegistrationFormComponent {
       value: this.documents()[req.key],
     }))
   );
-  readonly uploadedDocumentsCount = computed(() =>
-    this.documentRequirements.filter((req) => !!this.documents()[req.key]).length
+  readonly uploadedDocumentsCount = computed(
+    () =>
+      this.documentRequirements.filter((req) => !!this.documents()[req.key])
+        .length
   );
+  readonly districtOptions = signal<DistrictOption[]>([]);
+
+  readonly districtsLoading = signal(true);
+  readonly districtsError = signal('');
+
+  ngOnInit(): void {
+    this.loadDistricts();
+    this.loadSocietyTypes();
+  }
 
   addMember(): void {
     this.errorMessage.set('');
@@ -259,6 +243,41 @@ export class RegistrationFormComponent {
       designation: 'Promoter Member',
       address: '',
     });
+  }
+
+  private loadSocietyTypes(): void {
+    this.sectorsLoading.set(true);
+    this.sectorsError.set('');
+    firstValueFrom(this.typeOfSocietyService.getAll())
+      .then((types) => {
+        const activeTypes = (types ?? []).filter((type) => type.isActive);
+        this.sectors.set(activeTypes);
+      })
+      .catch((error) => {
+        console.error('Failed to load society types', error);
+        this.sectorsError.set(
+          'Unable to load society types. Please try again.'
+        );
+        this.sectors.set([]);
+      })
+      .finally(() => this.sectorsLoading.set(false));
+  }
+
+  private loadDistricts(): void {
+    this.districtsLoading.set(true);
+    this.districtsError.set('');
+    // console.log(firstValueFrom(this.locationService.getDistricts()));
+    firstValueFrom(this.locationService.getDistricts())
+      .then((districts) => {
+        this.districtOptions.set(districts ?? []);
+        // console.log(districts);
+      })
+      .catch((error) => {
+        console.error('Failed to load districts', error);
+        this.districtsError.set('Unable to load districts. Please try again.');
+        this.districtOptions.set([]);
+      })
+      .finally(() => this.districtsLoading.set(false));
   }
 
   removeMember(memberId: string): void {
@@ -337,12 +356,17 @@ export class RegistrationFormComponent {
     }
 
     const formValue = this.societyForm.getRawValue();
-    const selectedSector = this.sectors.find(
-      (sector) => sector.name === formValue.sector
+    const typeOfSocietyId = Number(formValue.sector);
+    const selectedSector = this.sectors().find(
+      (sector) => sector.typeId === typeOfSocietyId
     );
-    const typeOfSocietyId = selectedSector?.typeId ?? 0;
     const districtId = Number(formValue.districtId);
-    if (!typeOfSocietyId || Number.isNaN(districtId)) {
+    if (
+      !selectedSector ||
+      typeOfSocietyId <= 0 ||
+      Number.isNaN(typeOfSocietyId) ||
+      Number.isNaN(districtId)
+    ) {
       this.errorMessage.set(
         'Select a valid society type and district before continuing.'
       );
@@ -437,7 +461,9 @@ export class RegistrationFormComponent {
 
     this.isSubmitting.set(true);
     try {
-      await firstValueFrom(this.registrationService.saveMembers(membersRequest));
+      await firstValueFrom(
+        this.registrationService.saveMembers(membersRequest)
+      );
       this.statusMessage.set(
         'Members saved successfully. Continue to upload documents.'
       );
@@ -514,6 +540,11 @@ export class RegistrationFormComponent {
 
     this.isSubmitting.set(true);
     try {
+      console.log(
+        firstValueFrom(
+          this.registrationService.saveDocumentsAndFees(documentsAndFeesPayload)
+        )
+      );
       await firstValueFrom(
         this.registrationService.saveDocumentsAndFees(documentsAndFeesPayload)
       );
@@ -523,6 +554,11 @@ export class RegistrationFormComponent {
       this.currentStepIndex.set(3);
       this.errorMessage.set('');
     } catch (error: any) {
+      console.log(
+        firstValueFrom(
+          this.registrationService.saveDocumentsAndFees(documentsAndFeesPayload)
+        )
+      );
       const message =
         error?.error?.message ||
         error?.error ||

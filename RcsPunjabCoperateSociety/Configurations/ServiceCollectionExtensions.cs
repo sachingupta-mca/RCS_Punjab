@@ -19,6 +19,8 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<IApplicationRegistrationRepository, ApplicationRegistrationRepository>();
         services.AddScoped<IApplicationRegistrationService, ApplicationRegistrationService>();
+        services.AddScoped<ITypeOfSocietyRepository, TypeOfSocietyRepository>();
+        services.AddScoped<ITypeOfSocietyService, TypeOfSocietyService>();
 
         services.AddAutoMapper(typeof(ApplicationRegistrationProfile).Assembly);
 

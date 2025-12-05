@@ -13,7 +13,7 @@ namespace UserManagementService.DTOs.Location
 
     public class LocationDistrictDto
     {
-        public string Id { get; set; } = string.Empty;
+        public int? Id { get; set; }
         public string Name { get; set; } = string.Empty;
         public IList<LocationTehsilDto> Tehsils { get; set; } = new List<LocationTehsilDto>();
     }

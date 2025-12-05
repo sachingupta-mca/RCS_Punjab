@@ -6,7 +6,7 @@ import {
   CircleOption,
   DistrictOption,
   LocationHierarchy,
-  TehsilOption
+  TehsilOption,
 } from '../models/location.models';
 import { environment } from '../../../environments/environment';
 

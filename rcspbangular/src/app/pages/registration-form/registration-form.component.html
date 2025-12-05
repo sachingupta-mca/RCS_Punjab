@@ -124,24 +124,34 @@
             <span>Type of Society *</span>
             <select formControlName="sector" class="form-input">
               <option value="" disabled>Select a sector</option>
-              @for (sector of sectors; track sector.id) {
-              <option [value]="sector.name">{{ sector.name }}</option>
+              @for (sector of sectors(); track sector.typeId) {
+              <option [value]="sector.typeId">
+                {{ sector.typeName }}
+              </option>
               }
             </select>
-            @if (hasSocietyError('sector')) {
+            @if (sectorsLoading()) {
+            <small class="text-xs text-slate-500">Loading society types…</small>
+            } @else if (sectorsError()) {
+            <small class="text-xs text-amber-600">{{ sectorsError() }}</small>
+            } @else if (hasSocietyError('sector')) {
             <small class="error-text">Select the most relevant sector.</small>
             }
           </label>
           <label class="form-field">
             <span>District *</span>
-            <input
-              type="number"
-              formControlName="districtId"
-              class="form-input"
-              placeholder="Enter District Id"
-            />
-            @if (hasSocietyError('districtId')) {
-            <small class="error-text">District Id is required.</small>
+            <select formControlName="districtId" class="form-input">
+              <option value="" disabled>Select district</option>
+              @for (district of districtOptions(); track district.id) {
+              <option [value]="district.id">{{ district.name }}</option>
+              }
+            </select>
+            @if (districtsLoading()) {
+            <small class="text-xs text-slate-500">Loading districts…</small>
+            } @else if (districtsError()) {
+            <small class="text-xs text-amber-600">{{ districtsError() }}</small>
+            } @else if (hasSocietyError('districtId')) {
+            <small class="error-text">Select your society's district.</small>
             }
           </label>
           <label class="form-field">

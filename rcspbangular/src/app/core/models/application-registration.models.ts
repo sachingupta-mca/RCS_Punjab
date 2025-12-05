@@ -2,7 +2,7 @@ export enum ApplicationRegistrationStatus {
   Draft = 1,
   Submitted = 2,
   Approved = 3,
-  Rejected = 4
+  Rejected = 4,
 }
 
 export interface ApplicationRegistrationSummary {
@@ -60,7 +60,8 @@ export interface FeeDetail {
   calculatedRegistrationFee: number;
 }
 
-export interface ApplicationRegistrationDetail extends ApplicationRegistrationSummary {
+export interface ApplicationRegistrationDetail
+  extends ApplicationRegistrationSummary {
   societyContactDetails?: SocietyContactDetails | null;
   members: MemberDetail[];
   documents: DocumentUpload[];

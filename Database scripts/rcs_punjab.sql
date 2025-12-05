@@ -125,7 +125,7 @@ CREATE TABLE IF NOT EXISTS society_contact_details (
     proposed_society_name          VARCHAR(256) NOT NULL,
     type_of_society_id             INTEGER NOT NULL REFERENCES type_of_society (type_id),
     area_of_operations             TEXT NOT NULL,
-    district_id                    INTEGER NOT NULL REFERENCES district (district_id),
+    district_id                    INTEGER NOT NULL REFERENCES district_master (district_code),
     primary_contact_person_name    VARCHAR(128) NOT NULL,
     contact_mobile                 CHAR(10) NOT NULL,
     society_email                  VARCHAR(256) NOT NULL,

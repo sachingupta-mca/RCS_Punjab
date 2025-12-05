@@ -16,6 +16,8 @@ import {
 import { UserRoleManagementComponent } from './pages/user-role-management/user-role-management.component';
 import { RolePermissionsComponent } from './pages/role-permissions/role-permissions.component';
 import { roleGuard } from './core/guards/role.guard';
+import { MyApplicationsComponent } from './pages/my-applications/my-applications.component';
+import { MyApplicationDetailComponent } from './pages/my-application-detail/my-application-detail.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -72,6 +74,30 @@ export const routes: Routes = [
         'usermanagement:view_all_users',
         'usermanagement:manage_users',
         'usermanagement:manage_user_role_mapping',
+      ],
+    },
+  },
+  {
+    path: 'dashboard/registrations',
+    component: MyApplicationsComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'admin',
+      permissions: [
+        'workspace:dashboard',
+        'usermanagement:view_all_users',
+      ],
+    },
+  },
+  {
+    path: 'dashboard/registrations/:applicationId',
+    component: MyApplicationDetailComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'admin',
+      permissions: [
+        'workspace:dashboard',
+        'usermanagement:view_all_users',
       ],
     },
   },

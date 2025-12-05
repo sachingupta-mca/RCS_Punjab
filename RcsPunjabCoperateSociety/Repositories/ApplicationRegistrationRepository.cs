@@ -472,7 +472,7 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
                 scd.pin_code AS PinCode
             FROM society_contact_details scd
             LEFT JOIN type_of_society tos ON tos.type_id = scd.type_of_society_id
-            LEFT JOIN district dst ON dst.district_id = scd.district_id
+            LEFT JOIN districts_master dst ON dst.district_code = scd.district_id
             WHERE scd.application_id = @ApplicationId;
 
             SELECT

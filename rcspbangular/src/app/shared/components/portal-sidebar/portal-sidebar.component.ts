@@ -42,8 +42,25 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     icon: 'app_registration',
     accent: 'bg-emerald-500/20 text-emerald-100',
     requiredPermissions: ['sidebar:registration'],
-    href: '/dashboard/registration/new',
     isVisible: false,
+    children: [
+      {
+        label: 'New Registration',
+        description: 'Start a new application',
+        icon: 'add_circle',
+        requiredPermissions: ['sidebar:registration'],
+        href: '/dashboard/registration/new',
+        isVisible: false,
+      },
+      {
+        label: 'My Applications',
+        description: 'Track submitted registrations',
+        icon: 'visibility',
+        requiredPermissions: ['sidebar:registration'],
+        href: '/dashboard/registrations',
+        isVisible: false,
+      },
+    ],
   },
   {
     label: 'Audit of Cooperative Societies',
@@ -262,11 +279,15 @@ export class PortalSidebarComponent implements OnInit {
     return [...(this.permissions ?? []), ...roleKeys.filter(Boolean)];
   }
 
-  private applyVisibility<T extends { requiredPermissions?: string[] }>(
-    items: T[],
+  private applyVisibility(
+    items: SidebarMenuItem[],
     permissions: Permission[]
-  ): T[] {
+  ): SidebarMenuItem[] {
     return items.map((item) => {
+      const childItems = item.children
+        ? this.applyVisibility(item.children, permissions)
+        : undefined;
+      const childVisible = childItems?.some((child) => !!child.isVisible);
       const hasPermission = permissions.some((p) =>
         item.requiredPermissions?.some(
           (rp) =>
@@ -274,7 +295,11 @@ export class PortalSidebarComponent implements OnInit {
         )
       );
 
-      return { ...item, isVisible: hasPermission };
+      return {
+        ...item,
+        children: childItems,
+        isVisible: hasPermission || childVisible,
+      };
     });
   }
 }
