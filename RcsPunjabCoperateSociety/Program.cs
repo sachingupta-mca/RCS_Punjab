@@ -1,28 +1,38 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+using Npgsql;
 using RcsPunjabCoperateSociety.Configurations;
 using RcsPunjabCoperateSociety.Middleware;
 using RcsPunjabCoperateSociety.Permissions;
-using Microsoft.OpenApi.Models;
+using RcsPunjabCoperateSociety.Repositories;
+using RcsPunjabCoperateSociety.Repositories.Interfaces;
+using RcsPunjabCoperateSociety.Services;
+using RcsPunjabCoperateSociety.Services.Interfaces;
+using System.Data;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// CONTROLLERS
 builder.Services.AddControllers();
+
+// AUTOMAPPER
 builder.Services.AddAutoMapper(typeof(Program));
-builder.Services.AddMemoryCache();
-builder.Services.AddHttpContextAccessor();
+
+// CORS
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("FrontendCors", policy =>
     {
         policy.WithOrigins("http://localhost:4200")
-                .AllowAnyHeader()
-                .AllowAnyMethod()
-                .AllowCredentials();
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
     });
-}); 
-builder.Services.AddEndpointsApiExplorer();
+});
+
+// SWAGGER + JWT SUPPORT
 builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
@@ -39,7 +49,7 @@ builder.Services.AddSwaggerGen(options =>
         Scheme = "bearer",
         BearerFormat = "JWT",
         In = ParameterLocation.Header,
-        Description = "JWT Authorization header using the Bearer scheme.",
+        Description = "JWT Bearer authentication",
         Reference = new OpenApiReference
         {
             Type = ReferenceType.SecurityScheme,
@@ -50,32 +60,21 @@ builder.Services.AddSwaggerGen(options =>
     options.AddSecurityDefinition("Bearer", securityScheme);
     options.AddSecurityRequirement(new OpenApiSecurityRequirement
     {
-        {
-            new OpenApiSecurityScheme
-            {
-                Reference = securityScheme.Reference
-            },
-            Array.Empty<string>()
-        }
+        { securityScheme, Array.Empty<string>() }
     });
 });
 
-
+// JWT CONFIG
 var jwtSection = builder.Configuration.GetSection("Jwt");
 if (!jwtSection.Exists())
 {
-    jwtSection = builder.Configuration.GetSection("JWT");
+    jwtSection = builder.Configuration.GetSection("JWT"); // fallback option
 }
 
-
-var jwtSecret = jwtSection["Secret"];
-if (string.IsNullOrWhiteSpace(jwtSecret))
-{
-    throw new InvalidOperationException("Jwt:Secret configuration is missing.");
-}
-
+var jwtSecret = jwtSection["Secret"] ?? throw new Exception("JWT Secret missing!");
 var jwtIssuer = jwtSection["ValidIssuer"];
 var jwtAudience = jwtSection["ValidAudience"];
+
 var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret));
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -85,35 +84,48 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     {
         ValidateIssuer = !string.IsNullOrWhiteSpace(jwtIssuer),
         ValidIssuer = jwtIssuer,
+
         ValidateAudience = !string.IsNullOrWhiteSpace(jwtAudience),
         ValidAudience = jwtAudience,
+
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
         IssuerSigningKey = signingKey
     };
 });
 
+// AUTHORIZATION
 builder.Services.AddAuthorization(options =>
 {
-    options.AddPolicy(ApplicationPermissions.ManageApplications, policy => policy.RequireAuthenticatedUser());
-    options.AddPolicy(ApplicationPermissions.ReviewApplications, policy => policy.RequireAuthenticatedUser());
-    options.AddPolicy(ApplicationPermissions.ViewApplications, policy => policy.RequireAuthenticatedUser());
+    options.AddPolicy(ApplicationPermissions.ManageApplications, p => p.RequireAuthenticatedUser());
+    options.AddPolicy(ApplicationPermissions.ReviewApplications, p => p.RequireAuthenticatedUser());
+    options.AddPolicy(ApplicationPermissions.ViewApplications, p => p.RequireAuthenticatedUser());
 });
 
+// POSTGRES CONNECTION
+builder.Services.AddScoped<IDbConnection>(sp =>
+    new NpgsqlConnection(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// MODULE REGISTRATION
+builder.Services.AddScoped<IAuditCalendarRepository, AuditCalendarRepository>();
+builder.Services.AddScoped<IAuditCalendarService, AuditCalendarService>();
 builder.Services.AddCooperativeSocietyModule(builder.Configuration);
 
 var app = builder.Build();
 
+// MIDDLEWARE ORDER (VERY IMPORTANT)
 if (app.Environment.IsDevelopment())
 {
-    app.UseDeveloperExceptionPage();
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-app.UseMiddleware<ExceptionHandlingMiddleware>();
-
 app.UseHttpsRedirection();
+
+app.UseCors("FrontendCors");
+
+// GLOBAL EXCEPTION — MUST BE BEFORE AUTH
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 app.UseAuthentication();
 app.UseAuthorization();
