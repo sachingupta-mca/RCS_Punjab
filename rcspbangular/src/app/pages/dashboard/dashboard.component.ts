@@ -276,8 +276,21 @@ export class DashboardComponent implements OnInit {
     this.loadAccessDirectory();
   }
 
-  viewApplication(application: { applicationId: string }): void {
-    this.loadApplicationDetail(application.applicationId);
+  viewApplication(application: ApplicationRegistrationSummary): void {
+    const applicationId = application?.applicationId;
+    if (!applicationId) {
+      this.heroErrorMessage.set('Unable to determine application details.');
+      return;
+    }
+
+    this.router
+      .navigate(['/dashboard/registrations', applicationId])
+      .catch((error) => {
+        console.error('Dashboard navigation failed', error);
+        this.heroErrorMessage.set(
+          'Unable to open the application detail view.'
+        );
+      });
   }
 
   trackByApplicationId(

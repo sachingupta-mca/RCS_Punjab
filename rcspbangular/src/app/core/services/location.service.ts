@@ -16,7 +16,10 @@ export class LocationService {
   private readonly apiBase = environment.apiBaseUrl.replace(/\/$/, '');
   private readonly hierarchy$ = this.http
     .get<LocationHierarchy>(`${this.apiBase}/locations/hierarchy/PB`)
-    .pipe(shareReplay({ bufferSize: 1, refCount: true }));
+    .pipe(
+      map((hierarchy) => this.normalizeHierarchy(hierarchy)),
+      shareReplay({ bufferSize: 1, refCount: true })
+    );
 
   getPunjabHierarchy(): Observable<LocationHierarchy> {
     return this.hierarchy$;
@@ -44,5 +47,45 @@ export class LocationService {
         return tehsil?.circles ?? [];
       })
     );
+  }
+
+  private normalizeHierarchy(hierarchy: LocationHierarchy): LocationHierarchy {
+    const districts = (hierarchy.districts ?? []).map((district) =>
+      this.normalizeDistrict(district)
+    );
+    return {
+      ...hierarchy,
+      districts,
+    };
+  }
+
+  private normalizeDistrict(district: DistrictOption): DistrictOption {
+    const tehsils = (district.tehsils ?? []).map((tehsil) =>
+      this.normalizeTehsil(tehsil)
+    );
+    return {
+      ...district,
+      id: this.ensureIdString(district.id),
+      tehsils,
+    };
+  }
+
+  private normalizeTehsil(tehsil: TehsilOption): TehsilOption {
+    const circles = (tehsil.circles ?? []).map((circle) => ({
+      ...circle,
+      id: this.ensureIdString(circle.id),
+    }));
+    return {
+      ...tehsil,
+      id: this.ensureIdString(tehsil.id),
+      circles,
+    };
+  }
+
+  private ensureIdString(value: unknown): string {
+    if (value === null || value === undefined) {
+      return '';
+    }
+    return String(value).trim();
   }
 }

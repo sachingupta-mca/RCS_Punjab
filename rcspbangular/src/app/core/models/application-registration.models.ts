@@ -132,6 +132,7 @@ export interface RegistrationMemberInput {
   name: string;
   aadhaar: string;
   address?: string;
+  designationId?: number;
   designation: string;
   shareCapital: number;
 }

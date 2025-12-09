@@ -72,6 +72,15 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     isVisible: false,
   },
   {
+    label: 'Work Centre',
+    description: 'Staff inbox & reviews',
+    icon: 'work',
+    accent: 'bg-sky-500/20 text-sky-100',
+    requiredPermissions: ['sidebar:approvals', 'workspace:dashboard'],
+    href: '/dashboard/approvals',
+    isVisible: false,
+  },
+  {
     label: 'Settlement of Disputes',
     description: 'Manage dispute resolutions',
     icon: 'balance',
@@ -143,6 +152,9 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     href: '/admin/annual-return',
     isVisible: false,
   },
+];
+
+let sidebarSupport: SidebarSupportItem[] = [
   {
     label: 'Team Access',
     description: 'Manage linked users & roles',
@@ -173,9 +185,6 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     href: '/dashboard/role-permissions',
     isVisible: false,
   },
-];
-
-let sidebarSupport: SidebarSupportItem[] = [
   {
     label: 'Payments',
     description: 'Complete online payments',
@@ -200,6 +209,24 @@ let sidebarSupport: SidebarSupportItem[] = [
     accent: 'bg-white/15',
     href: '/dashboard/users/access',
     requiredPermissions: ['sidebar:user_access'],
+    isVisible: false,
+  },
+  {
+    label: 'Type of Society',
+    description: 'Browse all society categories',
+    icon: 'category',
+    accent: 'bg-white/15',
+    href: '/dashboard/type-of-society',
+    requiredPermissions: ['sidebar:type_of_society', 'workspace:dashboard'],
+    isVisible: false,
+  },
+  {
+    label: 'Locations',
+    description: 'Manage districts & tehsils',
+    icon: 'map',
+    accent: 'bg-white/15',
+    href: '/dashboard/locations',
+    requiredPermissions: ['sidebar:location_directory', 'workspace:dashboard'],
     isVisible: false,
   },
   {

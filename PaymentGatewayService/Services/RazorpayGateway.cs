@@ -32,7 +32,7 @@ public sealed class RazorpayGateway : IPaymentGateway
         _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", auth);
     }
 
-    private async Task<JsonDocument> CreateOrderAsync(decimal amountPaise, string currency, string receipt, int paymentCapture = 1, CancellationToken ct = default)
+    private async Task<JsonDocument> CreateOrderAsync(long amountPaise, string currency, string receipt, int paymentCapture = 1, CancellationToken ct = default)
     {
         try
         {
@@ -65,9 +65,10 @@ public sealed class RazorpayGateway : IPaymentGateway
 
         try
         {
-            var amountPaise = request.Amount * 100;
+            // Razorpay expects an integer value in paise, so round before sending
+            var amountPaise = (long)Math.Round(request.Amount * 100m, MidpointRounding.AwayFromZero);
 
-            var doc = await CreateOrderAsync(amountPaise, "INR", request.OrderId);
+            using var doc = await CreateOrderAsync(amountPaise, "INR", request.OrderId);
 
             orderId = doc.RootElement.GetProperty("id").GetString();
 
@@ -144,14 +145,14 @@ public sealed class RazorpayGateway : IPaymentGateway
         {
             if (verifyPayload is JsonElement je && je.ValueKind == JsonValueKind.Object)
             {
-                je.TryGetProperty("razorpay_order_id", out var o);
-                orderId = o.GetString();
+                if (je.TryGetProperty("razorpay_order_id", out var o) && o.ValueKind == JsonValueKind.String)
+                    orderId = o.GetString();
 
-                je.TryGetProperty("razorpay_payment_id", out var p);
-                paymentId = p.GetString();
+                if (je.TryGetProperty("razorpay_payment_id", out var p) && p.ValueKind == JsonValueKind.String)
+                    paymentId = p.GetString();
 
-                je.TryGetProperty("razorpay_signature", out var s);
-                signature = s.GetString();
+                if (je.TryGetProperty("razorpay_signature", out var s) && s.ValueKind == JsonValueKind.String)
+                    signature = s.GetString();
             }
 
             if (string.IsNullOrEmpty(orderId) ||

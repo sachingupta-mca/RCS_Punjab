@@ -30,6 +30,11 @@ import { LocationService } from '../../core/services/location.service';
 import { DistrictOption } from '../../core/models/location.models';
 import { TypeOfSociety } from '../../core/models/type-of-society.models';
 import { TypeOfSocietyService } from '../../core/services/type-of-society.service';
+import { PaymentGatewayService } from '../../core/services/payment-gateway.service';
+import {
+  CreatePaymentRequest,
+  CreatePaymentResponse,
+} from '../../core/models/payment-gateway.models';
 
 type DocumentRequirement = {
   key: string;
@@ -47,6 +52,11 @@ type Step = {
   key: StepKey;
   title: string;
   caption: string;
+};
+
+type MemberDesignationOption = {
+  id: number;
+  label: string;
 };
 
 @Component({
@@ -68,6 +78,7 @@ export class RegistrationFormComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly locationService = inject(LocationService);
   private readonly typeOfSocietyService = inject(TypeOfSocietyService);
+  private readonly paymentGatewayService = inject(PaymentGatewayService);
 
   readonly minMembersRequired = 21;
   readonly sectors = signal<SectorOption[]>([]);
@@ -136,6 +147,12 @@ export class RegistrationFormComponent implements OnInit {
     },
   ];
 
+  readonly memberDesignations: MemberDesignationOption[] = [
+    { id: 1, label: 'Promoter Member' },
+    { id: 2, label: 'Chief Promoter' },
+    { id: 3, label: 'Member' },
+  ];
+
   readonly societyForm = this.fb.group({
     proposedSocietyName: ['', [Validators.required, Validators.maxLength(256)]],
     sector: ['', [Validators.required]],
@@ -152,14 +169,22 @@ export class RegistrationFormComponent implements OnInit {
     name: ['', [Validators.required]],
     aadhaar: ['', [Validators.required, Validators.pattern(/^\d{12}$/)]],
     shareCapital: ['', [Validators.required, Validators.min(1)]],
-    designation: ['Promoter Member', [Validators.required]],
-    address: [''],
+    address: ['', [Validators.required, Validators.maxLength(500)]],
+    designationId: [
+      String(this.memberDesignations[0].id),
+      [Validators.required],
+    ],
   });
 
   readonly members = signal<RegistrationMemberInput[]>([]);
   readonly documents = signal<Record<string, RegistrationDocumentInput | null>>(
     this.createEmptyDocumentMap()
   );
+  readonly memberCsvFile = signal<File | null>(null);
+  readonly paymentDetails = signal<CreatePaymentResponse | null>(null);
+  readonly paymentMessage = signal('');
+  readonly paymentError = signal('');
+  readonly paymentProcessing = signal(false);
   readonly statusMessage = signal('');
   readonly errorMessage = signal('');
   readonly isSubmitting = signal(false);
@@ -172,6 +197,9 @@ export class RegistrationFormComponent implements OnInit {
   readonly totalShareCapital = computed(() =>
     this.members().reduce((sum, member) => sum + (member.shareCapital || 0), 0)
   );
+  readonly estimatedRegistrationFee = computed(() =>
+    this.calculateRegistrationFee()
+  );
 
   readonly documentStates = computed(() =>
     this.documentRequirements.map((req) => ({
@@ -183,6 +211,18 @@ export class RegistrationFormComponent implements OnInit {
     () =>
       this.documentRequirements.filter((req) => !!this.documents()[req.key])
         .length
+  );
+  readonly pendingDocumentsCount = computed(
+    () =>
+      this.documentRequirements.filter(
+        (req) => req.required && !this.documents()[req.key]
+      ).length
+  );
+  readonly canInitiatePayment = computed(
+    () =>
+      !!this.applicationId() &&
+      this.pendingDocumentsCount() === 0 &&
+      !this.paymentProcessing()
   );
   readonly districtOptions = signal<DistrictOption[]>([]);
 
@@ -202,6 +242,7 @@ export class RegistrationFormComponent implements OnInit {
     const aadhaarCtrl = this.newMemberForm.get('aadhaar');
     const shareCapitalCtrl = this.newMemberForm.get('shareCapital');
     const addressCtrl = this.newMemberForm.get('address');
+    const designationCtrl = this.newMemberForm.get('designationId');
 
     if (nameCtrl) {
       nameCtrl.setValue(nameCtrl.value.trim());
@@ -216,6 +257,9 @@ export class RegistrationFormComponent implements OnInit {
     if (addressCtrl && addressCtrl.value) {
       addressCtrl.setValue(addressCtrl.value.trim());
     }
+    if (designationCtrl && designationCtrl.value) {
+      designationCtrl.setValue(String(designationCtrl.value).trim());
+    }
     this.newMemberForm.updateValueAndValidity();
 
     if (this.newMemberForm.invalid) {
@@ -226,12 +270,21 @@ export class RegistrationFormComponent implements OnInit {
       return;
     }
     const value = this.newMemberForm.getRawValue();
+    const designationId = Number(value.designationId);
+    const designation = this.memberDesignations.find(
+      (option) => option.id === designationId
+    );
+    if (!designation) {
+      this.errorMessage.set('Select a valid member designation to continue.');
+      return;
+    }
     const member: RegistrationMemberInput = {
       id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       name: value.name.trim(),
       aadhaar: value.aadhaar.trim(),
-      address: value.address?.trim(),
-      designation: value.designation?.trim() || 'Promoter Member',
+      address: value.address.trim(),
+      designation: designation.label,
+      designationId: designation.id,
       shareCapital: Number(value.shareCapital),
     };
 
@@ -240,8 +293,8 @@ export class RegistrationFormComponent implements OnInit {
       name: '',
       aadhaar: '',
       shareCapital: '',
-      designation: 'Promoter Member',
       address: '',
+      designationId: String(this.memberDesignations[0].id),
     });
   }
 
@@ -306,6 +359,92 @@ export class RegistrationFormComponent implements OnInit {
 
   clearDocument(key: string): void {
     this.documents.update((current) => ({ ...current, [key]: null }));
+  }
+
+  handleMemberCsvChange(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    const file = target.files?.[0] ?? null;
+    this.memberCsvFile.set(file);
+  }
+
+  clearMemberCsv(): void {
+    this.memberCsvFile.set(null);
+  }
+
+  async initiateOnlinePayment(): Promise<void> {
+    this.paymentError.set('');
+    this.paymentMessage.set('');
+
+    const applicationId = this.applicationId();
+    if (!applicationId) {
+      this.paymentError.set(
+        'Generate an application ID before initiating payment.'
+      );
+      this.currentStepIndex.set(0);
+      return;
+    }
+
+    if (this.pendingDocumentsCount() > 0) {
+      this.paymentError.set(
+        'Upload all mandatory documents before continuing to payment.'
+      );
+      return;
+    }
+
+    const currentUserId =
+      this.authService.currentUser?.id ?? this.authService.userId;
+    if (!currentUserId) {
+      this.paymentError.set(
+        'Unable to identify the logged-in user. Please sign in again.'
+      );
+      return;
+    }
+
+    const amount = this.estimatedRegistrationFee();
+    if (amount <= 0) {
+      this.paymentError.set(
+        'Registration fee could not be calculated. Verify member data.'
+      );
+      return;
+    }
+
+    const paymentPayload: CreatePaymentRequest = {
+      orderId: applicationId,
+      userId: currentUserId,
+      amount,
+      paymentMethod: 'ONLINE',
+      gateway: 'Razorpay',
+    };
+
+    this.paymentProcessing.set(true);
+    try {
+      const response = await firstValueFrom(
+        this.paymentGatewayService.createPayment(paymentPayload)
+      );
+      this.paymentDetails.set(response);
+      this.paymentMessage.set(
+        `Payment initiated via ${response.gateway}. Transaction reference ${response.transactionId}. Complete the payment in the gateway popup.`
+      );
+    } catch (error: any) {
+      const invalidResponse =
+        error instanceof Error &&
+        error.message === 'PAYMENT_GATEWAY_INVALID_RESPONSE';
+      let message =
+        error?.error?.message ||
+        error?.error ||
+        error?.message ||
+        'Unable to initiate payment. Please try again.';
+      if (invalidResponse) {
+        message =
+          'Payment gateway responded with unexpected data. Ensure the PaymentGatewayService is running and reachable.';
+      } else if (error?.status === 0) {
+        message =
+          'Unable to reach the payment gateway service. Check your network or backend.';
+      }
+      this.paymentError.set(message);
+    } finally {
+      this.paymentProcessing.set(false);
+    }
   }
 
   async handleNextStep(): Promise<void> {
@@ -441,22 +580,31 @@ export class RegistrationFormComponent implements OnInit {
     }
 
     const membersPayload: MemberDetailRequest[] = this.members().map(
-      (member) => ({
-        // new members should send null so backend can create IDs
-        memberId: this.isGuid(member.id) ? member.id : null,
-        fullName: member.name,
-        aadhaar: member.aadhaar,
-        fullAddress: member.address ?? '',
-        shareCapital: member.shareCapital,
-        designationId: 1,
-      })
+      (member) => {
+        const derivedDesignationId =
+          member.designationId ??
+          this.memberDesignations.find(
+            (option) => option.label === member.designation
+          )?.id ??
+          this.memberDesignations[0].id;
+        return {
+          // new members should send null so backend can create IDs
+          memberId: this.isGuid(member.id) ? member.id : null,
+          fullName: member.name,
+          aadhaar: member.aadhaar,
+          fullAddress: member.address?.trim() ?? '',
+          shareCapital: member.shareCapital,
+          designationId: derivedDesignationId,
+        };
+      }
     );
 
+    const memberCsv = this.memberCsvFile();
     const membersRequest: MembersUpsertRequest = {
       applicationId: this.applicationId()!,
       updatedByUserId: currentUserId,
       members: membersPayload,
-      memberCsvFileUrl: null,
+      memberCsvFileUrl: memberCsv ? `/uploads/${memberCsv.name}` : null,
     };
 
     this.isSubmitting.set(true);
@@ -533,8 +681,8 @@ export class RegistrationFormComponent implements OnInit {
       feeDetail: {
         totalMembers: this.members().length,
         shareCapital: this.totalShareCapital(),
-        estimatedRegistrationFee: 0,
-        calculatedRegistrationFee: 0,
+        estimatedRegistrationFee: this.estimatedRegistrationFee(),
+        calculatedRegistrationFee: this.estimatedRegistrationFee(),
       },
     };
 
@@ -567,6 +715,13 @@ export class RegistrationFormComponent implements OnInit {
     } finally {
       this.isSubmitting.set(false);
     }
+  }
+
+  private calculateRegistrationFee(): number {
+    const memberFee = this.members().length * 10;
+    const shareCapitalFee = this.totalShareCapital() * 0.001;
+    const total = memberFee + shareCapitalFee;
+    return Number.isFinite(total) ? Number(total.toFixed(2)) : 0;
   }
 
   private async submitApplication(): Promise<void> {
@@ -632,11 +787,13 @@ export class RegistrationFormComponent implements OnInit {
       name: '',
       aadhaar: '',
       shareCapital: '',
-      designation: 'Promoter Member',
       address: '',
+      designationId: String(this.memberDesignations[0].id),
     });
     this.members.set([]);
     this.documents.set(this.createEmptyDocumentMap());
+    this.memberCsvFile.set(null);
+    this.resetPaymentState();
     this.applicationId.set(null);
     this.currentStepIndex.set(0);
   }
@@ -651,6 +808,13 @@ export class RegistrationFormComponent implements OnInit {
     controlName: keyof typeof this.societyForm.controls
   ): boolean {
     const control = this.societyForm.get(controlName);
+    return !!control && control.invalid && (control.dirty || control.touched);
+  }
+
+  hasMemberError(
+    controlName: keyof typeof this.newMemberForm.controls
+  ): boolean {
+    const control = this.newMemberForm.get(controlName);
     return !!control && control.invalid && (control.dirty || control.touched);
   }
 
@@ -681,5 +845,12 @@ export class RegistrationFormComponent implements OnInit {
     return /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(
       value
     );
+  }
+
+  private resetPaymentState(): void {
+    this.paymentDetails.set(null);
+    this.paymentMessage.set('');
+    this.paymentError.set('');
+    this.paymentProcessing.set(false);
   }
 }

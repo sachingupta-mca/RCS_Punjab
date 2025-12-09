@@ -1,0 +1,632 @@
+<app-portal-shell
+  pageTitle="Location Directory"
+  breadcrumbLabel="Location Directory"
+  breadcrumbParentLabel="Support"
+  breadcrumbParentLink="/dashboard"
+  [activeNav]="'Dashboard'"
+  [activeSupport]="'Locations'"
+>
+  <div class="space-y-8">
+    <div class="rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="text-xs uppercase tracking-[0.3em] text-slate-500">
+            Punjab hierarchy
+          </p>
+          <h2 class="mt-2 text-2xl font-semibold text-slate-900">
+            Location directory
+          </h2>
+          <p class="text-sm text-slate-600">
+            Manage districts, tehsils, and revenue circles for applicant onboarding.
+          </p>
+        </div>
+        <div class="flex flex-col items-end gap-2 text-right">
+          <button
+            type="button"
+            class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300 disabled:cursor-not-allowed disabled:opacity-70"
+            (click)="loadHierarchy({ silent: !!hierarchy() })"
+            [disabled]="hierarchyLoading() || refreshingHierarchy()"
+          >
+            {{ hierarchyLoading() ? 'Loading...' : refreshingHierarchy() ? 'Refreshing…' : 'Refresh data' }}
+          </button>
+          @if (refreshingHierarchy()) {
+          <p class="text-xs text-slate-500">Syncing latest records…</p>
+          }
+        </div>
+      </div>
+      <div class="mt-5 grid gap-4 md:grid-cols-3">
+        <div class="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3">
+          <p class="text-xs uppercase tracking-[0.3em] text-slate-500">
+            Districts
+          </p>
+          <p class="mt-2 text-3xl font-semibold text-slate-900">
+            {{ districts().length }}
+          </p>
+        </div>
+        <div class="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3">
+          <p class="text-xs uppercase tracking-[0.3em] text-slate-500">
+            Tehsils
+          </p>
+          <p class="mt-2 text-3xl font-semibold text-slate-900">
+            {{ totalTehsilCount() }}
+          </p>
+        </div>
+        <div class="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3">
+          <p class="text-xs uppercase tracking-[0.3em] text-slate-500">
+            Circles
+          </p>
+          <p class="mt-2 text-3xl font-semibold text-slate-900">
+            {{ totalCircleCount() }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    @if (hierarchyLoading()) {
+    <div class="grid gap-6 md:grid-cols-2">
+      @for (placeholder of [1, 2, 3, 4]; track placeholder) {
+      <div class="animate-pulse rounded-2xl border border-slate-200 bg-white px-6 py-5">
+        <div class="h-5 w-1/3 rounded-full bg-slate-200"></div>
+        <div class="mt-4 h-4 w-full rounded-full bg-slate-100"></div>
+        <div class="mt-2 h-4 w-2/3 rounded-full bg-slate-100"></div>
+        <div class="mt-2 h-4 w-3/4 rounded-full bg-slate-100"></div>
+      </div>
+      }
+    </div>
+    } @else if (hierarchyError()) {
+    <div class="rounded-2xl border border-rose-200 bg-rose-50 px-6 py-6">
+      <p class="text-base font-semibold text-rose-700">
+        {{ hierarchyError() }}
+      </p>
+      <button
+        type="button"
+        class="mt-3 rounded-full bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-700"
+        (click)="loadHierarchy()"
+      >
+        Retry loading data
+      </button>
+    </div>
+    } @else {
+    <div class="grid gap-6 lg:grid-cols-2">
+      <section class="rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-sm">
+        <header class="flex flex-col gap-1">
+          <p class="text-xs uppercase tracking-[0.3em] text-slate-500">
+            Districts
+          </p>
+          <h3 class="text-xl font-semibold text-slate-900">
+            Manage district level entries
+          </h3>
+        </header>
+        <form
+          class="mt-5 space-y-4"
+          [formGroup]="districtForm"
+          (ngSubmit)="submitDistrictForm()"
+        >
+          <div class="grid gap-4 md:grid-cols-3">
+            <label class="text-sm font-semibold text-slate-700">
+              <span class="mb-1 block text-xs uppercase tracking-wide text-slate-500">
+                District Code *
+              </span>
+              <input
+                type="number"
+                min="1"
+                formControlName="districtCode"
+                class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
+                placeholder="Enter unique code"
+              />
+              @if (districtForm.controls.districtCode.touched && districtForm.controls.districtCode.invalid) {
+              <small class="text-xs text-rose-600">Provide a positive code.</small>
+              }
+            </label>
+            <label class="text-sm font-semibold text-slate-700">
+              <span class="mb-1 block text-xs uppercase tracking-wide text-slate-500">
+                District Name *
+              </span>
+              <input
+                type="text"
+                formControlName="districtName"
+                class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
+                placeholder="Enter district name"
+              />
+              @if (districtForm.controls.districtName.touched && districtForm.controls.districtName.invalid) {
+              <small class="text-xs text-rose-600">District name is required.</small>
+              }
+            </label>
+            <label class="text-sm font-semibold text-slate-700">
+              <span class="mb-1 block text-xs uppercase tracking-wide text-slate-500">
+                Status
+              </span>
+              <select
+                formControlName="isActive"
+                class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
+              >
+                <option [ngValue]="true">Active</option>
+                <option [ngValue]="false">Inactive</option>
+              </select>
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button
+              type="submit"
+              class="rounded-full bg-sky-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+              [disabled]="districtSaving()"
+            >
+              {{
+                districtSaving()
+                  ? (editingDistrictId() ? 'Updating…' : 'Creating…')
+                  : (editingDistrictId() ? 'Update District' : 'Create District')
+              }}
+            </button>
+            @if (editingDistrictId()) {
+            <button
+              type="button"
+              class="rounded-full border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300"
+              (click)="cancelDistrictEditing()"
+              [disabled]="districtSaving()"
+            >
+              Cancel
+            </button>
+            }
+            @if (districtStatusMessage()) {
+            <p class="text-sm text-emerald-600">
+              {{ districtStatusMessage() }}
+            </p>
+            } @if (districtErrorMessage()) {
+            <p class="text-sm text-rose-600">
+              {{ districtErrorMessage() }}
+            </p>
+            }
+          </div>
+        </form>
+        <div class="mt-6">
+          <p class="text-xs uppercase tracking-[0.3em] text-slate-500">
+            Existing Districts
+          </p>
+          <div class="mt-3 space-y-3">
+            @for (district of districts(); track district.id) {
+            <article class="rounded-2xl border border-slate-200 px-4 py-3">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p class="text-base font-semibold text-slate-900">
+                    {{ district.name }}
+                  </p>
+                  <p class="text-xs text-slate-500">
+                    {{ district.tehsils.length }} tehsils · {{ getCircleCount(district) }} circles
+                  </p>
+                </div>
+                <div class="flex gap-2">
+                  <button
+                    type="button"
+                    class="rounded-full border border-sky-200 px-4 py-1.5 text-xs font-semibold text-sky-700 transition hover:border-sky-300"
+                    (click)="editDistrict(district)"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    class="rounded-full border border-rose-200 px-4 py-1.5 text-xs font-semibold text-rose-700 transition hover:border-rose-300 disabled:cursor-not-allowed disabled:opacity-70"
+                    (click)="deleteDistrict(district)"
+                    [disabled]="deletingDistrictId() === district.id"
+                  >
+                    {{
+                      deletingDistrictId() === district.id
+                        ? 'Deleting…'
+                        : 'Delete'
+                    }}
+                  </button>
+                </div>
+              </div>
+            </article>
+            } @empty {
+            <p class="text-sm text-slate-500">
+              No districts added yet.
+            </p>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-sm">
+        <header class="flex flex-col gap-1">
+          <p class="text-xs uppercase tracking-[0.3em] text-slate-500">
+            Tehsils
+          </p>
+          <h3 class="text-xl font-semibold text-slate-900">
+            Manage tehsils per district
+          </h3>
+        </header>
+        <div class="mt-4 grid gap-4 md:grid-cols-2">
+          <label class="text-sm font-semibold text-slate-700">
+            <span class="mb-1 block text-xs uppercase tracking-wide text-slate-500">
+              Select District
+            </span>
+            <select
+              class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
+              [value]="tehsilDistrictSelection() ?? ''"
+              (change)="handleTehsilDistrictChange($any($event.target).value)"
+            >
+              <option value="" disabled>Select</option>
+              @for (district of districts(); track district.id) {
+              <option [value]="district.id">
+                {{ district.name }}
+              </option>
+              }
+            </select>
+          </label>
+        </div>
+
+        <form
+          class="mt-5 space-y-4"
+          [formGroup]="tehsilForm"
+          (ngSubmit)="submitTehsilForm()"
+        >
+          <div class="grid gap-4 md:grid-cols-3">
+            <label class="text-sm font-semibold text-slate-700">
+              <span class="mb-1 block text-xs uppercase tracking-wide text-slate-500">
+                District *
+              </span>
+              <select
+                formControlName="districtId"
+                class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400 disabled:bg-slate-50"
+              >
+                <option value="" disabled>Select district</option>
+                @for (district of districts(); track district.id) {
+                <option [value]="district.id">
+                  {{ district.name }}
+                </option>
+                }
+              </select>
+              @if (tehsilForm.controls.districtId.touched && tehsilForm.controls.districtId.invalid) {
+              <small class="text-xs text-rose-600">District is required.</small>
+              }
+            </label>
+            <label class="text-sm font-semibold text-slate-700">
+              <span class="mb-1 block text-xs uppercase tracking-wide text-slate-500">
+                Tehsil Code *
+              </span>
+              <input
+                type="number"
+                min="1"
+                formControlName="tehsilCode"
+                class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
+                placeholder="Enter code"
+              />
+              @if (tehsilForm.controls.tehsilCode.touched && tehsilForm.controls.tehsilCode.invalid) {
+              <small class="text-xs text-rose-600">Provide a positive code.</small>
+              }
+            </label>
+            <label class="text-sm font-semibold text-slate-700">
+              <span class="mb-1 block text-xs uppercase tracking-wide text-slate-500">
+                Tehsil Name *
+              </span>
+              <input
+                type="text"
+                formControlName="tehsilName"
+                class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
+                placeholder="Enter tehsil name"
+              />
+              @if (tehsilForm.controls.tehsilName.touched && tehsilForm.controls.tehsilName.invalid) {
+              <small class="text-xs text-rose-600">Tehsil name is required.</small>
+              }
+            </label>
+          </div>
+          <label class="text-sm font-semibold text-slate-700">
+            <span class="mb-1 block text-xs uppercase tracking-wide text-slate-500">
+              Status
+            </span>
+            <select
+              formControlName="isActive"
+              class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
+            >
+              <option [ngValue]="true">Active</option>
+              <option [ngValue]="false">Inactive</option>
+            </select>
+          </label>
+          <div class="flex flex-wrap items-center gap-3">
+            <button
+              type="submit"
+              class="rounded-full bg-sky-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+              [disabled]="tehsilSaving()"
+            >
+              {{
+                tehsilSaving()
+                  ? (isTehsilEditing() ? 'Updating…' : 'Creating…')
+                  : (isTehsilEditing() ? 'Update Tehsil' : 'Create Tehsil')
+              }}
+            </button>
+            @if (isTehsilEditing()) {
+            <button
+              type="button"
+              class="rounded-full border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300"
+              (click)="cancelTehsilEditing()"
+              [disabled]="tehsilSaving()"
+            >
+              Cancel
+            </button>
+            }
+            @if (tehsilStatusMessage()) {
+            <p class="text-sm text-emerald-600">
+              {{ tehsilStatusMessage() }}
+            </p>
+            } @if (tehsilErrorMessage()) {
+            <p class="text-sm text-rose-600">
+              {{ tehsilErrorMessage() }}
+            </p>
+            }
+          </div>
+        </form>
+
+        <div class="mt-6">
+          <p class="text-xs uppercase tracking-[0.3em] text-slate-500">
+            Tehsils in {{ getDistrictName(tehsilDistrictSelection()) || 'selected district' }}
+          </p>
+          <div class="mt-3 space-y-3">
+            @for (tehsil of tehsilsForSelection(); track tehsil.id) {
+            <article class="rounded-2xl border border-slate-200 px-4 py-3">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p class="text-base font-semibold text-slate-900">
+                    {{ tehsil.name }}
+                  </p>
+                  <p class="text-xs text-slate-500">
+                    {{ tehsil.circles.length }} circles
+                  </p>
+                </div>
+                <div class="flex gap-2">
+                  <button
+                    type="button"
+                    class="rounded-full border border-sky-200 px-4 py-1.5 text-xs font-semibold text-sky-700 transition hover:border-sky-300"
+                    (click)="editTehsil(tehsilDistrictSelection() ?? '', tehsil)"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    class="rounded-full border border-rose-200 px-4 py-1.5 text-xs font-semibold text-rose-700 transition hover:border-rose-300 disabled:cursor-not-allowed disabled:opacity-70"
+                    (click)="deleteTehsil(tehsilDistrictSelection() ?? '', tehsil)"
+                    [disabled]="deletingTehsilKey() === buildTehsilKey(tehsilDistrictSelection() ?? '', tehsil.id)"
+                  >
+                    {{
+                      deletingTehsilKey() === buildTehsilKey(tehsilDistrictSelection() ?? '', tehsil.id)
+                        ? 'Deleting…'
+                        : 'Delete'
+                    }}
+                  </button>
+                </div>
+              </div>
+            </article>
+            } @empty {
+            <p class="text-sm text-slate-500">
+              No tehsils configured for this district.
+            </p>
+            }
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-sm">
+      <header class="flex flex-col gap-1">
+        <p class="text-xs uppercase tracking-[0.3em] text-slate-500">
+          Circles
+        </p>
+        <h3 class="text-xl font-semibold text-slate-900">
+          Manage revenue circles per tehsil
+        </h3>
+      </header>
+
+      <div class="mt-4 grid gap-4 md:grid-cols-3">
+        <label class="text-sm font-semibold text-slate-700">
+          <span class="mb-1 block text-xs uppercase tracking-wide text-slate-500">
+            District
+          </span>
+          <select
+            class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
+            [value]="circleDistrictSelection() ?? ''"
+            (change)="handleCircleDistrictChange($any($event.target).value)"
+          >
+            <option value="" disabled>Select</option>
+            @for (district of districts(); track district.id) {
+            <option [value]="district.id">
+              {{ district.name }}
+            </option>
+            }
+          </select>
+        </label>
+        <label class="text-sm font-semibold text-slate-700">
+          <span class="mb-1 block text-xs uppercase tracking-wide text-slate-500">
+            Tehsil
+          </span>
+          <select
+            class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
+            [value]="circleTehsilSelection() ?? ''"
+            (change)="handleCircleTehsilChange($any($event.target).value)"
+          >
+            <option value="" disabled>Select</option>
+            @for (tehsil of circleTehsilOptions(); track tehsil.id) {
+            <option [value]="tehsil.id">
+              {{ tehsil.name }}
+            </option>
+            }
+          </select>
+        </label>
+      </div>
+
+      <form
+        class="mt-5 space-y-4"
+        [formGroup]="circleForm"
+        (ngSubmit)="submitCircleForm()"
+      >
+        <div class="grid gap-4 md:grid-cols-3">
+          <label class="text-sm font-semibold text-slate-700">
+            <span class="mb-1 block text-xs uppercase tracking-wide text-slate-500">
+              District *
+            </span>
+            <select
+              formControlName="districtId"
+              class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400 disabled:bg-slate-50"
+            >
+              <option value="" disabled>Select district</option>
+              @for (district of districts(); track district.id) {
+              <option [value]="district.id">
+                {{ district.name }}
+              </option>
+              }
+            </select>
+            @if (circleForm.controls.districtId.touched && circleForm.controls.districtId.invalid) {
+            <small class="text-xs text-rose-600">District is required.</small>
+            }
+          </label>
+          <label class="text-sm font-semibold text-slate-700">
+            <span class="mb-1 block text-xs uppercase tracking-wide text-slate-500">
+              Tehsil *
+            </span>
+            <select
+              formControlName="tehsilId"
+              class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400 disabled:bg-slate-50"
+            >
+              <option value="" disabled>Select tehsil</option>
+              @for (district of districts(); track district.id) {
+              <optgroup [label]="district.name">
+                @for (tehsil of district.tehsils; track tehsil.id) {
+                <option [value]="tehsil.id">
+                  {{ tehsil.name }}
+                </option>
+                }
+              </optgroup>
+              }
+            </select>
+            @if (circleForm.controls.tehsilId.touched && circleForm.controls.tehsilId.invalid) {
+            <small class="text-xs text-rose-600">Tehsil is required.</small>
+            }
+          </label>
+          <label class="text-sm font-semibold text-slate-700">
+            <span class="mb-1 block text-xs uppercase tracking-wide text-slate-500">
+              Circle Code *
+            </span>
+            <input
+              type="text"
+              formControlName="circleCode"
+              class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
+              placeholder="Enter code"
+            />
+            @if (circleForm.controls.circleCode.touched && circleForm.controls.circleCode.invalid) {
+            <small class="text-xs text-rose-600">Circle code is required.</small>
+            }
+          </label>
+          <label class="text-sm font-semibold text-slate-700">
+            <span class="mb-1 block text-xs uppercase tracking-wide text-slate-500">
+              Circle Name *
+            </span>
+            <input
+              type="text"
+              formControlName="circleName"
+              class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
+              placeholder="Enter circle name"
+            />
+            @if (circleForm.controls.circleName.touched && circleForm.controls.circleName.invalid) {
+            <small class="text-xs text-rose-600">Circle name is required.</small>
+            }
+          </label>
+        </div>
+        <label class="text-sm font-semibold text-slate-700">
+          <span class="mb-1 block text-xs uppercase tracking-wide text-slate-500">
+            Status
+          </span>
+          <select
+            formControlName="isActive"
+            class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
+          >
+            <option [ngValue]="true">Active</option>
+            <option [ngValue]="false">Inactive</option>
+          </select>
+        </label>
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            type="submit"
+            class="rounded-full bg-sky-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+            [disabled]="circleSaving()"
+          >
+            {{
+              circleSaving()
+                ? (isCircleEditing() ? 'Updating…' : 'Creating…')
+                : (isCircleEditing() ? 'Update Circle' : 'Create Circle')
+            }}
+          </button>
+          @if (isCircleEditing()) {
+          <button
+            type="button"
+            class="rounded-full border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300"
+            (click)="cancelCircleEditing()"
+            [disabled]="circleSaving()"
+          >
+            Cancel
+          </button>
+          }
+          @if (circleStatusMessage()) {
+          <p class="text-sm text-emerald-600">
+            {{ circleStatusMessage() }}
+          </p>
+          } @if (circleErrorMessage()) {
+          <p class="text-sm text-rose-600">
+            {{ circleErrorMessage() }}
+          </p>
+          }
+        </div>
+      </form>
+
+      <div class="mt-6">
+        <p class="text-xs uppercase tracking-[0.3em] text-slate-500">
+          Circles in
+          {{ getDistrictName(circleDistrictSelection()) || 'selected district' }} ·
+          {{ getTehsilName(circleDistrictSelection(), circleTehsilSelection()) || 'selected tehsil' }}
+        </p>
+        <div class="mt-3 grid gap-3 md:grid-cols-2">
+          @for (circle of circlesForSelection(); track circle.id) {
+          <article class="rounded-2xl border border-slate-200 px-4 py-3">
+            <div class="flex items-center justify-between gap-3">
+              <p class="text-base font-semibold text-slate-900">
+                {{ circle.name }}
+              </p>
+              <div class="flex gap-2">
+                <button
+                  type="button"
+                  class="rounded-full border border-sky-200 px-4 py-1.5 text-xs font-semibold text-sky-700 transition hover:border-sky-300"
+                  (click)="editCircle(circleDistrictSelection() ?? '', circleTehsilSelection() ?? '', circle)"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  class="rounded-full border border-rose-200 px-4 py-1.5 text-xs font-semibold text-rose-700 transition hover:border-rose-300 disabled:cursor-not-allowed disabled:opacity-70"
+                  (click)="deleteCircle(circleDistrictSelection() ?? '', circleTehsilSelection() ?? '', circle)"
+                  [disabled]="deletingCircleKey() === buildCircleKey(circleDistrictSelection() ?? '', circleTehsilSelection() ?? '', circle.id)"
+                >
+                  {{
+                    deletingCircleKey() === buildCircleKey(circleDistrictSelection() ?? '', circleTehsilSelection() ?? '', circle.id)
+                      ? 'Deleting…'
+                      : 'Delete'
+                  }}
+                </button>
+              </div>
+            </div>
+          </article>
+          } @empty {
+          <p class="text-sm text-slate-500">
+            No circles configured for the selected tehsil.
+          </p>
+          }
+        </div>
+      </div>
+    </section>
+
+    @if (refreshErrorMessage()) {
+    <div class="rounded-2xl border border-amber-200 bg-amber-50 px-6 py-4">
+      <p class="text-sm font-semibold text-amber-700">
+        {{ refreshErrorMessage() }}
+      </p>
+    </div>
+    }
+    }
+  </div>
+</app-portal-shell>

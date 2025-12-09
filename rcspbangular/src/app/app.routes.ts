@@ -18,6 +18,10 @@ import { RolePermissionsComponent } from './pages/role-permissions/role-permissi
 import { roleGuard } from './core/guards/role.guard';
 import { MyApplicationsComponent } from './pages/my-applications/my-applications.component';
 import { MyApplicationDetailComponent } from './pages/my-application-detail/my-application-detail.component';
+import { TypeOfSocietyComponent } from './pages/type-of-society/type-of-society.component';
+import { LocationManagementComponent } from './pages/location-management/location-management.component';
+import { ApprovalsInboxComponent } from './pages/approvals-inbox/approvals-inbox.component';
+import { ApplicationReviewComponent } from './pages/application-review/application-review.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -65,6 +69,27 @@ export const routes: Routes = [
     },
   },
   {
+    path: 'dashboard/type-of-society',
+    component: TypeOfSocietyComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'admin',
+      permissions: [
+        'workspace:dashboard',
+        'sidebar:type_of_society',
+      ],
+    },
+  },
+  {
+    path: 'dashboard/locations',
+    component: LocationManagementComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'admin',
+      permissions: ['workspace:dashboard', 'sidebar:location_directory'],
+    },
+  },
+  {
     path: 'dashboard/registration/new',
     component: RegistrationFormComponent,
     canActivate: [authGuard],
@@ -87,6 +112,24 @@ export const routes: Routes = [
         'workspace:dashboard',
         'usermanagement:view_all_users',
       ],
+    },
+  },
+  {
+    path: 'dashboard/approvals',
+    component: ApprovalsInboxComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'staff',
+      permissions: ['workspace:dashboard'],
+    },
+  },
+  {
+    path: 'dashboard/approvals/:caseId',
+    component: ApplicationReviewComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'staff',
+      permissions: ['workspace:dashboard'],
     },
   },
   {

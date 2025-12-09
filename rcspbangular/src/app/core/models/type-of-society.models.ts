@@ -4,3 +4,9 @@ export interface TypeOfSociety {
   description?: string | null;
   isActive: boolean;
 }
+
+export interface TypeOfSocietyPayload {
+  typeName: string;
+  description?: string | null;
+  isActive: boolean;
+}
