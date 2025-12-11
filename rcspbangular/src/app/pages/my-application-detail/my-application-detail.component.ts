@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { CommonModule, DatePipe, CurrencyPipe } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
@@ -17,8 +17,10 @@ import { PortalShellComponent } from '../../shared/components/portal-shell/porta
 import { ApplicationRegistrationService } from '../../core/services/application-registration.service';
 import {
   ApplicationRegistrationDetail,
+  ApplicationRegistrationStatus,
   DocumentUpload,
 } from '../../core/models/application-registration.models';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-my-application-detail',
@@ -28,6 +30,7 @@ import {
     PortalShellComponent,
     DatePipe,
     CurrencyPipe,
+    RouterLink,
   ],
   templateUrl: './my-application-detail.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,6 +40,7 @@ export class MyApplicationDetailComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly registrationService = inject(ApplicationRegistrationService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly apiBase = environment.rcsapiBaseUrl.replace(/\/$/, '');
 
   readonly loading = signal(true);
   readonly error = signal('');
@@ -46,6 +50,9 @@ export class MyApplicationDetailComponent implements OnInit {
   readonly documents = computed(() => this.application()?.documents ?? []);
   readonly members = computed(() => this.application()?.members ?? []);
   readonly feeDetail = computed(() => this.application()?.feeDetail);
+  readonly Status = ApplicationRegistrationStatus;
+  readonly deleteProcessing = signal(false);
+  readonly deleteError = signal('');
   readonly lastActivity = computed(() => {
     const documents = this.documents();
     const members = this.members();
@@ -115,10 +122,68 @@ export class MyApplicationDetailComponent implements OnInit {
   }
 
   getDocumentLink(document: DocumentUpload): string | null {
-    const path = document?.storagePath || '';
-    if (!path) {
+    return this.resolveDocumentUrl(document?.storagePath);
+  }
+
+  deleteDraft(): void {
+    const application = this.application();
+    if (!application?.applicationId) {
+      return;
+    }
+    if (application.statusId !== ApplicationRegistrationStatus.Draft) {
+      this.deleteError.set('Only draft applications can be deleted.');
+      return;
+    }
+
+    const confirmed = window.confirm(
+      'Delete this draft application? This action cannot be undone.'
+    );
+    if (!confirmed) {
+      return;
+    }
+
+    this.deleteProcessing.set(true);
+    this.deleteError.set('');
+    this.registrationService
+      .deleteApplication(application.applicationId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.deleteProcessing.set(false);
+          this.router.navigate(['/dashboard/registrations']);
+        },
+        error: (error) => {
+          this.deleteProcessing.set(false);
+          this.deleteError.set(
+            error?.error ||
+              'Unable to delete the draft application right now.'
+          );
+        },
+      });
+  }
+
+  displayStatus(): string {
+    const detail = this.application();
+    if (!detail) {
+      return 'Draft';
+    }
+
+    if (detail.statusId === ApplicationRegistrationStatus.Draft) {
+      return 'Draft';
+    }
+
+    return detail.statusName?.trim() || 'Draft';
+  }
+
+  private resolveDocumentUrl(path?: string | null): string | null {
+    const trimmed = path?.trim();
+    if (!trimmed) {
       return null;
     }
-    return path;
+    if (/^https?:\/\//i.test(trimmed)) {
+      return trimmed;
+    }
+    const normalized = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+    return `${this.apiBase}${normalized}`;
   }
 }

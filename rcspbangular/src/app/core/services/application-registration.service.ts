@@ -28,6 +28,16 @@ export class ApplicationRegistrationService {
   }
 
   saveSocietyContactDetails(payload: SocietyContactDetailsRequest) {
+    const applicationId = payload.applicationId?.trim();
+    if (applicationId) {
+      return this.http.put<ApplicationRegistrationSummary>(
+        this.buildUrl(
+          `/ApplicationRegistration/society-contact-details/${applicationId}`
+        ),
+        payload
+      );
+    }
+
     return this.http.post<ApplicationRegistrationSummary>(
       this.buildUrl('/ApplicationRegistration/society-contact-details'),
       payload
@@ -52,6 +62,12 @@ export class ApplicationRegistrationService {
     return this.http.post<ApplicationRegistrationSummary>(
       this.buildUrl('/ApplicationRegistration/submit'),
       payload
+    );
+  }
+
+  deleteApplication(applicationId: string) {
+    return this.http.delete<void>(
+      this.buildUrl(`/ApplicationRegistration/${applicationId}`)
     );
   }
 

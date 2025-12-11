@@ -221,6 +221,15 @@ let sidebarSupport: SidebarSupportItem[] = [
     isVisible: false,
   },
   {
+    label: 'Applicable Acts',
+    description: 'Manage act references',
+    icon: 'gavel',
+    accent: 'bg-white/15',
+    href: '/dashboard/applicable-acts',
+    requiredPermissions: ['sidebar:applicable_act', 'workspace:dashboard'],
+    isVisible: false,
+  },
+  {
     label: 'Locations',
     description: 'Manage districts & tehsils',
     icon: 'map',

@@ -1,7 +1,7 @@
+using Authorization.Common.Authorization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RcsPunjabCoperateSociety.DTOs;
-using RcsPunjabCoperateSociety.Permissions;
 using RcsPunjabCoperateSociety.Services.Interfaces;
 
 namespace RcsPunjabCoperateSociety.Controllers;
@@ -16,9 +16,9 @@ public class ApplicationRegistrationController : ControllerBase
     {
         _applicationRegistrationService = applicationRegistrationService;
     }
-
+    // [Authorize(Policy = AppPermissions.RegistrationCreate)]
+    // [Authorize(Policy = AppPermissions.RegistrationUpdate)]
     [HttpPost("society-contact-details")]
-    // [Authorize(Policy = ApplicationPermissions.ManageApplications)]
     public async Task<ActionResult<ApplicationRegistrationSummaryDto>> SaveSocietyContactDetailsAsync(
         [FromBody] SocietyContactDetailsRequestDto request,
         CancellationToken cancellationToken)
@@ -26,9 +26,27 @@ public class ApplicationRegistrationController : ControllerBase
         var result = await _applicationRegistrationService.SaveSocietyContactDetailsAsync(request, cancellationToken);
         return CreatedAtRoute("GetApplicationRegistrationById", new { applicationId = result.ApplicationId }, result);
     }
+    // [Authorize(Policy = AppPermissions.RegistrationCreate)]
+    // [Authorize(Policy = AppPermissions.RegistrationUpdate)]
+    [HttpPut("society-contact-details/{applicationId:guid}")]
+    public async Task<ActionResult<ApplicationRegistrationSummaryDto>> UpdateSocietyContactDetailsAsync(
+        Guid applicationId,
+        [FromBody] SocietyContactDetailsRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        if (request.ApplicationId.HasValue && request.ApplicationId.Value != applicationId)
+        {
+            return BadRequest("Application id mismatch between route and payload.");
+        }
 
+        request.ApplicationId = applicationId;
+        var result = await _applicationRegistrationService.UpdateSocietyContactDetailsAsync(request, cancellationToken);
+        return Ok(result);
+    }
+
+    // [Authorize(Policy = AppPermissions.RegistrationCreate)]
+    // [Authorize(Policy = AppPermissions.RegistrationUpdate)]
     [HttpPut("members")]
-    // [Authorize(Policy = ApplicationPermissions.ManageApplications)]
     public async Task<ActionResult<ApplicationRegistrationSummaryDto>> SaveMembersAsync(
         [FromBody] MembersUpsertRequestDto request,
         CancellationToken cancellationToken)
@@ -37,8 +55,9 @@ public class ApplicationRegistrationController : ControllerBase
         return Ok(result);
     }
 
+    // [Authorize(Policy = AppPermissions.RegistrationCreate)]
+    // [Authorize(Policy = AppPermissions.RegistrationUpdate)]
     [HttpPut("documents-and-fees")]
-    // [Authorize(Policy = ApplicationPermissions.ManageApplications)]
     public async Task<ActionResult<ApplicationRegistrationSummaryDto>> SaveDocumentsAndFeesAsync(
         [FromBody] DocumentsAndFeeRequestDto request,
         CancellationToken cancellationToken)
@@ -46,9 +65,9 @@ public class ApplicationRegistrationController : ControllerBase
         var result = await _applicationRegistrationService.SaveDocumentsAndFeesAsync(request, cancellationToken);
         return Ok(result);
     }
-
+    
+    // [Authorize(Policy = AppPermissions.RegistrationCreate)]
     [HttpPost("submit")]
-    // [Authorize(Policy = ApplicationPermissions.ManageApplications)]
     public async Task<ActionResult<ApplicationRegistrationSummaryDto>> SubmitApplicationAsync(
         [FromBody] ApplicationSubmissionRequestDto request,
         CancellationToken cancellationToken)
@@ -57,8 +76,8 @@ public class ApplicationRegistrationController : ControllerBase
         return Ok(result);
     }
 
+    // [Authorize(Policy = AppPermissions.RegistrationRead)]
     [HttpGet("{applicationId:guid}", Name = "GetApplicationRegistrationById")]
-    // [Authorize(Policy = ApplicationPermissions.ViewApplications)]
     public async Task<ActionResult<ApplicationRegistrationSummaryDto>> GetByIdAsync(Guid applicationId, CancellationToken cancellationToken)
     {
         var result = await _applicationRegistrationService.GetByIdAsync(applicationId, cancellationToken);
@@ -70,11 +89,24 @@ public class ApplicationRegistrationController : ControllerBase
         return Ok(result);
     }
 
+    // [Authorize(Policy = AppPermissions.RegistrationRead)]
     [HttpGet("applicant/{applicantUserId:guid}")]
-    // [Authorize(Policy = ApplicationPermissions.ViewApplications)]
     public async Task<ActionResult<IReadOnlyCollection<ApplicationRegistrationSummaryDto>>> GetByApplicantAsync(Guid applicantUserId, CancellationToken cancellationToken)
     {
         var result = await _applicationRegistrationService.GetByApplicantAsync(applicantUserId, cancellationToken);
         return Ok(result);
+    }
+
+    // [Authorize(Policy = AppPermissions.RegistrationDelete)]
+    [HttpDelete("{applicationId:guid}")]
+    public async Task<IActionResult> DeleteAsync(Guid applicationId, CancellationToken cancellationToken)
+    {
+        var deleted = await _applicationRegistrationService.DeleteDraftAsync(applicationId, cancellationToken);
+        if (!deleted)
+        {
+            return NotFound();
+        }
+
+        return NoContent();
     }
 }

@@ -22,6 +22,7 @@ import { TypeOfSocietyComponent } from './pages/type-of-society/type-of-society.
 import { LocationManagementComponent } from './pages/location-management/location-management.component';
 import { ApprovalsInboxComponent } from './pages/approvals-inbox/approvals-inbox.component';
 import { ApplicationReviewComponent } from './pages/application-review/application-review.component';
+import { ApplicableActComponent } from './pages/applicable-act/applicable-act.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -81,6 +82,18 @@ export const routes: Routes = [
     },
   },
   {
+    path: 'dashboard/applicable-acts',
+    component: ApplicableActComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'admin',
+      permissions: [
+        'workspace:dashboard',
+        'sidebar:applicable_act',
+      ],
+    },
+  },
+  {
     path: 'dashboard/locations',
     component: LocationManagementComponent,
     canActivate: [authGuard],
@@ -91,6 +104,19 @@ export const routes: Routes = [
   },
   {
     path: 'dashboard/registration/new',
+    component: RegistrationFormComponent,
+    canActivate: [authGuard],
+    data: {
+      context: 'admin',
+      permissions: [
+        'usermanagement:view_all_users',
+        'usermanagement:manage_users',
+        'usermanagement:manage_user_role_mapping',
+      ],
+    },
+  },
+  {
+    path: 'dashboard/registration/:applicationId/edit',
     component: RegistrationFormComponent,
     canActivate: [authGuard],
     data: {

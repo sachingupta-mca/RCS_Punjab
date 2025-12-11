@@ -105,17 +105,25 @@ export class RegistrationService {
   private mapStatus(
     summary: ApplicationRegistrationSummary
   ): RegistrationApplication['status'] {
+    const normalized = summary.statusName?.toLowerCase() ?? '';
+
     if (summary.statusId === ApplicationRegistrationStatus.Approved) {
       return 'APPROVED';
     }
 
-    const normalized = summary.statusName?.toLowerCase() ?? '';
     if (
       summary.statusId === ApplicationRegistrationStatus.Rejected ||
       normalized.includes('query') ||
       normalized.includes('clarification')
     ) {
       return 'QUERY_RAISED';
+    }
+
+    if (
+      summary.statusId === ApplicationRegistrationStatus.Draft ||
+      normalized.includes('draft')
+    ) {
+      return 'DRAFT';
     }
 
     return 'SUBMITTED';

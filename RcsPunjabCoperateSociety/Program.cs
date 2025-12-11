@@ -1,9 +1,14 @@
+
+using AuditLoggerService;
+using AuditLoggerService.Logging;
+using Authorization.Common.Authorization;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using UserManagementService.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using RcsPunjabCoperateSociety.Configurations;
 using RcsPunjabCoperateSociety.Middleware;
-using RcsPunjabCoperateSociety.Permissions;
-using Microsoft.OpenApi.Models;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -60,6 +65,13 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
+//Authorization for custom permissions check
+builder.Services.AddPermissionClient(builder.Configuration);
+builder.Services.AddScoped<IAuthorizationHandler, PermissionHandler>();
+builder.Services.AddAuthorization(options =>
+{
+    AuthorizationPolicyRegistrar.RegisterPolicies(options);
+});
 
 var jwtSection = builder.Configuration.GetSection("Jwt");
 if (!jwtSection.Exists())
@@ -91,13 +103,6 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         ValidateIssuerSigningKey = true,
         IssuerSigningKey = signingKey
     };
-});
-
-builder.Services.AddAuthorization(options =>
-{
-    options.AddPolicy(ApplicationPermissions.ManageApplications, policy => policy.RequireAuthenticatedUser());
-    options.AddPolicy(ApplicationPermissions.ReviewApplications, policy => policy.RequireAuthenticatedUser());
-    options.AddPolicy(ApplicationPermissions.ViewApplications, policy => policy.RequireAuthenticatedUser());
 });
 
 builder.Services.AddCooperativeSocietyModule(builder.Configuration);

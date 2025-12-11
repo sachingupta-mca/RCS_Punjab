@@ -70,6 +70,14 @@ export class MyApplicationsComponent implements OnInit {
       lastUpdatedOn: '2024-05-20',
       status: 'APPROVED',
     },
+    {
+      applicationId: 'REG004',
+      societyName: 'Sunrise Rural Cooperative',
+      type: 'Agriculture',
+      submittedOn: '2024-08-01',
+      lastUpdatedOn: '2024-08-05',
+      status: 'DRAFT',
+    },
   ];
 
   readonly applications = signal<RegistrationApplication[]>([]);
@@ -81,6 +89,11 @@ export class MyApplicationsComponent implements OnInit {
     RegistrationApplication['status'],
     { label: string; classes: string }
   > = {
+    DRAFT: {
+      label: 'Draft',
+      classes:
+        'bg-slate-100 text-slate-600 text-xs font-semibold px-3 py-1 rounded-full',
+    },
     SUBMITTED: {
       label: 'Submitted',
       classes:

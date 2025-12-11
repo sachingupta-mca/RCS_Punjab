@@ -1,5 +1,9 @@
 <app-portal-shell
-  pageTitle="New Society Registration"
+  [pageTitle]="
+    isEditMode()
+      ? 'Edit Application Draft'
+      : 'New Society Registration'
+  "
   breadcrumbLabel="Registration Workflow"
   [activeNav]="'Registration'"
 >
@@ -22,7 +26,11 @@
             Punjab e-RCS Portal
           </p>
           <h1 class="mt-2 text-3xl font-semibold text-slate-900">
-            New Society Registration
+            {{
+              isEditMode()
+                ? 'Resume Draft Application'
+                : 'New Society Registration'
+            }}
           </h1>
           <p class="text-sm text-slate-600 max-w-2xl">
             Provide society details, promoter member information, and upload
@@ -39,6 +47,28 @@
         </a>
       </div>
     </div>
+
+    @if (draftLoading()) {
+    <div
+      class="rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800"
+    >
+      Loading draft application details. Please wait…
+    </div>
+    } @else if (draftLoadError()) {
+    <div
+      class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+    >
+      {{ draftLoadError() }}
+    </div>
+    } @else if (isEditMode()) {
+    <div
+      class="rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-slate-800"
+    >
+      Editing draft
+      <strong>{{ applicationId() || '—' }}</strong
+      >. Update each step and save to keep your draft up to date.
+    </div>
+    }
 
     @if (statusMessage()) {
     <div
@@ -136,6 +166,30 @@
             <small class="text-xs text-amber-600">{{ sectorsError() }}</small>
             } @else if (hasSocietyError('sector')) {
             <small class="error-text">Select the most relevant sector.</small>
+            }
+          </label>
+          <label class="form-field">
+            <span>Applicable Act *</span>
+            <select formControlName="applicableActId" class="form-input">
+              <option value="" disabled>Select an act</option>
+              @for (act of applicableActs(); track act.actId) {
+              <option [value]="act.actId">{{ act.actName }}</option>
+              }
+            </select>
+            @if (applicableActsLoading()) {
+            <small class="text-xs text-slate-500">Loading applicable acts…</small>
+            } @else if (applicableActsError()) {
+            <small class="text-xs text-amber-600">{{ applicableActsError() }}</small>
+            } @else if (hasSocietyError('applicableActId')) {
+            <small class="error-text">Select the applicable act.</small>
+            } @else if (selectedApplicableAct()) {
+            <small class="text-xs text-slate-600">
+              Registration Fee:
+              {{
+                selectedApplicableAct()?.registrationFee
+                  | currency : 'INR' : 'symbol' : '1.0-0'
+              }}
+            </small>
             }
           </label>
           <label class="form-field">
@@ -505,11 +559,25 @@
             />
             @if (documents()[doc.key]) {
             <div
-              class="mt-3 flex items-center justify-between rounded-xl bg-white px-3 py-2 text-xs"
+              class="mt-3 flex flex-col gap-2 rounded-xl bg-white px-3 py-2 text-xs sm:flex-row sm:items-center sm:justify-between"
             >
-              <span class="font-medium text-slate-700">{{
-                documents()[doc.key]?.name
-              }}</span>
+              <div>
+                <span class="font-medium text-slate-700">{{
+                  documents()[doc.key]?.name
+                }}</span>
+                @if (documents()[doc.key]?.url) {
+                <div class="text-[11px] text-slate-500">
+                  <a
+                    class="text-sky-700 underline"
+                    [href]="documents()[doc.key]?.url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    View saved file
+                  </a>
+                </div>
+                }
+              </div>
               <button
                 type="button"
                 class="text-rose-500 font-semibold"
@@ -531,13 +599,14 @@
             >
               <div>
                 <p class="text-xs uppercase tracking-[0.3em] text-slate-500">
-                  Estimated Registration Fee
+                  Estimated Total Payment
                 </p>
                 <p class="mt-2 text-3xl font-semibold">
                   ₹{{ estimatedRegistrationFee() | number : "1.2-2" }}
                 </p>
                 <p class="text-sm text-slate-500">
-                  (₹10 per member + 0.1% of total share capital)
+                  Includes member contribution, share capital levy, and the
+                  applicable act fee.
                 </p>
               </div>
               <div class="text-right text-sm text-slate-500">
@@ -552,6 +621,51 @@
                     >₹{{ totalShareCapital() | number : "1.0-2" }}</span
                   >
                   total share capital
+                </p>
+              </div>
+            </div>
+            <div class="grid gap-4 md:grid-cols-3 text-sm">
+              <div
+                class="rounded-2xl border border-slate-200 bg-white px-4 py-3"
+              >
+                <p class="text-xs uppercase tracking-[0.3em] text-slate-500">
+                  Member contribution
+                </p>
+                <p class="mt-2 text-xl font-semibold text-slate-900">
+                  ₹{{ memberContributionFee() | number : "1.2-2" }}
+                </p>
+                <p class="text-xs text-slate-500">
+                  ₹10 × {{ members().length }} promoter members
+                </p>
+              </div>
+              <div
+                class="rounded-2xl border border-slate-200 bg-white px-4 py-3"
+              >
+                <p class="text-xs uppercase tracking-[0.3em] text-slate-500">
+                  Share capital levy
+                </p>
+                <p class="mt-2 text-xl font-semibold text-slate-900">
+                  ₹{{ shareCapitalAssessmentFee() | number : "1.2-2" }}
+                </p>
+                <p class="text-xs text-slate-500">
+                  0.1% of ₹{{ totalShareCapital() | number : "1.0-2" }}
+                </p>
+              </div>
+              <div
+                class="rounded-2xl border border-slate-200 bg-white px-4 py-3"
+              >
+                <p class="text-xs uppercase tracking-[0.3em] text-slate-500">
+                  Applicable Act fee
+                </p>
+                <p class="mt-2 text-xl font-semibold text-slate-900">
+                  ₹{{ applicableActFeeAmount() | number : "1.2-2" }}
+                </p>
+                <p class="text-xs text-slate-500">
+                  {{
+                    selectedApplicableAct()
+                      ? selectedApplicableAct()?.actName
+                      : 'Select an act to include its fee.'
+                  }}
                 </p>
               </div>
             </div>
@@ -689,3 +803,101 @@
     </form>
   </div>
 </app-portal-shell>
+@if (submitConfirmationOpen()) {
+<div
+  class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 px-4"
+  role="dialog"
+  aria-modal="true"
+>
+  <div
+    class="relative w-full max-w-md rounded-[32px] bg-white p-8 text-center shadow-[0_25px_60px_rgba(15,23,42,0.2)]"
+  >
+    <button
+      type="button"
+      class="absolute right-4 top-4 rounded-full p-1 text-slate-400 hover:text-slate-600"
+      (click)="closeSubmitConfirmation()"
+    >
+      <span class="ux-icon" aria-hidden="true">close</span>
+      <span class="sr-only">Close</span>
+    </button>
+    <div
+      class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-amber-50 text-amber-600"
+    >
+      <span class="ux-icon text-3xl" aria-hidden="true">help</span>
+    </div>
+    <h3 class="text-xl font-semibold text-slate-900">Submit application?</h3>
+    <p class="mt-2 text-sm text-slate-600">
+      Once submitted you won't be able to edit your society details, members,
+      or documents. Please confirm you are ready to proceed.
+    </p>
+    <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+      <button
+        type="button"
+        class="rounded-full border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-700 hover:border-slate-300"
+        (click)="closeSubmitConfirmation()"
+      >
+        Keep Editing
+      </button>
+      <button
+        type="button"
+        class="rounded-full bg-sky-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+        (click)="confirmSubmitApplication()"
+        [disabled]="isSubmitting()"
+      >
+        {{ isSubmitting() ? 'Submitting…' : 'Confirm Submit' }}
+      </button>
+    </div>
+  </div>
+</div>
+}
+
+@if (submitSuccessOpen()) {
+<div
+  class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 px-4"
+  role="dialog"
+  aria-modal="true"
+>
+  <div
+    class="relative w-full max-w-md rounded-[32px] bg-white p-8 text-center shadow-[0_25px_60px_rgba(15,23,42,0.2)]"
+  >
+    <button
+      type="button"
+      class="absolute right-4 top-4 rounded-full p-1 text-slate-400 hover:text-slate-600"
+      (click)="closeSubmitSuccess()"
+    >
+      <span class="ux-icon" aria-hidden="true">close</span>
+      <span class="sr-only">Close</span>
+    </button>
+    <div
+      class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-50 text-emerald-600"
+    >
+      <span class="ux-icon text-4xl" aria-hidden="true">task_alt</span>
+    </div>
+    <h3 class="mt-4 text-2xl font-semibold text-slate-900">
+      Application submitted
+    </h3>
+    <p class="mt-2 text-sm text-slate-600">
+      Your application
+      <span class="font-semibold text-slate-900"
+        >{{ submittedApplicationNumber() || '—' }}</span
+      >
+      has been submitted successfully. We will notify you as it progresses.
+    </p>
+    <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+      <a
+        routerLink="/dashboard/registrations"
+        class="rounded-full bg-slate-900 px-5 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-slate-800"
+      >
+        View My Applications
+      </a>
+      <button
+        type="button"
+        class="rounded-full border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-700 hover:border-slate-300"
+        (click)="closeSubmitSuccess()"
+      >
+        Close
+      </button>
+    </div>
+  </div>
+</div>
+}

@@ -27,6 +27,12 @@ public static class AppPermissions
     public const string UserManagementViewRoles                = "usermanagement:view_roles";
     public const string UserManagementManageRoles              = "usermanagement:manage_roles";
     public const string UserManagementViewPermissions          = "usermanagement:view_permissions";
+    public const string UserManagementAssignToRolePermissions  = "usermanagement:view_assign_to_role_Permissions";
+    public const string UserManagementViewRolePermissions      = "usermanagement:view_role_permissions";
+    public const string UserManagementViewUserPermissions      = "usermanagement:view_user_permissions";
+    public const string UserManagementDeletePermissions        = "usermanagement:view_delete_permissions";
+    public const string UserManagementRemoveBulkPermissions    = "usermanagement:view_remove_bulk_permissions";
+    public const string UserManagementAssignBulkPermissions    = "usermanagement:view_assign_bulk_permissions";
     public const string UserManagementManagePermissions        = "usermanagement:manage_permissions";
     public const string UserManagementManageUserRoleMapping    = "usermanagement:manage_user_role_mapping";
     public const string UserManagementViewUserRoleMapping      = "usermanagement:view_user_role_mapping";
@@ -44,6 +50,7 @@ public static class AppPermissions
     public const string UserManagementManagePasswordResetOtp   = "usermanagement:manage_password_reset_otp";
     public const string UserManagementViewLocations            = "usermanagement:view_locations";
     public const string UserManagementManageLocations          = "usermanagement:manage_locations";
+    
 
 
     // Public & Society experiences
@@ -57,6 +64,7 @@ public static class AppPermissions
     public const string RegistrationUpdate = "registration:update";
     public const string RegistrationApprove = "registration:approve";
     public const string RegistrationSign = "registration:sign";
+    public const string RegistrationDelete = "registration:delete";
 
     // Module 2 : Audit
     public const string AuditCreate = "audit:create";
