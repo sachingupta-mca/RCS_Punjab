@@ -1,5 +1,6 @@
 ﻿using Dapper;
 using RcsPunjabCoperateSociety.DTOs;
+using RcsPunjabCoperateSociety.Models;
 using RcsPunjabCoperateSociety.Repositories.Interfaces;
 using System.Data;
 
@@ -14,132 +15,181 @@ namespace RcsPunjabCoperateSociety.Repositories
             _db = db;
         }
 
-        public async Task<IEnumerable<AuditCalendarDto>> GetCalendarList(string fy, List<long> circleIds,
-            List<string> statuses, int? month, int page, int size)
+        public async Task<IEnumerable<InspectorAuditCalendar>> GetCalendarList(long? societyId, long circleIds, string SrAuditorstatus, string AuditOfficerStatus, DateTime? fromDate, DateTime? toDate, int page, int size)
         {
-            string sql = @"
-            SELECT ac.calendar_id AS CalendarId,
-                   ms.society_name AS SocietyName,
-                   ac.financial_year,
-                   ac.scheduled_month,
-                   ac.status
-            FROM audit_calendar ac
-            JOIN master_societies ms ON ac.society_id = ms.society_id
-            WHERE (@fy IS NULL OR ac.financial_year = @fy)
-              AND (COALESCE(@circleIds) IS NULL OR ac.circle_id = ANY(@circleIds))
-              AND (COALESCE(@statuses) IS NULL OR ac.status = ANY(@statuses))
-              AND (@month IS NULL OR ac.scheduled_month = @month)
-            ORDER BY ac.scheduled_month
-            OFFSET @skip LIMIT @take";
-
-            return await _db.QueryAsync<AuditCalendarDto>(sql, new
+            try
             {
-                fy,
-                circleIds = circleIds?.ToArray(),
-                statuses = statuses?.ToArray(),
-                month,
-                skip = (page - 1) * size,
-                take = size
-            });
+                string sql = @"
+                SELECT 
+                a.calendar_id As CalendarId,
+                a.financial_year AS FinancialYear,
+                a.scheduled_month AS ScheduledMonth,
+                a.status AS SrAuditorStatus,
+                a.actual_audit_date AS ActualAuditDate,
+                a.srauditor_audit_date AS SrAuditorAuditDate,
+                a.auditofficer_audit_date AS AuditOfficerAuditDate,
+                a.statusbyauditofficer AS AuditOfficerStatus,
+                s.proposed_society_name AS ProposedSocietyName,
+                s.type_of_society_id,
+                t.type_id,
+                t.type_name AS SocietyTypeName,
+                c.circle_id,
+                c.circle_name AS CircleName
+                FROM audit_calendar a
+                LEFT JOIN society_contact_details s ON a.society_id = s.type_of_society_id
+                LEFT JOIN type_of_society t ON s.type_of_society_id = t.type_id
+                LEFT JOIN circles_master c ON a.circle_id = c.circle_id
+                WHERE
+                (@SrAuditorstatus IS NULL OR a.status = @SrAuditorstatus)
+                AND
+                (@AuditOfficerStatus IS NULL OR a.statusbyauditofficer = @AuditOfficerStatus)
+                AND
+                (@societyId IS NULL OR a.society_id = @societyId)
+                AND (@circleIds = -1 OR a.circle_id = @circleIds)
+               
+                ORDER BY a.actual_audit_date;
+                        ";
+                return await _db.QueryAsync<InspectorAuditCalendar>(sql, new
+                {
+                    societyId,
+                    circleIds,
+                    SrAuditorstatus,
+                    AuditOfficerStatus,
+                    fromDate,
+                    toDate,
+                    skip = (page - 1) * size,
+                    take = size
+                });
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+            
         }
 
-        public async Task UpsertDraftAsync(string fy, Guid inspectorId)
+        public async Task InsertDraftAsync(AuditCalendarDto dto)
         {
-            string sql = @"
-            INSERT INTO audit_calendar (calendar_id, society_id, circle_id, financial_year, inspector_id)
-            SELECT gen_random_uuid(), society_id, circle_id, @fy, @inspectorId
-            FROM master_societies
-            WHERE circle_id IN (
-                SELECT circle_id FROM circle_inspector_map WHERE inspector_id = @inspectorId
-            )
-            ON CONFLICT (society_id, financial_year) DO NOTHING;
-        ";
+            try
+            {
+                string sql = @"
+            INSERT INTO audit_calendar 
+            (society_id, circle_id, financial_year, scheduled_month, inspector_id, To_scheduled_month)
+            VALUES 
+            (@SocietyId, @CircleId, @FinancialYear, @FromScheduledMonth, @UserId, ToScheduledMonth);
+            ";
 
-            await _db.ExecuteAsync(sql, new { fy, inspectorId });
+                await _db.ExecuteAsync(sql, new
+                {
+                    dto.SocietyId,
+                    dto.CircleId,
+                    dto.FinancialYear,
+                    dto.FromScheduledMonth,
+                    dto.UserId,
+                    dto.ToScheduledMonth,
+                });
+            }
+            catch(Exception ex)
+            {
+                throw;
+            }
+            
         }
 
-        public async Task ForwardAsync(Guid id, Guid srAuditorId, string comments)
+        public async Task UpdateDraftAsync(AuditCalendarDto dto)
         {
-            string sql = @"
-            UPDATE audit_calendar 
-            SET status = 'PENDING_AUDIT_OFFICER',
-                srauditor_id = @srAuditorId,
-                comments = @comments,
-                sraudit_date = now()
-            WHERE calendar_id = @id";
-
-            await _db.ExecuteAsync(sql, new { id, srAuditorId, comments });
+            try
+            {
+                string sql = @"
+                UPDATE audit_calendar
+                SET
+                society_id      = COALESCE(@SocietyId, society_id),
+                circle_id       = COALESCE(@CircleId, circle_id),
+                financial_year  = COALESCE(@FinancialYear, financial_year),
+                scheduled_month = COALESCE(@FromScheduledMonth, scheduled_month),
+                inspector_id    = COALESCE(@InspectorId, inspector_id),
+                To_scheduled_month = COALESCE(@ToScheduledMonth, To_scheduled_month),
+                WHERE calendar_id = @CalendarId;
+                ";
+                await _db.ExecuteAsync(sql, new
+                {
+                    dto.SocietyId,
+                    dto.CircleId,
+                    dto.FinancialYear,
+                    dto.FromScheduledMonth,
+                    dto.UserId,
+                    dto.ToScheduledMonth,
+                });
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
         }
 
-        public async Task RejectAsync(Guid id, Guid srAuditorId, string comments)
+        public async Task DeleteAsync(Guid id)
         {
-            string sql = @"
-            UPDATE audit_calendar 
-            SET status = 'REJECTED',
-                srauditor_id = @srAuditorId,
-                rejection_reason = @comments
-            WHERE calendar_id = @id";
+            try
+            {
+                string sql = @"
+                UPDATE audit_calendar
+                set
+                cross_audit_flag = false
+                WHERE calendar_id = @id";
 
-            await _db.ExecuteAsync(sql, new { id, srAuditorId, comments });
+                await _db.ExecuteAsync(sql, new { id });
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
         }
 
-        public async Task ApproveAsync(Guid id, Guid auditOfficerId, string comments)
+        public async Task UpdateDraftStatusAsync(StatusAuditCalendarDto dto)
         {
-            string sql = @"
-            UPDATE audit_calendar 
-            SET status = 'APPROVED',
-                auditofficer = @auditOfficerId,
-                comments = @comments
-            WHERE calendar_id = @id";
+            try
+            {
+                string sql = @"
+                 UPDATE audit_calendar
+                 SET 
+                     status = CASE 
+                                 WHEN status = 'DRAFT' THEN @Status
+                                 ELSE status
+                              END,
+                     srauditor_id = CASE 
+                                       WHEN status = 'DRAFT' THEN @UserId
+                                       ELSE srauditor_id
+                                    END,
+                     srauditor_audit_date = CASE 
+                                               WHEN status = 'DRAFT' THEN NOW()
+                                               ELSE srauditor_audit_date
+                                            END,
+                     statusbyauditofficer = CASE 
+                                                WHEN status <> 'DRAFT' THEN @Status
+                                                ELSE statusbyauditofficer
+                                            END,
+                     auditofficer = CASE 
+                                       WHEN status <> 'DRAFT' THEN @UserId
+                                       ELSE auditofficer
+                                    END,
+                     auditofficer_audit_date = CASE 
+                                                   WHEN status <> 'DRAFT' THEN NOW()
+                                                   ELSE auditofficer_audit_date
+                                                END
+                 WHERE calendar_id = @CalendarId;
+            ";
 
-            await _db.ExecuteAsync(sql, new { id, auditOfficerId, comments });
-        }
-
-        public async Task RejectByOfficerAsync(Guid id, Guid auditOfficerId, string comments)
-        {
-            string sql = @"
-            UPDATE audit_calendar 
-            SET status = 'REJECTED',
-                auditofficer = @auditOfficerId,
-                rejection_reason = @comments
-            WHERE calendar_id = @id";
-
-            await _db.ExecuteAsync(sql, new { id, auditOfficerId, comments });
-        }
-
-        public async Task SubmitChangeRequest(Guid id, Guid inspectorId, int toMonth, string reason)
-        {
-            string sql = @"
-            INSERT INTO audit_calendar_change_request
-            (change_req_id, calendar_id, requested_by_id, from_month, to_month, reason)
-            SELECT gen_random_uuid(), @id, @inspectorId, scheduled_month, @toMonth, @reason
-            FROM audit_calendar WHERE calendar_id = @id";
-
-            await _db.ExecuteAsync(sql, new { id, inspectorId, toMonth, reason });
-        }
-
-        public async Task DecideChangeRequest(Guid reqId, Guid officerId, bool approve, string comments)
-        {
-            string sql = @"
-            UPDATE audit_calendar_change_request
-            SET status = CASE WHEN @approve THEN 'APPROVED' ELSE 'REJECTED' END,
-                decision_by_id = @officerId,
-                decision_at = now()
-            WHERE change_req_id = @reqId";
-
-            await _db.ExecuteAsync(sql, new { reqId, officerId, approve, comments });
-        }
-
-        public async Task UpdateActualDate(Guid id, DateTime actualDate, Guid inspectorId)
-        {
-            string sql = @"
-            UPDATE audit_calendar
-            SET actual_audit_date = @actualDate
-            WHERE calendar_id = @id 
-              AND inspector_id = @inspectorId";
-
-            await _db.ExecuteAsync(sql, new { id, actualDate, inspectorId });
+                await _db.ExecuteAsync(sql, new
+                {
+                    CalendarId = dto.CalendarId,
+                    Status = dto.Status,
+                    UserId = dto.UserId,
+                });
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
         }
     }
-
 }

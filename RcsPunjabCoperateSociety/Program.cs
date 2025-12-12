@@ -21,25 +21,21 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// CONTROLLERS
 builder.Services.AddControllers();
 
-// AUTOMAPPER
 builder.Services.AddAutoMapper(typeof(Program));
 
-// CORS
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("FrontendCors", policy =>
     {
         policy.WithOrigins("http://localhost:4200")
-            .AllowAnyHeader()
-            .AllowAnyMethod()
-            .AllowCredentials();
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials();
     });
 });
 
-// SWAGGER + JWT SUPPORT
 builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
@@ -71,11 +67,10 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-// JWT CONFIG
 var jwtSection = builder.Configuration.GetSection("Jwt");
 if (!jwtSection.Exists())
 {
-    jwtSection = builder.Configuration.GetSection("JWT"); // fallback option
+    jwtSection = builder.Configuration.GetSection("JWT"); // fallback
 }
 
 var jwtSecret = jwtSection["Secret"] ?? throw new Exception("JWT Secret missing!");
@@ -101,7 +96,6 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     };
 });
 
-// AUTHORIZATION
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy(ApplicationPermissions.ManageApplications, p => p.RequireAuthenticatedUser());
@@ -109,26 +103,30 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy(ApplicationPermissions.ViewApplications, p => p.RequireAuthenticatedUser());
 });
 
-// POSTGRES CONNECTION
-builder.Services.AddScoped<IDbConnection>(sp =>
-    new NpgsqlConnection(builder.Configuration.GetConnectionString("DefaultConnection")));
+var connectionString = builder.Configuration["Database:ConnectionString"];
+if (string.IsNullOrWhiteSpace(connectionString))
+    throw new Exception("Database connection string is missing! Check appsettings.json.");
 
-// MODULE REGISTRATION
+builder.Services.AddScoped<IDbConnection>(sp =>
+    new NpgsqlConnection(connectionString)
+);
+
+builder.Services.AddScoped<IAuditCalendarWorkflow, AuditCalendarWorkflowService>();
+builder.Services.AddScoped<IAuditCalendarWorkflowRepository, AuditCalendarWorkflowRepository>();
 builder.Services.AddScoped<IAuditCalendarRepository, AuditCalendarRepository>();
 builder.Services.AddScoped<IAuditCalendarService, AuditCalendarService>();
 builder.Services.AddCooperativeSocietyModule(builder.Configuration);
 
 var app = builder.Build();
 
-// MIDDLEWARE ORDER (VERY IMPORTANT)
 if (app.Environment.IsDevelopment())
 {
+    app.UseDeveloperExceptionPage();
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
 app.UseHttpsRedirection();
-
 app.UseCors("FrontendCors");
 
 // GLOBAL EXCEPTION — MUST BE BEFORE AUTH
