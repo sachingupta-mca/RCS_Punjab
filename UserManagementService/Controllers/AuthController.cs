@@ -1,3 +1,4 @@
+using Authorization.Common.Authorization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -232,6 +233,7 @@ namespace UserManagementService.Controllers
             return trimmed;
         }
 
+        [Authorize(Policy = AppPermissions.AuthUpdateProfile)]
         [HttpPut("Update")]
         public async Task<IActionResult> UpdateUser([FromBody] UserUpdateDto model)
         {
@@ -327,6 +329,7 @@ namespace UserManagementService.Controllers
             return Ok(new { message = "Password reset successfully" });
         }
         
+        [Authorize(Policy = AppPermissions.AuthPasswordReset)]
         [HttpPut("password-reset")]
         public async Task<IActionResult> PasswordReset([FromBody] PasswordResetDto model)
         {
@@ -381,6 +384,7 @@ namespace UserManagementService.Controllers
 
             return Ok(new { message = "Password reset successfully" });
         }
+        [Authorize(Policy = AppPermissions.AuthMobileReset)]
         [HttpPut("number-reset")]
         public async Task<IActionResult> MobileReset([FromBody] MobileResetWithOtoDto model)
         {
@@ -432,6 +436,7 @@ namespace UserManagementService.Controllers
             return Ok(new { message = "Mobile reset successfully" });
         }
 
+        [Authorize(Policy = AppPermissions.AuthEmailReset)]
         [HttpPut("Emailid-reset")]
         public async Task<IActionResult> EmailidReset([FromBody] EmailidResetWithOtoDto model)
         {
@@ -514,7 +519,6 @@ namespace UserManagementService.Controllers
             return Ok(response);
         }
 
-        [Authorize]
         [HttpPost]
         [Route("logout")]
         public async Task<IActionResult> Logout()

@@ -189,6 +189,36 @@
           <p class="text-sm text-white/70">Registration Fee</p>
         </div>
       </div>
+
+      @if (highlighted.statusId === Status.Draft) {
+      <div
+        class="flex flex-wrap items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 text-sm text-white/90"
+      >
+        <span>Draft in progress. Resume editing or delete it.</span>
+        <a
+          [routerLink]="[
+            '/dashboard/registration',
+            highlighted.applicationId,
+            'edit'
+          ]"
+          class="rounded-full bg-white px-4 py-1 text-sm font-semibold text-slate-900"
+        >
+          Resume Draft
+        </a>
+        <button
+          type="button"
+          class="rounded-full border border-white/40 px-4 py-1 text-sm font-semibold text-white/90 hover:text-white disabled:opacity-60"
+          (click)="deleteDraft(highlighted)"
+          [disabled]="deletingApplicationId() === highlighted.applicationId"
+        >
+          {{
+            deletingApplicationId() === highlighted.applicationId
+              ? 'Deleting…'
+              : 'Delete Draft'
+          }}
+        </button>
+      </div>
+      }
     </div>
     } @else {
     <div class="space-y-4">
@@ -352,7 +382,7 @@
                   )
                 "
               >
-                {{ application.statusName || "Draft" }}
+                {{ displayStatusName(application) }}
               </p>
             </div>
             <div class="flex flex-col items-end gap-2">
@@ -363,6 +393,30 @@
               >
                 View Details
               </button>
+              @if (application.statusId === Status.Draft) {
+              <a
+                [routerLink]="[
+                  '/dashboard/registration',
+                  application.applicationId,
+                  'edit'
+                ]"
+                class="rounded-full bg-sky-50 px-3 py-1 text-[11px] font-semibold text-sky-700"
+              >
+                Resume Draft
+              </a>
+              <button
+                type="button"
+                class="rounded-full bg-rose-50 px-3 py-1 text-[11px] font-semibold text-rose-700 disabled:opacity-60"
+                (click)="deleteDraft(application)"
+                [disabled]="deletingApplicationId() === application.applicationId"
+              >
+                {{
+                  deletingApplicationId() === application.applicationId
+                    ? 'Deleting…'
+                    : 'Delete Draft'
+                }}
+              </button>
+              }
               @if (application.statusId === Status.Approved) {
               <button
                 type="button"

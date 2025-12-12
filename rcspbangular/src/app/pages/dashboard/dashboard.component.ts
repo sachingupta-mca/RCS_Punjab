@@ -213,6 +213,7 @@ export class DashboardComponent implements OnInit {
   readonly resetErrorMessage = signal('');
   readonly logoutProcessing = signal(false);
   readonly userMenuOpen = signal(false);
+  readonly deletingApplicationId = signal<string | null>(null);
   readonly inProgressCount = computed(
     () =>
       this.applications().filter((app) => !this.isTerminalStatus(app.statusId))
@@ -247,7 +248,13 @@ export class DashboardComponent implements OnInit {
     () => this.highlightedApplication()?.applicationNumber || '—'
   );
   readonly heroStatus = computed(
-    () => this.highlightedApplication()?.statusName || 'No active applications'
+    () => {
+      const highlighted = this.highlightedApplication();
+      if (!highlighted) {
+        return 'No active applications';
+      }
+      return this.displayStatusName(highlighted);
+    }
   );
   readonly timelineApplications = computed(() =>
     this.applications().slice(0, 5)
@@ -276,8 +283,78 @@ export class DashboardComponent implements OnInit {
     this.loadAccessDirectory();
   }
 
-  viewApplication(application: { applicationId: string }): void {
-    this.loadApplicationDetail(application.applicationId);
+  viewApplication(application: ApplicationRegistrationSummary): void {
+    const applicationId = application?.applicationId;
+    if (!applicationId) {
+      this.heroErrorMessage.set('Unable to determine application details.');
+      return;
+    }
+
+    this.router
+      .navigate(['/dashboard/registrations', applicationId])
+      .catch((error) => {
+        console.error('Dashboard navigation failed', error);
+        this.heroErrorMessage.set(
+          'Unable to open the application detail view.'
+        );
+      });
+  }
+
+  deleteDraft(
+    application:
+      | ApplicationRegistrationSummary
+      | ApplicationRegistrationDetail
+      | null
+  ): void {
+    if (!application?.applicationId) {
+      return;
+    }
+    if (application.statusId !== ApplicationRegistrationStatus.Draft) {
+      this.heroErrorMessage.set('Only draft applications can be deleted.');
+      return;
+    }
+    const confirmed = window.confirm(
+      'Delete this draft application? This action cannot be undone.'
+    );
+    if (!confirmed) {
+      return;
+    }
+
+    this.deletingApplicationId.set(application.applicationId);
+    this.applicationRegistrationService
+      .deleteApplication(application.applicationId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.deletingApplicationId.set(null);
+          this.heroErrorMessage.set('');
+          this.loadApplications();
+        },
+        error: (error) => {
+          this.deletingApplicationId.set(null);
+          const message =
+            error?.error ||
+            'Unable to delete the draft application right now.';
+          this.heroErrorMessage.set(message);
+        },
+      });
+  }
+
+  displayStatusName(
+    application?:
+      | ApplicationRegistrationSummary
+      | ApplicationRegistrationDetail
+      | null
+  ): string {
+    if (!application) {
+      return 'Draft';
+    }
+
+    if (application.statusId === ApplicationRegistrationStatus.Draft) {
+      return 'Draft';
+    }
+
+    return application.statusName?.trim() || 'Draft';
   }
 
   trackByApplicationId(

@@ -22,6 +22,8 @@ public class SocietyContactDetailsDto
     public string ProposedSocietyName { get; set; } = string.Empty;
     public int TypeOfSocietyId { get; set; }
     public string TypeOfSocietyName { get; set; } = string.Empty;
+    public int ApplicableActId { get; set; }
+    public string ApplicableActName { get; set; } = string.Empty;
     public string AreaOfOperations { get; set; } = string.Empty;
     public int DistrictId { get; set; }
     public string DistrictName { get; set; } = string.Empty;

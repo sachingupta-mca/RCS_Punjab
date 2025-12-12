@@ -21,42 +21,97 @@ public static class AppPermissions
     public const string SidebarProfile = "sidebar:profile";
     public const string SidebarUserAccess = "sidebar:user_access";
     public const string SidebarHelpAndFaq = "sidebar:help_and_faq";
+    public const string TypeOfSociety = "sidebar:type_of_society";
+    public const string ApplicableAct = "sidebar:applicable_act";
+    public const string LocationDirectory = "sidebar:location_directory";
 
-    //user Management
     // User Management permissions
-    public const string UserManagementViewRoles                = "usermanagement:view_roles";
-    public const string UserManagementManageRoles              = "usermanagement:manage_roles";
-    public const string UserManagementViewPermissions          = "usermanagement:view_permissions";
+    public const string RolePermissionAssign                   = "rolepermission:assign";
+    public const string RolePermissionAssignBulk               = "rolepermission:assign_bulk";
+    public const string RolePermissionRemove                   = "rolepermission:remove";
+    public const string RolePermissionRemoveBulk               = "rolepermission:remove_bulk";
+    public const string RolePermissionViewForRole              = "rolepermission:view_for_role";
+    public const string RolePermissionViewForUser              = "rolepermission:view_for_user";    
+    
     public const string UserManagementManagePermissions        = "usermanagement:manage_permissions";
-    public const string UserManagementManageUserRoleMapping    = "usermanagement:manage_user_role_mapping";
-    public const string UserManagementViewUserRoleMapping      = "usermanagement:view_user_role_mapping";
-    public const string UserManagementAssignPermissions        = "usermanagement:assign_permissions";
-    public const string UserManagementViewAuditLogs            = "usermanagement:view_audit_logs";
+    public const string UserManagementViewPermissions          = "usermanagement:view_permissions";
     public const string UserManagementManageSessions           = "usermanagement:manage_sessions";
-    public const string UserManagementViewAllUsers             = "usermanagement:view_all_users";
-    public const string UserManagementViewLimitedUsers         = "usermanagement:view_limited_users";
-    public const string UserManagementManageUsers              = "usermanagement:manage_users";
+    public const string AuthUpdateProfile                      = "auth:update_profile";
+    public const string AuthPasswordReset                      = "auth:password_reset";
+    public const string AuthMobileReset                        = "auth:mobile_reset";
+    public const string AuthEmailReset                         = "auth:email_reset";
+    public const string AuditViewDbLogs                        = "audit:view_db_logs";
+    public const string AuditViewLogFiles                      = "audit:view_log_files";
+    public const string AuditViewLogFileContent                = "audit:view_log_file_content";
     public const string UserManagementViewNotifications        = "usermanagement:view_notifications";
-    public const string UserManagementManageNotifications      = "usermanagement:manage_notifications";
     public const string UserManagementManageEmailNotifications = "usermanagement:manage_email_notifications";
     public const string UserManagementManageSmsNotifications   = "usermanagement:manage_sms_notifications";
-    public const string UserManagementManagePasswordReset      = "usermanagement:manage_password_reset";
-    public const string UserManagementManagePasswordResetOtp   = "usermanagement:manage_password_reset_otp";
-    public const string UserManagementViewLocations            = "usermanagement:view_locations";
-    public const string UserManagementManageLocations          = "usermanagement:manage_locations";
 
-
+    // Location permissions
+    public const string LocationViewHierarchy                  = "location:view_hierarchy";
+    public const string LocationViewStates                     = "location:view_states";
+    public const string LocationViewState                      = "location:view_state";
+    public const string LocationCreateState                    = "location:create_state";
+    public const string LocationUpdateState                    = "location:update_state";
+    public const string LocationDeleteState                    = "location:delete_state";
+    public const string LocationViewDistricts                  = "location:view_districts";
+    public const string LocationCreateDistrict                 = "location:create_district";
+    public const string LocationUpdateDistrict                 = "location:update_district";
+    public const string LocationDeleteDistrict                 = "location:delete_district";
+    public const string LocationViewTehsils                    = "location:view_tehsils";
+    public const string LocationCreateTehsil                   = "location:create_tehsil";
+    public const string LocationUpdateTehsil                   = "location:update_tehsil";
+    public const string LocationDeleteTehsil                   = "location:delete_tehsil";
+    public const string LocationViewCircles                    = "location:view_circles";
+    public const string LocationCreateCircle                   = "location:create_circle";
+    public const string LocationUpdateCircle                   = "location:update_circle";
+    public const string LocationDeleteCircle                   = "location:delete_circle";
+    
+    // User permissions
+    public const string UserViewByMobile                       = "user:view_by_mobile";
+    public const string UserViewByEmail                        = "user:view_by_email";
+    public const string UserViewUnderScope                     = "user:view_under_scope";
+    public const string UserViewUnderScopeById                 = "user:view_under_scope_by_id";
+    public const string UserViewUnderScopeByName               = "user:view_under_scope_by_name";
+    public const string UserViewAll                            = "user:view_all";
+    public const string UserViewById                           = "user:view_by_id";
+    public const string UserViewByName                         = "user:view_by_name";
+    public const string UserCreate                             = "user:create";
+    public const string UserResetPassword                      = "user:reset_password";
+    public const string UserUpdate                             = "user:update";
+    public const string UserDeactivate                         = "user:deactivate";
+    public const string UserActivate                           = "user:activate";
+    public const string UserDelete                             = "user:delete";
+    
+    // User role permissions
+    public const string UserRoleAssign                         = "userrole:assign";
+    public const string UserRoleRemove                         = "userrole:remove";
+    public const string UserRoleViewForUser                    = "userrole:view_for_user";
+    public const string UserRoleViewAssignableUsers            = "userrole:view_assignable_users";
+    
+    // Role permissions
+    public const string RoleCreate                             = "role:create";
+    public const string RoleViewAll                            = "role:view_all";
+    public const string RoleViewById                           = "role:view_by_id";
+    public const string RoleUpdate                             = "role:update";
+    public const string RoleDelete                             = "role:delete";
+    
     // Public & Society experiences
     public const string PublicSocietyViewPublicInformation = "publicsocietyview_public_information";
     public const string PublicSocietyApplySocietyRegistration = "publicsocietyapply_society_registration";
     public const string PublicSocietyTrackOwnCases = "publicsocietytrack_own_cases";
 
     // Module 1 : Registration
-    public const string RegistrationCreate = "registration:create";
-    public const string RegistrationRead = "registration:read";
     public const string RegistrationUpdate = "registration:update";
-    public const string RegistrationApprove = "registration:approve";
-    public const string RegistrationSign = "registration:sign";
+    public const string RegistrationDelete = "registration:delete";
+    public const string RegistrationSaveSocietyContactDetails = "registration:save_society_contact_details";
+    public const string RegistrationUpdateSocietyContactDetails = "registration:update_society_contact_details";
+    public const string RegistrationSaveMembers = "registration:save_members";
+    public const string RegistrationSaveDocumentsAndFees = "registration:save_documents_and_fees";
+    public const string RegistrationSubmitApplication = "registration:submit_application";
+    public const string RegistrationViewById = "registration:view_by_id";
+    public const string RegistrationViewByApplicant = "registration:view_by_applicant";
+    public const string RegistrationDeleteDraft = "registration:delete_draft";
 
     // Module 2 : Audit
     public const string AuditCreate = "audit:create";

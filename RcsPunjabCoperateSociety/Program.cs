@@ -1,8 +1,15 @@
+
+using AuditLoggerService;
+using AuditLoggerService.Logging;
+using Authorization.Common.Authorization;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Npgsql;
 using RcsPunjabCoperateSociety.Configurations;
+using RcsPunjabCoperateSociety.Configuration;
 using RcsPunjabCoperateSociety.Middleware;
 using RcsPunjabCoperateSociety.Permissions;
 using RcsPunjabCoperateSociety.Repositories;
@@ -122,6 +129,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseCors("FrontendCors");
 
+// GLOBAL EXCEPTION — MUST BE BEFORE AUTH
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 app.UseAuthentication();

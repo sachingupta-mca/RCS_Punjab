@@ -1,6 +1,7 @@
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
+  AbstractControl,
   NonNullableFormBuilder,
   ReactiveFormsModule,
   Validators,
@@ -37,9 +38,9 @@ export class RegisterComponent implements OnInit {
     otp: ['', [Validators.required, Validators.minLength(6)]],
     password: ['', [Validators.required, Validators.minLength(8)]],
     confirmPassword: ['', [Validators.required, Validators.minLength(8)]],
-    district: ['', [Validators.required]],
-    tehsil: ['', [Validators.required]],
-    circle: ['', [Validators.required]],
+    district: [{ value: '', disabled: true }, [Validators.required]],
+    tehsil: [{ value: '', disabled: true }, [Validators.required]],
+    circle: [{ value: '', disabled: true }, [Validators.required]],
     aadhaarNumber: [''],
   });
 
@@ -249,6 +250,7 @@ export class RegisterComponent implements OnInit {
 
   private loadLocations(): void {
     this.locationLoading.set(true);
+    this.disableLocationControls();
     this.locationService
       .getPunjabHierarchy()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -257,6 +259,7 @@ export class RegisterComponent implements OnInit {
           this.locationLoading.set(false);
           this.locationError.set('');
           this.districtOptions.set(hierarchy.districts ?? []);
+          this.updateDistrictControlState();
           this.handleDistrictChange(this.registerForm.controls.district.value);
         },
         error: () => {
@@ -264,6 +267,8 @@ export class RegisterComponent implements OnInit {
           this.locationError.set(
             'Unable to load Punjab location details right now.'
           );
+          this.updateDistrictControlState();
+          this.handleDistrictChange(this.registerForm.controls.district.value);
         },
       });
   }
@@ -277,6 +282,7 @@ export class RegisterComponent implements OnInit {
     if (!tehsils.some((option) => option.id === tehsilControl.value)) {
       tehsilControl.setValue('', { emitEvent: false });
     }
+    this.updateTehsilControlState(tehsils);
     this.handleTehsilChange(tehsilControl.value);
   }
 
@@ -288,6 +294,40 @@ export class RegisterComponent implements OnInit {
     const circleControl = this.registerForm.controls.circle;
     if (!circles.some((option) => option.id === circleControl.value)) {
       circleControl.setValue('', { emitEvent: false });
+    }
+    this.updateCircleControlState(circles);
+  }
+
+  private disableLocationControls(): void {
+    this.setControlDisabledState(this.registerForm.controls.district, true);
+    this.setControlDisabledState(this.registerForm.controls.tehsil, true);
+    this.setControlDisabledState(this.registerForm.controls.circle, true);
+  }
+
+  private updateDistrictControlState(): void {
+    const shouldDisable =
+      this.locationLoading() || !this.districtOptions().length;
+    this.setControlDisabledState(this.registerForm.controls.district, shouldDisable);
+  }
+
+  private updateTehsilControlState(tehsils: TehsilOption[]): void {
+    const shouldDisable = this.locationLoading() || !tehsils.length;
+    this.setControlDisabledState(this.registerForm.controls.tehsil, shouldDisable);
+  }
+
+  private updateCircleControlState(circles: CircleOption[]): void {
+    const shouldDisable = this.locationLoading() || !circles.length;
+    this.setControlDisabledState(this.registerForm.controls.circle, shouldDisable);
+  }
+
+  private setControlDisabledState(
+    control: AbstractControl,
+    shouldDisable: boolean
+  ): void {
+    if (shouldDisable && control.enabled) {
+      control.disable({ emitEvent: false });
+    } else if (!shouldDisable && control.disabled) {
+      control.enable({ emitEvent: false });
     }
   }
 }

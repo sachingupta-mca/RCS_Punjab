@@ -33,7 +33,7 @@ public class PaymentsController : ControllerBase
         if (userId == null)
             return Unauthorized("User ID missing from token.");
 
-        Console.WriteLine($"Payment initiated by User: {userId}");
+            Console.WriteLine($"Payment initiated by User: {userId}");
 
         try
         {

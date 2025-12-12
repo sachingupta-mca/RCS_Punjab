@@ -1,30 +1,48 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  OnInit,
   computed,
   inject,
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   NonNullableFormBuilder,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApplicationRegistrationService } from '../../core/services/application-registration.service';
 import {
+  ApplicationRegistrationDetail,
+  ApplicationRegistrationStatus,
   ApplicationSubmissionRequest,
   DocumentsAndFeeRequest,
   MemberDetailRequest,
   MembersUpsertRequest,
+  DocumentUpload,
   RegistrationDocumentInput,
   RegistrationMemberInput,
   SocietyContactDetailsRequest,
 } from '../../core/models/application-registration.models';
 import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
 import { AuthService } from '../../core/services/auth.service';
+import { LocationService } from '../../core/services/location.service';
+import { DistrictOption } from '../../core/models/location.models';
+import { TypeOfSociety } from '../../core/models/type-of-society.models';
+import { TypeOfSocietyService } from '../../core/services/type-of-society.service';
+import { PaymentGatewayService } from '../../core/services/payment-gateway.service';
+import {
+  CreatePaymentRequest,
+  CreatePaymentResponse,
+} from '../../core/models/payment-gateway.models';
+import { ApplicableAct } from '../../core/models/applicable-act.models';
+import { ApplicableActService } from '../../core/services/applicable-act.service';
+import { environment } from '../../../environments/environment';
 
 type DocumentRequirement = {
   key: string;
@@ -34,12 +52,7 @@ type DocumentRequirement = {
   documentTypeId: number;
 };
 
-type SectorOption = {
-  id: string;
-  name: string;
-  description: string;
-  typeId: number;
-};
+type SectorOption = TypeOfSociety;
 
 type StepKey = 'details' | 'members' | 'documents' | 'submit';
 
@@ -47,6 +60,11 @@ type Step = {
   key: StepKey;
   title: string;
   caption: string;
+};
+
+type MemberDesignationOption = {
+  id: number;
+  label: string;
 };
 
 @Component({
@@ -62,44 +80,46 @@ type Step = {
   styleUrl: './registration-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RegistrationFormComponent {
+export class RegistrationFormComponent implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly registrationService = inject(ApplicationRegistrationService);
   private readonly authService = inject(AuthService);
+  private readonly locationService = inject(LocationService);
+  private readonly typeOfSocietyService = inject(TypeOfSocietyService);
+  private readonly applicableActService = inject(ApplicableActService);
+  private readonly paymentGatewayService = inject(PaymentGatewayService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly apiBase = environment.rcsapiBaseUrl.replace(/\/$/, '');
 
   readonly minMembersRequired = 21;
-  readonly sectors: SectorOption[] = [
-    {
-      id: 'sec_agri',
-      name: 'Agriculture',
-      description: 'Farming, cultivation, and allied co-ops.',
-      typeId: 1,
-    },
-    {
-      id: 'sec_housing',
-      name: 'Housing',
-      description: 'Residential and township societies.',
-      typeId: 2,
-    },
-    {
-      id: 'sec_credit',
-      name: 'Credit',
-      description: 'Thrift and credit societies.',
-      typeId: 3,
-    },
-    {
-      id: 'sec_producers',
-      name: 'Producers',
-      description: 'Producer co-ops such as handloom and dairy.',
-      typeId: 4,
-    },
-    {
-      id: 'sec_other',
-      name: 'Other',
-      description: 'For all other society types.',
-      typeId: 5,
-    },
-  ];
+  readonly sectors = signal<SectorOption[]>([]);
+  readonly sectorsLoading = signal(true);
+  readonly sectorsError = signal('');
+  readonly applicableActs = signal<ApplicableAct[]>([]);
+  readonly applicableActsLoading = signal(true);
+  readonly applicableActsError = signal('');
+  readonly selectedApplicableActId = signal<number | null>(null);
+  readonly selectedApplicableAct = computed(() => {
+    const actId = this.selectedApplicableActId();
+    if (!actId) {
+      return null;
+    }
+    return this.applicableActs().find((act) => act.actId === actId) ?? null;
+  });
+  readonly selectedApplicableActFee = computed(
+    () => this.selectedApplicableAct()?.registrationFee ?? 0
+  );
+  readonly memberContributionFee = computed(() =>
+    Number((this.members().length * 10).toFixed(2))
+  );
+  readonly shareCapitalAssessmentFee = computed(() =>
+    Number((this.totalShareCapital() * 0.001).toFixed(2))
+  );
+  readonly applicableActFeeAmount = computed(() =>
+    Number(this.selectedApplicableActFee().toFixed(2))
+  );
 
   readonly documentRequirements: DocumentRequirement[] = [
     {
@@ -163,9 +183,16 @@ export class RegistrationFormComponent {
     },
   ];
 
+  readonly memberDesignations: MemberDesignationOption[] = [
+    { id: 1, label: 'Promoter Member' },
+    { id: 2, label: 'Chief Promoter' },
+    { id: 3, label: 'Member' },
+  ];
+
   readonly societyForm = this.fb.group({
     proposedSocietyName: ['', [Validators.required, Validators.maxLength(256)]],
     sector: ['', [Validators.required]],
+    applicableActId: ['', [Validators.required]],
     districtId: ['', [Validators.required]],
     areaOfOperations: ['', [Validators.required]],
     officeAddress: ['', [Validators.required]],
@@ -179,14 +206,22 @@ export class RegistrationFormComponent {
     name: ['', [Validators.required]],
     aadhaar: ['', [Validators.required, Validators.pattern(/^\d{12}$/)]],
     shareCapital: ['', [Validators.required, Validators.min(1)]],
-    designation: ['Promoter Member', [Validators.required]],
-    address: [''],
+    address: ['', [Validators.required, Validators.maxLength(500)]],
+    designationId: [
+      String(this.memberDesignations[0].id),
+      [Validators.required],
+    ],
   });
 
   readonly members = signal<RegistrationMemberInput[]>([]);
   readonly documents = signal<Record<string, RegistrationDocumentInput | null>>(
     this.createEmptyDocumentMap()
   );
+  readonly memberCsvFile = signal<File | null>(null);
+  readonly paymentDetails = signal<CreatePaymentResponse | null>(null);
+  readonly paymentMessage = signal('');
+  readonly paymentError = signal('');
+  readonly paymentProcessing = signal(false);
   readonly statusMessage = signal('');
   readonly errorMessage = signal('');
   readonly isSubmitting = signal(false);
@@ -195,9 +230,18 @@ export class RegistrationFormComponent {
     () => this.steps[this.currentStepIndex()]?.key ?? 'details'
   );
   readonly applicationId = signal<string | null>(null);
+  readonly isEditMode = signal(false);
+  readonly draftLoading = signal(false);
+  readonly draftLoadError = signal('');
+  readonly submitConfirmationOpen = signal(false);
+  readonly submitSuccessOpen = signal(false);
+  readonly submittedApplicationNumber = signal<string | null>(null);
 
   readonly totalShareCapital = computed(() =>
     this.members().reduce((sum, member) => sum + (member.shareCapital || 0), 0)
+  );
+  readonly estimatedRegistrationFee = computed(() =>
+    this.calculateRegistrationFee()
   );
 
   readonly documentStates = computed(() =>
@@ -206,9 +250,41 @@ export class RegistrationFormComponent {
       value: this.documents()[req.key],
     }))
   );
-  readonly uploadedDocumentsCount = computed(() =>
-    this.documentRequirements.filter((req) => !!this.documents()[req.key]).length
+  readonly uploadedDocumentsCount = computed(
+    () =>
+      this.documentRequirements.filter((req) => !!this.documents()[req.key])
+        .length
   );
+  readonly pendingDocumentsCount = computed(
+    () =>
+      this.documentRequirements.filter(
+        (req) => req.required && !this.documents()[req.key]
+      ).length
+  );
+  readonly canInitiatePayment = computed(
+    () =>
+      !!this.applicationId() &&
+      this.pendingDocumentsCount() === 0 &&
+      !this.paymentProcessing()
+  );
+  readonly districtOptions = signal<DistrictOption[]>([]);
+
+  readonly districtsLoading = signal(true);
+  readonly districtsError = signal('');
+
+  ngOnInit(): void {
+    this.loadDistricts();
+    this.loadSocietyTypes();
+    this.loadApplicableActs();
+    const applicableActControl = this.societyForm.get('applicableActId');
+    if (applicableActControl) {
+      applicableActControl.valueChanges
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => this.syncSelectedApplicableAct());
+      this.syncSelectedApplicableAct();
+    }
+    this.tryResumeDraft();
+  }
 
   addMember(): void {
     this.errorMessage.set('');
@@ -218,6 +294,7 @@ export class RegistrationFormComponent {
     const aadhaarCtrl = this.newMemberForm.get('aadhaar');
     const shareCapitalCtrl = this.newMemberForm.get('shareCapital');
     const addressCtrl = this.newMemberForm.get('address');
+    const designationCtrl = this.newMemberForm.get('designationId');
 
     if (nameCtrl) {
       nameCtrl.setValue(nameCtrl.value.trim());
@@ -232,6 +309,9 @@ export class RegistrationFormComponent {
     if (addressCtrl && addressCtrl.value) {
       addressCtrl.setValue(addressCtrl.value.trim());
     }
+    if (designationCtrl && designationCtrl.value) {
+      designationCtrl.setValue(String(designationCtrl.value).trim());
+    }
     this.newMemberForm.updateValueAndValidity();
 
     if (this.newMemberForm.invalid) {
@@ -242,12 +322,21 @@ export class RegistrationFormComponent {
       return;
     }
     const value = this.newMemberForm.getRawValue();
+    const designationId = Number(value.designationId);
+    const designation = this.memberDesignations.find(
+      (option) => option.id === designationId
+    );
+    if (!designation) {
+      this.errorMessage.set('Select a valid member designation to continue.');
+      return;
+    }
     const member: RegistrationMemberInput = {
       id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       name: value.name.trim(),
       aadhaar: value.aadhaar.trim(),
-      address: value.address?.trim(),
-      designation: value.designation?.trim() || 'Promoter Member',
+      address: value.address.trim(),
+      designation: designation.label,
+      designationId: designation.id,
       shareCapital: Number(value.shareCapital),
     };
 
@@ -256,9 +345,62 @@ export class RegistrationFormComponent {
       name: '',
       aadhaar: '',
       shareCapital: '',
-      designation: 'Promoter Member',
       address: '',
+      designationId: String(this.memberDesignations[0].id),
     });
+  }
+
+  private loadSocietyTypes(): void {
+    this.sectorsLoading.set(true);
+    this.sectorsError.set('');
+    firstValueFrom(this.typeOfSocietyService.getAll())
+      .then((types) => {
+        const activeTypes = (types ?? []).filter((type) => type.isActive);
+        this.sectors.set(activeTypes);
+      })
+      .catch((error) => {
+        console.error('Failed to load society types', error);
+        this.sectorsError.set(
+          'Unable to load society types. Please try again.'
+        );
+        this.sectors.set([]);
+      })
+      .finally(() => this.sectorsLoading.set(false));
+  }
+
+  private loadApplicableActs(): void {
+    this.applicableActsLoading.set(true);
+    this.applicableActsError.set('');
+    firstValueFrom(this.applicableActService.getAll())
+      .then((acts) => {
+        const activeActs = (acts ?? []).filter((act) => act.isActive);
+        this.applicableActs.set(activeActs);
+      })
+      .catch((error) => {
+        console.error('Failed to load applicable acts', error);
+        this.applicableActsError.set(
+          'Unable to load applicable acts. Please try again.'
+        );
+        this.applicableActs.set([]);
+      })
+      .finally(() => this.applicableActsLoading.set(false));
+  }
+
+  private loadDistricts(): void {
+    this.districtsLoading.set(true);
+    this.districtsError.set('');
+    // console.log(firstValueFrom(this.locationService.getDistricts()));
+    firstValueFrom(this.locationService.getDistricts())
+      .then((districts) => {
+        this.districtOptions.set(districts ?? []);
+        // console.log(districts);
+      })
+      .catch((error) => {
+        console.error('Failed to load districts', error);
+        this.districtsError.set('Unable to load districts. Please try again.');
+        this.districtOptions.set([]);
+      })
+      .finally(() => this.districtsLoading.set(false));
   }
 
   removeMember(memberId: string): void {
@@ -270,6 +412,7 @@ export class RegistrationFormComponent {
   handleDocumentChange(key: string, event: Event): void {
     const target = event.target as HTMLInputElement;
     const file = target.files?.[0] ?? null;
+    const requirement = this.getDocumentRequirement(key);
     this.documents.update((current) => ({
       ...current,
       [key]: file
@@ -280,6 +423,10 @@ export class RegistrationFormComponent {
             status: 'Uploaded',
             sizeBytes: file.size,
             file,
+            documentId: null,
+            documentTypeId: requirement?.documentTypeId ?? null,
+            storagePath: null,
+            url: null,
           }
         : null,
     }));
@@ -287,6 +434,263 @@ export class RegistrationFormComponent {
 
   clearDocument(key: string): void {
     this.documents.update((current) => ({ ...current, [key]: null }));
+  }
+
+  handleMemberCsvChange(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    const file = target.files?.[0] ?? null;
+    this.memberCsvFile.set(file);
+  }
+
+  clearMemberCsv(): void {
+    this.memberCsvFile.set(null);
+  }
+
+  private tryResumeDraft(): void {
+    const routeParamId =
+      this.route.snapshot.paramMap.get('applicationId')?.trim() ?? '';
+    const queryParamId =
+      this.route.snapshot.queryParamMap.get('applicationId')?.trim() ?? '';
+    const applicationId = routeParamId || queryParamId;
+    if (!applicationId) {
+      return;
+    }
+
+    this.draftLoading.set(true);
+    this.draftLoadError.set('');
+    firstValueFrom(this.registrationService.getApplicationById(applicationId))
+      .then((detail) => {
+        if (!detail) {
+          this.draftLoadError.set(
+            'Unable to load the requested application draft.'
+          );
+          return;
+        }
+        this.prefillDraft(detail);
+      })
+      .catch((error: any) => {
+        console.error('Failed to load draft application', error);
+        const message =
+          error?.error?.message ||
+          error?.error ||
+          error?.message ||
+          'Unable to load the requested draft application.';
+        this.draftLoadError.set(message);
+        this.errorMessage.set(message);
+      })
+      .finally(() => this.draftLoading.set(false));
+  }
+
+  private prefillDraft(detail: ApplicationRegistrationDetail): void {
+    if (detail.statusId !== ApplicationRegistrationStatus.Draft) {
+      const message =
+        'Only draft applications can be edited. The selected application is already submitted.';
+      this.draftLoadError.set(message);
+      this.errorMessage.set(message);
+      return;
+    }
+
+    this.draftLoadError.set('');
+    this.isEditMode.set(true);
+    this.applicationId.set(detail.applicationId);
+    this.patchSocietyForm(detail);
+    this.members.set(this.mapMembersFromDetail(detail));
+    this.documents.set(this.mapDocumentsFromDetail(detail.documents));
+    this.memberCsvFile.set(null);
+    this.resetPaymentState();
+    this.statusMessage.set(
+      `Draft ${
+        detail.applicationNumber || detail.applicationId
+      } loaded. Continue where you left off.`
+    );
+    this.currentStepIndex.set(this.determineResumeStep(detail));
+  }
+
+  private patchSocietyForm(detail: ApplicationRegistrationDetail): void {
+    const contact = detail.societyContactDetails;
+    if (!contact) {
+      return;
+    }
+
+    this.societyForm.patchValue({
+      proposedSocietyName: contact.proposedSocietyName || '',
+      sector: contact.typeOfSocietyId ? String(contact.typeOfSocietyId) : '',
+      applicableActId: contact.applicableActId
+        ? String(contact.applicableActId)
+        : '',
+      districtId: contact.districtId ? String(contact.districtId) : '',
+      areaOfOperations: contact.areaOfOperations || '',
+      officeAddress: contact.proposedRegisteredAddress || '',
+      pinCode: contact.pinCode || '',
+      contactEmail: contact.societyEmail || '',
+      contactMobile: contact.contactMobile || '',
+      primaryContactPerson: contact.primaryContactPersonName || '',
+    });
+
+    if (contact.applicableActId) {
+      this.selectedApplicableActId.set(contact.applicableActId);
+    }
+  }
+
+  private mapMembersFromDetail(
+    detail: ApplicationRegistrationDetail
+  ): RegistrationMemberInput[] {
+    if (!detail.members?.length) {
+      return [];
+    }
+
+    return detail.members.map((member) => ({
+      id: member.memberId,
+      name: member.fullName,
+      aadhaar: member.aadhaar,
+      address: member.fullAddress,
+      designation: member.designationName || 'Member',
+      designationId: member.designationId,
+      shareCapital: member.shareCapital,
+    }));
+  }
+
+  private mapDocumentsFromDetail(
+    documents: DocumentUpload[] | undefined
+  ): Record<string, RegistrationDocumentInput | null> {
+    const docMap = this.createEmptyDocumentMap();
+    if (!documents?.length) {
+      return docMap;
+    }
+
+    const assignedDocuments = new Set<string>();
+    for (const requirement of this.documentRequirements) {
+      const match = documents.find(
+        (doc) =>
+          doc.documentTypeId === requirement.documentTypeId &&
+          !assignedDocuments.has(doc.documentId)
+      );
+      if (!match) {
+        continue;
+      }
+
+      docMap[requirement.key] = {
+        key: requirement.key,
+        name: match.originalFileName,
+        type: match.documentTypeName || 'document',
+        status: 'Uploaded',
+        sizeBytes: match.fileSizeBytes,
+        url: this.resolveDocumentUrl(match.storagePath),
+        storagePath: match.storagePath,
+        documentId: match.documentId,
+        documentTypeId: match.documentTypeId,
+      };
+      assignedDocuments.add(match.documentId);
+    }
+
+    return docMap;
+  }
+
+  private determineResumeStep(detail: ApplicationRegistrationDetail): number {
+    if (!detail.societyContactDetails) {
+      return 0;
+    }
+    if (!detail.members?.length) {
+      return 1;
+    }
+    if (!detail.documents?.length) {
+      return 2;
+    }
+    return 3;
+  }
+
+  private getDocumentRequirement(
+    key: string
+  ): DocumentRequirement | undefined {
+    return this.documentRequirements.find((doc) => doc.key === key);
+  }
+
+  private resolveDocumentUrl(path?: string | null): string | null {
+    const trimmed = path?.trim();
+    if (!trimmed) {
+      return null;
+    }
+    if (/^https?:\/\//i.test(trimmed)) {
+      return trimmed;
+    }
+    const normalized = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+    return `${this.apiBase}${normalized}`;
+  }
+
+  async initiateOnlinePayment(): Promise<void> {
+    this.paymentError.set('');
+    this.paymentMessage.set('');
+
+    const applicationId = this.applicationId();
+    if (!applicationId) {
+      this.paymentError.set(
+        'Generate an application ID before initiating payment.'
+      );
+      this.currentStepIndex.set(0);
+      return;
+    }
+
+    if (this.pendingDocumentsCount() > 0) {
+      this.paymentError.set(
+        'Upload all mandatory documents before continuing to payment.'
+      );
+      return;
+    }
+
+    const currentUserId =
+      this.authService.currentUser?.id ?? this.authService.userId;
+    if (!currentUserId) {
+      this.paymentError.set(
+        'Unable to identify the logged-in user. Please sign in again.'
+      );
+      return;
+    }
+
+    const amount = this.estimatedRegistrationFee();
+    if (amount <= 0) {
+      this.paymentError.set(
+        'Registration fee could not be calculated. Verify member data.'
+      );
+      return;
+    }
+
+    const paymentPayload: CreatePaymentRequest = {
+      orderId: applicationId,
+      userId: currentUserId,
+      amount,
+      paymentMethod: 'ONLINE',
+      gateway: 'Razorpay',
+    };
+
+    this.paymentProcessing.set(true);
+    try {
+      const response = await firstValueFrom(
+        this.paymentGatewayService.createPayment(paymentPayload)
+      );
+      this.paymentDetails.set(response);
+      this.paymentMessage.set(
+        `Payment initiated via ${response.gateway}. Transaction reference ${response.transactionId}. Complete the payment in the gateway popup.`
+      );
+    } catch (error: any) {
+      const invalidResponse =
+        error instanceof Error &&
+        error.message === 'PAYMENT_GATEWAY_INVALID_RESPONSE';
+      let message =
+        error?.error?.message ||
+        error?.error ||
+        error?.message ||
+        'Unable to initiate payment. Please try again.';
+      if (invalidResponse) {
+        message =
+          'Payment gateway responded with unexpected data. Ensure the PaymentGatewayService is running and reachable.';
+      } else if (error?.status === 0) {
+        message =
+          'Unable to reach the payment gateway service. Check your network or backend.';
+      }
+      this.paymentError.set(message);
+    } finally {
+      this.paymentProcessing.set(false);
+    }
   }
 
   async handleNextStep(): Promise<void> {
@@ -301,9 +705,50 @@ export class RegistrationFormComponent {
         await this.saveDocumentsStep();
         break;
       case 'submit':
-        await this.submitApplication();
+        this.openSubmitConfirmation();
         break;
     }
+  }
+
+  openSubmitConfirmation(): void {
+    this.statusMessage.set('');
+    this.errorMessage.set('');
+
+    if (!this.applicationId()) {
+      this.errorMessage.set(
+        'Save society details first to generate an application ID.'
+      );
+      this.currentStepIndex.set(0);
+      return;
+    }
+
+    const currentUserId =
+      this.authService.currentUser?.id ?? this.authService.userId;
+    if (!currentUserId) {
+      this.errorMessage.set(
+        'Unable to identify the logged-in user. Please sign in again.'
+      );
+      return;
+    }
+
+    this.submitConfirmationOpen.set(true);
+  }
+
+  closeSubmitConfirmation(): void {
+    this.submitConfirmationOpen.set(false);
+  }
+
+  async confirmSubmitApplication(): Promise<void> {
+    if (this.isSubmitting()) {
+      return;
+    }
+    this.submitConfirmationOpen.set(false);
+    await this.submitApplication();
+  }
+
+  closeSubmitSuccess(): void {
+    this.submitSuccessOpen.set(false);
+    this.submittedApplicationNumber.set(null);
   }
 
   goToPreviousStep(): void {
@@ -337,14 +782,26 @@ export class RegistrationFormComponent {
     }
 
     const formValue = this.societyForm.getRawValue();
-    const selectedSector = this.sectors.find(
-      (sector) => sector.name === formValue.sector
+    const typeOfSocietyId = Number(formValue.sector);
+    const selectedSector = this.sectors().find(
+      (sector) => sector.typeId === typeOfSocietyId
     );
-    const typeOfSocietyId = selectedSector?.typeId ?? 0;
+    const applicableActId = Number(formValue.applicableActId);
+    const selectedAct = this.applicableActs().find(
+      (act) => act.actId === applicableActId
+    );
     const districtId = Number(formValue.districtId);
-    if (!typeOfSocietyId || Number.isNaN(districtId)) {
+    if (
+      !selectedSector ||
+      !selectedAct ||
+      typeOfSocietyId <= 0 ||
+      applicableActId <= 0 ||
+      Number.isNaN(typeOfSocietyId) ||
+      Number.isNaN(applicableActId) ||
+      Number.isNaN(districtId)
+    ) {
       this.errorMessage.set(
-        'Select a valid society type and district before continuing.'
+        'Select a valid society type, applicable act, and district before continuing.'
       );
       return;
     }
@@ -355,6 +812,7 @@ export class RegistrationFormComponent {
       createdByUserId: currentUserId,
       proposedSocietyName: formValue.proposedSocietyName.trim(),
       typeOfSocietyId,
+      applicableActId,
       areaOfOperations: formValue.areaOfOperations.trim(),
       districtId,
       primaryContactPersonName: formValue.primaryContactPerson.trim(),
@@ -417,27 +875,38 @@ export class RegistrationFormComponent {
     }
 
     const membersPayload: MemberDetailRequest[] = this.members().map(
-      (member) => ({
-        // new members should send null so backend can create IDs
-        memberId: this.isGuid(member.id) ? member.id : null,
-        fullName: member.name,
-        aadhaar: member.aadhaar,
-        fullAddress: member.address ?? '',
-        shareCapital: member.shareCapital,
-        designationId: 1,
-      })
+      (member) => {
+        const derivedDesignationId =
+          member.designationId ??
+          this.memberDesignations.find(
+            (option) => option.label === member.designation
+          )?.id ??
+          this.memberDesignations[0].id;
+        return {
+          // new members should send null so backend can create IDs
+          memberId: this.isGuid(member.id) ? member.id : null,
+          fullName: member.name,
+          aadhaar: member.aadhaar,
+          fullAddress: member.address?.trim() ?? '',
+          shareCapital: member.shareCapital,
+          designationId: derivedDesignationId,
+        };
+      }
     );
 
+    const memberCsv = this.memberCsvFile();
     const membersRequest: MembersUpsertRequest = {
       applicationId: this.applicationId()!,
       updatedByUserId: currentUserId,
       members: membersPayload,
-      memberCsvFileUrl: null,
+      memberCsvFileUrl: memberCsv ? `/uploads/${memberCsv.name}` : null,
     };
 
     this.isSubmitting.set(true);
     try {
-      await firstValueFrom(this.registrationService.saveMembers(membersRequest));
+      await firstValueFrom(
+        this.registrationService.saveMembers(membersRequest)
+      );
       this.statusMessage.set(
         'Members saved successfully. Continue to upload documents.'
       );
@@ -488,15 +957,18 @@ export class RegistrationFormComponent {
     const documentsPayload = Object.values(this.documents())
       .filter((doc): doc is RegistrationDocumentInput => !!doc)
       .map((doc) => {
-        const requirement = this.documentRequirements.find(
-          (req) => req.key === doc.key
-        );
+        const requirement = this.getDocumentRequirement(doc.key);
+        const documentTypeId =
+          doc.documentTypeId ?? requirement?.documentTypeId ?? 0;
+        const storagePath =
+          doc.storagePath ||
+          (doc.file ? `/uploads/${doc.name}` : `/uploads/${doc.name}`);
         return {
-          documentId: null,
-          documentTypeId: requirement?.documentTypeId ?? 0,
+          documentId: doc.documentId ?? null,
+          documentTypeId,
           originalFileName: doc.name,
-          storagePath: `/uploads/${doc.name}`,
-          fileSizeBytes: doc.sizeBytes ?? 0,
+          storagePath,
+          fileSizeBytes: doc.sizeBytes ?? doc.file?.size ?? 0,
         };
       });
 
@@ -507,8 +979,8 @@ export class RegistrationFormComponent {
       feeDetail: {
         totalMembers: this.members().length,
         shareCapital: this.totalShareCapital(),
-        estimatedRegistrationFee: 0,
-        calculatedRegistrationFee: 0,
+        estimatedRegistrationFee: this.estimatedRegistrationFee(),
+        calculatedRegistrationFee: this.estimatedRegistrationFee(),
       },
     };
 
@@ -531,6 +1003,14 @@ export class RegistrationFormComponent {
     } finally {
       this.isSubmitting.set(false);
     }
+  }
+
+  private calculateRegistrationFee(): number {
+    const total =
+      this.memberContributionFee() +
+      this.shareCapitalAssessmentFee() +
+      this.applicableActFeeAmount();
+    return Number(total.toFixed(2));
   }
 
   private async submitApplication(): Promise<void> {
@@ -568,6 +1048,10 @@ export class RegistrationFormComponent {
       this.statusMessage.set(
         `Application ${submissionResult.applicationNumber} submitted successfully.`
       );
+      this.submittedApplicationNumber.set(
+        submissionResult.applicationNumber || null
+      );
+      this.submitSuccessOpen.set(true);
       this.resetForms();
     } catch (error: any) {
       const message =
@@ -584,6 +1068,7 @@ export class RegistrationFormComponent {
     this.societyForm.reset({
       proposedSocietyName: '',
       sector: '',
+      applicableActId: '',
       districtId: '',
       areaOfOperations: '',
       officeAddress: '',
@@ -596,13 +1081,16 @@ export class RegistrationFormComponent {
       name: '',
       aadhaar: '',
       shareCapital: '',
-      designation: 'Promoter Member',
       address: '',
+      designationId: String(this.memberDesignations[0].id),
     });
     this.members.set([]);
     this.documents.set(this.createEmptyDocumentMap());
+    this.memberCsvFile.set(null);
+    this.resetPaymentState();
     this.applicationId.set(null);
     this.currentStepIndex.set(0);
+    this.syncSelectedApplicableAct();
   }
 
   handleResetRequest(): void {
@@ -615,6 +1103,13 @@ export class RegistrationFormComponent {
     controlName: keyof typeof this.societyForm.controls
   ): boolean {
     const control = this.societyForm.get(controlName);
+    return !!control && control.invalid && (control.dirty || control.touched);
+  }
+
+  hasMemberError(
+    controlName: keyof typeof this.newMemberForm.controls
+  ): boolean {
+    const control = this.newMemberForm.get(controlName);
     return !!control && control.invalid && (control.dirty || control.touched);
   }
 
@@ -645,5 +1140,22 @@ export class RegistrationFormComponent {
     return /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(
       value
     );
+  }
+
+  private resetPaymentState(): void {
+    this.paymentDetails.set(null);
+    this.paymentMessage.set('');
+    this.paymentError.set('');
+    this.paymentProcessing.set(false);
+  }
+
+  private syncSelectedApplicableAct(): void {
+    const control = this.societyForm.get('applicableActId');
+    const parsed = Number(control?.value ?? '');
+    if (Number.isFinite(parsed) && parsed > 0) {
+      this.selectedApplicableActId.set(parsed);
+    } else {
+      this.selectedApplicableActId.set(null);
+    }
   }
 }

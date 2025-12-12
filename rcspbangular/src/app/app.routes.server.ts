@@ -2,7 +2,19 @@ import { RenderMode, ServerRoute } from '@angular/ssr';
 
 export const serverRoutes: ServerRoute[] = [
   {
+    path: 'dashboard/registration/:applicationId/edit',
+    renderMode: RenderMode.Client,
+  },
+  {
+    path: 'dashboard/registrations/:applicationId',
+    renderMode: RenderMode.Client,
+  },
+  {
+    path: 'dashboard/approvals/:caseId',
+    renderMode: RenderMode.Client,
+  },
+  {
     path: '**',
-    renderMode: RenderMode.Prerender
-  }
+    renderMode: RenderMode.Prerender,
+  },
 ];

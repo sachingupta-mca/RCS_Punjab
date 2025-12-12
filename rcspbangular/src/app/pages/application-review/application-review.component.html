@@ -1,0 +1,474 @@
+<app-portal-shell
+  pageTitle="e-RCS Work Centre"
+  breadcrumbLabel="Approvals"
+  [activeNav]="'Approvals'"
+>
+  @if (loading()) {
+  <div
+    class="rounded-3xl border border-slate-100 bg-white px-6 py-10 text-center text-slate-500 shadow-sm"
+  >
+    Loading case details…
+  </div>
+  } @else if (!caseDetail()) {
+  <div
+    class="rounded-3xl border border-rose-100 bg-rose-50 px-6 py-6 text-slate-700 shadow-sm"
+  >
+    Unable to load the case detail.
+  </div>
+  } @else {
+  <div class="space-y-6">
+    <div class="rounded-3xl border border-slate-100 bg-white px-6 py-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <button
+            class="inline-flex items-center gap-2 text-sm font-semibold text-slate-500"
+            routerLink="/dashboard/approvals"
+          >
+            ← Back to Queue
+          </button>
+          <h1 class="mt-2 text-2xl font-semibold text-slate-900">
+            {{ caseDetail()?.caseId }} – {{ caseDetail()?.societyName }}
+          </h1>
+          <p class="text-sm text-slate-500">
+            Module: {{ caseDetail()?.module }} | Submitted on
+            {{ caseDetail()?.submittedOn | date : "medium" }}
+          </p>
+        </div>
+        <div class="text-right">
+          <span
+            class="inline-flex items-center rounded-full bg-slate-100 px-4 py-1 text-sm font-semibold text-slate-700"
+          >
+            {{ formatStatus(caseDetail()?.currentStatus!) }}
+          </span>
+          <p class="text-xs text-slate-500">
+            Forwarded by {{ caseDetail()?.forwardedBy }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-3">
+      <div class="space-y-6 lg:col-span-2">
+        <div
+          class="rounded-3xl border border-slate-100 bg-white px-4 pt-4 shadow-sm"
+        >
+          <nav class="flex flex-wrap gap-2 border-b border-slate-100 pb-3 text-sm">
+            @for (tab of primaryTabs; track tab.key) {
+            <button
+              type="button"
+              class="rounded-full px-4 py-1 font-semibold"
+              [ngClass]="{
+                'bg-sky-600 text-white': activeTab() === tab.key,
+                'text-slate-600 hover:text-slate-900': activeTab() !== tab.key
+              }"
+              (click)="selectTab(tab.key)"
+            >
+              {{ tab.label }}
+            </button>
+            }
+          </nav>
+
+          <div class="px-2 py-4">
+            @switch (activeTab()) {
+              @case ('details') {
+              <div class="space-y-4">
+                <section class="rounded-2xl border border-slate-100 p-4">
+                  <h3 class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">
+                    Basic Society Information
+                  </h3>
+                  <div class="mt-3 grid gap-4 md:grid-cols-2">
+                    <div>
+                      <p class="text-xs uppercase text-slate-400">Proposed Name</p>
+                      <p class="text-base font-semibold text-slate-900">
+                        {{ caseDetail()?.proposedSocietyName }}
+                      </p>
+                    </div>
+                    <div>
+                      <p class="text-xs uppercase text-slate-400">Type of Society</p>
+                      <p class="text-base font-semibold text-slate-900">
+                        {{ caseDetail()?.typeOfSociety }}
+                      </p>
+                    </div>
+                    <div>
+                      <p class="text-xs uppercase text-slate-400">District</p>
+                      <p class="text-base font-semibold text-slate-900">
+                        {{ caseDetail()?.district }}
+                      </p>
+                    </div>
+                    <div>
+                      <p class="text-xs uppercase text-slate-400">Area of Operations</p>
+                      <p class="text-base font-semibold text-slate-900">
+                        {{ caseDetail()?.areaOfOperations }}
+                      </p>
+                    </div>
+                  </div>
+                </section>
+                <section class="rounded-2xl border border-slate-100 p-4">
+                  <h3 class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">
+                    Membership Details
+                  </h3>
+                  <div class="mt-3 grid gap-4 md:grid-cols-2">
+                    <div>
+                      <p class="text-xs uppercase text-slate-400">Members</p>
+                      <p class="text-base font-semibold text-slate-900">
+                        {{ caseDetail()?.memberSnapshot?.totalMembers || '—' }}
+                      </p>
+                    </div>
+                    <div>
+                      <p class="text-xs uppercase text-slate-400">Share Capital</p>
+                      <p class="text-base font-semibold text-slate-900">
+                        ₹{{
+                          caseDetail()?.memberSnapshot?.totalShareCapital
+                            | number : "1.0-0"
+                        }}
+                      </p>
+                    </div>
+                  </div>
+                </section>
+                <section class="rounded-2xl border border-slate-100 p-4">
+                  <h3 class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">
+                    Contact Details
+                  </h3>
+                  <p class="text-sm text-slate-600">
+                    {{ caseDetail()?.applicantName }} ·
+                    {{ caseDetail()?.applicantMobile }} ·
+                    {{ caseDetail()?.applicantEmail }}
+                  </p>
+                  <p class="mt-2 text-sm text-slate-500">
+                    {{ caseDetail()?.contactAddress }}
+                  </p>
+                </section>
+              </div>
+              }
+              @case ('proceedings') {
+              <div class="space-y-4">
+                <h3 class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">
+                  Case Proceedings & Timeline
+                </h3>
+                <ol class="space-y-3">
+                  @for (event of timelineSorted(); track event.id) {
+                  <li class="rounded-2xl border border-slate-100 px-4 py-3">
+                    <p class="text-sm font-semibold text-slate-900">
+                      {{ formatStatus(event.toStatus) }}
+                    </p>
+                    <p class="text-xs text-slate-500">
+                      {{ event.actionOn | date : "medium" }} ·
+                      {{ event.actionBy }}
+                    </p>
+                    @if (event.remarks) {
+                    <p class="mt-1 text-sm text-slate-600">{{ event.remarks }}</p>
+                    }
+                  </li>
+                  }
+                </ol>
+              </div>
+              }
+              @case ('docs') {
+              <div class="space-y-3">
+                <h3 class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">
+                  Uploaded Documents
+                </h3>
+                @if (!documents().length) {
+                <p class="text-sm text-slate-500">
+                  No documents have been uploaded yet.
+                </p>
+                } @else {
+                <div class="overflow-x-auto rounded-2xl border border-slate-100">
+                  <table class="min-w-full text-sm">
+                    <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+                      <tr>
+                        <th class="px-3 py-2 text-left font-semibold">Document</th>
+                        <th class="px-3 py-2 text-left font-semibold">Category</th>
+                        <th class="px-3 py-2 text-left font-semibold">Status</th>
+                        <th class="px-3 py-2 text-left font-semibold">Uploaded On</th>
+                        <th class="px-3 py-2 text-left font-semibold">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (doc of documents(); track doc.id ?? doc.name) {
+                      <tr class="border-t border-slate-100">
+                        <td class="px-3 py-2 font-semibold text-slate-900">
+                          {{ doc.name }}
+                        </td>
+                        <td class="px-3 py-2 text-slate-600">{{ doc.category }}</td>
+                        <td class="px-3 py-2 text-slate-600">{{ doc.status }}</td>
+                        <td class="px-3 py-2 text-slate-600">
+                          {{ doc.uploadedOn | date : "medium" }}
+                        </td>
+                        <td class="px-3 py-2">
+                          <button
+                            type="button"
+                            class="inline-flex items-center gap-1 rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-slate-300 disabled:cursor-not-allowed disabled:opacity-40"
+                            (click)="openDocument(doc)"
+                            [disabled]="!canOpenDocument(doc)"
+                          >
+                            <span class="ux-icon text-base" aria-hidden="true">
+                              picture_as_pdf
+                            </span>
+                            View
+                          </button>
+                        </td>
+                      </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                }
+              </div>
+              }
+              @case ('payment') {
+              <div class="space-y-4">
+                <section class="rounded-2xl border border-slate-100 p-4">
+                  <h3 class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">
+                    Payment Summary
+                  </h3>
+                  <p class="mt-3 text-3xl font-semibold text-slate-900">
+                    ₹{{ caseDetail()?.feeAmount | number : "1.2-2" }}
+                  </p>
+                  <p class="text-sm text-slate-500">
+                    {{
+                      caseDetail()?.feeVerified
+                        ? 'Fee verified by accounts.'
+                        : 'Pending verification by account officer.'
+                    }}
+                  </p>
+                </section>
+              </div>
+              }
+              @default {
+              <div class="space-y-4">
+                <h3 class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">
+                  Workflow Progress
+                </h3>
+                <ol class="space-y-3">
+                  @for (event of timelineSorted(); track event.id) {
+                  <li class="rounded-2xl border border-slate-100 px-4 py-3">
+                    <p class="text-sm font-semibold text-slate-900">
+                      {{ formatStatus(event.toStatus) }}
+                    </p>
+                    <p class="text-xs text-slate-500">
+                      {{ event.actionOn | date : "medium" }} ·
+                      {{ event.actionBy }}
+                    </p>
+                  </li>
+                  }
+                </ol>
+              </div>
+              }
+            }
+          </div>
+        </div>
+
+        <div class="rounded-3xl border border-slate-100 bg-white p-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-base font-semibold text-slate-900">Actions</h3>
+            <span class="text-xs uppercase tracking-[0.3em] text-slate-500">
+              {{ availableActions().length }} available
+            </span>
+          </div>
+          <div class="mt-4 overflow-x-auto">
+            <div class="flex min-w-max flex-wrap gap-3">
+              @for (button of quickActionButtons(); track button.key) {
+              <button
+                type="button"
+                class="flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40"
+                [ngClass]="button.accentClasses"
+                [disabled]="!button.action"
+                (click)="triggerQuickAction(button)"
+              >
+                <span class="ux-icon text-base" aria-hidden="true">
+                  {{ button.icon }}
+                </span>
+                {{ button.label }}
+              </button>
+              }
+            </div>
+          </div>
+          @if (!availableActions().length) {
+          <p class="mt-3 text-sm text-slate-500">
+            No actions are available for your role at this stage.
+          </p>
+          } @else {
+          <div class="mt-4 flex flex-wrap gap-3">
+            @for (action of availableActions(); track action.key) {
+            <button
+              type="button"
+              class="rounded-2xl border px-4 py-2 text-sm font-semibold transition"
+              [ngClass]="{
+                'border-sky-200 bg-sky-50 text-sky-700': action.type === 'forward',
+                'border-rose-200 bg-rose-50 text-rose-700': action.type === 'reject',
+                'border-amber-200 bg-amber-50 text-amber-700': action.type === 'return'
+              }"
+              (click)="selectAction(action)"
+            >
+              {{ action.label }}
+            </button>
+            }
+          </div>
+          }
+
+          @if (selectedAction()) {
+          <div class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <p class="text-sm font-semibold text-slate-800">
+              {{ selectedAction()?.label }}
+            </p>
+            <p class="text-xs text-slate-500">
+              {{ selectedAction()?.description }}
+            </p>
+            <textarea
+              class="mt-3 w-full rounded-xl border border-slate-200 p-3 text-sm"
+              rows="3"
+              placeholder="Provide remarks for this action"
+              [ngModel]="actionRemarks()"
+              (ngModelChange)="actionRemarks.set($event)"
+            ></textarea>
+            <div class="mt-3 flex flex-wrap gap-3">
+              <button
+                class="rounded-full bg-sky-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                type="button"
+                [disabled]="actionProcessing()"
+                (click)="confirmSelectedAction()"
+              >
+                {{ actionProcessing() ? 'Submitting…' : 'Confirm Action' }}
+              </button>
+              <button
+                class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600"
+                type="button"
+                (click)="cancelAction()"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+          }
+
+          @if (statusMessage()) {
+          <p class="mt-3 text-sm text-emerald-600">{{ statusMessage() }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="space-y-6">
+        <div class="rounded-3xl border border-slate-100 bg-white p-4 shadow-sm">
+          <nav class="flex gap-2 text-sm">
+            @for (tab of paneTabs; track tab.key) {
+            <button
+              class="rounded-full px-3 py-1 font-semibold"
+              [ngClass]="{
+                'bg-slate-900 text-white': rightPaneTab() === tab.key,
+                'text-slate-600 hover:text-slate-900': rightPaneTab() !== tab.key
+              }"
+              (click)="selectPane(tab.key)"
+            >
+              {{ tab.label }}
+            </button>
+            }
+          </nav>
+          <div class="mt-3">
+            @switch (rightPaneTab()) {
+              @case ('scrutiny') {
+              <div class="space-y-3">
+                @for (item of checklistByTab(); track item.id) {
+                <div class="rounded-2xl border border-slate-100 px-3 py-2 text-sm">
+                  <div class="flex items-center justify-between gap-3">
+                    <p class="font-semibold text-slate-800">{{ item.label }}</p>
+                    <span
+                      class="text-xs font-semibold uppercase"
+                      [ngClass]="{
+                        'text-amber-600': item.status === 'pending',
+                        'text-emerald-600': item.status === 'verified',
+                        'text-rose-600': item.status === 'query'
+                      }"
+                    >
+                      {{ item.status }}
+                    </span>
+                  </div>
+                  @if (item.remarks) {
+                  <p class="mt-1 text-xs text-slate-500">{{ item.remarks }}</p>
+                  }
+                </div>
+                }
+              </div>
+              }
+              @case ('noting') {
+              <div class="space-y-3">
+                <textarea
+                  class="w-full rounded-2xl border border-slate-200 p-3 text-sm"
+                  placeholder="Enter internal note..."
+                  [ngModel]="newNoteMessage()"
+                  (ngModelChange)="newNoteMessage.set($event)"
+                ></textarea>
+                <button
+                  class="rounded-full bg-sky-600 px-4 py-2 text-sm font-semibold text-white"
+                  type="button"
+                  (click)="addNote()"
+                >
+                  Add Note
+                </button>
+                <div class="space-y-3">
+                  @if (!(caseDetail()?.notes?.length)) {
+                  <p class="text-sm text-slate-500">No noting entries yet.</p>
+                  } @else {
+                  @for (note of caseDetail()?.notes ?? []; track note.id) {
+                  <div class="rounded-2xl border border-slate-100 px-3 py-2 text-sm">
+                    <p class="font-semibold text-slate-800">{{ note.createdBy }}</p>
+                    <p class="text-xs text-slate-500">
+                      {{ note.createdOn | date : "short" }}
+                    </p>
+                    <p class="mt-1 text-slate-600">{{ note.message }}</p>
+                  </div>
+                  }
+                  }
+                </div>
+              </div>
+              }
+              @case ('history') {
+              <ol class="space-y-3 text-sm">
+                @for (event of timelineSorted(); track event.id) {
+                <li class="rounded-2xl border border-slate-100 px-3 py-2">
+                  <p class="font-semibold text-slate-800">
+                    {{ formatStatus(event.toStatus) }}
+                  </p>
+                  <p class="text-xs text-slate-500">
+                    {{ event.actionOn | date : "medium" }} · {{ event.actionBy }}
+                  </p>
+                  @if (event.remarks) {
+                  <p class="mt-1 text-slate-600">{{ event.remarks }}</p>
+                  }
+                </li>
+                }
+              </ol>
+              }
+            }
+          </div>
+        </div>
+
+        <div class="rounded-3xl border border-slate-100 bg-white p-4 shadow-sm">
+          <h3 class="text-base font-semibold text-slate-900">
+            File Movement History
+          </h3>
+          <p class="text-sm text-slate-500">
+            Latest activity: {{ timelineSorted()[timelineSorted().length - 1]?.actionOn | date : "medium" }}
+          </p>
+          <ul class="mt-3 space-y-3 text-sm">
+            @for (event of timelineSorted(); track event.id) {
+            <li class="rounded-2xl border border-slate-100 px-3 py-2">
+              <p class="font-semibold text-slate-800">
+                {{ formatStatus(event.toStatus) }}
+              </p>
+              <p class="text-xs text-slate-500">
+                From {{ event.fromStatus ? formatStatus(event.fromStatus) : 'Origin' }} →
+                {{ event.actionBy }} on {{ event.actionOn | date : "short" }}
+              </p>
+              @if (event.remarks) {
+              <p class="mt-1 text-slate-600">{{ event.remarks }}</p>
+              }
+            </li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+</app-portal-shell>
