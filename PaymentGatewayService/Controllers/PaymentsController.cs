@@ -29,11 +29,11 @@ public class PaymentsController : ControllerBase
     [Authorize]
     public async Task<IActionResult> Create([FromBody] PaymentRequest request)
     {
-        var userId = User.FindFirst("sub")?.Value;
+        var userId = request.UserId;
         if (userId == null)
             return Unauthorized("User ID missing from token.");
 
-        Console.WriteLine($"Payment initiated by User: {userId}");
+            Console.WriteLine($"Payment initiated by User: {userId}");
 
         try
         {

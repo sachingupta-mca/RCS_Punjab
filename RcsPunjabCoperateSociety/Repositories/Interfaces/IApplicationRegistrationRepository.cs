@@ -7,7 +7,12 @@ public interface IApplicationRegistrationRepository
     Task<ApplicationRegistration> UpsertSocietyContactDetailsAsync(SocietyContactDetails contactDetails, Guid applicantUserId, Guid createdByUserId, CancellationToken cancellationToken);
     Task<ApplicationRegistration> UpsertMembersAsync(Guid applicationId, Guid updatedByUserId, IEnumerable<MemberDetail> members, string? memberCsvFileUrl, CancellationToken cancellationToken);
     Task<ApplicationRegistration> UpsertDocumentsAndFeesAsync(Guid applicationId, Guid updatedByUserId, IEnumerable<DocumentUploadDetail> documents, FeeDetail feeDetail, CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<DocumentRequirementStatus>> GetDocumentRequirementsAsync(Guid applicationId, CancellationToken cancellationToken);
+    Task<DocumentUploadDetail?> GetDocumentAsync(Guid applicationId, Guid documentId, CancellationToken cancellationToken);
+    Task<DocumentUploadDetail> UpsertDocumentAsync(DocumentUploadDetail document, CancellationToken cancellationToken);
+    Task<bool> DeleteDocumentAsync(Guid applicationId, Guid documentId, CancellationToken cancellationToken);
     Task<ApplicationRegistration> SubmitApplicationAsync(Guid applicationId, Guid submittedByUserId, string? remarks, CancellationToken cancellationToken);
     Task<ApplicationRegistration?> GetAsync(Guid applicationId, CancellationToken cancellationToken);
     Task<IReadOnlyCollection<ApplicationRegistration>> GetByApplicantAsync(Guid applicantUserId, CancellationToken cancellationToken);
+    Task<bool> DeleteAsync(Guid applicationId, CancellationToken cancellationToken);
 }

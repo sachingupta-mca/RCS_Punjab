@@ -21,15 +21,15 @@ namespace UserManagementService.Controllers
             _rolePermissionService = rolePermissionService;
         }
         
-        [Authorize(Policy = AppPermissions.UserManagementAssignPermissions)]
+        [Authorize(Policy = AppPermissions.RolePermissionAssign)]
         [HttpPost]
         public async Task<IActionResult> AssignPermissionToRole(int roleId, Guid permissionId)
         {
             await _rolePermissionService.AssignPermissionAsync(roleId, permissionId);
             return Ok("Permission assigned to Role successfully.");
         }
-        
-        [Authorize(Policy = AppPermissions.UserManagementAssignPermissions)]
+
+        [Authorize(Policy = AppPermissions.RolePermissionAssignBulk)]
         [HttpPost("bulk")]
         public async Task<IActionResult> AssignPermissionsToRole([FromBody] RolePermissionBulkAssignDto request)
         {
@@ -46,7 +46,7 @@ namespace UserManagementService.Controllers
             return Ok();
         }
 
-        [Authorize(Policy = AppPermissions.UserManagementAssignPermissions)]
+        [Authorize(Policy = AppPermissions.RolePermissionRemove)] 
         [HttpDelete]
         public async Task<IActionResult> RemovePermissionFromRole(int roleId, Guid permissionId)
         {
@@ -54,7 +54,7 @@ namespace UserManagementService.Controllers
             return Ok();
         }
 
-        [Authorize(Policy = AppPermissions.UserManagementAssignPermissions)]
+        [Authorize(Policy = AppPermissions.RolePermissionRemoveBulk)]
         [HttpDelete("bulk")]
         public async Task<IActionResult> RemovePermissionsFromRole([FromBody] RolePermissionBulkRemoveDto request)
         {
@@ -71,7 +71,7 @@ namespace UserManagementService.Controllers
             return Ok();
         }
 
-        // [Authorize(Policy = AppPermissions.UserManagementViewPermissions)]
+        [Authorize(Policy = AppPermissions.RolePermissionViewForRole)]
         [HttpGet("roles/{roleId}/permissions")]
         public async Task<IActionResult> GetPermissionsForRole(int roleId)
         {
@@ -79,7 +79,7 @@ namespace UserManagementService.Controllers
             return Ok(result);
         }
         
-        // [Authorize(Policy = AppPermissions.UserManagementViewPermissions)]
+        [Authorize(Policy = AppPermissions.RolePermissionViewForUser)]
         [HttpGet("users/{userId}/permissions")]
         public async Task<IActionResult> GetPermissionsForUser(Guid userId)
         {

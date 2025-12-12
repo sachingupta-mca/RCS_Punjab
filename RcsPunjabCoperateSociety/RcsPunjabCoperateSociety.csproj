@@ -25,5 +25,6 @@
   <ItemGroup>
     <ProjectReference Include="..\AuditLoggerService\AuditLoggerService.csproj" />
     <ProjectReference Include="..\Authorization.Common\Authorization.Common.csproj" />
+    <ProjectReference Include="..\UserManagementService\UserManagementService.csproj" />
   </ItemGroup>
 </Project>

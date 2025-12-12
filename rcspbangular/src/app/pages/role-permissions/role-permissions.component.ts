@@ -77,6 +77,7 @@ export class RolePermissionsComponent implements OnInit {
   readonly actionError = signal('');
   readonly isEditing = signal(false);
   readonly saving = signal(false);
+  readonly expandedGroups = signal<Set<string>>(new Set());
 
   readonly originalPermissions = signal<Set<string>>(new Set());
   readonly editedPermissions = signal<Set<string>>(new Set());
@@ -245,6 +246,58 @@ export class RolePermissionsComponent implements OnInit {
     return this.editedPermissions().has(permissionId);
   }
 
+  isGroupExpanded(key: string): boolean {
+    return this.expandedGroups().has(key);
+  }
+
+  toggleGroupExpansion(key: string): void {
+    this.expandedGroups.update((current) => {
+      const copy = new Set(current);
+      if (copy.has(key)) {
+        copy.delete(key);
+      } else {
+        copy.add(key);
+      }
+      return copy;
+    });
+  }
+
+  isGroupFullySelected(group: PermissionGroup): boolean {
+    const selected = this.editedPermissions();
+    return group.permissions.every((permission) => selected.has(permission.id));
+  }
+
+  toggleGroupSelection(group: PermissionGroup): void {
+    if (
+      !this.isEditing() ||
+      this.saving() ||
+      !this.canModifySelectedRole() ||
+      !group?.permissions?.length
+    ) {
+      return;
+    }
+    const shouldSelectAll = !this.isGroupFullySelected(group);
+    this.editedPermissions.update((current) => {
+      const copy = new Set(current);
+      for (const permission of group.permissions) {
+        if (shouldSelectAll) {
+          copy.add(permission.id);
+        } else {
+          copy.delete(permission.id);
+        }
+      }
+      return copy;
+    });
+  }
+
+  getSelectedCountForGroup(group: PermissionGroup): number {
+    const selected = this.editedPermissions();
+    return group.permissions.reduce(
+      (count, permission) => count + (selected.has(permission.id) ? 1 : 0),
+      0
+    );
+  }
+
   private loadRoles(): void {
     this.rolesLoading.set(true);
     this.rolesError.set('');
@@ -280,6 +333,7 @@ export class RolePermissionsComponent implements OnInit {
         next: (permissions) => {
           this.permissions.set(permissions ?? []);
           this.permissionsLoading.set(false);
+          this.initializeGroupExpansion();
         },
         error: (error) => {
           this.permissionsLoading.set(false);
@@ -317,6 +371,24 @@ export class RolePermissionsComponent implements OnInit {
 
   private resetEditedPermissions(): void {
     this.editedPermissions.set(new Set(this.originalPermissions()));
+  }
+
+  private initializeGroupExpansion(): void {
+    const groups = this.groupedPermissions();
+    if (!groups.length) {
+      this.expandedGroups.set(new Set());
+      return;
+    }
+    const validKeys = new Set(groups.map((group) => group.key));
+    this.expandedGroups.update((current) => {
+      const filtered = new Set(
+        Array.from(current).filter((key) => validKeys.has(key))
+      );
+      if (!filtered.size) {
+        return new Set(validKeys);
+      }
+      return filtered;
+    });
   }
 
   private getCategoryKey(permissionKey: string): string {

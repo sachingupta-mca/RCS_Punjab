@@ -16,7 +16,7 @@ namespace UserManagementService.Controllers
         private readonly IRoleService _service;
         public RoleController(IRoleService service) => _service = service;
 
-        [Authorize(Policy = AppPermissions.UserManagementManageRoles)]
+        [Authorize(Policy = AppPermissions.RoleCreate)]
         [HttpPost]
         public async Task<IActionResult> CreateRole([FromBody] RoleDto dto)
         {
@@ -29,8 +29,7 @@ namespace UserManagementService.Controllers
             return Ok("Role created successfully.");
         }
 
-        // [Authorize(Policy = AppPermissions.UserManagementViewRoles)]
-        [Authorize]
+        [Authorize(Policy = AppPermissions.RoleViewAll)]
         [HttpGet]
         public async Task<IActionResult> GetAllRoles()
         {
@@ -38,7 +37,7 @@ namespace UserManagementService.Controllers
             return Ok(getAllRoles);
         }
 
-        [Authorize(Policy = AppPermissions.UserManagementViewRoles)]
+        [Authorize(Policy = AppPermissions.RoleViewById)]
         [HttpGet]
         [Route("{id}")]
         public async Task<IActionResult> GetRole(int id)
@@ -53,7 +52,7 @@ namespace UserManagementService.Controllers
             return Ok(role);
         }
 
-        [Authorize(Policy = AppPermissions.UserManagementManageRoles)]
+        [Authorize(Policy = AppPermissions.RoleUpdate)]
         [HttpPut]
         [Route("{id}")]
         public async Task<IActionResult> UpdateRole(int id, RoleDto dto)
@@ -71,7 +70,7 @@ namespace UserManagementService.Controllers
             }
         }
 
-        [Authorize(Policy = AppPermissions.UserManagementManageRoles)]
+        [Authorize(Policy = AppPermissions.RoleDelete)]
         [HttpDelete]
         [Route("{id}")]
         public async Task<IActionResult> DeleteRole(int id)

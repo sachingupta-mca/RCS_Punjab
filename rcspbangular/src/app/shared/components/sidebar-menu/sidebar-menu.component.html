@@ -100,7 +100,94 @@
         @for (item of navItems; track item.label) {
         @if (item.isVisible) {
         <li>
-          @if (item.href && isInternalLink(item.href)) {
+          @if (item.children?.length) {
+          <button
+            type="button"
+            class="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold transition hover:bg-white/10"
+            [ngClass]="isParentActive(item) ? 'bg-white/15 text-white' : 'text-white/70'"
+            (click)="toggleSubmenu(item)"
+            [attr.aria-expanded]="isExpanded(item)"
+          >
+            <span
+              class="grid h-9 w-9 place-items-center rounded-xl"
+              [ngClass]="item.accent"
+            >
+              <span class="ux-icon text-white" aria-hidden="true">{{
+                item.icon
+              }}</span>
+            </span>
+            <div class="flex-1">
+              <p>{{ item.label }}</p>
+              <p class="text-[11px] font-normal text-white/60">
+                {{ item.description }}
+              </p>
+            </div>
+            <span
+              class="ux-icon text-white/70 transition"
+              [ngClass]="isExpanded(item) ? 'rotate-180' : ''"
+              aria-hidden="true"
+            >
+              expand_more
+            </span>
+          </button>
+          @if (isExpanded(item)) {
+          <ul class="mt-2 space-y-1 border-l border-white/10 pl-6">
+            @for (child of item.children; track child.label) {
+            @if (child.isVisible) {
+            <li>
+              @if (child.href && isInternalLink(child.href)) {
+              <a
+                [routerLink]="child.href"
+                routerLinkActive
+                #childActive="routerLinkActive"
+                [routerLinkActiveOptions]="{ exact: true }"
+                class="flex w-full items-center gap-3 rounded-2xl px-3 py-1.5 text-left text-xs font-semibold transition hover:bg-white/10"
+                [ngClass]="
+                  childActive.isActive || isNavActive(child.label)
+                    ? 'bg-white/10 text-white'
+                    : 'text-white/60'
+                "
+              >
+                <span class="ux-icon text-white/70" aria-hidden="true">
+                  {{ child.icon || 'chevron_right' }}
+                </span>
+                <div class="flex-1">
+                  <p>{{ child.label }}</p>
+                </div>
+              </a>
+              } @else if (child.href) {
+              <a
+                [href]="child.href"
+                rel="noreferrer noopener"
+                target="_blank"
+                class="flex w-full items-center gap-3 rounded-2xl px-3 py-1.5 text-left text-xs font-semibold text-white/70 transition hover:bg-white/10"
+              >
+                <span class="ux-icon text-white/70" aria-hidden="true">
+                  {{ child.icon || 'chevron_right' }}
+                </span>
+                <div class="flex-1">
+                  <p>{{ child.label }}</p>
+                </div>
+              </a>
+              } @else {
+              <button
+                type="button"
+                class="flex w-full items-center gap-3 rounded-2xl px-3 py-1.5 text-left text-xs font-semibold text-white/70 transition hover:bg-white/10"
+              >
+                <span class="ux-icon text-white/70" aria-hidden="true">
+                  {{ child.icon || 'chevron_right' }}
+                </span>
+                <div class="flex-1">
+                  <p>{{ child.label }}</p>
+                </div>
+              </button>
+              }
+            </li>
+            }
+            }
+          </ul>
+          }
+          } @else if (item.href && isInternalLink(item.href)) {
           <a
             [routerLink]="item.href"
             routerLinkActive
@@ -138,7 +225,7 @@
             <span
               class="rounded-full bg-white/10 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wide"
             >
-              {{ item.badge }}
+            {{ item.badge }}
             </span>
             }
           </a>

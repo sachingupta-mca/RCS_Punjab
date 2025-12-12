@@ -1,0 +1,232 @@
+<app-portal-shell
+  pageTitle="My Registration Applications"
+  breadcrumbParentLabel="Dashboard"
+  breadcrumbParentLink="/dashboard"
+  breadcrumbLabel="My Applications"
+  activeNav="My Applications"
+>
+  <div class="space-y-6">
+    <section class="rounded-3xl border border-slate-200 bg-sky-50 px-6 py-8 shadow-sm">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Registration / My Applications
+          </p>
+          <h1 class="mt-2 text-3xl font-semibold text-slate-900">
+            My Registration Applications
+          </h1>
+          <p class="mt-2 text-sm text-slate-600">
+            Monitor the progress of every society application you have submitted
+            with the Punjab e-RCS Portal.
+          </p>
+        </div>
+        <a
+          routerLink="/dashboard/registration/new"
+          class="inline-flex items-center justify-center gap-2 rounded-full border border-sky-200 bg-white px-5 py-2 text-sm font-medium text-sky-700 shadow-sm transition hover:bg-sky-50"
+        >
+          <svg
+            class="h-4 w-4"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 4v12m6-6H4" />
+          </svg>
+          Start New Registration
+        </a>
+      </div>
+    </section>
+
+    <section class="rounded-3xl bg-white p-6 shadow-sm">
+      <div class="flex flex-col gap-1 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 class="text-xl font-semibold text-slate-900">Track Your Applications</h2>
+          <p class="text-sm text-slate-600">
+            View the status, last update, and submission history for each of your society registrations.
+          </p>
+        </div>
+        <button
+          type="button"
+          class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
+        >
+          <svg
+            class="h-4 w-4 text-slate-500"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M8.5 4.75H5.75A1.75 1.75 0 0 0 4 6.5v6A1.75 1.75 0 0 0 5.75 14.25H8.5m3 0h2.75A1.75 1.75 0 0 0 16 12.5v-6A1.75 1.75 0 0 0 14.25 4.75H11.5M7 10h6"
+            />
+          </svg>
+          Filters
+        </button>
+      </div>
+
+      <div class="mt-6">
+        <label class="sr-only" for="application-search">Search applications</label>
+        <div class="relative">
+          <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center">
+            <svg
+              class="h-5 w-5 text-slate-400"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="m13.5 13.5 3 3M9.5 5.5A4 4 0 1 1 5.5 9.5 4 4 0 0 1 9.5 5.5Z"
+              />
+            </svg>
+          </span>
+          <input
+            id="application-search"
+            aria-label="Search by Society Name or ID"
+            type="text"
+            [formControl]="searchControl"
+            placeholder="Search by Society Name or ID…"
+            class="w-full rounded-full border border-slate-200 bg-slate-50 py-3 pl-12 pr-4 text-sm text-slate-800 placeholder:text-slate-400 focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100"
+          />
+        </div>
+      </div>
+
+      @if (error()) {
+        <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          {{ error() }}
+        </div>
+      }
+
+      @if (usingSampleData()) {
+        <div class="mt-3 rounded-lg border border-sky-100 bg-sky-50 px-4 py-2 text-xs text-sky-700">
+          Displaying sample applications for preview while the service is unavailable.
+        </div>
+      }
+
+      @if (loading()) {
+        <div class="mt-6 flex items-center gap-2 text-sm text-slate-500">
+          <span class="h-2 w-2 animate-pulse rounded-full bg-sky-500"></span>
+          Loading your latest applications…
+        </div>
+      } @else if (filteredApplications().length === 0) {
+        <div class="mt-10 rounded-xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center text-sm text-slate-600">
+          No applications found for your search.
+        </div>
+      } @else {
+        <div class="mt-6 overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200">
+            <thead>
+              <tr>
+                <th
+                  scope="col"
+                  class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
+                >
+                  Application ID
+                </th>
+                <th
+                  scope="col"
+                  class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
+                >
+                  Society Name
+                </th>
+                <th
+                  scope="col"
+                  class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
+                >
+                  Type
+                </th>
+                <th
+                  scope="col"
+                  class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
+                >
+                  Submitted
+                </th>
+                <th
+                  scope="col"
+                  class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
+                >
+                  Last Update
+                </th>
+                <th
+                  scope="col"
+                  class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
+                >
+                  Status
+                </th>
+                <th
+                  scope="col"
+                  class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
+                >
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @for (application of filteredApplications(); track application.applicationId) {
+                <tr class="text-sm text-slate-700 transition hover:bg-slate-50">
+                  <td class="whitespace-nowrap px-4 py-4 font-medium text-slate-900">
+                    {{ application.applicationId }}
+                  </td>
+                  <td class="px-4 py-4 text-slate-700">
+                    {{ application.societyName }}
+                  </td>
+                  <td class="whitespace-nowrap px-4 py-4 text-slate-600">
+                    {{ application.type }}
+                  </td>
+                  <td class="whitespace-nowrap px-4 py-4 text-slate-600">
+                    {{ application.submittedOn | date: 'mediumDate' }}
+                  </td>
+                  <td class="whitespace-nowrap px-4 py-4 text-slate-600">
+                    {{ application.lastUpdatedOn | date: 'mediumDate' }}
+                  </td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center"
+                      [ngClass]="statusConfig[application.status].classes"
+                      aria-label="Application status: {{ statusConfig[application.status].label }}"
+                    >
+                      {{ statusConfig[application.status].label }}
+                    </span>
+                  </td>
+                  <td class="px-4 py-4">
+                    <button
+                      type="button"
+                      class="inline-flex items-center gap-1 rounded-full border border-sky-200 px-3 py-1 text-xs font-medium text-sky-700 transition hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-60"
+                      aria-label="View application {{ application.applicationId }}"
+                      (click)="viewApplication(application)"
+                      [disabled]="!application.backendId"
+                    >
+                      <svg
+                        class="h-4 w-4"
+                        viewBox="0 0 20 20"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        aria-hidden="true"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M2.5 10s2.5-5 7.5-5 7.5 5 7.5 5-2.5 5-7.5 5-7.5-5-7.5-5Zm7.5 2a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"
+                        />
+                      </svg>
+                      View
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+</app-portal-shell>

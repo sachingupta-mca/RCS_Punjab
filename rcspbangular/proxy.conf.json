@@ -13,5 +13,13 @@
     "secure": false,
     "changeOrigin": true,
     "logLevel": "debug"
+  },
+  {
+    "context": ["/paymentapi"],
+    "target": "http://localhost:55150",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug",
+    "pathRewrite": { "^/paymentapi": "/api" }
   }
 ]

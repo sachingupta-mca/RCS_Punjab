@@ -58,7 +58,7 @@ namespace UserManagementService.Services
                 {
                     district = new LocationDistrictDto
                     {
-                        Id = BuildIdentifier(row.DistrictName, row.DistrictCode, "district"),
+                        Id = row.DistrictCode,
                         Name = row.DistrictName
                     };
 

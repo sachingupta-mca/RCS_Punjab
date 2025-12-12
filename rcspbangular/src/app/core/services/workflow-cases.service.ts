@@ -1,0 +1,54 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { environment } from '../../../environments/environment';
+import {
+  WorkflowActionRequest,
+  WorkflowActionResponse,
+  WorkflowCaseDetail,
+  WorkflowCaseSummary,
+} from '../models/workflow.models';
+
+@Injectable({ providedIn: 'root' })
+export class WorkflowCasesService {
+  private readonly http = inject(HttpClient);
+  private readonly apiBase = environment.rcsapiBaseUrl.replace(/\/$/, '');
+
+  getInbox(filters?: {
+    status?: string;
+    role?: string;
+    module?: string;
+  }) {
+    let params = new HttpParams();
+    if (filters?.status) {
+      params = params.set('status', filters.status);
+    }
+    if (filters?.role) {
+      params = params.set('role', filters.role);
+    }
+    if (filters?.module) {
+      params = params.set('module', filters.module);
+    }
+    return this.http.get<WorkflowCaseSummary[]>(
+      `${this.apiBase}/workflow/inbox`,
+      { params }
+    );
+  }
+
+  getCaseById(caseId: string) {
+    return this.http.get<WorkflowCaseDetail>(
+      `${this.apiBase}/workflow/cases/${caseId}`
+    );
+  }
+
+  performAction(caseId: string, request: WorkflowActionRequest) {
+    return this.http.post<WorkflowActionResponse>(
+      `${this.apiBase}/workflow/cases/${caseId}/actions`,
+      request
+    );
+  }
+
+  getDocumentDownloadUrl(documentId: string): string {
+    const encoded = encodeURIComponent(documentId);
+    return `${this.apiBase}/workflow/documents/${encoded}/download`;
+  }
+}
