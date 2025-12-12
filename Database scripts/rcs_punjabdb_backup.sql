@@ -501,6 +501,42 @@ ALTER SEQUENCE public.tehsil_master_tehsil_id_seq OWNED BY public.tehsil_master.
 
 
 --
+-- Name: applicable_acts; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.applicable_acts (
+    act_id integer NOT NULL,
+    act_name character varying(200) NOT NULL,
+    description text,
+    is_active boolean DEFAULT true
+);
+
+
+ALTER TABLE public.applicable_acts OWNER TO postgres;
+
+--
+-- Name: applicable_acts_act_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.applicable_acts_act_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE public.applicable_acts_act_id_seq OWNER TO postgres;
+
+--
+-- Name: applicable_acts_act_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.applicable_acts_act_id_seq OWNED BY public.applicable_acts.act_id;
+
+
+--
 -- Name: user_change_log; Type: TABLE; Schema: public; Owner: postgres
 --
 
@@ -650,6 +686,13 @@ ALTER TABLE ONLY public.states_master ALTER COLUMN state_id SET DEFAULT nextval(
 --
 
 ALTER TABLE ONLY public.tehsil_master ALTER COLUMN tehsil_id SET DEFAULT nextval('public.tehsil_master_tehsil_id_seq'::regclass);
+
+
+--
+-- Name: applicable_acts act_id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.applicable_acts ALTER COLUMN act_id SET DEFAULT nextval('public.applicable_acts_act_id_seq'::regclass);
 
 
 --
@@ -7057,6 +7100,16 @@ COPY public.states_master (state_id, state_code, state_name, is_active) FROM std
 
 
 --
+-- Data for Name: applicable_acts; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.applicable_acts (act_id, act_name, description, is_active) FROM stdin;
+1	The Punjab Cooperative Societies Act, 1961	Cooperative societies registered under the Punjab Cooperative Societies Act, 1961.	t
+2	The Punjab Self-Supporting Cooperative Societies Act, 2006	Cooperative societies registered under the Punjab Self-Supporting Cooperative Societies Act, 2006.	t
+\.
+
+
+--
 -- Data for Name: tehsil_master; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
@@ -7163,6 +7216,13 @@ SELECT pg_catalog.setval('public.states_master_state_id_seq', 1, true);
 --
 
 SELECT pg_catalog.setval('public.tehsil_master_tehsil_id_seq', 4, true);
+
+
+--
+-- Name: applicable_acts_act_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.applicable_acts_act_id_seq', 2, true);
 
 
 --
@@ -7313,6 +7373,22 @@ ALTER TABLE ONLY public.states_master
 
 ALTER TABLE ONLY public.states_master
     ADD CONSTRAINT states_master_state_code_key UNIQUE (state_code);
+
+
+--
+-- Name: applicable_acts applicable_acts_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.applicable_acts
+    ADD CONSTRAINT applicable_acts_pkey PRIMARY KEY (act_id);
+
+
+--
+-- Name: applicable_acts applicable_acts_act_name_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.applicable_acts
+    ADD CONSTRAINT applicable_acts_act_name_key UNIQUE (act_name);
 
 
 --
@@ -7604,4 +7680,3 @@ ALTER TABLE ONLY public.user_roles
 --
 
 \unrestrict QT45qy9m5o3vgoQ0AipGU1eP0JEAfBw9KY2CqvZb3G10gvbOoncE0xrfzv3r0bb
-

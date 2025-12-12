@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using RcsPunjabCoperateSociety.DTOs;
 
 namespace RcsPunjabCoperateSociety.Services.Interfaces;
@@ -5,9 +6,14 @@ namespace RcsPunjabCoperateSociety.Services.Interfaces;
 public interface IApplicationRegistrationService
 {
     Task<ApplicationRegistrationSummaryDto> SaveSocietyContactDetailsAsync(SocietyContactDetailsRequestDto request, CancellationToken cancellationToken);
+    Task<ApplicationRegistrationSummaryDto> UpdateSocietyContactDetailsAsync(SocietyContactDetailsRequestDto request, CancellationToken cancellationToken);
     Task<ApplicationRegistrationSummaryDto> SaveMembersAsync(MembersUpsertRequestDto request, CancellationToken cancellationToken);
     Task<ApplicationRegistrationSummaryDto> SaveDocumentsAndFeesAsync(DocumentsAndFeeRequestDto request, CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<DocumentRequirementStatusDto>> GetDocumentRequirementsAsync(Guid applicationId, CancellationToken cancellationToken);
+    Task<DocumentUploadDto> UploadDocumentAsync(Guid applicationId, Guid uploadedByUserId, int documentTypeId, IFormFile file, Guid? documentId, CancellationToken cancellationToken);
+    Task<bool> DeleteDocumentAsync(Guid applicationId, Guid documentId, CancellationToken cancellationToken);
     Task<ApplicationRegistrationSummaryDto> SubmitApplicationAsync(ApplicationSubmissionRequestDto request, CancellationToken cancellationToken);
     Task<ApplicationRegistrationSummaryDto?> GetByIdAsync(Guid applicationId, CancellationToken cancellationToken);
     Task<IReadOnlyCollection<ApplicationRegistrationSummaryDto>> GetByApplicantAsync(Guid applicantUserId, CancellationToken cancellationToken);
+    Task<bool> DeleteDraftAsync(Guid applicationId, CancellationToken cancellationToken);
 }

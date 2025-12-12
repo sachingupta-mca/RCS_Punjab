@@ -47,14 +47,19 @@ export class SidebarMenuComponent implements OnInit {
 
   private permissionKeys = new Set<string>();
 
+  private readonly expandedParents = new Set<string>();
+
   constructor(
     private readonly permissionService: PermissionService,
-    cd: ChangeDetectorRef
+    private readonly cdr: ChangeDetectorRef
   ) {}
 
   ngOnChanges(changes: SimpleChanges): void {
     if ('permissions' in changes) {
       this.permissionKeys = this.buildPermissionSet(this.permissions);
+    }
+    if ('navItems' in changes || 'activeNav' in changes) {
+      this.syncExpandedState();
     }
   }
 
@@ -62,6 +67,7 @@ export class SidebarMenuComponent implements OnInit {
     if (!this.permissionKeys.size) {
       this.permissionKeys = this.buildPermissionSet(this.permissions);
     }
+    this.syncExpandedState();
   }
 
   canDisplay(item: SidebarMenuItem | SidebarSupportItem): boolean {
@@ -102,6 +108,29 @@ export class SidebarMenuComponent implements OnInit {
     return !!href && href.startsWith('/');
   }
 
+  toggleSubmenu(item: SidebarMenuItem): void {
+    if (!item.children?.length) {
+      return;
+    }
+    if (this.expandedParents.has(item.label)) {
+      this.expandedParents.delete(item.label);
+    } else {
+      this.expandedParents.add(item.label);
+    }
+    this.cdr.markForCheck();
+  }
+
+  isExpanded(item: SidebarMenuItem): boolean {
+    return !!item.children?.length && this.expandedParents.has(item.label);
+  }
+
+  isParentActive(item: SidebarMenuItem): boolean {
+    if (this.isNavActive(item.label)) {
+      return true;
+    }
+    return item.children?.some((child) => this.matchesActive(child.label)) ?? false;
+  }
+
   private buildPermissionSet(
     permissions?: UserPermission[] | null
   ): Set<string> {
@@ -127,5 +156,30 @@ export class SidebarMenuComponent implements OnInit {
       }
     }
     return keys;
+  }
+
+  private syncExpandedState(): void {
+    this.expandedParents.clear();
+    if (!this.navItems?.length) {
+      return;
+    }
+    for (const item of this.navItems) {
+      if (!item.children?.length) {
+        continue;
+      }
+      const hasActiveChild = item.children.some((child) =>
+        this.matchesActive(child.label)
+      );
+      if (hasActiveChild) {
+        this.expandedParents.add(item.label);
+      }
+    }
+  }
+
+  private matchesActive(label?: string | null): boolean {
+    if (!label || !this.activeNav) {
+      return false;
+    }
+    return label.toLowerCase() === this.activeNav.toLowerCase();
   }
 }

@@ -196,7 +196,6 @@
               <select
                 formControlName="district"
                 class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 focus:border-sky-400 focus:bg-white focus:outline-none disabled:bg-slate-100"
-                [disabled]="locationLoading()"
               >
                 <option value="" disabled>Select district</option>
                 @for (district of districtOptions(); track district.id) {
@@ -218,7 +217,6 @@
               <select
                 formControlName="tehsil"
                 class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 focus:border-sky-400 focus:bg-white focus:outline-none disabled:bg-slate-100"
-                [disabled]="locationLoading() || !tehsilOptions().length"
               >
                 <option value="" disabled>Select tehsil</option>
                 @for (tehsil of tehsilOptions(); track tehsil.id) {
@@ -239,7 +237,6 @@
               <select
                 formControlName="circle"
                 class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 focus:border-sky-400 focus:bg-white focus:outline-none disabled:bg-slate-100"
-                [disabled]="locationLoading() || !circleOptions().length"
               >
                 <option value="" disabled>Select circle</option>
                 @for (circle of circleOptions(); track circle.id) {

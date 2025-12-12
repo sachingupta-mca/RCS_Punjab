@@ -21,6 +21,9 @@ public class SocietyContactDetailsRequestDto
     public int TypeOfSocietyId { get; set; }
 
     [Required]
+    public int ApplicableActId { get; set; }
+
+    [Required]
     [MaxLength(512)]
     public string AreaOfOperations { get; set; } = string.Empty;
 

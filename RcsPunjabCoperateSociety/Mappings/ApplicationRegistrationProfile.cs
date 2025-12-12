@@ -22,6 +22,9 @@ public class ApplicationRegistrationProfile : Profile
             .ForMember(dest => dest.UploadedOn, opt => opt.Ignore())
             .ForMember(dest => dest.UploadedBy, opt => opt.Ignore());
         CreateMap<DocumentUploadDetail, DocumentUploadDto>();
+        CreateMap<DocumentRequirementStatus, DocumentRequirementStatusDto>()
+            .ForMember(dest => dest.IsUploaded, opt => opt.MapFrom(src => src.Document != null))
+            .ForMember(dest => dest.Document, opt => opt.MapFrom(src => src.Document));
 
         CreateMap<FeeDetailDto, FeeDetail>()
             .ForMember(dest => dest.ApplicationId, opt => opt.Ignore())

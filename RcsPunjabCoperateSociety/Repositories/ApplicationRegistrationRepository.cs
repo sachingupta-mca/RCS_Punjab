@@ -43,74 +43,38 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
 
                 await connection.ExecuteAsync(insertApplicationSql, new
                 {
-                    ApplicationId = applicationId,
-                    ApplicantUserId = applicantUserId,
-                    StatusId = ApplicationStatusConstants.Draft,
-                    CreatedBy = createdByUserId,
-                    ApplicationNumber = applicationNumber
+                    ApplicationId = applicationId, ApplicantUserId = applicantUserId, StatusId = ApplicationStatusConstants.Draft, CreatedBy = createdByUserId, ApplicationNumber = applicationNumber
                 }, transaction);
             }
             else
             {
                 const string updateApplicationAuditSql = @"
                     UPDATE application_registration
-                       SET last_updated_on = NOW(),
-                           last_updated_by = @UpdatedBy
+                       SET last_updated_on = NOW(),        last_updated_by = @UpdatedBy
                      WHERE application_id = @ApplicationId;";
 
                 await connection.ExecuteAsync(updateApplicationAuditSql, new
                 {
-                    ApplicationId = applicationId,
+                    ApplicationId = applicationId, 
                     UpdatedBy = createdByUserId
                 }, transaction);
             }
 
             const string upsertContactSql = @"
                 INSERT INTO society_contact_details (
-                    application_id,
-                    proposed_society_name,
-                    type_of_society_id,
-                    area_of_operations,
-                    district_id,
-                    primary_contact_person_name,
-                    contact_mobile,
-                    society_email,
-                    proposed_registered_address,
-                    pin_code,
-                    updated_on,
-                    updated_by)
+                    application_id, proposed_society_name, type_of_society_id, applicable_act_id, area_of_operations, district_id, primary_contact_person_name, contact_mobile, society_email, proposed_registered_address, pin_code, updated_on, updated_by)
                 VALUES (
-                    @ApplicationId,
-                    @ProposedSocietyName,
-                    @TypeOfSocietyId,
-                    @AreaOfOperations,
-                    @DistrictId,
-                    @PrimaryContactPersonName,
-                    @ContactMobile,
-                    @SocietyEmail,
-                    @ProposedRegisteredAddress,
-                    @PinCode,
-                    NOW(),
-                    @UpdatedBy)
+                    @ApplicationId, @ProposedSocietyName, @TypeOfSocietyId, @ApplicableActId, @AreaOfOperations, @DistrictId, @PrimaryContactPersonName, @ContactMobile, @SocietyEmail, @ProposedRegisteredAddress, @PinCode, NOW(), @UpdatedBy)
                 ON CONFLICT (application_id)
                 DO UPDATE SET
-                    proposed_society_name = EXCLUDED.proposed_society_name,
-                    type_of_society_id = EXCLUDED.type_of_society_id,
-                    area_of_operations = EXCLUDED.area_of_operations,
-                    district_id = EXCLUDED.district_id,
-                    primary_contact_person_name = EXCLUDED.primary_contact_person_name,
-                    contact_mobile = EXCLUDED.contact_mobile,
-                    society_email = EXCLUDED.society_email,
-                    proposed_registered_address = EXCLUDED.proposed_registered_address,
-                    pin_code = EXCLUDED.pin_code,
-                    updated_on = NOW(),
-                    updated_by = EXCLUDED.updated_by;";
+                    proposed_society_name = EXCLUDED.proposed_society_name, type_of_society_id = EXCLUDED.type_of_society_id, applicable_act_id = EXCLUDED.applicable_act_id, area_of_operations = EXCLUDED.area_of_operations, district_id = EXCLUDED.district_id, primary_contact_person_name = EXCLUDED.primary_contact_person_name, contact_mobile = EXCLUDED.contact_mobile, society_email = EXCLUDED.society_email, proposed_registered_address = EXCLUDED.proposed_registered_address, pin_code = EXCLUDED.pin_code, updated_on = NOW(), updated_by = EXCLUDED.updated_by;";
 
             await connection.ExecuteAsync(upsertContactSql, new
             {
                 ApplicationId = applicationId,
                 contactDetails.ProposedSocietyName,
                 contactDetails.TypeOfSocietyId,
+                contactDetails.ApplicableActId,
                 contactDetails.AreaOfOperations,
                 contactDetails.DistrictId,
                 contactDetails.PrimaryContactPersonName,
@@ -141,8 +105,7 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
         {
             const string updateApplicationAuditSql = @"
                 UPDATE application_registration
-                   SET last_updated_on = NOW(),
-                       last_updated_by = @UpdatedBy
+                   SET last_updated_on = NOW(),    last_updated_by = @UpdatedBy
                  WHERE application_id = @ApplicationId;";
 
             await connection.ExecuteAsync(updateApplicationAuditSql, new
@@ -153,54 +116,27 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
 
             const string upsertMemberSql = @"
                 INSERT INTO members_details (
-                    member_id,
-                    application_id,
-                    full_name,
-                    aadhaar,
-                    full_address,
-                    share_capital,
-                    designation_id,
-                    created_on,
-                    created_by,
-                    updated_on,
-                    updated_by)
+                    member_id, application_id, full_name, aadhaar, full_address, share_capital, designation_id, created_on, created_by, updated_on, updated_by)
                 VALUES (
-                    @MemberId,
-                    @ApplicationId,
-                    @FullName,
-                    @Aadhaar,
-                    @FullAddress,
-                    @ShareCapital,
-                    @DesignationId,
-                    COALESCE(@CreatedOn, NOW()),
-                    @CreatedBy,
-                    NOW(),
-                    @UpdatedBy)
+                    @MemberId, @ApplicationId, @FullName, @Aadhaar, @FullAddress, @ShareCapital, @DesignationId, COALESCE(@CreatedOn, NOW()), @CreatedBy, NOW(), @UpdatedBy)
                 ON CONFLICT (member_id)
                 DO UPDATE SET
-                    full_name = EXCLUDED.full_name,
-                    aadhaar = EXCLUDED.aadhaar,
-                    full_address = EXCLUDED.full_address,
-                    share_capital = EXCLUDED.share_capital,
-                    designation_id = EXCLUDED.designation_id,
-                    updated_on = NOW(),
-                    updated_by = EXCLUDED.updated_by;";
+                    full_name = EXCLUDED.full_name, aadhaar = EXCLUDED.aadhaar, full_address = EXCLUDED.full_address, share_capital = EXCLUDED.share_capital, designation_id = EXCLUDED.designation_id, updated_on = NOW(), updated_by = EXCLUDED.updated_by;";
 
             foreach (var member in members)
             {
                 var memberId = member.MemberId == Guid.Empty ? Guid.NewGuid() : member.MemberId;
                 await connection.ExecuteAsync(upsertMemberSql, new
                 {
-                    MemberId = memberId,
-                    member.ApplicationId,
-                    member.FullName,
-                    member.Aadhaar,
-                    member.FullAddress,
-                    member.ShareCapital,
-                    member.DesignationId,
-                    CreatedOn = member.CreatedOn == default ? (DateTime?)null : member.CreatedOn,
-                    member.CreatedBy,
-                    UpdatedBy = updatedByUserId
+                    MemberId = memberId, 
+                    member.ApplicationId, 
+                    member.FullName, 
+                    member.Aadhaar, 
+                    member.FullAddress, 
+                    member.ShareCapital, 
+                    member.DesignationId, 
+                    CreatedOn = member.CreatedOn == default ? (DateTime?)null : member.CreatedOn, 
+                    member.CreatedBy, UpdatedBy = updatedByUserId
                 }, transaction);
             }
 
@@ -211,14 +147,12 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
                     VALUES (@ApplicationId, @FileUrl, NOW(), @UploadedBy)
                     ON CONFLICT (application_id)
                     DO UPDATE SET
-                        file_url = EXCLUDED.file_url,
-                        uploaded_on = NOW(),
-                        uploaded_by = EXCLUDED.uploaded_by;";
+                        file_url = EXCLUDED.file_url, uploaded_on = NOW(), uploaded_by = EXCLUDED.uploaded_by;";
 
                 await connection.ExecuteAsync(upsertCsvSql, new
                 {
-                    ApplicationId = applicationId,
-                    FileUrl = memberCsvFileUrl,
+                    ApplicationId = applicationId, 
+                    FileUrl = memberCsvFileUrl, 
                     UploadedBy = updatedByUserId
                 }, transaction);
             }
@@ -243,8 +177,7 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
         {
             const string updateApplicationAuditSql = @"
                 UPDATE application_registration
-                   SET last_updated_on = NOW(),
-                       last_updated_by = @UpdatedBy
+                   SET last_updated_on = NOW(),    last_updated_by = @UpdatedBy
                  WHERE application_id = @ApplicationId;";
 
             await connection.ExecuteAsync(updateApplicationAuditSql, new
@@ -255,73 +188,37 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
 
             const string upsertDocumentSql = @"
                 INSERT INTO document_uploads_fee_details (
-                    document_id,
-                    application_id,
-                    document_type_id,
-                    original_file_name,
-                    storage_path,
-                    file_size_bytes,
-                    uploaded_on,
-                    uploaded_by)
+                    document_id, application_id, document_type_id, original_file_name, storage_path, file_size_bytes, uploaded_on, uploaded_by)
                 VALUES (
-                    @DocumentId,
-                    @ApplicationId,
-                    @DocumentTypeId,
-                    @OriginalFileName,
-                    @StoragePath,
-                    @FileSizeBytes,
-                    COALESCE(@UploadedOn, NOW()),
-                    @UploadedBy)
+                    @DocumentId, @ApplicationId, @DocumentTypeId, @OriginalFileName, @StoragePath, @FileSizeBytes, COALESCE(@UploadedOn, NOW()), @UploadedBy)
                 ON CONFLICT (document_id)
                 DO UPDATE SET
-                    document_type_id = EXCLUDED.document_type_id,
-                    original_file_name = EXCLUDED.original_file_name,
-                    storage_path = EXCLUDED.storage_path,
-                    file_size_bytes = EXCLUDED.file_size_bytes,
-                    uploaded_on = NOW(),
-                    uploaded_by = EXCLUDED.uploaded_by;";
+                    document_type_id = EXCLUDED.document_type_id, original_file_name = EXCLUDED.original_file_name, storage_path = EXCLUDED.storage_path, file_size_bytes = EXCLUDED.file_size_bytes, uploaded_on = NOW(), uploaded_by = EXCLUDED.uploaded_by;";
 
             foreach (var document in documents)
             {
                 var documentId = document.DocumentId == Guid.Empty ? Guid.NewGuid() : document.DocumentId;
                 await connection.ExecuteAsync(upsertDocumentSql, new
                 {
-                    DocumentId = documentId,
-                    document.ApplicationId,
-                    document.DocumentTypeId,
-                    document.OriginalFileName,
-                    document.StoragePath,
-                    document.FileSizeBytes,
-                    UploadedOn = document.UploadedOn == default ? (DateTime?)null : document.UploadedOn,
+                    DocumentId = documentId, 
+                    document.ApplicationId, 
+                    document.DocumentTypeId, 
+                    document.OriginalFileName, 
+                    document.StoragePath, 
+                    document.FileSizeBytes, 
+                    UploadedOn = document.UploadedOn == default ? (DateTime?)null : document.UploadedOn, 
                     document.UploadedBy
                 }, transaction);
             }
 
             const string upsertFeeSql = @"
                 INSERT INTO fees_details (
-                    application_id,
-                    total_members,
-                    share_capital,
-                    estimated_registration_fee,
-                    calculated_registration_fee,
-                    calculated_on,
-                    calculated_by)
+                    application_id, total_members, share_capital, estimated_registration_fee, calculated_registration_fee, calculated_on, calculated_by)
                 VALUES (
-                    @ApplicationId,
-                    @TotalMembers,
-                    @ShareCapital,
-                    @EstimatedRegistrationFee,
-                    @CalculatedRegistrationFee,
-                    COALESCE(@CalculatedOn, NOW()),
-                    @CalculatedBy)
+                    @ApplicationId, @TotalMembers, @ShareCapital, @EstimatedRegistrationFee, @CalculatedRegistrationFee, COALESCE(@CalculatedOn, NOW()), @CalculatedBy)
                 ON CONFLICT (application_id)
                 DO UPDATE SET
-                    total_members = EXCLUDED.total_members,
-                    share_capital = EXCLUDED.share_capital,
-                    estimated_registration_fee = EXCLUDED.estimated_registration_fee,
-                    calculated_registration_fee = EXCLUDED.calculated_registration_fee,
-                    calculated_on = NOW(),
-                    calculated_by = EXCLUDED.calculated_by;";
+                    total_members = EXCLUDED.total_members, share_capital = EXCLUDED.share_capital, estimated_registration_fee = EXCLUDED.estimated_registration_fee, calculated_registration_fee = EXCLUDED.calculated_registration_fee, calculated_on = NOW(), calculated_by = EXCLUDED.calculated_by;";
 
             await connection.ExecuteAsync(upsertFeeSql, new
             {
@@ -345,6 +242,132 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
         }
     }
 
+    public async Task<IReadOnlyCollection<DocumentRequirementStatus>> GetDocumentRequirementsAsync(Guid applicationId, CancellationToken cancellationToken)
+    {
+        const string sql = @"
+            SELECT
+                dt.document_type_id AS DocumentTypeId,
+                dt.document_type_name AS DocumentTypeName,
+                dt.description AS Description,
+                doc.document_id AS DocumentId,
+                doc.application_id AS ApplicationId,
+                doc.document_type_id AS UploadedDocumentTypeId,
+                doc.original_file_name AS OriginalFileName,
+                doc.storage_path AS StoragePath,
+                doc.file_size_bytes AS FileSizeBytes,
+                doc.uploaded_on AS UploadedOn,
+                doc.uploaded_by AS UploadedBy
+            FROM document_type dt
+            LEFT JOIN LATERAL (
+                SELECT
+                    dfd.document_id,
+                    dfd.application_id,
+                    dfd.document_type_id,
+                    dfd.original_file_name,
+                    dfd.storage_path,
+                    dfd.file_size_bytes,
+                    dfd.uploaded_on,
+                    dfd.uploaded_by
+                FROM document_uploads_fee_details dfd
+                WHERE dfd.application_id = @ApplicationId
+                  AND dfd.document_type_id = dt.document_type_id
+                ORDER BY dfd.uploaded_on DESC
+                LIMIT 1
+            ) doc ON TRUE
+            ORDER BY dt.document_type_id;";
+
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+        var rows = await connection.QueryAsync<DocumentRequirementRow>(sql, new { ApplicationId = applicationId });
+        return rows.Select(MapRequirementRow).ToList();
+    }
+
+    public async Task<DocumentUploadDetail?> GetDocumentAsync(Guid applicationId, Guid documentId, CancellationToken cancellationToken)
+    {
+        const string sql = @"
+            SELECT
+                dfd.document_id AS DocumentId,
+                dfd.application_id AS ApplicationId,
+                dfd.document_type_id AS DocumentTypeId,
+                COALESCE(doc_type.document_type_name, '') AS DocumentTypeName,
+                dfd.original_file_name AS OriginalFileName,
+                dfd.storage_path AS StoragePath,
+                dfd.file_size_bytes AS FileSizeBytes,
+                dfd.uploaded_on AS UploadedOn,
+                dfd.uploaded_by AS UploadedBy
+            FROM document_uploads_fee_details dfd
+            LEFT JOIN document_type doc_type ON doc_type.document_type_id = dfd.document_type_id
+            WHERE dfd.application_id = @ApplicationId AND dfd.document_id = @DocumentId
+            LIMIT 1;";
+
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+        return await connection.QueryFirstOrDefaultAsync<DocumentUploadDetail>(sql, new
+        {
+            ApplicationId = applicationId,
+            DocumentId = documentId
+        });
+    }
+
+    public async Task<DocumentUploadDetail> UpsertDocumentAsync(DocumentUploadDetail document, CancellationToken cancellationToken)
+    {
+        const string sql = @"
+            WITH upserted AS (
+                INSERT INTO document_uploads_fee_details (
+                    document_id, application_id, document_type_id, original_file_name, storage_path, file_size_bytes, uploaded_on, uploaded_by)
+                VALUES (
+                    @DocumentId, @ApplicationId, @DocumentTypeId, @OriginalFileName, @StoragePath, @FileSizeBytes, COALESCE(@UploadedOn, NOW()), @UploadedBy)
+                ON CONFLICT (document_id)
+                DO UPDATE SET
+                    document_type_id = EXCLUDED.document_type_id, original_file_name = EXCLUDED.original_file_name, storage_path = EXCLUDED.storage_path, file_size_bytes = EXCLUDED.file_size_bytes, uploaded_on = NOW(), uploaded_by = EXCLUDED.uploaded_by
+                RETURNING document_id, application_id, document_type_id, original_file_name, storage_path, file_size_bytes, uploaded_on, uploaded_by
+            )
+            SELECT
+                u.document_id AS DocumentId,
+                u.application_id AS ApplicationId,
+                u.document_type_id AS DocumentTypeId,
+                COALESCE(doc_type.document_type_name, '') AS DocumentTypeName,
+                u.original_file_name AS OriginalFileName,
+                u.storage_path AS StoragePath,
+                u.file_size_bytes AS FileSizeBytes,
+                u.uploaded_on AS UploadedOn,
+                u.uploaded_by AS UploadedBy
+            FROM upserted u
+            LEFT JOIN document_type doc_type ON doc_type.document_type_id = u.document_type_id;";
+
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+        var documentId = document.DocumentId == Guid.Empty ? Guid.NewGuid() : document.DocumentId;
+        return await connection.QuerySingleAsync<DocumentUploadDetail>(sql, new
+        {
+            DocumentId = documentId,
+            document.ApplicationId,
+            document.DocumentTypeId,
+            document.OriginalFileName,
+            document.StoragePath,
+            document.FileSizeBytes,
+            UploadedOn = document.UploadedOn == default ? (DateTime?)null : document.UploadedOn,
+            document.UploadedBy
+        });
+    }
+
+    public async Task<bool> DeleteDocumentAsync(Guid applicationId, Guid documentId, CancellationToken cancellationToken)
+    {
+        const string sql = @"
+            DELETE FROM document_uploads_fee_details
+             WHERE application_id = @ApplicationId
+               AND document_id = @DocumentId;";
+
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+        var affectedRows = await connection.ExecuteAsync(sql, new
+        {
+            ApplicationId = applicationId,
+            DocumentId = documentId
+        });
+        return affectedRows > 0;
+    }
+
     public async Task<ApplicationRegistration> SubmitApplicationAsync(Guid applicationId, Guid submittedByUserId, string? remarks, CancellationToken cancellationToken)
     {
         using var connection = _connectionFactory.CreateConnection();
@@ -354,12 +377,7 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
         {
             const string submitSql = @"
                 UPDATE application_registration
-                   SET status_id = @StatusId,
-                       submitted_on = NOW(),
-                       submitted_by = @SubmittedBy,
-                       submission_remarks = @SubmissionRemarks,
-                       last_updated_on = NOW(),
-                       last_updated_by = @SubmittedBy
+                   SET status_id = @StatusId, submitted_on = NOW(), submitted_by = @SubmittedBy, submission_remarks = @SubmissionRemarks, last_updated_on = NOW(),    last_updated_by = @SubmittedBy
                  WHERE application_id = @ApplicationId
                 RETURNING application_id;";
 
@@ -378,17 +396,9 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
 
             const string insertTimelineSql = @"
                 INSERT INTO application_registration_timeline (
-                    application_id,
-                    status_id,
-                    remarks,
-                    changed_on,
-                    changed_by)
+                    application_id, status_id, remarks, changed_on, changed_by)
                 VALUES (
-                    @ApplicationId,
-                    @StatusId,
-                    @Remarks,
-                    NOW(),
-                    @ChangedBy);";
+                    @ApplicationId, @StatusId, @Remarks, NOW(), @ChangedBy);";
 
             await connection.ExecuteAsync(insertTimelineSql, new
             {
@@ -440,6 +450,18 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
         return applications.ToList();
     }
 
+    public async Task<bool> DeleteAsync(Guid applicationId, CancellationToken cancellationToken)
+    {
+        const string deleteSql = @"
+            DELETE FROM application_registration
+             WHERE application_id = @ApplicationId;";
+
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+        var affectedRows = await connection.ExecuteAsync(deleteSql, new { ApplicationId = applicationId });
+        return affectedRows > 0;
+    }
+
     private async Task<ApplicationRegistration> GetInternalAsync(IDbConnection connection, Guid applicationId, CancellationToken cancellationToken)
     {
         const string sql = @"
@@ -462,6 +484,8 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
                 scd.proposed_society_name AS ProposedSocietyName,
                 scd.type_of_society_id AS TypeOfSocietyId,
                 COALESCE(tos.type_name, '') AS TypeOfSocietyName,
+                scd.applicable_act_id AS ApplicableActId,
+                COALESCE(aact.act_name, '') AS ApplicableActName,
                 scd.area_of_operations AS AreaOfOperations,
                 scd.district_id AS DistrictId,
                 COALESCE(dst.district_name, '') AS DistrictName,
@@ -472,7 +496,8 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
                 scd.pin_code AS PinCode
             FROM society_contact_details scd
             LEFT JOIN type_of_society tos ON tos.type_id = scd.type_of_society_id
-            LEFT JOIN district dst ON dst.district_id = scd.district_id
+            LEFT JOIN applicable_acts aact ON aact.act_id = scd.applicable_act_id
+            LEFT JOIN districts_master dst ON dst.district_code = scd.district_id
             WHERE scd.application_id = @ApplicationId;
 
             SELECT
@@ -530,6 +555,49 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
         application.FeeDetail = await multi.ReadFirstOrDefaultAsync<FeeDetail>();
 
         return application;
+    }
+
+    private static DocumentRequirementStatus MapRequirementRow(DocumentRequirementRow row)
+    {
+        var requirement = new DocumentRequirementStatus
+        {
+            DocumentTypeId = row.DocumentTypeId,
+            DocumentTypeName = row.DocumentTypeName ?? string.Empty,
+            Description = row.Description
+        };
+
+        if (row.DocumentId.HasValue && row.DocumentId.Value != Guid.Empty)
+        {
+            requirement.Document = new DocumentUploadDetail
+            {
+                DocumentId = row.DocumentId.Value,
+                ApplicationId = row.ApplicationId ?? Guid.Empty,
+                DocumentTypeId = row.UploadedDocumentTypeId ?? row.DocumentTypeId,
+                DocumentTypeName = row.DocumentTypeName ?? string.Empty,
+                OriginalFileName = row.OriginalFileName ?? string.Empty,
+                StoragePath = row.StoragePath ?? string.Empty,
+                FileSizeBytes = row.FileSizeBytes ?? 0,
+                UploadedOn = row.UploadedOn ?? DateTime.UtcNow,
+                UploadedBy = row.UploadedBy ?? Guid.Empty
+            };
+        }
+
+        return requirement;
+    }
+
+    private sealed class DocumentRequirementRow
+    {
+        public int DocumentTypeId { get; set; }
+        public string DocumentTypeName { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public Guid? DocumentId { get; set; }
+        public Guid? ApplicationId { get; set; }
+        public int? UploadedDocumentTypeId { get; set; }
+        public string? OriginalFileName { get; set; }
+        public string? StoragePath { get; set; }
+        public long? FileSizeBytes { get; set; }
+        public DateTime? UploadedOn { get; set; }
+        public Guid? UploadedBy { get; set; }
     }
 
     private static async Task OpenConnectionAsync(IDbConnection connection, CancellationToken cancellationToken)

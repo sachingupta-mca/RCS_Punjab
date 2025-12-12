@@ -1,5 +1,10 @@
+using System;
+using System.IO;
 using AutoMapper;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using RcsPunjabCoperateSociety.Configurations;
 using RcsPunjabCoperateSociety.DTOs;
 using RcsPunjabCoperateSociety.Models;
 using RcsPunjabCoperateSociety.Repositories.Interfaces;
@@ -10,17 +15,24 @@ namespace RcsPunjabCoperateSociety.Services;
 public class ApplicationRegistrationService : IApplicationRegistrationService
 {
     private readonly IApplicationRegistrationRepository _repository;
+    private readonly IApplicableActRepository _applicableActRepository;
     private readonly IMapper _mapper;
     private readonly ILogger<ApplicationRegistrationService> _logger;
+    private readonly string _documentsRoot;
+    private const string RegistrationDocumentsFolder = "registrations";
 
     public ApplicationRegistrationService(
         IApplicationRegistrationRepository repository,
+        IApplicableActRepository applicableActRepository,
         IMapper mapper,
+        IOptions<FileStorageOptions> fileStorageOptions,
         ILogger<ApplicationRegistrationService> logger)
     {
         _repository = repository;
+        _applicableActRepository = applicableActRepository;
         _mapper = mapper;
         _logger = logger;
+        _documentsRoot = ResolveDocumentsRoot(fileStorageOptions?.Value);
     }
 
     public async Task<ApplicationRegistrationSummaryDto> SaveSocietyContactDetailsAsync(SocietyContactDetailsRequestDto request, CancellationToken cancellationToken)
@@ -28,6 +40,31 @@ public class ApplicationRegistrationService : IApplicationRegistrationService
         var contactDetails = _mapper.Map<SocietyContactDetails>(request);
         var application = await _repository.UpsertSocietyContactDetailsAsync(contactDetails, request.ApplicantUserId, request.CreatedByUserId, cancellationToken);
         _logger.LogInformation("Society contact details saved for application {ApplicationId}", application.ApplicationId);
+        return _mapper.Map<ApplicationRegistrationSummaryDto>(application);
+    }
+
+    public async Task<ApplicationRegistrationSummaryDto> UpdateSocietyContactDetailsAsync(SocietyContactDetailsRequestDto request, CancellationToken cancellationToken)
+    {
+        if (!request.ApplicationId.HasValue || request.ApplicationId.Value == Guid.Empty)
+        {
+            throw new ArgumentException("ApplicationId is required when updating society contact details.", nameof(request.ApplicationId));
+        }
+
+        var existingApplication = await _repository.GetAsync(request.ApplicationId.Value, cancellationToken);
+        if (existingApplication is null)
+        {
+            throw new InvalidOperationException($"Application {request.ApplicationId.Value} was not found.");
+        }
+
+        if (existingApplication.StatusId != ApplicationStatusConstants.Draft)
+        {
+            throw new InvalidOperationException($"Application {request.ApplicationId.Value} is not in draft status and cannot be edited.");
+        }
+
+        var contactDetails = _mapper.Map<SocietyContactDetails>(request);
+        contactDetails.ApplicationId = request.ApplicationId.Value;
+        var application = await _repository.UpsertSocietyContactDetailsAsync(contactDetails, request.ApplicantUserId, request.CreatedByUserId, cancellationToken);
+        _logger.LogInformation("Society contact details updated for application {ApplicationId}", application.ApplicationId);
         return _mapper.Map<ApplicationRegistrationSummaryDto>(application);
     }
 
@@ -60,14 +97,135 @@ public class ApplicationRegistrationService : IApplicationRegistrationService
             return model;
         }).ToList();
 
+        var application = await _repository.GetAsync(request.ApplicationId, cancellationToken);
+        if (application is null)
+        {
+            throw new InvalidOperationException($"Application {request.ApplicationId} was not found.");
+        }
+
+        if (application.SocietyContactDetails is null)
+        {
+            throw new InvalidOperationException($"Society contact details are required before submitting documents for application {request.ApplicationId}.");
+        }
+
+        var applicableAct = await _applicableActRepository.GetByIdAsync(application.SocietyContactDetails.ApplicableActId, cancellationToken);
+        if (applicableAct is null)
+        {
+            throw new InvalidOperationException($"Applicable act {application.SocietyContactDetails.ApplicableActId} was not found.");
+        }
+
         var feeDetail = _mapper.Map<FeeDetail>(request.FeeDetail);
         feeDetail.ApplicationId = request.ApplicationId;
         feeDetail.CalculatedBy = request.UpdatedByUserId;
         feeDetail.CalculatedOn = DateTime.UtcNow;
+        feeDetail.EstimatedRegistrationFee = applicableAct.RegistrationFee;
+        feeDetail.CalculatedRegistrationFee = applicableAct.RegistrationFee;
 
-        var application = await _repository.UpsertDocumentsAndFeesAsync(request.ApplicationId, request.UpdatedByUserId, documentModels, feeDetail, cancellationToken);
-        _logger.LogInformation("Documents and fees saved for application {ApplicationId}", application.ApplicationId);
-        return _mapper.Map<ApplicationRegistrationSummaryDto>(application);
+        var updatedApplication = await _repository.UpsertDocumentsAndFeesAsync(request.ApplicationId, request.UpdatedByUserId, documentModels, feeDetail, cancellationToken);
+        _logger.LogInformation("Documents and fees saved for application {ApplicationId} with applicable act {ActId}", request.ApplicationId, applicableAct.ActId);
+        return _mapper.Map<ApplicationRegistrationSummaryDto>(updatedApplication);
+    }
+
+    public async Task<IReadOnlyCollection<DocumentRequirementStatusDto>> GetDocumentRequirementsAsync(Guid applicationId, CancellationToken cancellationToken)
+    {
+        var application = await _repository.GetAsync(applicationId, cancellationToken);
+        if (application is null)
+        {
+            throw new InvalidOperationException($"Application {applicationId} was not found.");
+        }
+
+        var requirements = await _repository.GetDocumentRequirementsAsync(applicationId, cancellationToken);
+        return requirements.Select(_mapper.Map<DocumentRequirementStatusDto>).ToList();
+    }
+
+    public async Task<DocumentUploadDto> UploadDocumentAsync(Guid applicationId, Guid uploadedByUserId, int documentTypeId, IFormFile file, Guid? documentId, CancellationToken cancellationToken)
+    {
+        if (file is null || file.Length == 0)
+        {
+            throw new ArgumentException("A file must be provided for upload.", nameof(file));
+        }
+
+        var application = await _repository.GetAsync(applicationId, cancellationToken);
+        if (application is null)
+        {
+            throw new InvalidOperationException($"Application {applicationId} was not found.");
+        }
+
+        DocumentUploadDetail? existingDocument = null;
+        if (documentId.HasValue)
+        {
+            existingDocument = await _repository.GetDocumentAsync(applicationId, documentId.Value, cancellationToken);
+            if (existingDocument is null)
+            {
+                throw new InvalidOperationException($"Document {documentId.Value} was not found for application {applicationId}.");
+            }
+        }
+
+        var sanitizedName = SanitizeFileName(file.FileName);
+        var resolvedDocumentId = documentId ?? Guid.NewGuid();
+        var extension = Path.GetExtension(sanitizedName);
+        var savedFileName = $"{documentTypeId}_{resolvedDocumentId}{extension}";
+        var relativePath = BuildRelativeStoragePath(applicationId, savedFileName);
+        var absolutePath = GetAbsolutePath(relativePath);
+
+        Directory.CreateDirectory(Path.GetDirectoryName(absolutePath)!);
+        await using (var destination = new FileStream(absolutePath, FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            await file.CopyToAsync(destination, cancellationToken);
+        }
+
+        try
+        {
+            var documentModel = new DocumentUploadDetail
+            {
+                DocumentId = resolvedDocumentId,
+                ApplicationId = applicationId,
+                DocumentTypeId = documentTypeId,
+                OriginalFileName = sanitizedName,
+                StoragePath = NormalizeRelativePath(relativePath),
+                FileSizeBytes = file.Length,
+                UploadedOn = DateTime.UtcNow,
+                UploadedBy = uploadedByUserId
+            };
+
+            var savedDocument = await _repository.UpsertDocumentAsync(documentModel, cancellationToken);
+            if (existingDocument is not null && !string.Equals(existingDocument.StoragePath, savedDocument.StoragePath, StringComparison.OrdinalIgnoreCase))
+            {
+                TryDeletePhysicalFile(existingDocument.StoragePath);
+            }
+
+            _logger.LogInformation("Document {DocumentId} uploaded for application {ApplicationId}", savedDocument.DocumentId, applicationId);
+            return _mapper.Map<DocumentUploadDto>(savedDocument);
+        }
+        catch
+        {
+            TryDeletePhysicalFile(relativePath);
+            throw;
+        }
+    }
+
+    public async Task<bool> DeleteDocumentAsync(Guid applicationId, Guid documentId, CancellationToken cancellationToken)
+    {
+        var application = await _repository.GetAsync(applicationId, cancellationToken);
+        if (application is null)
+        {
+            throw new InvalidOperationException($"Application {applicationId} was not found.");
+        }
+
+        var existingDocument = await _repository.GetDocumentAsync(applicationId, documentId, cancellationToken);
+        if (existingDocument is null)
+        {
+            return false;
+        }
+
+        var deleted = await _repository.DeleteDocumentAsync(applicationId, documentId, cancellationToken);
+        if (deleted)
+        {
+            TryDeletePhysicalFile(existingDocument.StoragePath);
+            _logger.LogInformation("Document {DocumentId} deleted for application {ApplicationId}", documentId, applicationId);
+        }
+
+        return deleted;
     }
 
     public async Task<ApplicationRegistrationSummaryDto> SubmitApplicationAsync(ApplicationSubmissionRequestDto request, CancellationToken cancellationToken)
@@ -89,4 +247,88 @@ public class ApplicationRegistrationService : IApplicationRegistrationService
         return applications.Select(_mapper.Map<ApplicationRegistrationSummaryDto>).ToList();
     }
 
+    public async Task<bool> DeleteDraftAsync(Guid applicationId, CancellationToken cancellationToken)
+    {
+        var application = await _repository.GetAsync(applicationId, cancellationToken);
+        if (application is null)
+        {
+            _logger.LogWarning("Attempted to delete application {ApplicationId} but it does not exist.", applicationId);
+            return false;
+        }
+
+        if (application.StatusId != ApplicationStatusConstants.Draft)
+        {
+            throw new InvalidOperationException($"Only draft applications can be deleted. Application {applicationId} is currently in status {application.StatusId}.");
+        }
+
+        var deleted = await _repository.DeleteAsync(applicationId, cancellationToken);
+        if (deleted)
+        {
+            _logger.LogInformation("Application {ApplicationId} deleted.", applicationId);
+        }
+
+        return deleted;
+    }
+
+    private static string ResolveDocumentsRoot(FileStorageOptions? options)
+    {
+        var configured = options?.DocumentsRoot;
+        if (string.IsNullOrWhiteSpace(configured))
+        {
+            configured = Path.Combine("uploads", "documents");
+        }
+
+        return Path.IsPathRooted(configured)
+            ? configured
+            : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, configured));
+    }
+
+    private static string BuildRelativeStoragePath(Guid applicationId, string fileName)
+    {
+        return Path.Combine(RegistrationDocumentsFolder, applicationId.ToString(), fileName);
+    }
+
+    private string GetAbsolutePath(string relativePath)
+    {
+        var normalized = NormalizeRelativePath(relativePath);
+        var sanitized = normalized.Replace('/', Path.DirectorySeparatorChar);
+        return Path.Combine(_documentsRoot, sanitized);
+    }
+
+    private static string NormalizeRelativePath(string relativePath)
+    {
+        return relativePath.Replace('\\', '/').TrimStart('/');
+    }
+
+    private static string SanitizeFileName(string fileName)
+    {
+        var sanitized = Path.GetFileName(string.IsNullOrWhiteSpace(fileName) ? $"document_{DateTime.UtcNow.Ticks}" : fileName);
+        foreach (var invalidChar in Path.GetInvalidFileNameChars())
+        {
+            sanitized = sanitized.Replace(invalidChar, '_');
+        }
+
+        return sanitized;
+    }
+
+    private void TryDeletePhysicalFile(string? relativePath)
+    {
+        if (string.IsNullOrWhiteSpace(relativePath))
+        {
+            return;
+        }
+
+        try
+        {
+            var absolutePath = GetAbsolutePath(relativePath);
+            if (File.Exists(absolutePath))
+            {
+                File.Delete(absolutePath);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to delete document file at {RelativePath}", relativePath);
+        }
+    }
 }

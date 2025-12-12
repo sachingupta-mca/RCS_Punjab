@@ -1,0 +1,101 @@
+export type WorkflowStatus =
+  | 'SUBMITTED_NEW'
+  | 'SUBMITTED_RESUBMIT'
+  | 'PENDING_ACCOUNT_VERIFY'
+  | 'PENDING_DR_REVIEW'
+  | 'PENDING_AR_REVIEW'
+  | 'PENDING_INSPECTOR_VERIFY'
+  | 'PENDING_AR_APPROVAL'
+  | 'PENDING_DR_APPROVAL'
+  | 'APPROVED_PENDING_SIGNING'
+  | 'RETURNED_APPLICANT'
+  | 'REJECTED';
+
+export type WorkflowActorRole =
+  | 'APPLICANT'
+  | 'DEALING_HAND'
+  | 'ACCOUNT_OFFICER'
+  | 'DEPUTY_REGISTRAR'
+  | 'ASSISTANT_REGISTRAR'
+  | 'INSPECTOR'
+  | 'JOINT_REGISTRAR';
+
+export interface WorkflowDocument {
+  id: string;
+  name: string;
+  category: string;
+  status: string;
+  uploadedOn: string;
+  uploadedBy: string;
+  downloadUrl?: string;
+}
+
+export interface WorkflowNote {
+  id: string;
+  createdBy: string;
+  createdOn: string;
+  visibility: 'internal' | 'external';
+  message: string;
+}
+
+export interface WorkflowHistoryEvent {
+  id: string;
+  fromStatus: WorkflowStatus | null;
+  toStatus: WorkflowStatus;
+  actionBy: string;
+  actionRole: WorkflowActorRole;
+  remarks?: string | null;
+  actionOn: string;
+}
+
+export interface WorkflowChecklistItem {
+  id: string;
+  label: string;
+  status: 'pending' | 'verified' | 'query';
+  remarks?: string;
+}
+
+export interface WorkflowMemberSnapshot {
+  totalMembers: number;
+  totalShareCapital: number;
+}
+
+export interface WorkflowCaseSummary {
+  caseId: string;
+  module: string;
+  societyName: string;
+  submittedOn: string;
+  currentStatus: WorkflowStatus;
+  forwardedBy: string;
+  assignedRole: WorkflowActorRole;
+  district?: string | null;
+}
+
+export interface WorkflowCaseDetail extends WorkflowCaseSummary {
+  proposedSocietyName: string;
+  typeOfSociety: string;
+  areaOfOperations: string;
+  district: string;
+  applicantName: string;
+  applicantMobile?: string | null;
+  applicantEmail?: string | null;
+  contactAddress?: string | null;
+  feeAmount: number;
+  feeVerified: boolean;
+  memberSnapshot: WorkflowMemberSnapshot;
+  documents: WorkflowDocument[];
+  timeline: WorkflowHistoryEvent[];
+  checklist: WorkflowChecklistItem[];
+  notes: WorkflowNote[];
+}
+
+export interface WorkflowActionRequest {
+  action: string;
+  remarks?: string;
+  payload?: Record<string, unknown>;
+}
+
+export interface WorkflowActionResponse {
+  case: WorkflowCaseDetail;
+  statusMessage: string;
+}

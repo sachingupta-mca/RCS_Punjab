@@ -18,6 +18,7 @@ namespace UserManagementService.Controllers
 
         public AuditController(IAuditService auditService) => _auditService = auditService;
 
+        // [Authorize(Policy = AppPermissions.AuditViewDbLogs)]
         [HttpGet("db")]
         public async Task<IActionResult> GetAuditLogs(string? table = null, Guid? userId = null)
         {
@@ -25,6 +26,7 @@ namespace UserManagementService.Controllers
             return Ok(logs);
         }
 
+        // [Authorize(Policy = AppPermissions.AuditViewLogFiles)]
         [HttpGet("files")]
         public async Task<IActionResult> ListLogFiles()
         {
@@ -32,6 +34,7 @@ namespace UserManagementService.Controllers
             return Ok(files);
         }
 
+        // [Authorize(Policy = AppPermissions.AuditViewLogFileContent)]
         [HttpGet("files/view")]
         public IActionResult ViewFile([FromQuery] string relativePath)
         {

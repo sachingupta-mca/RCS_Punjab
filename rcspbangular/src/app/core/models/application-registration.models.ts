@@ -2,7 +2,7 @@ export enum ApplicationRegistrationStatus {
   Draft = 1,
   Submitted = 2,
   Approved = 3,
-  Rejected = 4
+  Rejected = 4,
 }
 
 export interface ApplicationRegistrationSummary {
@@ -18,6 +18,8 @@ export interface SocietyContactDetails {
   proposedSocietyName: string;
   typeOfSocietyId: number;
   typeOfSocietyName: string;
+  applicableActId: number;
+  applicableActName: string;
   areaOfOperations: string;
   districtId: number;
   districtName: string;
@@ -60,7 +62,8 @@ export interface FeeDetail {
   calculatedRegistrationFee: number;
 }
 
-export interface ApplicationRegistrationDetail extends ApplicationRegistrationSummary {
+export interface ApplicationRegistrationDetail
+  extends ApplicationRegistrationSummary {
   societyContactDetails?: SocietyContactDetails | null;
   members: MemberDetail[];
   documents: DocumentUpload[];
@@ -73,6 +76,7 @@ export interface SocietyContactDetailsRequest {
   createdByUserId: string;
   proposedSocietyName: string;
   typeOfSocietyId: number;
+  applicableActId: number;
   areaOfOperations: string;
   districtId: number;
   primaryContactPersonName: string;
@@ -131,6 +135,7 @@ export interface RegistrationMemberInput {
   name: string;
   aadhaar: string;
   address?: string;
+  designationId?: number;
   designation: string;
   shareCapital: number;
 }
@@ -140,8 +145,11 @@ export interface RegistrationDocumentInput {
   name: string;
   type: string;
   status: 'Pending' | 'Uploaded';
-  url?: string;
-  sizeBytes?: number;
+  url?: string | null;
+  sizeBytes?: number | null;
+  documentId?: string | null;
+  documentTypeId?: number | null;
+  storagePath?: string | null;
   file?: File;
 }
 

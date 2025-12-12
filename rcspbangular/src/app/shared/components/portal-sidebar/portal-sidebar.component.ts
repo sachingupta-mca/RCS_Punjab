@@ -42,8 +42,25 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     icon: 'app_registration',
     accent: 'bg-emerald-500/20 text-emerald-100',
     requiredPermissions: ['sidebar:registration'],
-    href: '/dashboard/registration/new',
     isVisible: false,
+    children: [
+      {
+        label: 'New Registration',
+        description: 'Start a new application',
+        icon: 'add_circle',
+        requiredPermissions: ['sidebar:registration'],
+        href: '/dashboard/registration/new',
+        isVisible: false,
+      },
+      {
+        label: 'My Applications',
+        description: 'Track submitted registrations',
+        icon: 'visibility',
+        requiredPermissions: ['sidebar:registration'],
+        href: '/dashboard/registrations',
+        isVisible: false,
+      },
+    ],
   },
   {
     label: 'Audit of Cooperative Societies',
@@ -52,6 +69,15 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     accent: 'bg-cyan-500/20 text-cyan-100',
     requiredPermissions: ['sidebar:audit_of_cooperative_societies'],
     href: '/admin/audit-cooperative-societies',
+    isVisible: false,
+  },
+  {
+    label: 'Work Centre',
+    description: 'Staff inbox & reviews',
+    icon: 'work',
+    accent: 'bg-sky-500/20 text-sky-100',
+    requiredPermissions: ['sidebar:approvals', 'workspace:dashboard'],
+    href: '/dashboard/approvals',
     isVisible: false,
   },
   {
@@ -126,6 +152,9 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     href: '/admin/annual-return',
     isVisible: false,
   },
+];
+
+let sidebarSupport: SidebarSupportItem[] = [
   {
     label: 'Team Access',
     description: 'Manage linked users & roles',
@@ -156,9 +185,6 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     href: '/dashboard/role-permissions',
     isVisible: false,
   },
-];
-
-let sidebarSupport: SidebarSupportItem[] = [
   {
     label: 'Payments',
     description: 'Complete online payments',
@@ -183,6 +209,33 @@ let sidebarSupport: SidebarSupportItem[] = [
     accent: 'bg-white/15',
     href: '/dashboard/users/access',
     requiredPermissions: ['sidebar:user_access'],
+    isVisible: false,
+  },
+  {
+    label: 'Type of Society',
+    description: 'Browse all society categories',
+    icon: 'category',
+    accent: 'bg-white/15',
+    href: '/dashboard/type-of-society',
+    requiredPermissions: ['sidebar:type_of_society'],
+    isVisible: false,
+  },
+  {
+    label: 'Applicable Acts',
+    description: 'Manage act references',
+    icon: 'gavel',
+    accent: 'bg-white/15',
+    href: '/dashboard/applicable-acts',
+    requiredPermissions: ['sidebar:applicable_act'],
+    isVisible: false,
+  },
+  {
+    label: 'Locations',
+    description: 'Manage districts & tehsils',
+    icon: 'map',
+    accent: 'bg-white/15',
+    href: '/dashboard/locations',
+    requiredPermissions: ['sidebar:location_directory'],
     isVisible: false,
   },
   {
@@ -262,11 +315,15 @@ export class PortalSidebarComponent implements OnInit {
     return [...(this.permissions ?? []), ...roleKeys.filter(Boolean)];
   }
 
-  private applyVisibility<T extends { requiredPermissions?: string[] }>(
-    items: T[],
+  private applyVisibility(
+    items: SidebarMenuItem[],
     permissions: Permission[]
-  ): T[] {
+  ): SidebarMenuItem[] {
     return items.map((item) => {
+      const childItems = item.children
+        ? this.applyVisibility(item.children, permissions)
+        : undefined;
+      const childVisible = childItems?.some((child) => !!child.isVisible);
       const hasPermission = permissions.some((p) =>
         item.requiredPermissions?.some(
           (rp) =>
@@ -274,7 +331,11 @@ export class PortalSidebarComponent implements OnInit {
         )
       );
 
-      return { ...item, isVisible: hasPermission };
+      return {
+        ...item,
+        children: childItems,
+        isVisible: hasPermission || childVisible,
+      };
     });
   }
 }
