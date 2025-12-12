@@ -23,7 +23,7 @@ TestResults/
 appsettings.*.json
 secrets.json
 *.local.json
-
+appsettings.json
 # Packages / tooling
 packages/
 .nuget/

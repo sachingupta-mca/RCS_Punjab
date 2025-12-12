@@ -55,18 +55,18 @@ namespace PaymentGatewayService.Repositories
             }
         }
 
-        public async Task<List<PaymentLog>> GetPaymentsDetails(string userId)
+        public async Task<List<PaymentLog>> GetPaymentsDetails(Guid guidUserId)
         {
             const string sql = @"
                SELECT payment_id, order_id, user_id, payment_amount, payment_method, 
                transaction_id, payment_gateway, currency, payment_date, 
                payment_status, created_date 
                FROM transactions
-               WHERE user_id = @userId;
+               WHERE user_id = @UserId;   -- @UserId matches the anonymous object below
             ";
 
             await EnsureOpenConnectionAsync();
-            var result = await _db.QueryAsync<PaymentLog>(sql, new { UserId = userId });
+            var result = await _db.QueryAsync<PaymentLog>(sql, new { UserId = guidUserId });
 
             return result.ToList();
         }
