@@ -5,9 +5,9 @@ using Authorization.Common.Authorization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using UserManagementService.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using RcsPunjabCoperateSociety.Configurations;
+using RcsPunjabCoperateSociety.Configuration;
 using RcsPunjabCoperateSociety.Middleware;
 using System.Text;
 

@@ -58,7 +58,7 @@ export const routes: Routes = [
   {
     path: 'dashboard/profile',
     component: ProfileComponent,
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
     data: {
       context: 'admin',
       permissions: [
@@ -72,40 +72,34 @@ export const routes: Routes = [
   {
     path: 'dashboard/type-of-society',
     component: TypeOfSocietyComponent,
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
     data: {
       context: 'admin',
-      permissions: [
-        'workspace:dashboard',
-        'sidebar:type_of_society',
-      ],
+      permissions: ['sidebar:type_of_society'],
     },
   },
   {
     path: 'dashboard/applicable-acts',
     component: ApplicableActComponent,
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
     data: {
       context: 'admin',
-      permissions: [
-        'workspace:dashboard',
-        'sidebar:applicable_act',
-      ],
+      permissions: ['sidebar:applicable_act'],
     },
   },
   {
     path: 'dashboard/locations',
     component: LocationManagementComponent,
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
     data: {
       context: 'admin',
-      permissions: ['workspace:dashboard', 'sidebar:location_directory'],
+      permissions: ['sidebar:location_directory'],
     },
   },
   {
     path: 'dashboard/registration/new',
     component: RegistrationFormComponent,
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
     data: {
       context: 'admin',
       permissions: [
@@ -118,7 +112,7 @@ export const routes: Routes = [
   {
     path: 'dashboard/registration/:applicationId/edit',
     component: RegistrationFormComponent,
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
     data: {
       context: 'admin',
       permissions: [
@@ -131,19 +125,16 @@ export const routes: Routes = [
   {
     path: 'dashboard/registrations',
     component: MyApplicationsComponent,
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
     data: {
       context: 'admin',
-      permissions: [
-        'workspace:dashboard',
-        'usermanagement:view_all_users',
-      ],
+      permissions: ['workspace:dashboard', 'usermanagement:view_all_users'],
     },
   },
   {
     path: 'dashboard/approvals',
     component: ApprovalsInboxComponent,
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
     data: {
       context: 'staff',
       permissions: ['workspace:dashboard'],
@@ -152,7 +143,7 @@ export const routes: Routes = [
   {
     path: 'dashboard/approvals/:caseId',
     component: ApplicationReviewComponent,
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
     data: {
       context: 'staff',
       permissions: ['workspace:dashboard'],
@@ -161,19 +152,16 @@ export const routes: Routes = [
   {
     path: 'dashboard/registrations/:applicationId',
     component: MyApplicationDetailComponent,
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
     data: {
       context: 'admin',
-      permissions: [
-        'workspace:dashboard',
-        'usermanagement:view_all_users',
-      ],
+      permissions: ['workspace:dashboard', 'usermanagement:view_all_users'],
     },
   },
   {
     path: 'dashboard/users',
     component: ManagedUsersComponent,
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
     data: {
       context: 'admin',
       permissions: [
@@ -186,7 +174,7 @@ export const routes: Routes = [
   {
     path: 'dashboard/users/access',
     component: UserAccessComponent,
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
     data: {
       context: 'admin',
       permissions: [
@@ -199,7 +187,7 @@ export const routes: Routes = [
   {
     path: 'dashboard/user-management',
     component: UserRoleManagementComponent,
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
     data: {
       context: 'admin',
       permissions: [
@@ -212,22 +200,15 @@ export const routes: Routes = [
   {
     path: 'dashboard/role-permissions',
     component: RolePermissionsComponent,
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
     data: {
-      permissions: [
-        'sidebar:role_permissions',
-        'usermanagement:assign_permissions',
-        'usermanagement:manage_permissions',
-        'usermanagement:view_permissions',
-        'sidebar:role_permissions',
-        'workspace:dashboard',
-      ],
+      permissions: ['sidebar:role_permissions'],
     },
   },
   {
     path: 'nodal/user-management',
     component: UserRoleManagementComponent,
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
     data: {
       context: 'nodal',
       permissions: ['workspace:nodal'],

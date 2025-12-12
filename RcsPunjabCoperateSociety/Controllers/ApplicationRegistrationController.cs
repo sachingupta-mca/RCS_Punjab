@@ -16,8 +16,7 @@ public class ApplicationRegistrationController : ControllerBase
     {
         _applicationRegistrationService = applicationRegistrationService;
     }
-    // [Authorize(Policy = AppPermissions.RegistrationCreate)]
-    // [Authorize(Policy = AppPermissions.RegistrationUpdate)]
+    [Authorize(Policy = AppPermissions.RegistrationSaveSocietyContactDetails)]
     [HttpPost("society-contact-details")]
     public async Task<ActionResult<ApplicationRegistrationSummaryDto>> SaveSocietyContactDetailsAsync(
         [FromBody] SocietyContactDetailsRequestDto request,
@@ -26,8 +25,7 @@ public class ApplicationRegistrationController : ControllerBase
         var result = await _applicationRegistrationService.SaveSocietyContactDetailsAsync(request, cancellationToken);
         return CreatedAtRoute("GetApplicationRegistrationById", new { applicationId = result.ApplicationId }, result);
     }
-    // [Authorize(Policy = AppPermissions.RegistrationCreate)]
-    // [Authorize(Policy = AppPermissions.RegistrationUpdate)]
+    [Authorize(Policy = AppPermissions.RegistrationUpdateSocietyContactDetails)]
     [HttpPut("society-contact-details/{applicationId:guid}")]
     public async Task<ActionResult<ApplicationRegistrationSummaryDto>> UpdateSocietyContactDetailsAsync(
         Guid applicationId,
@@ -44,8 +42,7 @@ public class ApplicationRegistrationController : ControllerBase
         return Ok(result);
     }
 
-    // [Authorize(Policy = AppPermissions.RegistrationCreate)]
-    // [Authorize(Policy = AppPermissions.RegistrationUpdate)]
+    [Authorize(Policy = AppPermissions.RegistrationSaveMembers)]
     [HttpPut("members")]
     public async Task<ActionResult<ApplicationRegistrationSummaryDto>> SaveMembersAsync(
         [FromBody] MembersUpsertRequestDto request,
@@ -55,8 +52,7 @@ public class ApplicationRegistrationController : ControllerBase
         return Ok(result);
     }
 
-    // [Authorize(Policy = AppPermissions.RegistrationCreate)]
-    // [Authorize(Policy = AppPermissions.RegistrationUpdate)]
+    [Authorize(Policy = AppPermissions.RegistrationSaveDocumentsAndFees)]
     [HttpPut("documents-and-fees")]
     public async Task<ActionResult<ApplicationRegistrationSummaryDto>> SaveDocumentsAndFeesAsync(
         [FromBody] DocumentsAndFeeRequestDto request,
@@ -66,7 +62,7 @@ public class ApplicationRegistrationController : ControllerBase
         return Ok(result);
     }
     
-    // [Authorize(Policy = AppPermissions.RegistrationCreate)]
+    [Authorize(Policy = AppPermissions.RegistrationSubmitApplication)]
     [HttpPost("submit")]
     public async Task<ActionResult<ApplicationRegistrationSummaryDto>> SubmitApplicationAsync(
         [FromBody] ApplicationSubmissionRequestDto request,
@@ -76,7 +72,7 @@ public class ApplicationRegistrationController : ControllerBase
         return Ok(result);
     }
 
-    // [Authorize(Policy = AppPermissions.RegistrationRead)]
+    [Authorize(Policy = AppPermissions.RegistrationViewById)]
     [HttpGet("{applicationId:guid}", Name = "GetApplicationRegistrationById")]
     public async Task<ActionResult<ApplicationRegistrationSummaryDto>> GetByIdAsync(Guid applicationId, CancellationToken cancellationToken)
     {
@@ -89,7 +85,7 @@ public class ApplicationRegistrationController : ControllerBase
         return Ok(result);
     }
 
-    // [Authorize(Policy = AppPermissions.RegistrationRead)]
+    [Authorize(Policy = AppPermissions.RegistrationViewByApplicant)]
     [HttpGet("applicant/{applicantUserId:guid}")]
     public async Task<ActionResult<IReadOnlyCollection<ApplicationRegistrationSummaryDto>>> GetByApplicantAsync(Guid applicantUserId, CancellationToken cancellationToken)
     {
@@ -97,7 +93,7 @@ public class ApplicationRegistrationController : ControllerBase
         return Ok(result);
     }
 
-    // [Authorize(Policy = AppPermissions.RegistrationDelete)]
+    [Authorize(Policy = AppPermissions.RegistrationDeleteDraft)]
     [HttpDelete("{applicationId:guid}")]
     public async Task<IActionResult> DeleteAsync(Guid applicationId, CancellationToken cancellationToken)
     {

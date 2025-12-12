@@ -217,7 +217,7 @@ let sidebarSupport: SidebarSupportItem[] = [
     icon: 'category',
     accent: 'bg-white/15',
     href: '/dashboard/type-of-society',
-    requiredPermissions: ['sidebar:type_of_society', 'workspace:dashboard'],
+    requiredPermissions: ['sidebar:type_of_society'],
     isVisible: false,
   },
   {
@@ -226,7 +226,7 @@ let sidebarSupport: SidebarSupportItem[] = [
     icon: 'gavel',
     accent: 'bg-white/15',
     href: '/dashboard/applicable-acts',
-    requiredPermissions: ['sidebar:applicable_act', 'workspace:dashboard'],
+    requiredPermissions: ['sidebar:applicable_act'],
     isVisible: false,
   },
   {
@@ -235,7 +235,7 @@ let sidebarSupport: SidebarSupportItem[] = [
     icon: 'map',
     accent: 'bg-white/15',
     href: '/dashboard/locations',
-    requiredPermissions: ['sidebar:location_directory', 'workspace:dashboard'],
+    requiredPermissions: ['sidebar:location_directory'],
     isVisible: false,
   },
   {
