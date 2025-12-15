@@ -19,6 +19,7 @@ import {
   ApplicationRegistrationDetail,
   ApplicationRegistrationStatus,
   DocumentUpload,
+  isDraftLikeStatus,
 } from '../../core/models/application-registration.models';
 import { environment } from '../../../environments/environment';
 
@@ -51,6 +52,7 @@ export class MyApplicationDetailComponent implements OnInit {
   readonly members = computed(() => this.application()?.members ?? []);
   readonly feeDetail = computed(() => this.application()?.feeDetail);
   readonly Status = ApplicationRegistrationStatus;
+  readonly isDraftLikeStatus = isDraftLikeStatus;
   readonly deleteProcessing = signal(false);
   readonly deleteError = signal('');
   readonly lastActivity = computed(() => {
@@ -130,8 +132,11 @@ export class MyApplicationDetailComponent implements OnInit {
     if (!application?.applicationId) {
       return;
     }
-    if (application.statusId !== ApplicationRegistrationStatus.Draft) {
-      this.deleteError.set('Only draft applications can be deleted.');
+    const statusHints = this.extractStatusLabels(application);
+    if (!isDraftLikeStatus(application.statusId, ...statusHints)) {
+      this.deleteError.set(
+        'Only draft or returned applications can be deleted.'
+      );
       return;
     }
 
@@ -168,7 +173,8 @@ export class MyApplicationDetailComponent implements OnInit {
       return 'Draft';
     }
 
-    if (detail.statusId === ApplicationRegistrationStatus.Draft) {
+    const statusHints = this.extractStatusLabels(detail);
+    if (isDraftLikeStatus(detail.statusId, ...statusHints)) {
       return 'Draft';
     }
 
@@ -185,5 +191,22 @@ export class MyApplicationDetailComponent implements OnInit {
     }
     const normalized = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
     return `${this.apiBase}${normalized}`;
+  }
+
+  private extractStatusLabels(
+    detail: ApplicationRegistrationDetail | null
+  ): (string | null | undefined)[] {
+    if (!detail) {
+      return [];
+    }
+    const anyDetail = detail as any;
+    return [
+      detail.statusName,
+      (anyDetail?.workflowStatus as string | null | undefined) ?? null,
+      (anyDetail?.workflowStatusName as string | null | undefined) ?? null,
+      (anyDetail?.currentWorkflowStatus as string | null | undefined) ?? null,
+      (anyDetail?.currentStatus as string | null | undefined) ?? null,
+      (anyDetail?.status as string | null | undefined) ?? null,
+    ];
   }
 }

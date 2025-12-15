@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
+using RcsPunjabCoperateSociety.Exceptions;
 
 namespace RcsPunjabCoperateSociety.Middleware;
 
@@ -20,6 +21,21 @@ public class ExceptionHandlingMiddleware
         try
         {
             await _next(context);
+        }
+        catch (ApiException apiException)
+        {
+            _logger.LogWarning(apiException, "Handled API exception for request {Path}", context.Request.Path);
+            context.Response.StatusCode = apiException.StatusCode;
+            context.Response.ContentType = "application/json";
+
+            var payload = new
+            {
+                TraceId = context.TraceIdentifier,
+                Message = apiException.Message,
+                Details = apiException.Details
+            };
+
+            await context.Response.WriteAsync(JsonSerializer.Serialize(payload));
         }
         catch (Exception ex)
         {

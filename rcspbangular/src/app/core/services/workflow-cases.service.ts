@@ -6,6 +6,8 @@ import {
   WorkflowActionResponse,
   WorkflowCaseDetail,
   WorkflowCaseSummary,
+  WorkflowChecklistItem,
+  WorkflowChecklistUpdateRequest,
 } from '../models/workflow.models';
 
 @Injectable({ providedIn: 'root' })
@@ -50,5 +52,16 @@ export class WorkflowCasesService {
   getDocumentDownloadUrl(documentId: string): string {
     const encoded = encodeURIComponent(documentId);
     return `${this.apiBase}/workflow/documents/${encoded}/download`;
+  }
+
+  updateChecklistItem(
+    caseId: string,
+    itemId: string,
+    payload: WorkflowChecklistUpdateRequest
+  ) {
+    return this.http.patch<WorkflowChecklistItem>(
+      `${this.apiBase}/workflow/cases/${caseId}/checklist/${itemId}`,
+      payload
+    );
   }
 }

@@ -164,7 +164,7 @@ namespace UserManagementService.Controllers
                         Password = _passwordService.Hash(model.Password),
                         ConfirmPassword = model.ConfirmPassword,
                     };
-                    newUser.ConfirmPassword = null;
+                    newUser.ConfirmPassword = string.Empty;
                     mobileUser = await _userService.RegisterAsync(newUser);
 
                     // assign a default role to the user.
@@ -197,7 +197,7 @@ namespace UserManagementService.Controllers
                         Password = _passwordService.Hash(model.Password),
                         ConfirmPassword = model.ConfirmPassword,
                     };
-                    newUser.ConfirmPassword = null;
+                    newUser.ConfirmPassword = string.Empty;
                     emailUser = await _userService.RegisterAsync(newUser);
 
                     // assign a default role to the user.
@@ -270,7 +270,7 @@ namespace UserManagementService.Controllers
                     Tehsil = model.Tehsil,
                     Circle = model.Circle,
                 };
-                newUser.ConfirmPassword = null;
+                newUser.ConfirmPassword = string.Empty;
 
                 usersResult = await _userService.UpdateAsync(userId, newUser);
 

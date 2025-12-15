@@ -38,6 +38,8 @@ public class ApplicationRegistrationProfile : Profile
             .ForMember(dest => dest.SocietyContactDetails, opt => opt.MapFrom(src => src.SocietyContactDetails))
             .ForMember(dest => dest.Members, opt => opt.MapFrom(src => src.Members))
             .ForMember(dest => dest.Documents, opt => opt.MapFrom(src => src.Documents))
-            .ForMember(dest => dest.FeeDetail, opt => opt.MapFrom(src => src.FeeDetail));
+            .ForMember(dest => dest.FeeDetail, opt => opt.MapFrom(src => src.FeeDetail))
+            .ForMember(dest => dest.WorkflowStatus, opt => opt.MapFrom(src => src.CurrentStatusCode))
+            .ForMember(dest => dest.WorkflowStatusName, opt => opt.MapFrom(src => src.CurrentStatusName));
     }
 }

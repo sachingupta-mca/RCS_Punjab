@@ -43,6 +43,8 @@ export class ApprovalsInboxComponent implements OnInit {
     value: 'ALL',
     color: 'bg-slate-100 text-slate-700',
   });
+  private readonly applicantOnlyStatuses = ['RETURNED_APPLICANT', 'DRAFT'];
+
   readonly statusOptions: StatusFilterOption[] = [
     { label: 'All', value: 'ALL', color: 'bg-slate-100 text-slate-700' },
     {
@@ -75,11 +77,6 @@ export class ApprovalsInboxComponent implements OnInit {
       value: 'PENDING_AR_APPROVAL',
       color: 'bg-purple-100 text-purple-700',
     },
-    {
-      label: 'Returned',
-      value: 'RETURNED_APPLICANT',
-      color: 'bg-rose-50 text-rose-700',
-    },
   ];
   readonly cases = signal<WorkflowCaseSummary[]>([]);
   readonly filteredCases = computed(() => {
@@ -111,13 +108,13 @@ export class ApprovalsInboxComponent implements OnInit {
     this.errorMessage.set('');
     try {
       const items = await firstValueFrom(this.workflowService.getInbox());
-      this.cases.set(items);
+      this.cases.set(this.filterApplicantOnlyCases(items));
     } catch (error: any) {
       console.error('Failed to load workflow inbox', error);
       this.errorMessage.set(
         'Unable to load inbox data from the workflow service. Showing the sample queue.'
       );
-      this.cases.set(this.buildSampleCases());
+      this.cases.set(this.filterApplicantOnlyCases(this.buildSampleCases()));
     } finally {
       this.loading.set(false);
     }
@@ -129,6 +126,21 @@ export class ApprovalsInboxComponent implements OnInit {
 
   reviewCase(item: WorkflowCaseSummary): void {
     this.router.navigate(['/dashboard/approvals', item.caseId]);
+  }
+
+  private filterApplicantOnlyCases(
+    items: WorkflowCaseSummary[]
+  ): WorkflowCaseSummary[] {
+    return items.filter(
+      (item) => !this.isApplicantOnlyStatus(item.currentStatus)
+    );
+  }
+
+  private isApplicantOnlyStatus(status: string): boolean {
+    const normalized = status?.toUpperCase() ?? '';
+    return this.applicantOnlyStatuses.some(
+      (candidate) => normalized === candidate.toUpperCase()
+    );
   }
 
   private buildSampleCases(): WorkflowCaseSummary[] {

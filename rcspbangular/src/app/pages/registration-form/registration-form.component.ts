@@ -19,7 +19,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApplicationRegistrationService } from '../../core/services/application-registration.service';
 import {
   ApplicationRegistrationDetail,
-  ApplicationRegistrationStatus,
   ApplicationSubmissionRequest,
   DocumentsAndFeeRequest,
   MemberDetailRequest,
@@ -28,6 +27,8 @@ import {
   RegistrationDocumentInput,
   RegistrationMemberInput,
   SocietyContactDetailsRequest,
+  isDraftLikeStatus,
+  isReturnedToApplicantStatus,
 } from '../../core/models/application-registration.models';
 import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
 import { AuthService } from '../../core/services/auth.service';
@@ -482,9 +483,10 @@ export class RegistrationFormComponent implements OnInit {
   }
 
   private prefillDraft(detail: ApplicationRegistrationDetail): void {
-    if (detail.statusId !== ApplicationRegistrationStatus.Draft) {
+    const statusHints = this.extractStatusLabels(detail);
+    if (!isDraftLikeStatus(detail.statusId, ...statusHints)) {
       const message =
-        'Only draft applications can be edited. The selected application is already submitted.';
+        'Only draft or returned applications can be edited. The selected application is already under review.';
       this.draftLoadError.set(message);
       this.errorMessage.set(message);
       return;
@@ -498,11 +500,14 @@ export class RegistrationFormComponent implements OnInit {
     this.documents.set(this.mapDocumentsFromDetail(detail.documents));
     this.memberCsvFile.set(null);
     this.resetPaymentState();
-    this.statusMessage.set(
-      `Draft ${
-        detail.applicationNumber || detail.applicationId
-      } loaded. Continue where you left off.`
-    );
+    const resumeMessage = this.findReturnedLabel(statusHints)
+      ? `Returned application ${
+          detail.applicationNumber || detail.applicationId
+        } loaded. Update the draft and resubmit once corrections are done.`
+      : `Draft ${
+          detail.applicationNumber || detail.applicationId
+        } loaded. Continue where you left off.`;
+    this.statusMessage.set(resumeMessage);
     this.currentStepIndex.set(this.determineResumeStep(detail));
   }
 
@@ -1097,6 +1102,28 @@ export class RegistrationFormComponent implements OnInit {
     this.resetForms();
     this.statusMessage.set('');
     this.errorMessage.set('');
+  }
+
+  private extractStatusLabels(
+    detail: ApplicationRegistrationDetail
+  ): (string | null | undefined)[] {
+    const anyDetail = detail as any;
+    return [
+      detail.statusName,
+      (anyDetail?.workflowStatus as string | null | undefined) ?? null,
+      (anyDetail?.workflowStatusName as string | null | undefined) ?? null,
+      (anyDetail?.currentWorkflowStatus as string | null | undefined) ?? null,
+      (anyDetail?.currentStatus as string | null | undefined) ?? null,
+      (anyDetail?.status as string | null | undefined) ?? null,
+    ];
+  }
+
+  private findReturnedLabel(
+    labels: (string | null | undefined)[]
+  ): string | null {
+    return (
+      labels.find((label) => isReturnedToApplicantStatus(label)) ?? null
+    );
   }
 
   hasSocietyError(

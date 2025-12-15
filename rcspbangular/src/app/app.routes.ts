@@ -102,11 +102,7 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: {
       context: 'admin',
-      permissions: [
-        'usermanagement:view_all_users',
-        'usermanagement:manage_users',
-        'usermanagement:manage_user_role_mapping',
-      ],
+      permissions: ['registration:submit_application'],
     },
   },
   {
@@ -116,9 +112,8 @@ export const routes: Routes = [
     data: {
       context: 'admin',
       permissions: [
-        'usermanagement:view_all_users',
-        'usermanagement:manage_users',
-        'usermanagement:manage_user_role_mapping',
+        'registration:view_by_id',
+        'registration:view_by_applicant',
       ],
     },
   },
@@ -146,7 +141,7 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: {
       context: 'staff',
-      permissions: ['workspace:dashboard'],
+      permissions: ['workspace:dashboard', 'workscenter:view_all_modules_data'],
     },
   },
   {
@@ -155,7 +150,11 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: {
       context: 'admin',
-      permissions: ['workspace:dashboard', 'usermanagement:view_all_users'],
+      permissions: [
+        'workspace:dashboard',
+        'usermanagement:view_all_users',
+        'workscenter:view_all_modules_data',
+      ],
     },
   },
   {

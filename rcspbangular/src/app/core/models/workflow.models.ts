@@ -99,3 +99,8 @@ export interface WorkflowActionResponse {
   case: WorkflowCaseDetail;
   statusMessage: string;
 }
+
+export interface WorkflowChecklistUpdateRequest {
+  status: WorkflowChecklistItem['status'];
+  remarks?: string | null;
+}

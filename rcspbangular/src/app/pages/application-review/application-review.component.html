@@ -386,6 +386,28 @@
                   @if (item.remarks) {
                   <p class="mt-1 text-xs text-slate-500">{{ item.remarks }}</p>
                   }
+                  <div class="mt-2 flex flex-wrap gap-2 text-xs">
+                    @if (item.status !== 'verified') {
+                    <button
+                      type="button"
+                      class="rounded-full border border-emerald-200 px-3 py-1 font-semibold text-emerald-700 hover:bg-emerald-50"
+                      [disabled]="checklistUpdating() === item.id"
+                      (click)="markChecklistItemStatus(item.id, 'verified')"
+                    >
+                      {{ checklistUpdating() === item.id ? 'Saving…' : 'Mark Verified' }}
+                    </button>
+                    }
+                    @if (item.status === 'verified') {
+                    <button
+                      type="button"
+                      class="rounded-full border border-slate-200 px-3 py-1 font-semibold text-slate-600 hover:bg-slate-50"
+                      [disabled]="checklistUpdating() === item.id"
+                      (click)="markChecklistItemStatus(item.id, 'pending')"
+                    >
+                      {{ checklistUpdating() === item.id ? 'Saving…' : 'Reset to Pending' }}
+                    </button>
+                    }
+                  </div>
                 </div>
                 }
               </div>
