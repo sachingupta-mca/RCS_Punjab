@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Data;
 using System.Linq;
+using System.Security.Claims;
 using UserManagementService.DTOs;
 using UserManagementService.Entities;
 using UserManagementService.Repositories.Interface;
@@ -16,9 +17,12 @@ namespace UserManagementService.Controllers
     public class RolePermissionsController : ControllerBase
     {
         private readonly IRolePermissionService _rolePermissionService;
-        public RolePermissionsController(IRolePermissionService rolePermissionService)
+        private readonly IRoleService _roleService;
+
+        public RolePermissionsController(IRolePermissionService rolePermissionService, IRoleService roleService)
         {
             _rolePermissionService = rolePermissionService;
+            _roleService = roleService;
         }
         
         [Authorize(Policy = AppPermissions.RolePermissionAssign)]
@@ -86,5 +90,21 @@ namespace UserManagementService.Controllers
             var result = await _rolePermissionService.GetPermissionsForUserAsync(userId);
             return Ok(result);
         }
+
+        [Authorize]
+        [HttpGet("users/{userId}/permissions/{permissionKey}/check")]
+        public async Task<IActionResult> CheckPermission(Guid userId, string permissionKey)
+        {
+            var callerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (callerIdClaim == null || !Guid.TryParse(callerIdClaim, out var callerId) || callerId != userId)
+            {
+                return Forbid();
+            }
+
+            var hasPermission = await _roleService.UserHasPermission(userId, permissionKey);
+            return Ok(new PermissionCheckResponse(hasPermission));
+        }
+
+        private sealed record PermissionCheckResponse(bool HasPermission);
     }
 }
