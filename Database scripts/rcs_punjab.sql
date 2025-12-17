@@ -130,8 +130,31 @@ CREATE TABLE IF NOT EXISTS application_registration (
     is_active           BOOLEAN NOT NULL DEFAULT TRUE
 );
 
+ALTER TABLE application_registration
+    ADD COLUMN IF NOT EXISTS current_status_code VARCHAR(64),
+    ADD COLUMN IF NOT EXISTS assigned_role VARCHAR(64),
+    ADD COLUMN IF NOT EXISTS assigned_user_id UUID;
+
 CREATE INDEX IF NOT EXISTS idx_application_registration_applicant
     ON application_registration (applicant_user_id);
+
+UPDATE application_registration
+   SET current_status_code = CASE status_id
+           WHEN 1 THEN 'DRAFT'
+           WHEN 2 THEN 'SUBMITTED_NEW'
+           WHEN 3 THEN 'APPROVED_PENDING_SIGNING'
+           WHEN 4 THEN 'REJECTED'
+           ELSE current_status_code
+       END,
+       assigned_role = CASE status_id
+           WHEN 1 THEN 'APPLICANT'
+           WHEN 2 THEN 'DEALING_HAND'
+           WHEN 3 THEN 'ASSISTANT_REGISTRAR'
+           
+           WHEN 4 THEN 'DEPUTY_REGISTRAR'
+           ELSE assigned_role
+       END
+ WHERE current_status_code IS NULL;
 
 CREATE TABLE IF NOT EXISTS society_contact_details (
     application_id                 UUID PRIMARY KEY
@@ -213,3 +236,48 @@ CREATE TABLE IF NOT EXISTS application_registration_timeline (
 
 CREATE INDEX IF NOT EXISTS idx_registration_timeline_application
     ON application_registration_timeline (application_id, changed_on DESC);
+
+-- Workflow master tables -----------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS application_workflow_status_master (
+    status_id        SERIAL PRIMARY KEY,
+    status_code      VARCHAR(64) NOT NULL UNIQUE,
+    display_name     VARCHAR(150) NOT NULL,
+    assigned_role_id INTEGER NOT NULL REFERENCES roles (id),
+    sequence_no      INTEGER NOT NULL DEFAULT 0,
+    description      TEXT,
+    is_active        BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+CREATE TABLE IF NOT EXISTS application_workflow_action_master (
+    action_id          SERIAL PRIMARY KEY,
+    action_code        VARCHAR(64) NOT NULL,
+    action_name        VARCHAR(150) NOT NULL,
+    from_status_id     INTEGER NOT NULL REFERENCES application_workflow_status_master (status_id),
+    to_status_id       INTEGER NOT NULL REFERENCES application_workflow_status_master (status_id),
+    allowed_role_id    INTEGER NOT NULL REFERENCES roles (id),
+    remarks_required   BOOLEAN NOT NULL DEFAULT FALSE,
+    requires_checklist BOOLEAN NOT NULL DEFAULT FALSE,
+    description        TEXT,
+    is_active          BOOLEAN NOT NULL DEFAULT TRUE,
+    UNIQUE (action_code, from_status_id)
+);
+
+-- Workflow history -----------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS application_workflow_history (
+    history_id      UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    application_id  UUID NOT NULL
+        REFERENCES application_registration (application_id) ON DELETE CASCADE,
+    from_status_id  INTEGER REFERENCES application_workflow_status_master (status_id),
+    to_status_id    INTEGER NOT NULL REFERENCES application_workflow_status_master (status_id),
+    action_id       INTEGER NOT NULL REFERENCES application_workflow_action_master (action_id),
+    from_user_id    UUID,
+    to_user_id      UUID,
+    action_comments TEXT,
+    created_on      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    created_by      UUID NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_workflow_history_application
+    ON application_workflow_history (application_id, created_on DESC);

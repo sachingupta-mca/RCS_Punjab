@@ -8,6 +8,8 @@
 (function () {
   const SETTINGS_KEY = "accessibilitySettings";
   const prefix = "ux4g-accessibility-";
+  const widgetStylesheetUrl =
+    "https://cdn.ux4g.gov.in/accessibility-v2.22/accessibility-widget.css";
 
   // Function to get cookie domain dynamically
   function getCookieDomain() {
@@ -26,18 +28,21 @@
     }
   }
 
+  function ensureWidgetStyles() {
+    if (
+      document.querySelector('link[data-ux4g-widget-style="true"]') ||
+      document.querySelector(`link[href="${widgetStylesheetUrl}"]`)
+    ) {
+      return;
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = widgetStylesheetUrl;
+    link.setAttribute("data-ux4g-widget-style", "true");
+    document.head.appendChild(link);
+  }
+
   const widgetHTML = `
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>UX4G Accessibility Tool</title>
-<link rel="stylesheet" href="https://cdn.ux4g.gov.in/accessibility-v2.22/accessibility-widget.css">
-
-</head>
-<body class="accessibility-loading">
-
 <div class="uwaw uw-light-theme gradient-head uwaw-initial paid_widget" id="uw-main" role="dialog" aria-modal="true" aria-labelledby="uw-heading">
     <div class="relative second-panel">
         <h2 id="uw-heading">Accessibility options <span class="inner-short-key">Ctrl+F2</span></h2>
@@ -261,9 +266,8 @@
         <strong>Open the accessibility option</strong>
         <span class="icon-enter"></span>
     </button>
-</div>
-</body>
-</html>`;
+</div>`;
+  ensureWidgetStyles();
   document.body.insertAdjacentHTML("beforeend", widgetHTML);
   document.addEventListener("DOMContentLoaded", loadSettings);
   document.addEventListener("scroll", function () {

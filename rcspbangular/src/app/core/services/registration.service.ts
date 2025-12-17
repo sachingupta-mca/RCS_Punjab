@@ -16,6 +16,7 @@ import {
   ApplicationRegistrationDetail,
   ApplicationRegistrationSummary,
   ApplicationRegistrationStatus,
+  isDraftLikeStatus,
 } from '../models/application-registration.models';
 import { AuthService } from './auth.service';
 
@@ -120,8 +121,15 @@ export class RegistrationService {
     }
 
     if (
-      summary.statusId === ApplicationRegistrationStatus.Draft ||
-      normalized.includes('draft')
+      isDraftLikeStatus(
+        summary.statusId,
+        summary.statusName,
+        summary.workflowStatus,
+        summary.workflowStatusName,
+        summary.currentWorkflowStatus,
+        summary.currentStatus,
+        summary.status
+      )
     ) {
       return 'DRAFT';
     }

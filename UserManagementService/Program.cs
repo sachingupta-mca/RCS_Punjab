@@ -197,6 +197,9 @@ namespace UserManagementService
 
                 var districtSeeder = new DistrictSeeder(db);
                 await districtSeeder.SeedAsync();
+
+                var workflowSeeder = new WorkflowMasterSeeder(db);
+                await workflowSeeder.SeedAsync();
                 
             }
             

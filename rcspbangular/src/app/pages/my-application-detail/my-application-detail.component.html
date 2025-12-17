@@ -52,7 +52,17 @@
               Application Number: {{ detail.applicationNumber || detail.applicationId }}
             </p>
             <p class="text-sm text-slate-500">Internal ID: {{ detail.applicationId }}</p>
-            @if (detail.statusId === Status.Draft) {
+            @if (
+              isDraftLikeStatus(
+                detail.statusId,
+                detail.statusName,
+                detail.workflowStatus,
+                detail.workflowStatusName,
+                detail.currentWorkflowStatus,
+                detail.currentStatus,
+                detail.status
+              )
+            ) {
               <div class="mt-4 flex flex-wrap items-center gap-3">
                 <a
                   [routerLink]="['/dashboard/registration', detail.applicationId, 'edit']"

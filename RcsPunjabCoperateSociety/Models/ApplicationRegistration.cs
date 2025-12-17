@@ -9,6 +9,8 @@ public class ApplicationRegistration
     public Guid ApplicantUserId { get; set; }
     public int StatusId { get; set; }
     public string StatusName { get; set; } = string.Empty;
+    public string? CurrentStatusCode { get; set; }
+    public string? CurrentStatusName { get; set; }
     public DateTime CreatedOn { get; set; }
     public Guid CreatedBy { get; set; }
     public DateTime? SubmittedOn { get; set; }
