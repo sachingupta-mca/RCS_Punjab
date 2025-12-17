@@ -4,6 +4,24 @@
   [activeNav]="'Approvals'"
 >
   <div class="space-y-6">
+    @if (permissionsLoading()) {
+    <section class="rounded-3xl border border-slate-100 bg-white p-6 text-sm text-slate-600">
+      <h2 class="text-base font-semibold text-slate-900">
+        Loading your approvals workspace…
+      </h2>
+      <p class="mt-2">Fetching your permission set. Please wait.</p>
+    </section>
+    } @else if (!hasInboxAccess()) {
+    <section class="rounded-3xl border border-rose-100 bg-rose-50 p-6 text-sm text-rose-700">
+      <h2 class="text-base font-semibold text-rose-900">
+        You don't have access to any approval queues yet.
+      </h2>
+      <p class="mt-2">
+        Ask an administrator to assign one or more Approvals Inbox permissions to your
+        role so you can review workflow cases.
+      </p>
+    </section>
+    } @else {
     <section class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -36,7 +54,7 @@
       <div
         class="mt-5 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3"
       >
-        @for (option of statusOptions; track option.value) {
+        @for (option of statusOptions(); track option.value) {
         <button
           type="button"
           class="rounded-full px-3 py-1 text-xs font-semibold transition"
@@ -136,5 +154,6 @@
       </div>
       }
     </section>
+    }
   </div>
 </app-portal-shell>

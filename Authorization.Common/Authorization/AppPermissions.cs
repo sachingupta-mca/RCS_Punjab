@@ -49,13 +49,9 @@ public static class AppPermissions
     public const string UserManagementManageSmsNotifications   = "usermanagement:manage_sms_notifications";
 
     // Location permissions
-    public const string LocationViewHierarchy                  = "location:view_hierarchy";
-    public const string LocationViewStates                     = "location:view_states";
-    public const string LocationViewState                      = "location:view_state";
     public const string LocationCreateState                    = "location:create_state";
     public const string LocationUpdateState                    = "location:update_state";
     public const string LocationDeleteState                    = "location:delete_state";
-    public const string LocationViewDistricts                  = "location:view_districts";
     public const string LocationCreateDistrict                 = "location:create_district";
     public const string LocationUpdateDistrict                 = "location:update_district";
     public const string LocationDeleteDistrict                 = "location:delete_district";
@@ -63,7 +59,6 @@ public static class AppPermissions
     public const string LocationCreateTehsil                   = "location:create_tehsil";
     public const string LocationUpdateTehsil                   = "location:update_tehsil";
     public const string LocationDeleteTehsil                   = "location:delete_tehsil";
-    public const string LocationViewCircles                    = "location:view_circles";
     public const string LocationCreateCircle                   = "location:create_circle";
     public const string LocationUpdateCircle                   = "location:update_circle";
     public const string LocationDeleteCircle                   = "location:delete_circle";
@@ -97,10 +92,14 @@ public static class AppPermissions
     public const string RoleUpdate                             = "role:update";
     public const string RoleDelete                             = "role:delete";
     
-    // Public & Society experiences
-    public const string PublicSocietyViewPublicInformation = "publicsocietyview_public_information";
-    public const string PublicSocietyApplySocietyRegistration = "publicsocietyapply_society_registration";
-    public const string PublicSocietyTrackOwnCases = "publicsocietytrack_own_cases";
+    // Approvals inbox permissions
+    public const string ApprovalsInboxViewAll                  = "approvals_inbox:view_all";
+    public const string ApprovalsInboxViewNewSubmissions       = "approvals_inbox:view_new_submissions";
+    public const string ApprovalsInboxViewAccountVerification  = "approvals_inbox:view_account_verification";
+    public const string ApprovalsInboxViewDrReview             = "approvals_inbox:view_dr_review";
+    public const string ApprovalsInboxViewArReview             = "approvals_inbox:view_ar_review";
+    public const string ApprovalsInboxViewInspectorFieldWork   = "approvals_inbox:view_inspector_field_work";
+    public const string ApprovalsInboxViewPendingApproval      = "approvals_inbox:view_pending_approval";
 
     // Module 1 : Registration
     public const string RegistrationUpdate = "registration:update";
@@ -115,70 +114,24 @@ public static class AppPermissions
     public const string RegistrationDeleteDraft = "registration:delete_draft";
 
     // Module 2 : Audit
-    public const string AuditCreate = "audit:create";
-    public const string AuditRead = "audit:read";
-    public const string AuditUpdate = "audit:update";
-    public const string AuditApprove = "audit:approve";
-
+ 
     // Module 3 : Disputes
-    public const string DisputesCreate = "disputes:create";
-    public const string DisputesRead = "disputes:read";
-    public const string DisputesUpdate = "disputes:update";
-    public const string DisputesApprove = "disputes:approve";
 
     // Module 4 : Appeals
-    public const string AppealCreate = "appeal:create";
-    public const string AppealRead = "appeal:read";
-    public const string AppealUpdate = "appeal:update";
-    public const string AppealApprove = "appeal:approve";
 
     // Module 5 : Inspection of Records
-    public const string InspectionCreate = "inspection:create";
-    public const string InspectionRead = "inspection:read";
-    public const string InspectionUpdate = "inspection:update";
-    public const string InspectionApprove = "inspection:approve";
 
     // Module 6 : Elections
-    public const string ElectionsCreate = "elections:create";
-    public const string ElectionsRead = "elections:read";
-    public const string ElectionsUpdate = "elections:update";
-    public const string ElectionsApprove = "elections:approve";
-    public const string ElectionsSign = "elections:sign";
 
     // Module 7 : Complaints / Grievances
-    public const string ComplaintsCreate = "complaints:create";
-    public const string ComplaintsRead = "complaints:read";
-    public const string ComplaintsUpdate = "complaints:update";
-    public const string ComplaintsApprove = "complaints:approve";
 
     // Module 8 : Annual Return Filing
-    public const string AnnualReturnCreate = "annual_return:create";
-    public const string AnnualReturnRead = "annual_return:read";
-    public const string AnnualReturnUpdate = "annual_return:update";
-    public const string AnnualReturnApprove = "annual_return:approve";
-    public const string AnnualReturnSign = "annual_return:sign";
 
     // Module 9 : Amendments of Bye-Laws
-    public const string AmendmentCreate = "amendment:create";
-    public const string AmendmentRead = "amendment:read";
-    public const string AmendmentUpdate = "amendment:update";
-    public const string AmendmentApprove = "amendment:approve";
-    public const string AmendmentSign = "amendment:sign";
 
     // Module 10 : Liquidation
-    public const string LiquidationCreate = "liquidation:create";
-    public const string LiquidationRead = "liquidation:read";
-    public const string LiquidationUpdate = "liquidation:update";
-    public const string LiquidationApprove = "liquidation:approve";
-    public const string LiquidationSign = "liquidation:sign";
 
     // Elections / Liquidation special actors
-    public const string ManageAssignedElection = "manage_assigned_election";
-    public const string ManageAssignedLiquidation = "manage_assigned_liquidation";
 
     // Administration & configuration
-    public const string ManageBusinessConfiguration = "manage:business_configuration";
-    public const string ManageSystemSecurity = "manage:system_security";
-    public const string ManageReports = "manage:reports";
-    public const string ViewSystemWideData = "view_system_wide_data";
 }

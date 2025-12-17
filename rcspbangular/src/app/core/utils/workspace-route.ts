@@ -26,7 +26,6 @@ const PERMISSION_ROUTE_PRIORITY: Array<{
   },
   {
     matcher: (keys) =>
-      keys.has('publicsocietyapply_society_registration') ||
       keys.has('registration:create') ||
       keys.has('registration:update') ||
       keys.has('registration:sign'), // need to change permsision here
@@ -34,7 +33,6 @@ const PERMISSION_ROUTE_PRIORITY: Array<{
   },
   {
     matcher: (keys) =>
-      keys.has('publicsocietyapply_society_registration') ||
       keys.has('registration:create') ||
       keys.has('registration:update') ||
       keys.has('registration:sign'),
