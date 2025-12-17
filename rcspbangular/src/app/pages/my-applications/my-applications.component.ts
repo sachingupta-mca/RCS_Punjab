@@ -8,10 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
-import {
-  NonNullableFormBuilder,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { finalize, startWith } from 'rxjs';
@@ -119,12 +116,8 @@ export class MyApplicationsComponent implements OnInit {
     }
 
     return apps.filter((application) => {
-      const idMatch = application.applicationId
-        .toLowerCase()
-        .includes(query);
-      const nameMatch = application.societyName
-        .toLowerCase()
-        .includes(query);
+      const idMatch = application.applicationId.toLowerCase().includes(query);
+      const nameMatch = application.societyName.toLowerCase().includes(query);
       return idMatch || nameMatch;
     });
   });

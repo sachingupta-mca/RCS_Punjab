@@ -9,6 +9,7 @@ using RcsPunjabCoperateSociety.DTOs;
 using RcsPunjabCoperateSociety.Models;
 using RcsPunjabCoperateSociety.Repositories.Interfaces;
 using RcsPunjabCoperateSociety.Services.Interfaces;
+using RcsPunjabCoperateSociety.Models.Workflow;
 
 namespace RcsPunjabCoperateSociety.Services;
 
@@ -56,7 +57,7 @@ public class ApplicationRegistrationService : IApplicationRegistrationService
             throw new InvalidOperationException($"Application {request.ApplicationId.Value} was not found.");
         }
 
-        if (existingApplication.StatusId != ApplicationStatusConstants.Draft)
+        if (!IsApplicantEditable(existingApplication))
         {
             throw new InvalidOperationException($"Application {request.ApplicationId.Value} is not in draft status and cannot be edited.");
         }
@@ -256,7 +257,7 @@ public class ApplicationRegistrationService : IApplicationRegistrationService
             return false;
         }
 
-        if (application.StatusId != ApplicationStatusConstants.Draft)
+        if (!IsApplicantEditable(application))
         {
             throw new InvalidOperationException($"Only draft applications can be deleted. Application {applicationId} is currently in status {application.StatusId}.");
         }
@@ -330,5 +331,18 @@ public class ApplicationRegistrationService : IApplicationRegistrationService
         {
             _logger.LogWarning(ex, "Failed to delete document file at {RelativePath}", relativePath);
         }
+    }
+
+    private static bool IsApplicantEditable(ApplicationRegistration application)
+    {
+        if (application.StatusId == ApplicationStatusConstants.Draft)
+        {
+            return true;
+        }
+
+        return string.Equals(
+            application.CurrentStatusCode,
+            WorkflowStatusCodes.ReturnedApplicant,
+            StringComparison.OrdinalIgnoreCase);
     }
 }

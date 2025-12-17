@@ -102,7 +102,7 @@ namespace UserManagementService.Controllers
                         Password = _passwordService.Hash(model.Password),
                         ConfirmPassword = model.ConfirmPassword,
                     };
-                    newUser.ConfirmPassword = null;
+                    newUser.ConfirmPassword = string.Empty;
                     mobileUser = await _userService.RegisterAsync(newUser);
                     var UserData = await _userService.GetUserByMobileNumberAsync(normalizedMobileNumber);
                     await _userRoleService.AssignRoleAsync(UserData.Id, 17);
@@ -137,7 +137,7 @@ namespace UserManagementService.Controllers
                         Password = _passwordService.Hash(model.Password),
                         ConfirmPassword = model.ConfirmPassword,
                     };
-                    newUser.ConfirmPassword = null;
+                    newUser.ConfirmPassword = string.Empty;
                     emailUser = await _userService.RegisterAsync(newUser);
                     var UserData = await _userService.GetUserByEmailAsync(normalizedEmail);
                     await _userRoleService.AssignRoleAsync(UserData.Id, 17);
@@ -255,7 +255,7 @@ namespace UserManagementService.Controllers
                     Tehsil = model.Tehsil,
                     Circle = model.Circle,
                 };
-                newUser.ConfirmPassword = null;
+                newUser.ConfirmPassword = string.Empty;
 
                 usersResult = await _userService.UpdateAsync(userId, newUser);
 
@@ -543,7 +543,7 @@ namespace UserManagementService.Controllers
             await _sessionEventService.LogEventAsync(new SessionEventDto
             {
                 ActorUserId = callerId,
-                Target = null,
+                Target = string.Empty,
                 Reason = callerId == userId ? "User Logged Out" : $"User {userId} logged out by {callerId}",
                 TargetUserId = userId,
                 EventType = "logout",

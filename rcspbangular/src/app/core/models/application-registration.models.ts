@@ -10,6 +10,11 @@ export interface ApplicationRegistrationSummary {
   applicationNumber: string;
   statusId: number;
   statusName: string;
+  workflowStatus?: string | null;
+  workflowStatusName?: string | null;
+  currentWorkflowStatus?: string | null;
+  currentStatus?: string | null;
+  status?: string | null;
   createdOn: string;
   submittedOn?: string | null;
 }
@@ -165,4 +170,21 @@ export interface RegistrationApplicationDraft {
   primaryContactPerson: string;
   members: RegistrationMemberInput[];
   documents: Record<string, RegistrationDocumentInput | null>;
+}
+
+export function isReturnedToApplicantStatus(
+  statusName?: string | null
+): boolean {
+  const normalized = statusName?.toUpperCase() ?? '';
+  return normalized.includes('RETURN');
+}
+
+export function isDraftLikeStatus(
+  statusId?: number | null,
+  ...statusLabels: (string | null | undefined)[]
+): boolean {
+  if (statusId === ApplicationRegistrationStatus.Draft) {
+    return true;
+  }
+  return statusLabels.some((label) => isReturnedToApplicantStatus(label));
 }

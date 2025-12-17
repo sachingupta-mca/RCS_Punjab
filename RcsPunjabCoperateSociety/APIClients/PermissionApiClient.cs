@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Collections.Generic;
 using System;
 
 namespace RcsPunjabCoperateSociety.APIClients
@@ -36,8 +35,9 @@ namespace RcsPunjabCoperateSociety.APIClients
 
             try
             {
-                var permissions = await _httpClient.GetFromJsonAsync<List<string>>($"/api/role-permissions/users/{userId}/permissions");
-                return permissions?.Contains(permissionKey) ?? false;
+                var response = await _httpClient.GetFromJsonAsync<PermissionCheckResponse>(
+                    $"/api/role-permissions/users/{userId}/permissions/{permissionKey}/check");
+                return response?.HasPermission ?? false;
             }
             catch (Exception ex)
             {
@@ -45,5 +45,7 @@ namespace RcsPunjabCoperateSociety.APIClients
                 return false;
             }
         }
+
+        private sealed record PermissionCheckResponse(bool HasPermission);
     }
 }

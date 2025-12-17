@@ -25,6 +25,7 @@ import {
   ApplicationRegistrationDetail,
   ApplicationRegistrationStatus,
   ApplicationRegistrationSummary,
+  isDraftLikeStatus,
 } from '../../core/models/application-registration.models';
 import { ManagedUserSummary } from '../../core/models/user.models';
 import { SystemRole } from '../../core/models/role.models';
@@ -73,6 +74,7 @@ export class DashboardComponent implements OnInit {
   });
 
   readonly Status = ApplicationRegistrationStatus;
+  readonly isDraftLikeStatus = isDraftLikeStatus;
 
   readonly quickActions: QuickAction[] = [
     {
@@ -264,9 +266,11 @@ export class DashboardComponent implements OnInit {
     if (!highlighted) {
       return 0;
     }
+    const statusHints = this.extractStatusLabels(highlighted);
     return this.mapStatusToStep(
       highlighted.statusId ?? 0,
-      highlighted.statusName ?? ''
+      highlighted.statusName ?? '',
+      ...statusHints
     );
   });
   readonly progressPercent = computed(() => {
@@ -309,8 +313,11 @@ export class DashboardComponent implements OnInit {
     if (!application?.applicationId) {
       return;
     }
-    if (application.statusId !== ApplicationRegistrationStatus.Draft) {
-      this.heroErrorMessage.set('Only draft applications can be deleted.');
+    const statusHints = this.extractStatusLabels(application);
+    if (!isDraftLikeStatus(application.statusId, ...statusHints)) {
+      this.heroErrorMessage.set(
+        'Only draft or returned applications can be deleted.'
+      );
       return;
     }
     const confirmed = window.confirm(
@@ -350,7 +357,8 @@ export class DashboardComponent implements OnInit {
       return 'Draft';
     }
 
-    if (application.statusId === ApplicationRegistrationStatus.Draft) {
+    const statusHints = this.extractStatusLabels(application);
+    if (isDraftLikeStatus(application.statusId, ...statusHints)) {
       return 'Draft';
     }
 
@@ -559,7 +567,14 @@ export class DashboardComponent implements OnInit {
     return 'bg-sky-400';
   }
 
-  private mapStatusToStep(statusId: number, statusName: string): number {
+  private mapStatusToStep(
+    statusId: number,
+    statusName: string,
+    ...statusHints: (string | null | undefined)[]
+  ): number {
+    if (isDraftLikeStatus(statusId, statusName, ...statusHints)) {
+      return 0;
+    }
     if (
       statusId === ApplicationRegistrationStatus.Approved ||
       statusId === ApplicationRegistrationStatus.Rejected
@@ -576,6 +591,26 @@ export class DashboardComponent implements OnInit {
       return 2;
     }
     return 0;
+  }
+
+  private extractStatusLabels(
+    entity:
+      | ApplicationRegistrationSummary
+      | ApplicationRegistrationDetail
+      | null
+  ): (string | null | undefined)[] {
+    if (!entity) {
+      return [];
+    }
+    const anyEntity = entity as any;
+    return [
+      entity.statusName,
+      (anyEntity?.workflowStatus as string | null | undefined) ?? null,
+      (anyEntity?.workflowStatusName as string | null | undefined) ?? null,
+      (anyEntity?.currentWorkflowStatus as string | null | undefined) ?? null,
+      (anyEntity?.currentStatus as string | null | undefined) ?? null,
+      (anyEntity?.status as string | null | undefined) ?? null,
+    ];
   }
 
   private loadAccessDirectory(): void {
