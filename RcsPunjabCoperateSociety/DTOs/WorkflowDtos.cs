@@ -100,3 +100,30 @@ public class WorkflowChecklistUpdateRequestDto
 
     public string? Remarks { get; set; }
 }
+
+public class WorkflowForwardFileRequestDto
+{
+    [Required]
+    public string ForwardTo { get; set; } = string.Empty;
+
+    public string? Remarks { get; set; }
+
+    [Required]
+    public string FileName { get; set; } = string.Empty;
+
+    public string MimeType { get; set; } = "application/octet-stream";
+
+    [Required]
+    public string FileContentBase64 { get; set; } = string.Empty;
+}
+
+public class WorkflowForwardFileResponseDto
+{
+    public string ReferenceId { get; set; } = string.Empty;
+    public Guid CaseId { get; set; }
+    public string ForwardTo { get; set; } = string.Empty;
+    public string? Remarks { get; set; }
+    public string StoredFileName { get; set; } = string.Empty;
+    public string StoragePath { get; set; } = string.Empty;
+    public DateTime UploadedOn { get; set; }
+}

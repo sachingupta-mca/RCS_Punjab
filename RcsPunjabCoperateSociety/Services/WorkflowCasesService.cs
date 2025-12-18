@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Security.Claims;
 using System.Text;
@@ -9,6 +10,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using RcsPunjabCoperateSociety.Configurations;
 using RcsPunjabCoperateSociety.DTOs;
 using RcsPunjabCoperateSociety.Exceptions;
 using RcsPunjabCoperateSociety.Models;
@@ -24,6 +27,7 @@ public class WorkflowCasesService : IWorkflowCasesService
     private readonly IWorkflowCasesRepository _workflowRepository;
     private readonly ILogger<WorkflowCasesService> _logger;
     private readonly IHttpContextAccessor _httpContextAccessor;
+    private readonly string _forwardFilesRoot;
     private readonly SemaphoreSlim _initializationLock = new(1, 1);
     private readonly ConcurrentDictionary<string, int> _workflowStatusIdCache = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<(string ActionCode, int FromStatusId), int> _workflowActionIdCache = new();
@@ -38,15 +42,14 @@ public class WorkflowCasesService : IWorkflowCasesService
     public WorkflowCasesService(
         IWorkflowCasesRepository workflowRepository,
         ILogger<WorkflowCasesService> logger,
-        IHttpContextAccessor httpContextAccessor)
+        IHttpContextAccessor httpContextAccessor,
+        IOptions<FileStorageOptions>? fileStorageOptions = null)
     {
         _workflowRepository = workflowRepository;
         _logger = logger;
         _httpContextAccessor = httpContextAccessor;
-        foreach (var seed in BuildSeedCases())
-        {
-            _cases.TryAdd(seed.Case.CaseId, new WorkflowCaseState(seed.Case, seed.Documents));
-        }
+        _forwardFilesRoot = ResolveForwardFilesRoot(fileStorageOptions?.Value);
+        Directory.CreateDirectory(_forwardFilesRoot);
     }
 
     public async Task<IReadOnlyCollection<WorkflowCaseSummaryDto>> GetInboxAsync(string? status, string? role, string? module, CancellationToken cancellationToken)
@@ -81,7 +84,11 @@ public class WorkflowCasesService : IWorkflowCasesService
 
         if (!_cases.TryGetValue(caseId, out var state))
         {
-            return null;
+            state = await LoadSingleCaseFromDatabaseAsync(caseId, cancellationToken);
+            if (state is null)
+            {
+                return null;
+            }
         }
 
         return CloneCase(state.Detail);
@@ -183,6 +190,97 @@ public class WorkflowCasesService : IWorkflowCasesService
         }
     }
 
+    public async Task<WorkflowForwardFileResponseDto> ForwardFileAsync(
+        Guid caseId,
+        WorkflowForwardFileRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        await EnsureInitializedAsync(cancellationToken);
+
+        if (request is null)
+        {
+            throw new WorkflowActionValidationException("Forward file payload is required.");
+        }
+
+        if (!_cases.ContainsKey(caseId))
+        {
+            throw new WorkflowCaseNotFoundException(caseId);
+        }
+
+        var forwardTo = request.ForwardTo?.Trim();
+        if (string.IsNullOrWhiteSpace(forwardTo))
+        {
+            throw new WorkflowActionValidationException("Forward to officer is required.");
+        }
+
+        var fileName = request.FileName?.Trim();
+        if (string.IsNullOrWhiteSpace(fileName))
+        {
+            throw new WorkflowActionValidationException("Attached document file name is required.");
+        }
+
+        if (string.IsNullOrWhiteSpace(request.FileContentBase64))
+        {
+            throw new WorkflowActionValidationException("Attached document content is required.");
+        }
+
+        byte[] fileContent;
+        try
+        {
+            fileContent = Convert.FromBase64String(request.FileContentBase64);
+        }
+        catch (FormatException ex)
+        {
+            throw new WorkflowActionValidationException("Attached document content is not valid base64.", ex);
+        }
+
+        if (fileContent.Length == 0)
+        {
+            throw new WorkflowActionValidationException("Attached document cannot be empty.");
+        }
+
+        string relativePath;
+        try
+        {
+            relativePath = await SaveForwardedFileToDisk(caseId, fileName, fileContent, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Unable to store forwarded file for case {CaseId}", caseId);
+            throw new WorkflowActionValidationException("Unable to store the attached document. Please try again.");
+        }
+
+        var record = new WorkflowForwardedFileRecord
+        {
+            ForwardId = Guid.NewGuid(),
+            ApplicationId = caseId,
+            ForwardTo = forwardTo,
+            Remarks = string.IsNullOrWhiteSpace(request.Remarks) ? null : request.Remarks.Trim(),
+            OriginalFileName = fileName,
+            MimeType = string.IsNullOrWhiteSpace(request.MimeType)
+                ? "application/octet-stream"
+                : request.MimeType.Trim(),
+            StoragePath = relativePath,
+            FileSizeBytes = fileContent.LongLength,
+            CreatedOn = DateTime.UtcNow,
+            CreatedBy = GetCurrentUserId()
+        };
+
+        var savedRecord = await _workflowRepository.SaveForwardedFileAsync(record, cancellationToken);
+
+        return new WorkflowForwardFileResponseDto
+        {
+            ReferenceId = savedRecord.ForwardId.ToString("N"),
+            CaseId = savedRecord.ApplicationId,
+            ForwardTo = savedRecord.ForwardTo,
+            Remarks = savedRecord.Remarks,
+            StoredFileName = Path.GetFileName(savedRecord.StoragePath),
+            StoragePath = savedRecord.StoragePath,
+            UploadedOn = savedRecord.CreatedOn
+        };
+    }
+
     private WorkflowTransitionPlan BuildTransitionPlan(WorkflowCaseState state, WorkflowActionRequestDto request, WorkflowActionDefinition actionDefinition)
     {
         lock (state.SyncLock)
@@ -273,6 +371,69 @@ public class WorkflowCasesService : IWorkflowCasesService
                 StatusMessage = plan.StatusMessage
             };
         }
+    }
+
+    private static string ResolveForwardFilesRoot(FileStorageOptions? options)
+    {
+        var configured = options?.WorkflowFilesRoot;
+        if (string.IsNullOrWhiteSpace(configured))
+        {
+            configured = Path.Combine("uploads", "workflow-forwarded");
+        }
+
+        return Path.IsPathRooted(configured)
+            ? configured
+            : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, configured));
+    }
+
+    private async Task<string> SaveForwardedFileToDisk(
+        Guid caseId,
+        string originalFileName,
+        byte[] content,
+        CancellationToken cancellationToken)
+    {
+        var storedFileName = $"{DateTime.UtcNow:yyyyMMddHHmmssfff}_{SanitizeFileName(originalFileName)}";
+        var relativePath = NormalizeForwardRelativePath(Path.Combine(caseId.ToString(), storedFileName));
+        var absolutePath = GetForwardAbsolutePath(relativePath);
+        var directory = Path.GetDirectoryName(absolutePath);
+        if (string.IsNullOrWhiteSpace(directory))
+        {
+            throw new InvalidOperationException("Unable to determine storage directory for forwarded file.");
+        }
+
+        Directory.CreateDirectory(directory);
+
+        await using var stream = new FileStream(
+            absolutePath,
+            FileMode.Create,
+            FileAccess.Write,
+            FileShare.None,
+            bufferSize: 81920,
+            useAsync: true);
+        await stream.WriteAsync(content, cancellationToken);
+
+        return relativePath;
+    }
+
+    private string GetForwardAbsolutePath(string relativePath)
+    {
+        var normalized = NormalizeForwardRelativePath(relativePath).Replace('/', Path.DirectorySeparatorChar);
+        return Path.Combine(_forwardFilesRoot, normalized);
+    }
+
+    private static string NormalizeForwardRelativePath(string relativePath)
+    {
+        return relativePath.Replace('\\', '/').TrimStart('/');
+    }
+
+    private static string SanitizeFileName(string fileName)
+    {
+        var sanitized = Path.GetFileName(string.IsNullOrWhiteSpace(fileName) ? $"document_{DateTime.UtcNow.Ticks}" : fileName);
+        foreach (var invalid in Path.GetInvalidFileNameChars())
+        {
+            sanitized = sanitized.Replace(invalid, '_');
+        }
+        return sanitized;
     }
 
     private async Task PersistWorkflowTransitionAsync(Guid caseId, WorkflowTransitionPlan plan, CancellationToken cancellationToken)
@@ -429,6 +590,115 @@ public class WorkflowCasesService : IWorkflowCasesService
         };
     }
 
+    private async Task EnsureInitializedAsync(CancellationToken cancellationToken)
+    {
+        if (_initialized)
+        {
+            await TrySyncFromDatabaseAsync(cancellationToken);
+            return;
+        }
+
+        await _initializationLock.WaitAsync(cancellationToken);
+        try
+        {
+            if (!_initialized)
+            {
+                await LoadCasesFromDatabaseAsync(cancellationToken);
+                _initialized = true;
+            }
+        }
+        finally
+        {
+            _initializationLock.Release();
+        }
+
+        await TrySyncFromDatabaseAsync(cancellationToken);
+    }
+
+    private async Task TrySyncFromDatabaseAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await LoadCasesFromDatabaseAsync(cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Unable to refresh workflow cases from database.");
+        }
+    }
+
+    private async Task LoadCasesFromDatabaseAsync(CancellationToken cancellationToken)
+    {
+        var rows = (await _workflowRepository.GetRecentApplicationsAsync(200, cancellationToken)).ToList();
+
+        if (rows.Count == 0 && _cases.IsEmpty)
+        {
+            foreach (var seed in BuildSeedCases())
+            {
+                _cases.TryAdd(seed.Case.CaseId, new WorkflowCaseState(seed.Case, seed.Documents));
+            }
+            return;
+        }
+
+        var historyLookup = new Dictionary<Guid, IReadOnlyList<WorkflowHistoryRow>>();
+
+        if (rows.Count > 0)
+        {
+            var history = await _workflowRepository.GetWorkflowHistoryAsync(
+                rows.Select(row => row.ApplicationId),
+                cancellationToken);
+
+            historyLookup = history
+                .GroupBy(evt => evt.ApplicationId)
+                .ToDictionary(
+                    grp => grp.Key,
+                    grp => (IReadOnlyList<WorkflowHistoryRow>)grp.OrderBy(evt => evt.ActionOn).ToList());
+        }
+
+        foreach (var row in rows)
+        {
+            historyLookup.TryGetValue(row.ApplicationId, out var timeline);
+            var detail = BuildCaseDetailFromRow(row, timeline);
+            if (_cases.TryGetValue(row.ApplicationId, out var existing))
+            {
+                existing.ReplaceDetail(detail);
+            }
+            else
+            {
+                _cases[row.ApplicationId] = new WorkflowCaseState(detail, new Dictionary<string, WorkflowDocumentDownload>(StringComparer.OrdinalIgnoreCase));
+            }
+        }
+    }
+
+    private async Task<WorkflowCaseState?> LoadSingleCaseFromDatabaseAsync(
+        Guid caseId,
+        CancellationToken cancellationToken)
+    {
+        var row = await _workflowRepository.GetApplicationByIdAsync(caseId, cancellationToken);
+        if (row is null)
+        {
+            return null;
+        }
+
+        IReadOnlyList<WorkflowHistoryRow>? timeline = null;
+        var history = await _workflowRepository.GetWorkflowHistoryAsync(
+            new[] { caseId },
+            cancellationToken);
+        if (history?.Count > 0)
+        {
+            timeline = history
+                .OrderBy(evt => evt.ActionOn)
+                .ToList();
+        }
+
+        var detail = BuildCaseDetailFromRow(row, timeline);
+        var state = new WorkflowCaseState(
+            detail,
+            new Dictionary<string, WorkflowDocumentDownload>(StringComparer.OrdinalIgnoreCase));
+        _cases[caseId] = state;
+        return state;
+    }
+
     private static IEnumerable<(WorkflowCaseDetailDto Case, IReadOnlyDictionary<string, WorkflowDocumentDownload> Documents)> BuildSeedCases()
     {
         var caseId = Guid.Parse("6DFBC491-9570-4017-9B1F-B0F3C86FE915");
@@ -542,76 +812,15 @@ public class WorkflowCasesService : IWorkflowCasesService
         };
     }
 
-    private async Task EnsureInitializedAsync(CancellationToken cancellationToken)
-    {
-        if (_initialized)
-        {
-            await TrySyncFromDatabaseAsync(cancellationToken);
-            return;
-        }
-
-        await _initializationLock.WaitAsync(cancellationToken);
-        try
-        {
-            if (!_initialized)
-            {
-                await LoadCasesFromDatabaseAsync(cancellationToken);
-                _initialized = true;
-            }
-        }
-        finally
-        {
-            _initializationLock.Release();
-        }
-
-        await TrySyncFromDatabaseAsync(cancellationToken);
-    }
-
-    private async Task TrySyncFromDatabaseAsync(CancellationToken cancellationToken)
-    {
-        try
-        {
-            await LoadCasesFromDatabaseAsync(cancellationToken);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Unable to refresh workflow cases from database.");
-        }
-    }
-
-    private async Task LoadCasesFromDatabaseAsync(CancellationToken cancellationToken)
-    {
-        var rows = (await _workflowRepository.GetRecentApplicationsAsync(200, cancellationToken)).ToList();
-
-        if (rows.Count == 0 && _cases.IsEmpty)
-        {
-            foreach (var seed in BuildSeedCases())
-            {
-                _cases.TryAdd(seed.Case.CaseId, new WorkflowCaseState(seed.Case, seed.Documents));
-            }
-            return;
-        }
-
-        foreach (var row in rows)
-        {
-            var detail = BuildCaseDetailFromRow(row);
-            if (_cases.TryGetValue(row.ApplicationId, out var existing))
-            {
-                existing.ReplaceDetail(detail);
-            }
-            else
-            {
-                _cases[row.ApplicationId] = new WorkflowCaseState(detail, new Dictionary<string, WorkflowDocumentDownload>(StringComparer.OrdinalIgnoreCase));
-            }
-        }
-    }
-
-    private static WorkflowCaseDetailDto BuildCaseDetailFromRow(WorkflowApplicationRow row)
+    private static WorkflowCaseDetailDto BuildCaseDetailFromRow(
+        WorkflowApplicationRow row,
+        IReadOnlyList<WorkflowHistoryRow>? historyRows)
     {
         var (fallbackStatusCode, fallbackRole) = MapStatusFromRegistration(row.StatusId);
         var statusCode = string.IsNullOrWhiteSpace(row.CurrentStatusCode) ? fallbackStatusCode : row.CurrentStatusCode;
-        var assignedRole = string.IsNullOrWhiteSpace(row.AssignedRole) ? fallbackRole : row.AssignedRole;
+        var assignedRole = ResolveActorRole(string.IsNullOrWhiteSpace(row.AssignedRole) ? fallbackRole : row.AssignedRole);
         var contactName = string.IsNullOrWhiteSpace(row.PrimaryContactPersonName) ? "Applicant" : row.PrimaryContactPersonName;
+        var timeline = BuildTimelineEvents(row, historyRows, statusCode, assignedRole, contactName);
 
         return new WorkflowCaseDetailDto
         {
@@ -634,22 +843,122 @@ public class WorkflowCasesService : IWorkflowCasesService
             FeeVerified = false,
             MemberSnapshot = new WorkflowMemberSnapshotDto { TotalMembers = 0, TotalShareCapital = 0 },
             Documents = new List<WorkflowDocumentDto>(),
-            Timeline = new List<WorkflowHistoryEventDto>
-            {
-                new()
-                {
-                    Id = $"evt-{Guid.NewGuid():N}",
-                    FromStatus = null,
-                    ToStatus = statusCode,
-                    ActionBy = contactName,
-                    ActionRole = assignedRole,
-                    ActionOn = row.SubmittedOn ?? row.CreatedOn,
-                    Remarks = "Imported from registration module."
-                }
-            },
+            Timeline = timeline,
             Checklist = new List<WorkflowChecklistItemDto>(),
             Notes = new List<WorkflowNoteDto>()
         };
+    }
+
+    private static List<WorkflowHistoryEventDto> BuildTimelineEvents(
+        WorkflowApplicationRow row,
+        IReadOnlyList<WorkflowHistoryRow>? historyRows,
+        string currentStatus,
+        string assignedRole,
+        string contactName)
+    {
+        var submittedOn = row.SubmittedOn ?? row.CreatedOn;
+        var initialStatus = historyRows?.FirstOrDefault()?.FromStatusCode;
+        if (string.IsNullOrWhiteSpace(initialStatus))
+        {
+            initialStatus = WorkflowStatusCodes.SubmittedNew;
+        }
+
+        var events = new List<WorkflowHistoryEventDto>
+        {
+            new()
+            {
+                Id = $"evt-{row.ApplicationId:N}-submitted",
+                FromStatus = null,
+                ToStatus = initialStatus,
+                ActionBy = contactName,
+                ActionRole = WorkflowActorRoles.Applicant,
+                ActionOn = submittedOn,
+                Remarks = "Application submitted."
+            }
+        };
+
+        if (historyRows is not null && historyRows.Count > 0)
+        {
+            foreach (var history in historyRows)
+            {
+                var actorRole = ResolveActorRole(history.ActorRoleKey, history.TargetRoleKey);
+                events.Add(new WorkflowHistoryEventDto
+                {
+                    Id = history.HistoryId.ToString("N"),
+                    FromStatus = history.FromStatusCode,
+                    ToStatus = history.ToStatusCode ?? currentStatus,
+                    ActionBy = GetActorDisplayName(actorRole),
+                    ActionRole = actorRole,
+                    ActionOn = history.ActionOn,
+                    Remarks = history.Remarks
+                });
+            }
+        }
+        else if (!string.Equals(currentStatus, initialStatus, StringComparison.OrdinalIgnoreCase))
+        {
+            events.Add(new WorkflowHistoryEventDto
+            {
+                Id = $"evt-{row.ApplicationId:N}-current",
+                FromStatus = initialStatus,
+                ToStatus = currentStatus,
+                ActionBy = GetActorDisplayName(assignedRole),
+                ActionRole = assignedRole,
+                ActionOn = submittedOn,
+                Remarks = "Imported from registration module."
+            });
+        }
+
+        return events
+            .OrderBy(evt => evt.ActionOn)
+            .ToList();
+    }
+
+    private static string ResolveActorRole(params string?[] roleKeys)
+    {
+        foreach (var roleKey in roleKeys)
+        {
+            var resolved = ResolveActorRoleInternal(roleKey);
+            if (!string.IsNullOrEmpty(resolved))
+            {
+                return resolved;
+            }
+        }
+
+        return WorkflowActorRoles.DealingHand;
+    }
+
+    private static string ResolveActorRoleInternal(string? roleKey)
+    {
+        var normalized = NormalizeRoleKey(roleKey);
+        if (string.IsNullOrEmpty(normalized))
+        {
+            return string.Empty;
+        }
+
+        return normalized switch
+        {
+            "APPLICANT" => WorkflowActorRoles.Applicant,
+            "DEALINGHAND" => WorkflowActorRoles.DealingHand,
+            "ACCOUNTOFFICER" => WorkflowActorRoles.AccountOfficer,
+            "DEPUTYREGISTRAR" => WorkflowActorRoles.DeputyRegistrar,
+            "ASSISTANTREGISTRAR" => WorkflowActorRoles.AssistantRegistrar,
+            "INSPECTOR" => WorkflowActorRoles.Inspector,
+            "JOINTREGISTRAR" => WorkflowActorRoles.JointRegistrar,
+            _ => normalized
+        };
+    }
+
+    private static string NormalizeRoleKey(string? roleKey)
+    {
+        if (string.IsNullOrWhiteSpace(roleKey))
+        {
+            return string.Empty;
+        }
+
+        return roleKey
+            .Replace(" ", string.Empty, StringComparison.Ordinal)
+            .Replace("_", string.Empty, StringComparison.Ordinal)
+            .ToUpperInvariant();
     }
 
     private static (string StatusCode, string AssignedRole) MapStatusFromRegistration(int statusId)

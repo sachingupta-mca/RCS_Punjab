@@ -9,11 +9,24 @@
   >
     Loading case details…
   </div>
+  } @else if (permissionsLoading()) {
+  <div
+    class="rounded-3xl border border-slate-100 bg-white px-6 py-10 text-center text-slate-500 shadow-sm"
+  >
+    Checking approvals permissions…
+  </div>
   } @else if (!caseDetail()) {
   <div
     class="rounded-3xl border border-rose-100 bg-rose-50 px-6 py-6 text-slate-700 shadow-sm"
   >
     Unable to load the case detail.
+  </div>
+  } @else if (!hasCaseAccess()) {
+  <div
+    class="rounded-3xl border border-amber-100 bg-amber-50 px-6 py-6 text-slate-700 shadow-sm"
+  >
+    You do not have permission to view approvals case files. Contact an administrator to obtain
+    <code class="rounded bg-white/60 px-1 py-0.5 text-xs">approvals_case:view</code>.
   </div>
   } @else {
   <div class="space-y-6">
@@ -273,7 +286,7 @@
                 type="button"
                 class="flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40"
                 [ngClass]="button.accentClasses"
-                [disabled]="!button.action"
+                [disabled]="button.key !== 'send-file' && !button.action"
                 (click)="triggerQuickAction(button)"
               >
                 <span class="ux-icon text-base" aria-hidden="true">
@@ -489,6 +502,94 @@
             }
           </ul>
         </div>
+      </div>
+    </div>
+  </div>
+  }
+  @if (sendFileDialogOpen()) {
+  <div
+    class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 px-4 py-6 text-left"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="w-full max-w-lg rounded-3xl bg-white p-6 shadow-xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">
+            Forward File: {{ caseDetail()?.caseId }}
+          </p>
+          <h2 class="mt-1 text-xl font-semibold text-slate-900">
+            Select the next officer and attach covering note
+          </h2>
+        </div>
+        <button
+          type="button"
+          class="text-slate-400 hover:text-slate-600"
+          aria-label="Close"
+          (click)="closeSendFileDialog()"
+        >
+          &times;
+        </button>
+      </div>
+      <div class="mt-4 space-y-4 text-sm">
+        <label class="block text-slate-600">
+          <span class="text-xs font-semibold uppercase tracking-[0.3em]">Forward To</span>
+          <select
+            class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2"
+            [ngModel]="sendFileForwardTo()"
+            (ngModelChange)="sendFileForwardTo.set($event)"
+          >
+            @for (target of forwardTargets; track target.key) {
+            <option [value]="target.key">{{ target.label }}</option>
+            }
+          </select>
+        </label>
+        <label class="block text-slate-600">
+          <span class="text-xs font-semibold uppercase tracking-[0.3em]">Remarks / Instructions</span>
+          <textarea
+            class="mt-1 w-full rounded-xl border border-slate-200 p-3 text-sm"
+            rows="3"
+            placeholder="Add remarks for the receiving officer"
+            [ngModel]="sendFileRemarks()"
+            (ngModelChange)="sendFileRemarks.set($event)"
+          ></textarea>
+        </label>
+        <label class="block text-slate-600">
+          <span class="text-xs font-semibold uppercase tracking-[0.3em]">Attach Document</span>
+          <input
+            type="file"
+            class="mt-1 block w-full text-sm"
+            (change)="handleSendFileSelection($event)"
+          />
+          @if (sendFileAttachment()) {
+          <p class="mt-1 text-xs text-slate-500">
+            Selected: {{ sendFileAttachment()?.name }}
+          </p>
+          }
+        </label>
+        @if (sendFileStatus()) {
+        <p class="text-sm text-rose-600">
+          {{ sendFileStatus() }}
+        </p>
+        }
+      </div>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <button
+          type="button"
+          class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600"
+          (click)="closeSendFileDialog()"
+          [disabled]="sendFileProcessing()"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="rounded-full bg-sky-600 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          (click)="submitSendFile()"
+          [disabled]="sendFileProcessing()"
+        >
+          {{ sendFileProcessing() ? 'Forwarding…' : 'Confirm & Forward' }}
+        </button>
       </div>
     </div>
   </div>

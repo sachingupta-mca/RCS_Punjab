@@ -8,6 +8,8 @@ import {
   WorkflowCaseSummary,
   WorkflowChecklistItem,
   WorkflowChecklistUpdateRequest,
+  WorkflowForwardFileRequest,
+  WorkflowForwardFileResponse,
 } from '../models/workflow.models';
 
 @Injectable({ providedIn: 'root' })
@@ -62,6 +64,16 @@ export class WorkflowCasesService {
     return this.http.patch<WorkflowChecklistItem>(
       `${this.apiBase}/workflow/cases/${caseId}/checklist/${itemId}`,
       payload
+    );
+  }
+
+  forwardFile(
+    caseId: string,
+    request: WorkflowForwardFileRequest
+  ) {
+    return this.http.post<WorkflowForwardFileResponse>(
+      `${this.apiBase}/workflow/cases/${caseId}/forward-file`,
+      request
     );
   }
 }

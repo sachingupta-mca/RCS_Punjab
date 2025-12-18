@@ -172,9 +172,9 @@ export class ApprovalsInboxComponent implements OnInit {
     } catch (error: any) {
       console.error('Failed to load workflow inbox', error);
       this.errorMessage.set(
-        'Unable to load inbox data from the workflow service. Showing the sample queue.'
+        'Unable to load inbox data from the workflow service. Please try again after confirming the backend API is available.'
       );
-      this.cases.set(this.filterApplicantOnlyCases(this.buildSampleCases()));
+      this.cases.set([]);
     } finally {
       this.loading.set(false);
     }
@@ -201,51 +201,6 @@ export class ApprovalsInboxComponent implements OnInit {
     return this.applicantOnlyStatuses.some(
       (candidate) => normalized === candidate.toUpperCase()
     );
-  }
-
-  private buildSampleCases(): WorkflowCaseSummary[] {
-    return [
-      {
-        caseId: 'REG-AR-VERIFY',
-        module: 'Registration',
-        societyName: 'Sunrise Agro Society',
-        submittedOn: '2024-07-25T09:15:00Z',
-        currentStatus: 'PENDING_AR_REVIEW',
-        forwardedBy: 'AR',
-        assignedRole: 'ASSISTANT_REGISTRAR',
-        district: 'Ludhiana',
-      },
-      {
-        caseId: 'REG-ACCOUNT',
-        module: 'Registration',
-        societyName: 'Golden Grain Producers',
-        submittedOn: '2024-07-22T08:00:00Z',
-        currentStatus: 'PENDING_ACCOUNT_VERIFY',
-        forwardedBy: 'DR',
-        assignedRole: 'ACCOUNT_OFFICER',
-        district: 'Bathinda',
-      },
-      {
-        caseId: 'APL0051',
-        module: 'Appeal',
-        societyName: 'My Test Society Alpha',
-        submittedOn: '2024-07-18T05:30:00Z',
-        currentStatus: 'PENDING_AR_REVIEW',
-        forwardedBy: 'Applicant',
-        assignedRole: 'ASSISTANT_REGISTRAR',
-        district: 'Patiala',
-      },
-      {
-        caseId: 'AMDC005',
-        module: 'Amendment',
-        societyName: 'My Test Society Alpha',
-        submittedOn: '2024-07-15T11:00:00Z',
-        currentStatus: 'RETURNED_APPLICANT',
-        forwardedBy: 'AR',
-        assignedRole: 'APPLICANT',
-        district: 'Patiala',
-      },
-    ];
   }
 
   private canViewStatusOption(

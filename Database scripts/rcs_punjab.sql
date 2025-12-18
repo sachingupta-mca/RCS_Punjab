@@ -281,3 +281,22 @@ CREATE TABLE IF NOT EXISTS application_workflow_history (
 
 CREATE INDEX IF NOT EXISTS idx_workflow_history_application
     ON application_workflow_history (application_id, created_on DESC);
+
+-- Workflow forwarded files --------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS workflow_forwarded_files (
+    forward_id        UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    application_id    UUID NOT NULL
+        REFERENCES application_registration (application_id) ON DELETE CASCADE,
+    forward_to        VARCHAR(150) NOT NULL,
+    remarks           TEXT,
+    original_file_name TEXT NOT NULL,
+    mime_type         VARCHAR(120) NOT NULL DEFAULT 'application/octet-stream',
+    storage_path      TEXT NOT NULL,
+    file_size_bytes   BIGINT NOT NULL,
+    created_on        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    created_by        UUID NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_workflow_forwarded_files_application
+    ON workflow_forwarded_files (application_id, created_on DESC);

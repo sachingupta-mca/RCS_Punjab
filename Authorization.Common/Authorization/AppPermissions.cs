@@ -101,6 +101,19 @@ public static class AppPermissions
     public const string ApprovalsInboxViewInspectorFieldWork   = "approvals_inbox:view_inspector_field_work";
     public const string ApprovalsInboxViewPendingApproval      = "approvals_inbox:view_pending_approval";
 
+    // Approvals case permissions
+    public const string ApprovalsCaseView                      = "approvals_case:view";
+    public const string ApprovalsCaseActionForwardAccount      = "approvals_case:action_forward_account";
+    public const string ApprovalsCaseActionReturnApplicant     = "approvals_case:action_return_applicant";
+    public const string ApprovalsCaseActionResubmit            = "approvals_case:action_resubmit";
+    public const string ApprovalsCaseActionForwardDr           = "approvals_case:action_forward_dr";
+    public const string ApprovalsCaseActionForwardAr           = "approvals_case:action_forward_ar";
+    public const string ApprovalsCaseActionAssignInspector     = "approvals_case:action_assign_inspector";
+    public const string ApprovalsCaseActionInspectorSubmit     = "approvals_case:action_inspector_submit";
+    public const string ApprovalsCaseActionForwardDrApproval   = "approvals_case:action_forward_dr_approval";
+    public const string ApprovalsCaseActionDrFinalApproval     = "approvals_case:action_dr_final_approval";
+    public const string ApprovalsCaseActionJointReject         = "approvals_case:action_joint_reject";
+
     // Module 1 : Registration
     public const string RegistrationUpdate = "registration:update";
     public const string RegistrationDelete = "registration:delete";

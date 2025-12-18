@@ -55,6 +55,77 @@ SELECT ar.application_id          AS ApplicationId,
         return rows.ToList();
     }
 
+    public async Task<WorkflowApplicationRow?> GetApplicationByIdAsync(Guid applicationId, CancellationToken cancellationToken)
+    {
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+
+        const string sql = @"
+SELECT ar.application_id          AS ApplicationId,
+       ar.application_number       AS ApplicationNumber,
+       ar.status_id                AS StatusId,
+       ar.current_status_code      AS CurrentStatusCode,
+       ar.assigned_role            AS AssignedRole,
+       ar.created_on               AS CreatedOn,
+       ar.submitted_on             AS SubmittedOn,
+       COALESCE(scd.proposed_society_name, 'Society Application') AS ProposedSocietyName,
+       scd.area_of_operations      AS AreaOfOperations,
+       scd.primary_contact_person_name AS PrimaryContactPersonName,
+       scd.contact_mobile          AS ContactMobile,
+       scd.society_email           AS SocietyEmail,
+       scd.proposed_registered_address AS ProposedRegisteredAddress
+  FROM application_registration ar
+       LEFT JOIN society_contact_details scd ON scd.application_id = ar.application_id
+ WHERE ar.application_id = @ApplicationId
+ LIMIT 1;";
+
+        return await connection.QueryFirstOrDefaultAsync<WorkflowApplicationRow>(new CommandDefinition(
+            sql,
+            new { ApplicationId = applicationId },
+            cancellationToken: cancellationToken));
+    }
+
+    public async Task<IReadOnlyCollection<WorkflowHistoryRow>> GetWorkflowHistoryAsync(IEnumerable<Guid> applicationIds, CancellationToken cancellationToken)
+    {
+        var idList = applicationIds?
+            .Where(id => id != Guid.Empty)
+            .Distinct()
+            .ToArray();
+
+        if (idList is null || idList.Length == 0)
+        {
+            return Array.Empty<WorkflowHistoryRow>();
+        }
+
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+
+        const string sql = @"
+SELECT
+    h.application_id AS ApplicationId,
+    h.history_id     AS HistoryId,
+    fs.status_code   AS FromStatusCode,
+    ts.status_code   AS ToStatusCode,
+    fr.role_key      AS ActorRoleKey,
+    tr.role_key      AS TargetRoleKey,
+    h.created_on     AS ActionOn,
+    h.action_comments AS Remarks
+FROM application_workflow_history h
+    LEFT JOIN application_workflow_status_master fs ON fs.status_id = h.from_status_id
+    JOIN application_workflow_status_master ts ON ts.status_id = h.to_status_id
+    LEFT JOIN roles fr ON fr.id = fs.assigned_role_id
+    LEFT JOIN roles tr ON tr.id = ts.assigned_role_id
+WHERE h.application_id = ANY(@ApplicationIds)
+ORDER BY h.application_id, h.created_on;";
+
+        var historyRows = await connection.QueryAsync<WorkflowHistoryRow>(new CommandDefinition(
+            sql,
+            new { ApplicationIds = idList },
+            cancellationToken: cancellationToken));
+
+        return historyRows.ToList();
+    }
+
     public async Task<int> GetWorkflowStatusIdAsync(string statusCode, CancellationToken cancellationToken)
     {
         using var connection = _connectionFactory.CreateConnection();
@@ -191,6 +262,67 @@ SELECT ar.application_id          AS ApplicationId,
             _logger.LogError(ex, "Error persisting workflow action {Action} for case {CaseId}", plan.ActionKey, applicationId);
             throw;
         }
+    }
+
+    public async Task<WorkflowForwardedFileRecord> SaveForwardedFileAsync(
+        WorkflowForwardedFileRecord record,
+        CancellationToken cancellationToken)
+    {
+        const string sql = @"
+            INSERT INTO workflow_forwarded_files (
+                forward_id,
+                application_id,
+                forward_to,
+                remarks,
+                original_file_name,
+                mime_type,
+                storage_path,
+                file_size_bytes,
+                created_on,
+                created_by)
+            VALUES (
+                @ForwardId,
+                @ApplicationId,
+                @ForwardTo,
+                @Remarks,
+                @OriginalFileName,
+                @MimeType,
+                @StoragePath,
+                @FileSizeBytes,
+                @CreatedOn,
+                @CreatedBy)
+            RETURNING
+                forward_id AS ForwardId,
+                application_id AS ApplicationId,
+                forward_to AS ForwardTo,
+                remarks AS Remarks,
+                original_file_name AS OriginalFileName,
+                mime_type AS MimeType,
+                storage_path AS StoragePath,
+                file_size_bytes AS FileSizeBytes,
+                created_on AS CreatedOn,
+                created_by AS CreatedBy;";
+
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+        var forwardId = record.ForwardId == Guid.Empty ? Guid.NewGuid() : record.ForwardId;
+
+        return await connection.QuerySingleAsync<WorkflowForwardedFileRecord>(new CommandDefinition(
+            sql,
+            new
+            {
+                ForwardId = forwardId,
+                record.ApplicationId,
+                record.ForwardTo,
+                record.Remarks,
+                record.OriginalFileName,
+                record.MimeType,
+                record.StoragePath,
+                record.FileSizeBytes,
+                record.CreatedOn,
+                record.CreatedBy
+            },
+            cancellationToken: cancellationToken));
     }
 
     private static async Task OpenConnectionAsync(IDbConnection connection, CancellationToken cancellationToken)

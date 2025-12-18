@@ -73,6 +73,26 @@ Integrate with the existing NotificationService:
 
 Emit events (e.g., via message bus) if other systems need to react.
 
+### 3.4 Permission Contracts
+
+Expose granular permissions from the identity service so both the API and Angular client can make consistent decisions. Each permission maps to a claim emitted with the user profile and is also assignable via `/role-permissions`.
+
+| Permission Key | Purpose | Enforce In |
+| --- | --- | --- |
+| `approvals_case:view` | Grants access to `/dashboard/approvals/:caseId` and the case detail payload. | API (reject `GET /workflow/cases/{id}` when missing) + Angular (hide the page). |
+| `approvals_case:action_forward_account` | Allows Dealing Hand to forward to Accounts. | API transition guard + UI button. |
+| `approvals_case:action_return_applicant` | Allows returning a case to applicant. | API + UI. |
+| `approvals_case:action_resubmit` | Lets applicant resubmit a returned case. | API + applicant portal UI. |
+| `approvals_case:action_forward_dr` | Allows Accounts to forward to DR. | API + UI. |
+| `approvals_case:action_forward_ar` | Allows DR to forward to AR. | API + UI. |
+| `approvals_case:action_assign_inspector` | Allows AR to assign an inspector. | API + UI. |
+| `approvals_case:action_inspector_submit` | Allows inspector submission. | API + UI. |
+| `approvals_case:action_forward_dr_approval` | Allows AR to send the case for DR approval. | API + UI. |
+| `approvals_case:action_dr_final_approval` | Allows DR to grant final approval. | API + UI. |
+| `approvals_case:action_joint_reject` | Allows DR/JR to reject. | API + UI. |
+
+The backend must refuse `POST /workflow/cases/{id}/actions` when the caller lacks the corresponding action permission, even if the role matches.
+
 ## 4. Frontend Implementation (Angular)
 
 Key files:
@@ -95,6 +115,12 @@ Ensure the applicant-facing modules:
 - Detect `RETURNED_APPLICANT` entries in their dashboard.
 - Allow editing/resubmitting the application, which calls the same workflow API with the `RESUBMIT` action.
 - Upload corrected documents, which the backend stores under the same document model.
+
+### 4.3 Permission-Driven UI
+
+- `ApplicationReviewComponent` retrieves permissions via `RolePermissionsService` and blocks the page when `approvals_case:view` is absent.
+- Each entry in `ACTION_CONFIGS` now embeds `requiredPermissions`, so buttons silently drop out when the user lacks the matching claim.
+- The quick actions flow double-checks permissions before submitting to the API, surfacing a friendly inline error instead of letting unauthorized requests fail on the network.
 
 ## 5. Transition Matrix (Reference)
 

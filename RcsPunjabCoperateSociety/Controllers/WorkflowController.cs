@@ -56,6 +56,21 @@ public class WorkflowController : ControllerBase
         return Ok(response);
     }
 
+    [HttpPost("cases/{caseId:guid}/forward-file")]
+    public async Task<ActionResult<WorkflowForwardFileResponseDto>> ForwardFileAsync(
+        Guid caseId,
+        [FromBody] WorkflowForwardFileRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        if (request is null)
+        {
+            return BadRequest("Forward file payload is required.");
+        }
+
+        var response = await _workflowService.ForwardFileAsync(caseId, request, cancellationToken);
+        return Ok(response);
+    }
+
     [HttpPatch("cases/{caseId:guid}/checklist/{itemId}")]
     public async Task<ActionResult<WorkflowChecklistItemDto>> UpdateChecklistItemAsync(
         Guid caseId,

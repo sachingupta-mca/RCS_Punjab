@@ -15,7 +15,6 @@ import { WorkflowCasesService } from '../../core/services/workflow-cases.service
 import {
   WorkflowActionRequest,
   WorkflowActionResponse,
-  WorkflowActorRole,
   WorkflowCaseDetail,
   WorkflowChecklistItem,
   WorkflowDocument,
@@ -24,6 +23,10 @@ import {
   WorkflowStatus,
 } from '../../core/models/workflow.models';
 import { AuthService } from '../../core/services/auth.service';
+import { RolePermissionsService } from '../../core/services/role-permissions.service';
+import { UserRolesService } from '../../core/services/user-roles.service';
+import { Permission } from '../../core/models/permission.models';
+import { UserProfile } from '../../core/models/user.models';
 
 type ReviewTab = 'details' | 'proceedings' | 'docs' | 'payment' | 'timeline';
 
@@ -34,10 +37,10 @@ type WorkflowActionConfig = {
   label: string;
   description: string;
   toStatus: WorkflowStatus;
-  allowedRoles: WorkflowActorRole[];
   remarksRequired?: boolean;
   requiresChecklist?: boolean;
   type: 'forward' | 'return' | 'reject';
+  requiredPermissions?: string[];
 };
 
 type QuickActionKey =
@@ -58,104 +61,110 @@ type QuickActionButton = QuickActionDescriptor & {
   action: WorkflowActionConfig | null;
 };
 
+const CASE_PERMISSION_KEYS = {
+  view: 'approvals_case:view',
+  actions: {
+    FORWARD_ACCOUNT: 'approvals_case:action_forward_account',
+    RETURN_APPLICANT: 'approvals_case:action_return_applicant',
+    RESUBMIT: 'approvals_case:action_resubmit',
+    FORWARD_DR: 'approvals_case:action_forward_dr',
+    FORWARD_AR: 'approvals_case:action_forward_ar',
+    ASSIGN_INSPECTOR: 'approvals_case:action_assign_inspector',
+    INSPECTOR_SUBMIT: 'approvals_case:action_inspector_submit',
+    FORWARD_DR_APPROVAL: 'approvals_case:action_forward_dr_approval',
+    DR_FINAL_APPROVAL: 'approvals_case:action_dr_final_approval',
+    JOINT_REJECT: 'approvals_case:action_joint_reject',
+  },
+} as const;
+
 const ACTION_CONFIGS: WorkflowActionConfig[] = [
   {
     key: 'FORWARD_ACCOUNT',
     label: 'Forward to Account Officer',
     description: 'Send for fee verification',
     toStatus: 'PENDING_ACCOUNT_VERIFY',
-    allowedRoles: ['DEALING_HAND'],
     type: 'forward',
+    requiredPermissions: [CASE_PERMISSION_KEYS.actions.FORWARD_ACCOUNT],
   },
   {
     key: 'RETURN_APPLICANT',
     label: 'Return to Applicant',
     description: 'Seek clarifications from the applicant',
     toStatus: 'RETURNED_APPLICANT',
-    allowedRoles: ['DEALING_HAND', 'ASSISTANT_REGISTRAR', 'DEPUTY_REGISTRAR'],
     type: 'return',
     remarksRequired: true,
+    requiredPermissions: [CASE_PERMISSION_KEYS.actions.RETURN_APPLICANT],
   },
   {
     key: 'RESUBMIT',
     label: 'Resubmit Application',
     description: 'Submit corrected details & documents',
     toStatus: 'SUBMITTED_RESUBMIT',
-    allowedRoles: ['APPLICANT'],
     type: 'forward',
     remarksRequired: true,
+    requiredPermissions: [CASE_PERMISSION_KEYS.actions.RESUBMIT],
   },
   {
     key: 'FORWARD_DR',
     label: 'Forward to DR',
     description: 'Move file for DR review',
     toStatus: 'PENDING_DR_REVIEW',
-    allowedRoles: ['ACCOUNT_OFFICER'],
     type: 'forward',
+    requiredPermissions: [CASE_PERMISSION_KEYS.actions.FORWARD_DR],
   },
   {
     key: 'FORWARD_AR',
     label: 'Forward to AR',
     description: 'Send to AR based on jurisdiction',
     toStatus: 'PENDING_AR_REVIEW',
-    allowedRoles: ['DEPUTY_REGISTRAR'],
     type: 'forward',
+    requiredPermissions: [CASE_PERMISSION_KEYS.actions.FORWARD_AR],
   },
   {
     key: 'ASSIGN_INSPECTOR',
     label: 'Assign Field Inspector',
     description: 'Nominate inspector for spot verification',
     toStatus: 'PENDING_INSPECTOR_VERIFY',
-    allowedRoles: ['ASSISTANT_REGISTRAR'],
     type: 'forward',
     requiresChecklist: true,
+    requiredPermissions: [CASE_PERMISSION_KEYS.actions.ASSIGN_INSPECTOR],
   },
   {
     key: 'INSPECTOR_SUBMIT',
     label: 'Submit Inspection Report',
     description: 'File field verification report',
     toStatus: 'PENDING_AR_APPROVAL',
-    allowedRoles: ['INSPECTOR'],
     type: 'forward',
     remarksRequired: true,
+    requiredPermissions: [CASE_PERMISSION_KEYS.actions.INSPECTOR_SUBMIT],
   },
   {
     key: 'FORWARD_DR_APPROVAL',
     label: 'Forward to DR for Approval',
     description: 'Send complete file for DR approval',
     toStatus: 'PENDING_DR_APPROVAL',
-    allowedRoles: ['ASSISTANT_REGISTRAR'],
     type: 'forward',
     requiresChecklist: true,
+    requiredPermissions: [CASE_PERMISSION_KEYS.actions.FORWARD_DR_APPROVAL],
   },
   {
     key: 'DR_FINAL_APPROVAL',
     label: 'Approve & Send for Signing',
     description: 'Mark application as approved pending digital signing',
     toStatus: 'APPROVED_PENDING_SIGNING',
-    allowedRoles: ['DEPUTY_REGISTRAR'],
     type: 'forward',
+    requiredPermissions: [CASE_PERMISSION_KEYS.actions.DR_FINAL_APPROVAL],
   },
   {
     key: 'JOINT_REJECT',
     label: 'Reject Application',
     description: 'Reject with remarks and notify applicant',
     toStatus: 'REJECTED',
-    allowedRoles: ['JOINT_REGISTRAR', 'DEPUTY_REGISTRAR'],
     type: 'reject',
     remarksRequired: true,
+    requiredPermissions: [CASE_PERMISSION_KEYS.actions.JOINT_REJECT],
   },
 ];
-
-const ROLE_ALIASES: Record<WorkflowActorRole, string[]> = {
-  APPLICANT: ['APPLICANT', 'SOCIETY', 'APPL'],
-  DEALING_HAND: ['DEALING_HAND', 'DEALING HAND', 'DH'],
-  ACCOUNT_OFFICER: ['ACCOUNT_OFFICER', 'ACCOUNT OFFICER', 'AO'],
-  DEPUTY_REGISTRAR: ['DEPUTY_REGISTRAR', 'DEPUTY REGISTRAR', 'DR'],
-  ASSISTANT_REGISTRAR: ['ASSISTANT_REGISTRAR', 'ASSISTANT REGISTRAR', 'AR'],
-  INSPECTOR: ['INSPECTOR', 'FIELD INSPECTOR', 'INS'],
-  JOINT_REGISTRAR: ['JOINT_REGISTRAR', 'JOINT REGISTRAR', 'JR'],
-};
 
 @Component({
   selector: 'app-application-review',
@@ -170,6 +179,8 @@ export class ApplicationReviewComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly rolePermissionsService = inject(RolePermissionsService);
+  private readonly userRolesService = inject(UserRolesService);
   private readonly quickActionDescriptors: QuickActionDescriptor[] = [
     {
       key: 'approve',
@@ -219,19 +230,39 @@ export class ApplicationReviewComponent implements OnInit {
   readonly newNoteMessage = signal('');
   readonly noteSubmitting = signal(false);
   readonly checklistUpdating = signal<string | null>(null);
+  readonly permissionsLoading = signal(true);
+  private readonly permissionKeys = signal<Set<string>>(new Set());
   readonly quickActionButtons = computed(() =>
     this.buildQuickActionButtons(this.availableActions())
+  );
+  readonly forwardTargets: { key: string; label: string }[] = [
+    { key: 'JOINT_REGISTRAR', label: 'Joint Registrar' },
+    { key: 'DEPUTY_REGISTRAR', label: 'Deputy Registrar' },
+    { key: 'ASSISTANT_REGISTRAR', label: 'Assistant Registrar' },
+    { key: 'INSPECTOR', label: 'Inspector' },
+    { key: 'SYSTEM_ADMIN', label: 'System Admin (Technical)' },
+  ];
+  readonly sendFileDialogOpen = signal(false);
+  readonly sendFileForwardTo = signal(this.forwardTargets[0]?.key ?? '');
+  readonly sendFileRemarks = signal('');
+  readonly sendFileAttachment = signal<File | null>(null);
+  readonly sendFileProcessing = signal(false);
+  readonly sendFileStatus = signal('');
+
+  readonly hasCaseAccess = computed(() =>
+    this.hasPermission(CASE_PERMISSION_KEYS.view, this.permissionKeys())
   );
 
   readonly availableActions = computed(() => {
     const detail = this.caseDetail();
-    if (!detail) {
+
+    if (!detail || !this.hasCaseAccess()) {
       return [];
     }
+
     return ACTION_CONFIGS.filter(
       (action) =>
-        action.allowedRoles.some((role) => this.userHasRole(role)) &&
-        this.isActionVisible(action, detail.currentStatus)
+        this.canPerformAction(action)
     );
   });
 
@@ -260,11 +291,13 @@ export class ApplicationReviewComponent implements OnInit {
 
   ngOnInit(): void {
     const caseId = this.route.snapshot.paramMap.get('caseId');
+
     if (!caseId) {
       this.errorMessage.set('No case ID supplied.');
       this.loading.set(false);
       return;
     }
+    void this.initializePermissions();
     this.loadCase(caseId);
   }
 
@@ -277,11 +310,11 @@ export class ApplicationReviewComponent implements OnInit {
       );
       this.caseDetail.set(detail);
     } catch (error) {
-      console.warn('Workflow service unreachable, using sample data', error);
+      console.warn('Workflow service unreachable', error);
       this.errorMessage.set(
-        'Unable to reach workflow API. Showing the latest synced snapshot.'
+        'Unable to load the case detail from the workflow API. Please verify the backend service is available.'
       );
-      this.caseDetail.set(this.buildSampleCase(caseId));
+      this.caseDetail.set(null);
     } finally {
       this.loading.set(false);
     }
@@ -296,11 +329,17 @@ export class ApplicationReviewComponent implements OnInit {
   }
 
   selectAction(action: WorkflowActionConfig): void {
+    console.log('Selected action', action);
     this.selectedAction.set(action);
     this.actionRemarks.set('');
   }
 
   triggerQuickAction(button: QuickActionButton): void {
+    console.log('Selected button', button);
+    if (button.key === 'send-file') {
+      this.openSendFileDialog();
+      return;
+    }
     if (!button.action) {
       return;
     }
@@ -316,6 +355,12 @@ export class ApplicationReviewComponent implements OnInit {
     const action = this.selectedAction();
     const detail = this.caseDetail();
     if (!action || !detail) {
+      return;
+    }
+    if (!this.canPerformAction(action)) {
+      this.statusMessage.set(
+        'You are not allowed to perform this workflow action.'
+      );
       return;
     }
     if (
@@ -361,7 +406,6 @@ export class ApplicationReviewComponent implements OnInit {
             fromStatus: detail.currentStatus,
             toStatus: action.toStatus,
             actionBy: this.authService.currentUser?.name || 'You',
-            actionRole: this.getFirstRoleKey() as WorkflowActorRole,
             actionOn: new Date().toISOString(),
             remarks: this.actionRemarks().trim(),
           } as WorkflowHistoryEvent,
@@ -376,6 +420,91 @@ export class ApplicationReviewComponent implements OnInit {
       this.selectedAction.set(null);
       this.actionRemarks.set('');
     }
+  }
+
+  openSendFileDialog(): void {
+    this.resetSendFileForm();
+    this.sendFileDialogOpen.set(true);
+  }
+
+  closeSendFileDialog(): void {
+    if (this.sendFileProcessing()) {
+      return;
+    }
+    this.sendFileDialogOpen.set(false);
+  }
+
+  handleSendFileSelection(event: Event): void {
+    const input = event.target as HTMLInputElement | null;
+    const file = input?.files?.[0] ?? null;
+    this.sendFileAttachment.set(file);
+    this.sendFileStatus.set('');
+  }
+
+  async submitSendFile(): Promise<void> {
+    const detail = this.caseDetail();
+    if (!detail) {
+      return;
+    }
+    const forwardTo = this.sendFileForwardTo().trim();
+    if (!forwardTo) {
+      this.sendFileStatus.set('Select the officer to forward the file.');
+      return;
+    }
+    const file = this.sendFileAttachment();
+    if (!file) {
+      this.sendFileStatus.set('Attach a document before forwarding the file.');
+      return;
+    }
+    this.sendFileProcessing.set(true);
+    this.sendFileStatus.set('');
+    try {
+      const base64Content = await this.readFileAsBase64(file);
+      const response = await firstValueFrom(
+        this.workflowService.forwardFile(detail.caseId, {
+          forwardTo,
+          remarks: this.sendFileRemarks().trim(),
+          fileName: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          fileContentBase64: base64Content,
+        })
+      );
+      this.statusMessage.set(
+        `File forwarded to ${response.forwardTo}. Reference: ${response.referenceId}.`
+      );
+      this.sendFileDialogOpen.set(false);
+    } catch (error) {
+      console.error('Unable to forward workflow file', error);
+      this.sendFileStatus.set(
+        'Unable to forward the file. Please try again shortly.'
+      );
+    } finally {
+      this.sendFileProcessing.set(false);
+    }
+  }
+
+  private resetSendFileForm(): void {
+    this.sendFileForwardTo.set(this.forwardTargets[0]?.key ?? '');
+    this.sendFileRemarks.set('');
+    this.sendFileAttachment.set(null);
+    this.sendFileStatus.set('');
+  }
+
+  private readFileAsBase64(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = reader.result;
+        if (typeof result === 'string') {
+          const [, data] = result.split(',');
+          resolve(data || '');
+        } else {
+          resolve('');
+        }
+      };
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
   }
 
   addNote(): void {
@@ -456,34 +585,6 @@ export class ApplicationReviewComponent implements OnInit {
     this.statusMessage.set(response.statusMessage);
   }
 
-  private userHasRole(role: WorkflowActorRole): boolean {
-    const aliases = ROLE_ALIASES[role] ?? [role];
-    const roles = this.authService.currentUser?.roles ?? [];
-    if (!roles.length) {
-      return false;
-    }
-    return roles.some((userRole) => {
-      const key =
-        userRole.roleKey?.toUpperCase() || userRole.roleName?.toUpperCase();
-      if (!key) return false;
-      const normalizedKey = this.normalizeRoleKey(key);
-      return aliases.some((alias) => {
-        const normalizedAlias = this.normalizeRoleKey(alias);
-        return (
-          normalizedKey === normalizedAlias ||
-          (normalizedAlias && normalizedKey.includes(normalizedAlias))
-        );
-      });
-    });
-  }
-
-  private normalizeRoleKey(value?: string | null): string {
-    if (!value) {
-      return '';
-    }
-    return value.replace(/[^a-z0-9]/gi, '').toUpperCase();
-  }
-
   private buildQuickActionButtons(
     actions: WorkflowActionConfig[]
   ): QuickActionButton[] {
@@ -530,157 +631,12 @@ export class ApplicationReviewComponent implements OnInit {
     return role?.roleKey || role?.roleName || 'STAFF';
   }
 
-  private isActionVisible(
-    action: WorkflowActionConfig,
-    currentStatus: WorkflowStatus
-  ): boolean {
-    if (
-      currentStatus === 'SUBMITTED_NEW' ||
-      currentStatus === 'SUBMITTED_RESUBMIT'
-    ) {
-      if (action.key === 'FORWARD_ACCOUNT') return true;
-    }
-    switch (currentStatus) {
-      case 'SUBMITTED_NEW':
-      case 'SUBMITTED_RESUBMIT':
-        return ['FORWARD_ACCOUNT', 'RETURN_APPLICANT'].includes(action.key);
-      case 'RETURNED_APPLICANT':
-        return ['RESUBMIT'].includes(action.key);
-      case 'PENDING_ACCOUNT_VERIFY':
-        return ['FORWARD_DR'].includes(action.key);
-      case 'PENDING_DR_REVIEW':
-        return ['FORWARD_AR', 'RETURN_APPLICANT'].includes(action.key);
-      case 'PENDING_AR_REVIEW':
-        return ['ASSIGN_INSPECTOR', 'RETURN_APPLICANT'].includes(action.key);
-      case 'PENDING_INSPECTOR_VERIFY':
-        return ['INSPECTOR_SUBMIT'].includes(action.key);
-      case 'PENDING_AR_APPROVAL':
-        return ['FORWARD_DR_APPROVAL', 'RETURN_APPLICANT'].includes(action.key);
-      case 'PENDING_DR_APPROVAL':
-        return [
-          'DR_FINAL_APPROVAL',
-          'RETURN_APPLICANT',
-          'JOINT_REJECT',
-        ].includes(action.key);
-      default:
-        return action.key === 'JOINT_REJECT';
-    }
-  }
-
   private isChecklistComplete(items: WorkflowChecklistItem[]): boolean {
     if (!items?.length) {
       // no checklist provided, treat as already satisfied
       return true;
     }
-    return items.every(
-      (item) => item.status?.toLowerCase() === 'verified'
-    );
-  }
-
-  private buildSampleCase(caseId: string): WorkflowCaseDetail {
-    const now = new Date().toISOString();
-    return {
-      caseId,
-      module: 'Registration',
-      societyName: 'Sunrise Agro Society',
-      proposedSocietyName: 'Sunrise Agro Society (Proposed)',
-      typeOfSociety: 'Agriculture',
-      areaOfOperations: 'Ludhiana Block A, Vill. Sunet',
-      district: 'Ludhiana',
-      applicantName: 'Applicant User Singh',
-      applicantMobile: '9876543210',
-      applicantEmail: 'society@example.com',
-      contactAddress: 'Sunet Village, Ludhiana District, Punjab',
-      submittedOn: '2024-07-25T09:15:00Z',
-      currentStatus: 'PENDING_AR_REVIEW',
-      forwardedBy: 'AR',
-      assignedRole: 'ASSISTANT_REGISTRAR',
-      feeAmount: 2100,
-      feeVerified: false,
-      memberSnapshot: {
-        totalMembers: 21,
-        totalShareCapital: 21000,
-      },
-      documents: [
-        {
-          id: 'doc-addr',
-          name: 'Office_Address.pdf',
-          category: 'Address Proof',
-          status: 'Uploaded',
-          uploadedOn: now,
-          uploadedBy: 'Applicant',
-        },
-        {
-          id: 'doc-bye',
-          name: 'Draft_Byelaws.pdf',
-          category: 'Bye-laws',
-          status: 'Uploaded',
-          uploadedOn: now,
-          uploadedBy: 'Applicant',
-        },
-      ] as WorkflowDocument[],
-      timeline: [
-        {
-          id: 'evt-1',
-          fromStatus: null,
-          toStatus: 'SUBMITTED_NEW',
-          actionBy: 'Applicant',
-          actionRole: 'APPLICANT',
-          actionOn: '2024-07-25T09:15:00Z',
-          remarks: 'New registration submitted',
-        },
-        {
-          id: 'evt-2',
-          fromStatus: 'SUBMITTED_NEW',
-          toStatus: 'PENDING_ACCOUNT_VERIFY',
-          actionBy: 'Dealing Hand',
-          actionRole: 'DEALING_HAND',
-          actionOn: '2024-07-25T09:45:00Z',
-          remarks: 'Forwarded for fee verification',
-        },
-        {
-          id: 'evt-3',
-          fromStatus: 'PENDING_ACCOUNT_VERIFY',
-          toStatus: 'PENDING_DR_REVIEW',
-          actionBy: 'Account Officer',
-          actionRole: 'ACCOUNT_OFFICER',
-          actionOn: '2024-07-26T08:00:00Z',
-          remarks: 'Fee verified',
-        },
-        {
-          id: 'evt-4',
-          fromStatus: 'PENDING_DR_REVIEW',
-          toStatus: 'PENDING_AR_REVIEW',
-          actionBy: 'Deputy Registrar',
-          actionRole: 'DEPUTY_REGISTRAR',
-          actionOn: '2024-07-26T15:00:00Z',
-          remarks: 'Forwarded to AR jurisdiction',
-        },
-      ] as WorkflowHistoryEvent[],
-      checklist: [
-        {
-          id: 'chk-1',
-          label: 'All document copies legible & correct',
-          status: 'pending',
-        },
-        {
-          id: 'chk-2',
-          label: 'Field verification of office address complete',
-          status: 'pending',
-        },
-        {
-          id: 'chk-3',
-          label: 'Random member authenticity check (2 members)',
-          status: 'pending',
-        },
-        {
-          id: 'chk-4',
-          label: 'No conflict with existing societies in area',
-          status: 'pending',
-        },
-      ],
-      notes: [],
-    };
+    return items.every((item) => item.status?.toLowerCase() === 'verified');
   }
 
   private buildDocumentList(): WorkflowDocument[] {
@@ -713,6 +669,89 @@ export class ApplicationReviewComponent implements OnInit {
     }
     if (doc.id) {
       return this.workflowService.getDocumentDownloadUrl(doc.id);
+    }
+    return null;
+  }
+
+  private async initializePermissions(): Promise<void> {
+    this.permissionsLoading.set(true);
+    try {
+      const user = await this.ensureCurrentUser();
+      if (!user?.id) {
+        this.permissionKeys.set(new Set());
+        return;
+      }
+      const roles = await firstValueFrom(
+        this.userRolesService.getRolesForUser(user.id)
+      );
+      const roleId = this.parseRoleId(roles?.[0]?.id);
+      if (roleId == null) {
+        this.permissionKeys.set(new Set());
+        return;
+      }
+      const permissions = await firstValueFrom(
+        this.rolePermissionsService.getPermissionsForRole(roleId)
+      );
+      this.permissionKeys.set(this.buildPermissionKeySet(permissions));
+    } catch (error) {
+      console.error('Failed to load case permissions', error);
+      this.permissionKeys.set(new Set());
+    } finally {
+      this.permissionsLoading.set(false);
+    }
+  }
+
+  private hasPermission(
+    permissionKey: string,
+    permissionKeys: Set<string>
+  ): boolean {
+    const normalized = permissionKey?.toLowerCase().trim();
+    if (!normalized) {
+      return false;
+    }
+    return permissionKeys?.has(normalized) ?? false;
+  }
+
+  private canPerformAction(action: WorkflowActionConfig): boolean {
+    if (!action.requiredPermissions?.length) {
+      return true;
+    }
+    return action.requiredPermissions.some((permission) =>
+      this.hasPermission(permission, this.permissionKeys())
+    );
+  }
+
+  private buildPermissionKeySet(permissions: Permission[]): Set<string> {
+    const keys = new Set<string>();
+    for (const permission of permissions ?? []) {
+      const key = permission?.permissionKey?.toLowerCase().trim();
+      if (key) {
+        keys.add(key);
+      }
+    }
+    return keys;
+  }
+
+  private async ensureCurrentUser(): Promise<UserProfile | null> {
+    if (this.authService.currentUser) {
+      return this.authService.currentUser;
+    }
+    try {
+      return await firstValueFrom(this.authService.loadCurrentUser());
+    } catch {
+      return null;
+    }
+  }
+
+  private parseRoleId(
+    roleId: number | string | undefined | null
+  ): number | null {
+    if (typeof roleId === 'number') {
+      return roleId;
+    }
+    if (typeof roleId === 'string') {
+      const numeric = Number(roleId);
+      return Number.isFinite(numeric) ? numeric : null;
     }
     return null;
   }

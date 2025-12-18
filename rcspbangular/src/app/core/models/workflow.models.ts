@@ -104,3 +104,20 @@ export interface WorkflowChecklistUpdateRequest {
   status: WorkflowChecklistItem['status'];
   remarks?: string | null;
 }
+
+export interface WorkflowForwardFileRequest {
+  forwardTo: string;
+  remarks?: string;
+  fileName: string;
+  mimeType: string;
+  fileContentBase64: string;
+}
+
+export interface WorkflowForwardFileResponse {
+  referenceId: string;
+  caseId: string;
+  forwardTo: string;
+  remarks?: string;
+  storedFileName: string;
+  uploadedOn: string;
+}
