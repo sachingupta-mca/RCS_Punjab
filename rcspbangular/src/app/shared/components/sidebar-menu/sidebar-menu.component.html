@@ -1,13 +1,17 @@
 <aside
-  class="hidden h-full min-h-screen w-64 flex-col justify-between bg-gradient-to-b from-[#0c1f3a] to-[#071426] text-white shadow-2xl lg:flex"
+  class="hidden h-full min-h-screen w-64 flex-col justify-between bg-[#041224] text-white shadow-[0_25px_80px_rgba(1,8,18,0.55)] lg:flex"
 >
-  <div>
-    <div class="border-b border-white/10 px-6 py-6">
-      <p class="text-[11px] uppercase tracking-[0.45em] text-white/50">
-        {{ headerLabel }}
-      </p>
-      <h1 class="mt-3 text-2xl font-semibold">{{ headerTitle }}</h1>
-      <p class="text-sm text-white/60">{{ headerSubtitle }}</p>
+  <div class="flex-1 overflow-y-auto">
+    <div class="px-5 pt-6">
+      <div
+        class="rounded-2xl border border-white/10 bg-white/5 px-4 py-5 text-center shadow-inner backdrop-blur"
+      >
+        <p class="text-[11px] uppercase tracking-[0.4em] text-white/60">
+          {{ headerLabel }}
+        </p>
+        <h1 class="mt-3 text-2xl font-semibold text-white">{{ headerTitle }}</h1>
+        <p class="text-sm text-white/70">{{ headerSubtitle }}</p>
+      </div>
     </div>
     <nav class="px-4 py-6">
       @if (dashboardnavItems.length>0) {

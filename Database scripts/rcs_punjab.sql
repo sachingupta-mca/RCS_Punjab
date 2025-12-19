@@ -300,3 +300,21 @@ CREATE TABLE IF NOT EXISTS workflow_forwarded_files (
 
 CREATE INDEX IF NOT EXISTS idx_workflow_forwarded_files_application
     ON workflow_forwarded_files (application_id, created_on DESC);
+
+-- Workflow notes ------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS workflow_notes (
+    note_id             UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    application_id      UUID NOT NULL
+        REFERENCES application_registration (application_id) ON DELETE CASCADE,
+    visibility          VARCHAR(32) NOT NULL DEFAULT 'internal'
+        CHECK (visibility IN ('internal', 'external')),
+    message             TEXT NOT NULL,
+    created_by_user_id  UUID NOT NULL,
+    created_by_name     VARCHAR(200) NOT NULL,
+    created_on          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_on          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_workflow_notes_application
+    ON workflow_notes (application_id, created_on DESC);

@@ -126,6 +126,43 @@ ORDER BY h.application_id, h.created_on;";
         return historyRows.ToList();
     }
 
+    public async Task<IReadOnlyCollection<WorkflowNoteRecord>> GetWorkflowNotesAsync(IEnumerable<Guid> applicationIds, CancellationToken cancellationToken)
+    {
+        var idList = applicationIds?
+            .Where(id => id != Guid.Empty)
+            .Distinct()
+            .ToArray();
+
+        if (idList is null || idList.Length == 0)
+        {
+            return Array.Empty<WorkflowNoteRecord>();
+        }
+
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+
+        const string sql = @"
+SELECT
+    note_id AS NoteId,
+    application_id AS ApplicationId,
+    visibility AS Visibility,
+    message AS Message,
+    created_by_user_id AS CreatedByUserId,
+    created_by_name AS CreatedByName,
+    created_on AS CreatedOn,
+    updated_on AS UpdatedOn
+FROM workflow_notes
+WHERE application_id = ANY(@ApplicationIds)
+ORDER BY application_id, created_on DESC;";
+
+        var notes = await connection.QueryAsync<WorkflowNoteRecord>(new CommandDefinition(
+            sql,
+            new { ApplicationIds = idList },
+            cancellationToken: cancellationToken));
+
+        return notes.ToList();
+    }
+
     public async Task<int> GetWorkflowStatusIdAsync(string statusCode, CancellationToken cancellationToken)
     {
         using var connection = _connectionFactory.CreateConnection();
@@ -321,6 +358,62 @@ ORDER BY h.application_id, h.created_on;";
                 record.FileSizeBytes,
                 record.CreatedOn,
                 record.CreatedBy
+            },
+            cancellationToken: cancellationToken));
+    }
+
+    public async Task<WorkflowNoteRecord> InsertWorkflowNoteAsync(WorkflowNoteRecord note, CancellationToken cancellationToken)
+    {
+        const string sql = @"
+            INSERT INTO workflow_notes (
+                note_id,
+                application_id,
+                visibility,
+                message,
+                created_by_user_id,
+                created_by_name,
+                created_on,
+                updated_on)
+            VALUES (
+                @NoteId,
+                @ApplicationId,
+                @Visibility,
+                @Message,
+                @CreatedByUserId,
+                @CreatedByName,
+                @CreatedOn,
+                @UpdatedOn)
+            RETURNING
+                note_id AS NoteId,
+                application_id AS ApplicationId,
+                visibility AS Visibility,
+                message AS Message,
+                created_by_user_id AS CreatedByUserId,
+                created_by_name AS CreatedByName,
+                created_on AS CreatedOn,
+                updated_on AS UpdatedOn;";
+
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+
+        var noteId = note.NoteId == Guid.Empty ? Guid.NewGuid() : note.NoteId;
+        var createdOn = note.CreatedOn == default ? DateTime.UtcNow : note.CreatedOn;
+        var updatedOn = note.UpdatedOn == default ? createdOn : note.UpdatedOn;
+        var visibility = string.IsNullOrWhiteSpace(note.Visibility) ? "internal" : note.Visibility;
+        var createdByName = string.IsNullOrWhiteSpace(note.CreatedByName) ? "Workflow User" : note.CreatedByName;
+
+        return await connection.QuerySingleAsync<WorkflowNoteRecord>(new CommandDefinition(
+            sql,
+            new
+            {
+                NoteId = noteId,
+                note.ApplicationId,
+                Visibility = visibility,
+                note.Message,
+                note.CreatedByUserId,
+                CreatedByName = createdByName,
+                CreatedOn = createdOn,
+                UpdatedOn = updatedOn
             },
             cancellationToken: cancellationToken));
     }

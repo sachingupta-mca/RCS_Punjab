@@ -95,6 +95,7 @@ public static class AppPermissions
     // Approvals inbox permissions
     public const string ApprovalsInboxViewAll                  = "approvals_inbox:view_all";
     public const string ApprovalsInboxViewNewSubmissions       = "approvals_inbox:view_new_submissions";
+    public const string ApprovalsInboxViewResubmitSubmissions  = "approvals_inbox:view_resubmit_submissions";
     public const string ApprovalsInboxViewAccountVerification  = "approvals_inbox:view_account_verification";
     public const string ApprovalsInboxViewDrReview             = "approvals_inbox:view_dr_review";
     public const string ApprovalsInboxViewArReview             = "approvals_inbox:view_ar_review";

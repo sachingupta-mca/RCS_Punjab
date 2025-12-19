@@ -7,6 +7,7 @@ public interface IWorkflowCasesRepository
     Task<IReadOnlyCollection<WorkflowApplicationRow>> GetRecentApplicationsAsync(int limit, CancellationToken cancellationToken);
     Task<WorkflowApplicationRow?> GetApplicationByIdAsync(Guid applicationId, CancellationToken cancellationToken);
     Task<IReadOnlyCollection<WorkflowHistoryRow>> GetWorkflowHistoryAsync(IEnumerable<Guid> applicationIds, CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<WorkflowNoteRecord>> GetWorkflowNotesAsync(IEnumerable<Guid> applicationIds, CancellationToken cancellationToken);
     Task<int> GetWorkflowStatusIdAsync(string statusCode, CancellationToken cancellationToken);
     Task<int> GetWorkflowActionIdAsync(string actionCode, int fromStatusId, CancellationToken cancellationToken);
     Task PersistWorkflowTransitionAsync(
@@ -18,4 +19,5 @@ public interface IWorkflowCasesRepository
         Guid actorUserId,
         CancellationToken cancellationToken);
     Task<WorkflowForwardedFileRecord> SaveForwardedFileAsync(WorkflowForwardedFileRecord record, CancellationToken cancellationToken);
+    Task<WorkflowNoteRecord> InsertWorkflowNoteAsync(WorkflowNoteRecord note, CancellationToken cancellationToken);
 }

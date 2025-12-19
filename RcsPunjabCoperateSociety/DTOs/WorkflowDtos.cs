@@ -63,6 +63,14 @@ public class WorkflowNoteDto
     public string Message { get; set; } = string.Empty;
 }
 
+public class WorkflowNoteRequestDto
+{
+    [Required]
+    public string Message { get; set; } = string.Empty;
+
+    public string Visibility { get; set; } = "internal";
+}
+
 public class WorkflowCaseDetailDto : WorkflowCaseSummaryDto
 {
     public string AreaOfOperations { get; set; } = string.Empty;

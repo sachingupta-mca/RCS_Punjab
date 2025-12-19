@@ -65,6 +65,12 @@ export class ApprovalsInboxComponent implements OnInit {
       requiredPermissions: ['approvals_inbox:view_new_submissions'],
     },
     {
+      label: 'Resubmissions',
+      value: 'SUBMITTED_RESUBMIT',
+      color: 'bg-orange-100 text-orange-700',
+      requiredPermissions: ['approvals_inbox:view_resubmit_submissions'],
+    },
+    {
       label: 'Account Verification',
       value: 'PENDING_ACCOUNT_VERIFY',
       color: 'bg-indigo-100 text-indigo-700',

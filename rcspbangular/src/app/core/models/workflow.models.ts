@@ -38,6 +38,18 @@ export interface WorkflowNote {
   message: string;
 }
 
+export interface WorkflowNoteRequest {
+  message: string;
+  visibility: WorkflowNote['visibility'];
+}
+
+export interface WorkflowStageDefinition {
+  key: string;
+  label: string;
+  shortLabel?: string | null;
+  statuses: WorkflowStatus[];
+}
+
 export interface WorkflowHistoryEvent {
   id: string;
   fromStatus: WorkflowStatus | null;
@@ -87,6 +99,7 @@ export interface WorkflowCaseDetail extends WorkflowCaseSummary {
   timeline: WorkflowHistoryEvent[];
   checklist: WorkflowChecklistItem[];
   notes: WorkflowNote[];
+  workflowStages?: WorkflowStageDefinition[];
 }
 
 export interface WorkflowActionRequest {

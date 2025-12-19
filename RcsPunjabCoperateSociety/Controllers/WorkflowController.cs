@@ -41,6 +41,30 @@ public class WorkflowController : ControllerBase
         return Ok(detail);
     }
 
+    [HttpGet("cases/{caseId:guid}/notes")]
+    public async Task<ActionResult<IReadOnlyCollection<WorkflowNoteDto>>> GetCaseNotesAsync(
+        Guid caseId,
+        CancellationToken cancellationToken)
+    {
+        var notes = await _workflowService.GetNotesAsync(caseId, cancellationToken);
+        return Ok(notes);
+    }
+
+    [HttpPost("cases/{caseId:guid}/notes")]
+    public async Task<ActionResult<WorkflowNoteDto>> AddNoteAsync(
+        Guid caseId,
+        [FromBody] WorkflowNoteRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        if (request is null)
+        {
+            return BadRequest("Note payload is required.");
+        }
+
+        var note = await _workflowService.AddNoteAsync(caseId, request, cancellationToken);
+        return Ok(note);
+    }
+
     [HttpPost("cases/{caseId:guid}/actions")]
     public async Task<ActionResult<WorkflowActionResponseDto>> PerformActionAsync(
         Guid caseId,

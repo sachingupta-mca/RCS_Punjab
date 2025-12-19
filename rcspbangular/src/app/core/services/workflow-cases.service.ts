@@ -10,6 +10,8 @@ import {
   WorkflowChecklistUpdateRequest,
   WorkflowForwardFileRequest,
   WorkflowForwardFileResponse,
+  WorkflowNote,
+  WorkflowNoteRequest,
 } from '../models/workflow.models';
 
 @Injectable({ providedIn: 'root' })
@@ -74,6 +76,13 @@ export class WorkflowCasesService {
     return this.http.post<WorkflowForwardFileResponse>(
       `${this.apiBase}/workflow/cases/${caseId}/forward-file`,
       request
+    );
+  }
+
+  addNote(caseId: string, payload: WorkflowNoteRequest) {
+    return this.http.post<WorkflowNote>(
+      `${this.apiBase}/workflow/cases/${caseId}/notes`,
+      payload
     );
   }
 }

@@ -38,6 +38,11 @@ public class WorkflowCasesService : IWorkflowCasesService
         "verified",
         "query"
     };
+    private static readonly HashSet<string> AllowedNoteVisibilities = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "internal",
+        "external"
+    };
 
     public WorkflowCasesService(
         IWorkflowCasesRepository workflowRepository,
@@ -92,6 +97,86 @@ public class WorkflowCasesService : IWorkflowCasesService
         }
 
         return CloneCase(state.Detail);
+    }
+
+    public async Task<IReadOnlyCollection<WorkflowNoteDto>> GetNotesAsync(Guid caseId, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        await EnsureInitializedAsync(cancellationToken);
+
+        if (!_cases.TryGetValue(caseId, out var state))
+        {
+            throw new WorkflowCaseNotFoundException(caseId);
+        }
+
+        var notes = await _workflowRepository.GetWorkflowNotesAsync(new[] { caseId }, cancellationToken);
+        var mapped = MapNotes(notes);
+
+        lock (state.SyncLock)
+        {
+            state.Detail.Notes = mapped.ToList();
+        }
+
+        return mapped;
+    }
+
+    public async Task<WorkflowNoteDto> AddNoteAsync(
+        Guid caseId,
+        WorkflowNoteRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        await EnsureInitializedAsync(cancellationToken);
+
+        if (request is null)
+        {
+            throw new WorkflowActionValidationException("Note payload is required.");
+        }
+
+        if (!_cases.TryGetValue(caseId, out var state))
+        {
+            throw new WorkflowCaseNotFoundException(caseId);
+        }
+
+        var message = request.Message?.Trim();
+        if (string.IsNullOrWhiteSpace(message))
+        {
+            throw new WorkflowActionValidationException("Note message is required.");
+        }
+
+        var visibility = string.IsNullOrWhiteSpace(request.Visibility)
+            ? "internal"
+            : request.Visibility.Trim();
+
+        var normalizedVisibility = visibility.ToLowerInvariant();
+
+        if (!AllowedNoteVisibilities.Contains(normalizedVisibility))
+        {
+            throw new WorkflowActionValidationException("Note visibility must be 'internal' or 'external'.");
+        }
+
+        var noteRecord = new WorkflowNoteRecord
+        {
+            NoteId = Guid.NewGuid(),
+            ApplicationId = caseId,
+            Visibility = normalizedVisibility,
+            Message = message,
+            CreatedByUserId = GetCurrentUserId(),
+            CreatedByName = GetCurrentUserDisplayName(),
+            CreatedOn = DateTime.UtcNow,
+            UpdatedOn = DateTime.UtcNow
+        };
+
+        var savedNote = await _workflowRepository.InsertWorkflowNoteAsync(noteRecord, cancellationToken);
+        var dto = MapNoteRecord(savedNote);
+
+        lock (state.SyncLock)
+        {
+            state.Detail.Notes ??= new List<WorkflowNoteDto>();
+            state.Detail.Notes.Insert(0, dto);
+        }
+
+        return dto;
     }
 
     public async Task<WorkflowActionResponseDto> PerformActionAsync(Guid caseId, WorkflowActionRequestDto request, CancellationToken cancellationToken)
@@ -492,6 +577,13 @@ public class WorkflowCasesService : IWorkflowCasesService
         return Guid.TryParse(userIdClaim.Value, out var userId) ? userId : Guid.Empty;
     }
 
+    private string GetCurrentUserDisplayName()
+    {
+        var user = _httpContextAccessor.HttpContext?.User;
+        var displayName = user?.Identity?.Name ?? user?.FindFirst(ClaimTypes.Name)?.Value;
+        return string.IsNullOrWhiteSpace(displayName) ? "Workflow User" : displayName;
+    }
+
     private static string NormalizeKey(string value) => (value ?? string.Empty).ToUpperInvariant();
 
     private static WorkflowCaseSummaryDto ToSummary(WorkflowCaseDetailDto detail)
@@ -641,6 +733,7 @@ public class WorkflowCasesService : IWorkflowCasesService
         }
 
         var historyLookup = new Dictionary<Guid, IReadOnlyList<WorkflowHistoryRow>>();
+        var noteLookup = new Dictionary<Guid, IReadOnlyList<WorkflowNoteRecord>>();
 
         if (rows.Count > 0)
         {
@@ -653,12 +746,23 @@ public class WorkflowCasesService : IWorkflowCasesService
                 .ToDictionary(
                     grp => grp.Key,
                     grp => (IReadOnlyList<WorkflowHistoryRow>)grp.OrderBy(evt => evt.ActionOn).ToList());
+
+            var notes = await _workflowRepository.GetWorkflowNotesAsync(
+                rows.Select(row => row.ApplicationId),
+                cancellationToken);
+
+            noteLookup = notes
+                .GroupBy(note => note.ApplicationId)
+                .ToDictionary(
+                    grp => grp.Key,
+                    grp => (IReadOnlyList<WorkflowNoteRecord>)grp.ToList());
         }
 
         foreach (var row in rows)
         {
             historyLookup.TryGetValue(row.ApplicationId, out var timeline);
-            var detail = BuildCaseDetailFromRow(row, timeline);
+            noteLookup.TryGetValue(row.ApplicationId, out var noteRows);
+            var detail = BuildCaseDetailFromRow(row, timeline, noteRows);
             if (_cases.TryGetValue(row.ApplicationId, out var existing))
             {
                 existing.ReplaceDetail(detail);
@@ -691,7 +795,14 @@ public class WorkflowCasesService : IWorkflowCasesService
                 .ToList();
         }
 
-        var detail = BuildCaseDetailFromRow(row, timeline);
+        IReadOnlyList<WorkflowNoteRecord>? noteRows = null;
+        var notes = await _workflowRepository.GetWorkflowNotesAsync(new[] { caseId }, cancellationToken);
+        if (notes?.Count > 0)
+        {
+            noteRows = notes.ToList();
+        }
+
+        var detail = BuildCaseDetailFromRow(row, timeline, noteRows);
         var state = new WorkflowCaseState(
             detail,
             new Dictionary<string, WorkflowDocumentDownload>(StringComparer.OrdinalIgnoreCase));
@@ -814,7 +925,8 @@ public class WorkflowCasesService : IWorkflowCasesService
 
     private static WorkflowCaseDetailDto BuildCaseDetailFromRow(
         WorkflowApplicationRow row,
-        IReadOnlyList<WorkflowHistoryRow>? historyRows)
+        IReadOnlyList<WorkflowHistoryRow>? historyRows,
+        IReadOnlyList<WorkflowNoteRecord>? noteRows)
     {
         var (fallbackStatusCode, fallbackRole) = MapStatusFromRegistration(row.StatusId);
         var statusCode = string.IsNullOrWhiteSpace(row.CurrentStatusCode) ? fallbackStatusCode : row.CurrentStatusCode;
@@ -845,7 +957,32 @@ public class WorkflowCasesService : IWorkflowCasesService
             Documents = new List<WorkflowDocumentDto>(),
             Timeline = timeline,
             Checklist = new List<WorkflowChecklistItemDto>(),
-            Notes = new List<WorkflowNoteDto>()
+            Notes = MapNotes(noteRows)
+        };
+    }
+
+    private static List<WorkflowNoteDto> MapNotes(IEnumerable<WorkflowNoteRecord>? noteRows)
+    {
+        if (noteRows is null)
+        {
+            return new List<WorkflowNoteDto>();
+        }
+
+        return noteRows
+            .OrderByDescending(note => note.CreatedOn)
+            .Select(MapNoteRecord)
+            .ToList();
+    }
+
+    private static WorkflowNoteDto MapNoteRecord(WorkflowNoteRecord note)
+    {
+        return new WorkflowNoteDto
+        {
+            Id = note.NoteId.ToString("N"),
+            CreatedBy = string.IsNullOrWhiteSpace(note.CreatedByName) ? "Workflow User" : note.CreatedByName,
+            CreatedOn = note.CreatedOn,
+            Visibility = string.IsNullOrWhiteSpace(note.Visibility) ? "internal" : note.Visibility,
+            Message = note.Message ?? string.Empty
         };
     }
 

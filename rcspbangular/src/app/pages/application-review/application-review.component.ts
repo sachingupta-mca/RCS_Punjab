@@ -20,6 +20,8 @@ import {
   WorkflowDocument,
   WorkflowHistoryEvent,
   WorkflowNote,
+  WorkflowNoteRequest,
+  WorkflowStageDefinition,
   WorkflowStatus,
 } from '../../core/models/workflow.models';
 import { AuthService } from '../../core/services/auth.service';
@@ -43,6 +45,7 @@ type WorkflowActionConfig = {
   label: string;
   description: string;
   toStatus: WorkflowStatus;
+  fromStatuses: WorkflowStatus[];
   remarksRequired?: boolean;
   requiresChecklist?: boolean;
   type: 'forward' | 'return' | 'reject';
@@ -67,6 +70,21 @@ type QuickActionButton = QuickActionDescriptor & {
   action: WorkflowActionConfig | null;
 };
 
+type WorkflowActionViewModel = WorkflowActionConfig & {
+  enabled: boolean;
+};
+
+type WorkflowProgressStage = {
+  key: string;
+  label: string;
+  shortLabel: string;
+  statuses: WorkflowStatus[];
+};
+
+type WorkflowProgressViewModel = WorkflowProgressStage & {
+  completed: boolean;
+};
+
 const CASE_PERMISSION_KEYS = {
   view: 'approvals_case:view',
   actions: {
@@ -89,6 +107,7 @@ const ACTION_CONFIGS: WorkflowActionConfig[] = [
     label: 'Forward to Account Officer',
     description: 'Send for fee verification',
     toStatus: 'PENDING_ACCOUNT_VERIFY',
+    fromStatuses: ['SUBMITTED_NEW', 'SUBMITTED_RESUBMIT'],
     type: 'forward',
     requiredPermissions: [CASE_PERMISSION_KEYS.actions.FORWARD_ACCOUNT],
   },
@@ -97,6 +116,15 @@ const ACTION_CONFIGS: WorkflowActionConfig[] = [
     label: 'Return to Applicant',
     description: 'Seek clarifications from the applicant',
     toStatus: 'RETURNED_APPLICANT',
+    fromStatuses: [
+      'SUBMITTED_NEW',
+      'SUBMITTED_RESUBMIT',
+      'PENDING_ACCOUNT_VERIFY',
+      'PENDING_DR_REVIEW',
+      'PENDING_AR_REVIEW',
+      'PENDING_AR_APPROVAL',
+      'PENDING_DR_APPROVAL',
+    ],
     type: 'return',
     remarksRequired: true,
     requiredPermissions: [CASE_PERMISSION_KEYS.actions.RETURN_APPLICANT],
@@ -106,6 +134,7 @@ const ACTION_CONFIGS: WorkflowActionConfig[] = [
     label: 'Resubmit Application',
     description: 'Submit corrected details & documents',
     toStatus: 'SUBMITTED_RESUBMIT',
+    fromStatuses: ['RETURNED_APPLICANT'],
     type: 'forward',
     remarksRequired: true,
     requiredPermissions: [CASE_PERMISSION_KEYS.actions.RESUBMIT],
@@ -115,6 +144,7 @@ const ACTION_CONFIGS: WorkflowActionConfig[] = [
     label: 'Forward to DR',
     description: 'Move file for DR review',
     toStatus: 'PENDING_DR_REVIEW',
+    fromStatuses: ['PENDING_ACCOUNT_VERIFY'],
     type: 'forward',
     requiredPermissions: [CASE_PERMISSION_KEYS.actions.FORWARD_DR],
   },
@@ -123,6 +153,7 @@ const ACTION_CONFIGS: WorkflowActionConfig[] = [
     label: 'Forward to AR',
     description: 'Send to AR based on jurisdiction',
     toStatus: 'PENDING_AR_REVIEW',
+    fromStatuses: ['PENDING_DR_REVIEW'],
     type: 'forward',
     requiredPermissions: [CASE_PERMISSION_KEYS.actions.FORWARD_AR],
   },
@@ -131,6 +162,7 @@ const ACTION_CONFIGS: WorkflowActionConfig[] = [
     label: 'Assign Field Inspector',
     description: 'Nominate inspector for spot verification',
     toStatus: 'PENDING_INSPECTOR_VERIFY',
+    fromStatuses: ['PENDING_AR_REVIEW'],
     type: 'forward',
     requiresChecklist: true,
     requiredPermissions: [CASE_PERMISSION_KEYS.actions.ASSIGN_INSPECTOR],
@@ -140,6 +172,7 @@ const ACTION_CONFIGS: WorkflowActionConfig[] = [
     label: 'Submit Inspection Report',
     description: 'File field verification report',
     toStatus: 'PENDING_AR_APPROVAL',
+    fromStatuses: ['PENDING_INSPECTOR_VERIFY'],
     type: 'forward',
     remarksRequired: true,
     requiredPermissions: [CASE_PERMISSION_KEYS.actions.INSPECTOR_SUBMIT],
@@ -149,6 +182,7 @@ const ACTION_CONFIGS: WorkflowActionConfig[] = [
     label: 'Forward to DR for Approval',
     description: 'Send complete file for DR approval',
     toStatus: 'PENDING_DR_APPROVAL',
+    fromStatuses: ['PENDING_AR_APPROVAL'],
     type: 'forward',
     requiresChecklist: true,
     requiredPermissions: [CASE_PERMISSION_KEYS.actions.FORWARD_DR_APPROVAL],
@@ -158,6 +192,7 @@ const ACTION_CONFIGS: WorkflowActionConfig[] = [
     label: 'Approve & Send for Signing',
     description: 'Mark application as approved pending digital signing',
     toStatus: 'APPROVED_PENDING_SIGNING',
+    fromStatuses: ['PENDING_DR_APPROVAL'],
     type: 'forward',
     requiredPermissions: [CASE_PERMISSION_KEYS.actions.DR_FINAL_APPROVAL],
   },
@@ -166,9 +201,49 @@ const ACTION_CONFIGS: WorkflowActionConfig[] = [
     label: 'Reject Application',
     description: 'Reject with remarks and notify applicant',
     toStatus: 'REJECTED',
+    fromStatuses: ['PENDING_DR_APPROVAL'],
     type: 'reject',
     remarksRequired: true,
     requiredPermissions: [CASE_PERMISSION_KEYS.actions.JOINT_REJECT],
+  },
+];
+
+const DEFAULT_WORKFLOW_PROGRESS_STAGES: WorkflowProgressStage[] = [
+  {
+    key: 'submission',
+    label: 'Application Submission',
+    shortLabel: 'APPL',
+    statuses: ['SUBMITTED_NEW', 'SUBMITTED_RESUBMIT', 'PENDING_ACCOUNT_VERIFY'],
+  },
+  {
+    key: 'dr-scrutiny',
+    label: 'Dealing Hand Scrutiny',
+    shortLabel: 'DR',
+    statuses: ['PENDING_DR_REVIEW', 'RETURNED_APPLICANT'],
+  },
+  {
+    key: 'ar-verification',
+    label: 'Assistant Registrar Verification',
+    shortLabel: 'AR',
+    statuses: ['PENDING_AR_REVIEW', 'PENDING_INSPECTOR_VERIFY'],
+  },
+  {
+    key: 'dr-decision',
+    label: 'District Registrar Decision',
+    shortLabel: 'DR',
+    statuses: ['PENDING_AR_APPROVAL'],
+  },
+  {
+    key: 'jr-final',
+    label: 'Joint Registrar Final Decision',
+    shortLabel: 'JR',
+    statuses: ['PENDING_DR_APPROVAL', 'REJECTED'],
+  },
+  {
+    key: 'certificate',
+    label: 'Certificate Issuance',
+    shortLabel: 'AR',
+    statuses: ['APPROVED_PENDING_SIGNING'],
   },
 ];
 
@@ -236,6 +311,7 @@ export class ApplicationReviewComponent implements OnInit {
   readonly actionProcessing = signal(false);
   readonly newNoteMessage = signal('');
   readonly noteSubmitting = signal(false);
+  readonly noteStatusMessage = signal('');
   readonly checklistUpdating = signal<string | null>(null);
   readonly permissionsLoading = signal(true);
   private readonly permissionKeys = signal<Set<string>>(new Set());
@@ -260,18 +336,23 @@ export class ApplicationReviewComponent implements OnInit {
     this.hasPermission(CASE_PERMISSION_KEYS.view, this.permissionKeys())
   );
 
-  readonly availableActions = computed(() => {
+  readonly availableActions = computed<WorkflowActionViewModel[]>(() => {
     const detail = this.caseDetail();
 
     if (!detail || !this.hasCaseAccess()) {
       return [];
     }
 
-    return ACTION_CONFIGS.filter(
-      (action) =>
-        this.canPerformAction(action)
+    return ACTION_CONFIGS.filter((action) => this.canPerformAction(action)).map(
+      (action) => ({
+        ...action,
+        enabled: this.isActionEnabledForCase(action, detail),
+      })
     );
   });
+  readonly enabledActionCount = computed(
+    () => this.availableActions().filter((action) => action.enabled).length
+  );
 
   readonly checklistByTab = computed(() => this.caseDetail()?.checklist ?? []);
 
@@ -281,6 +362,14 @@ export class ApplicationReviewComponent implements OnInit {
       .sort((a, b) => a.actionOn.localeCompare(b.actionOn))
   );
   readonly documents = computed(() => this.buildDocumentList());
+  readonly checklistStatusOptions: {
+    value: WorkflowChecklistItem['status'];
+    label: string;
+  }[] = [
+    { value: 'pending', label: 'Pending' },
+    { value: 'verified', label: 'Verified' },
+    { value: 'query', label: 'Query Raised' },
+  ];
 
   readonly primaryTabs: TabDescriptor<ReviewTab>[] = [
     { key: 'details', label: 'Details', icon: 'info' },
@@ -295,6 +384,24 @@ export class ApplicationReviewComponent implements OnInit {
     { key: 'noting', label: 'Noting', icon: 'edit_note' },
     { key: 'history', label: 'History', icon: 'history' },
   ];
+  readonly workflowStages = computed<WorkflowProgressStage[]>(() => {
+    const customStages = this.caseDetail()?.workflowStages;
+    if (!customStages?.length) {
+      return DEFAULT_WORKFLOW_PROGRESS_STAGES;
+    }
+    return this.normalizeWorkflowStages(customStages);
+  });
+  readonly workflowProgress = computed<WorkflowProgressViewModel[]>(() => {
+    const stages = this.workflowStages();
+    const maxReached = this.getLatestWorkflowStageIndex(
+      this.caseDetail(),
+      stages
+    );
+    return stages.map((stage, index) => ({
+      ...stage,
+      completed: maxReached >= index,
+    }));
+  });
 
   ngOnInit(): void {
     const caseId = this.route.snapshot.paramMap.get('caseId');
@@ -367,6 +474,12 @@ export class ApplicationReviewComponent implements OnInit {
     if (!this.canPerformAction(action)) {
       this.statusMessage.set(
         'You are not allowed to perform this workflow action.'
+      );
+      return;
+    }
+    if (!this.isActionEnabledForCase(action, detail)) {
+      this.statusMessage.set(
+        'This workflow action is not valid for the current case status.'
       );
       return;
     }
@@ -514,25 +627,40 @@ export class ApplicationReviewComponent implements OnInit {
     });
   }
 
-  addNote(): void {
+  async addNote(): Promise<void> {
     const detail = this.caseDetail();
-    if (!detail) return;
-    const message = this.newNoteMessage().trim();
-    if (!message) {
+    if (!detail || this.noteSubmitting()) {
       return;
     }
-    const note: WorkflowNote = {
-      id: `note-${Date.now()}`,
-      createdBy: this.authService.currentUser?.name || 'You',
-      createdOn: new Date().toISOString(),
-      visibility: 'internal',
+    const message = this.newNoteMessage().trim();
+    if (!message) {
+      this.noteStatusMessage.set('Enter a note before saving.');
+      return;
+    }
+    const payload: WorkflowNoteRequest = {
       message,
+      visibility: 'internal',
     };
-    this.caseDetail.set({
-      ...detail,
-      notes: [note, ...detail.notes],
-    });
-    this.newNoteMessage.set('');
+    this.noteSubmitting.set(true);
+    this.noteStatusMessage.set('');
+    try {
+      const savedNote = await firstValueFrom(
+        this.workflowService.addNote(detail.caseId, payload)
+      );
+      this.caseDetail.set({
+        ...detail,
+        notes: [savedNote, ...(detail.notes ?? [])],
+      });
+      this.newNoteMessage.set('');
+      this.noteStatusMessage.set('Note added successfully.');
+    } catch (error) {
+      console.error('Unable to save workflow note', error);
+      this.noteStatusMessage.set(
+        'Unable to save the note. Please try again shortly.'
+      );
+    } finally {
+      this.noteSubmitting.set(false);
+    }
   }
 
   async markChecklistItemStatus(
@@ -587,13 +715,109 @@ export class ApplicationReviewComponent implements OnInit {
     return status.replace(/_/g, ' ');
   }
 
+  private normalizeWorkflowStages(
+    stages: WorkflowStageDefinition[]
+  ): WorkflowProgressStage[] {
+    const normalized: WorkflowProgressStage[] = [];
+    stages.forEach((stage, index) => {
+      const label = stage.label?.trim();
+      const statuses = (stage.statuses ?? []).filter(
+        (status): status is WorkflowStatus => Boolean(status)
+      );
+      if (!label || !statuses.length) {
+        return;
+      }
+      const key = stage.key?.trim() || `stage-${index}`;
+      const shortLabel =
+        stage.shortLabel?.trim() || this.buildShortLabel(label);
+      normalized.push({
+        key,
+        label,
+        shortLabel,
+        statuses,
+      });
+    });
+    return normalized.length ? normalized : DEFAULT_WORKFLOW_PROGRESS_STAGES;
+  }
+
+  private buildShortLabel(label: string): string {
+    const acronym = label
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((word) => word[0]?.toUpperCase() ?? '')
+      .join('');
+    return (acronym || label.substring(0, 4)).substring(0, 4).toUpperCase();
+  }
+
+  private getLatestWorkflowStageIndex(
+    detail: WorkflowCaseDetail | null,
+    stages: WorkflowProgressStage[]
+  ): number {
+    if (!detail) {
+      return -1;
+    }
+    const lookup = this.buildWorkflowStageLookup(stages);
+    const timelineMax = (detail.timeline ?? []).reduce((max, event) => {
+      const stageIndex = this.getStageIndexForStatus(event.toStatus, lookup);
+      return stageIndex > max ? stageIndex : max;
+    }, -1);
+    const currentIndex = this.getStageIndexForStatus(
+      detail.currentStatus,
+      lookup
+    );
+    return Math.max(timelineMax, currentIndex);
+  }
+
+  private buildWorkflowStageLookup(
+    stages: WorkflowProgressStage[]
+  ): Map<WorkflowStatus, number> {
+    const lookup = new Map<WorkflowStatus, number>();
+    stages.forEach((stage, index) => {
+      stage.statuses.forEach((status) => {
+        if (!lookup.has(status)) {
+          lookup.set(status, index);
+        }
+      });
+    });
+    return lookup;
+  }
+
+  private getStageIndexForStatus(
+    status: WorkflowStatus | null | undefined,
+    lookup: Map<WorkflowStatus, number>
+  ): number {
+    if (!status) {
+      return -1;
+    }
+    return lookup.get(status) ?? -1;
+  }
+
   private handleActionResponse(response: WorkflowActionResponse): void {
     this.caseDetail.set(response.case);
     this.statusMessage.set(response.statusMessage);
   }
 
+  private isActionEnabledForCase(
+    action: WorkflowActionConfig,
+    detail: WorkflowCaseDetail
+  ): boolean {
+    if (
+      action.fromStatuses?.length &&
+      !action.fromStatuses.includes(detail.currentStatus)
+    ) {
+      return false;
+    }
+    if (
+      action.requiresChecklist &&
+      !this.isChecklistComplete(detail.checklist)
+    ) {
+      return false;
+    }
+    return true;
+  }
+
   private buildQuickActionButtons(
-    actions: WorkflowActionConfig[]
+    actions: WorkflowActionViewModel[]
   ): QuickActionButton[] {
     const remaining = [...actions];
     return this.quickActionDescriptors.map((descriptor) => {
@@ -601,7 +825,7 @@ export class ApplicationReviewComponent implements OnInit {
         this.matchesQuickAction(descriptor.key, action)
       );
       const action = idx >= 0 ? remaining.splice(idx, 1)[0] : null;
-      return { ...descriptor, action };
+      return { ...descriptor, action: action?.enabled ? action : null };
     });
   }
 
