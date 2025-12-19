@@ -1,4 +1,6 @@
-<section class="bg-[#e8f0fb]">
+<section
+  class="min-h-screen bg-gradient-to-br from-[#f7fbff] via-[#e9f0fb] to-[#dbe8fb] text-[#1b2940]"
+>
   <div class="flex min-h-screen">
     <app-portal-sidebar
       headerLabel="Punjab e-RCS Portal"
@@ -13,7 +15,7 @@
       </ng-container>
     </app-portal-sidebar>
 
-    <div class="flex flex-1 flex-col">
+    <div class="flex flex-1 flex-col bg-[#f7fbff]">
       <app-portal-header
         [title]="pageTitle"
         [strapline]="'Punjab e-RCS Portal'"
@@ -31,8 +33,10 @@
         <ng-content select="[shell-header-actions]" portal-header-actions></ng-content>
       </app-portal-header>
 
-      <main class="flex-1 overflow-y-auto px-4 py-6 md:px-10">
-        <ng-content></ng-content>
+      <main class="flex-1 overflow-y-auto bg-[#f0f6ff] px-4 py-8 md:px-10">
+        <div class="mx-auto w-full max-w-12xl space-y-6">
+          <ng-content></ng-content>
+        </div>
       </main>
     </div>
   </div>

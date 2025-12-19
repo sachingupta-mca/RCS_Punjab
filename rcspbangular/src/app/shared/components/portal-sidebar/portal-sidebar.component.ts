@@ -256,6 +256,7 @@ let sidebarSupport: SidebarSupportItem[] = [
   standalone: true,
   imports: [CommonModule, SidebarMenuComponent],
   templateUrl: './portal-sidebar.component.html',
+  styleUrl: './portal-sidebar.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PortalSidebarComponent implements OnInit {

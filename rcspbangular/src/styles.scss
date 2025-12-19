@@ -44,41 +44,41 @@
 }
 
 :root {
-  /* Brand & semantic palette sourced from UX4G design system */
-  --ux-primary-900: #952020;
-  --ux-primary-800: #c22b2b;
-  --ux-primary-700: #e93939;
-  --ux-primary-600: #ff4b4b;
-  --ux-primary-500: #f53a3a;
-  --ux-primary-400: #ff6161;
-  --ux-primary-100: #ecd0ff;
-  --ux-secondary-500: #938bb6;
-  --ux-info-500: #00aaff;
-  --ux-warning-500: #b77224;
-  --ux-success-500: #3c9718;
+  /* Updated work-centre palette to match refreshed light theme */
+  --ux-primary-900: #0c1f3a;
+  --ux-primary-800: #123661;
+  --ux-primary-700: #184a82;
+  --ux-primary-600: #215fa6;
+  --ux-primary-500: #2d74c4;
+  --ux-primary-400: #4b8fd6;
+  --ux-primary-100: #d5e6fb;
+  --ux-secondary-500: #5f738c;
+  --ux-info-500: #1c7ed6;
+  --ux-warning-500: #d99014;
+  --ux-success-500: #1c924b;
   --ux-danger-500: #b7131a;
-  --ux-neutral-50: #f3f3f3;
-  --ux-neutral-100: #ddd;
-  --ux-neutral-200: #c6c6c6;
-  --ux-neutral-400: #9b9b9b;
-  --ux-neutral-700: #5e5e5e;
-  --ux-neutral-800: #4b4b4b;
-  --ux-neutral-900: #212121;
-  --ux-surface: #f6f8ff;
-  --ux-surface-alt: #f0f2fb;
+  --ux-neutral-50: #f7fbff;
+  --ux-neutral-100: #e4ecf5;
+  --ux-neutral-200: #cdd9ea;
+  --ux-neutral-400: #93a3bb;
+  --ux-neutral-700: #41556f;
+  --ux-neutral-800: #2b3a50;
+  --ux-neutral-900: #1b2940;
+  --ux-surface: #e9f0fb;
+  --ux-surface-alt: #f7fbff;
   --ux-surface-dark: #0f172a;
   --ux-surface-deep: #111827;
   --ux-radius-sm: 0.5rem;
   --ux-radius: 1rem;
   --ux-radius-pill: 999px;
   --ux-spacing: clamp(1rem, 1.5vw, 1.75rem);
-  --ux-font-family: "Noto Sans", "Segoe UI", system-ui, -apple-system,
-    BlinkMacSystemFont, sans-serif;
-  --ux-font-size-base: 16px;
+  --ux-font-family: "Inter", "Noto Sans", "Segoe UI", system-ui,
+    -apple-system, BlinkMacSystemFont, sans-serif;
+  --ux-font-size-base: 15px;
   --ux-line-height-base: 1.6;
-  --ux-shadow-sm: 0 10px 30px rgba(9, 9, 24, 0.08);
-  --ux-shadow-lg: 0 30px 80px rgba(7, 17, 38, 0.15);
-  --ux-focus-ring: 0 0 0 3px rgba(0, 170, 255, 0.35);
+  --ux-shadow-sm: 0 10px 25px rgba(13, 38, 76, 0.08);
+  --ux-shadow-lg: 0 30px 60px rgba(7, 17, 38, 0.15);
+  --ux-focus-ring: 0 0 0 3px rgba(45, 116, 196, 0.35);
 }
 
 *,

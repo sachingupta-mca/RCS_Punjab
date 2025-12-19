@@ -1,5 +1,5 @@
 <aside
-  class="hidden w-64 flex-col justify-between bg-[#0c1f3a] text-white lg:flex"
+  class="hidden h-full min-h-screen w-64 flex-col justify-between bg-gradient-to-b from-[#0c1f3a] to-[#071426] text-white shadow-2xl lg:flex"
 >
   <div>
     <div class="border-b border-white/10 px-6 py-6">
@@ -16,78 +16,78 @@
       </p>
       <ul class="mt-3 space-y-2">
         @for (item of dashboardnavItems; track item.label ) {
-        @if (item.isVisible) {
-        <li>
-          @if (item.href && isInternalLink(item.href)) {
-          <a
-            [routerLink]="item.href"
-            routerLinkActive
-            #dashboardActive="routerLinkActive"
-            [routerLinkActiveOptions]="{ exact: true }"
-            class="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold transition hover:bg-white/10"
-            [ngClass]="
-              dashboardActive.isActive || isSupportActive(item.label)
-                ? 'bg-white/15 text-white'
-                : 'text-white/75'
-            "
-          >
-            <span
-              class="grid h-9 w-9 place-items-center rounded-xl bg-white/10"
+          @if (item.isVisible) {
+          <li>
+            @if (item.href && isInternalLink(item.href)) {
+            <a
+              [routerLink]="item.href"
+              routerLinkActive
+              #dashboardActive="routerLinkActive"
+              [routerLinkActiveOptions]="{ exact: true }"
+              class="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold transition hover:bg-white/10"
+              [ngClass]="
+                dashboardActive.isActive || isSupportActive(item.label)
+                  ? 'bg-white/15 text-white'
+                  : 'text-white/75'
+              "
             >
-              <span class="ux-icon text-white/90" aria-hidden="true">{{
-                item.icon
-              }}</span>
-            </span>
-            <div class="flex-1">
-              <p>{{ item.label}}</p>
-              <p class="text-[11px] font-normal text-white/60">
-                {{ item.description }}
-              </p>
-            </div>
-          </a>
-          } @else if (item.href) {
-          <a
-            [href]="item.href"
-            rel="noreferrer noopener"
-            target="_blank"
-            class="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold text-white/75 transition hover:bg-white/10"
-          >
-            <span
-              class="grid h-9 w-9 place-items-center rounded-xl bg-white/10"
+              <span
+                class="grid h-9 w-9 place-items-center rounded-xl bg-white/10"
+              >
+                <span class="ux-icon text-white/90" aria-hidden="true">{{
+                  item.icon
+                }}</span>
+              </span>
+              <div class="flex-1">
+                <p>{{ item.label}}</p>
+                <p class="text-[11px] font-normal text-white/60">
+                  {{ item.description }}
+                </p>
+              </div>
+            </a>
+            } @else if (item.href) {
+            <a
+              [href]="item.href"
+              rel="noreferrer noopener"
+              target="_blank"
+              class="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold text-white/75 transition hover:bg-white/10"
             >
-              <span class="ux-icon text-white/90" aria-hidden="true">{{
-                item.icon
-              }}</span>
-            </span>
-            <div class="flex-1">
-              <p>{{ item.label }}</p>
-              <p class="text-[11px] font-normal text-white/60">
-                {{ item.description }}
-              </p>
-            </div>
-          </a>
-          } @else {
-          <button
-            type="button"
-            class="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold text-white/75 transition hover:bg-white/10"
-          >
-            <span
-              class="grid h-9 w-9 place-items-center rounded-xl bg-white/10"
+              <span
+                class="grid h-9 w-9 place-items-center rounded-xl bg-white/10"
+              >
+                <span class="ux-icon text-white/90" aria-hidden="true">{{
+                  item.icon
+                }}</span>
+              </span>
+              <div class="flex-1">
+                <p>{{ item.label }}</p>
+                <p class="text-[11px] font-normal text-white/60">
+                  {{ item.description }}
+                </p>
+              </div>
+            </a>
+            } @else {
+            <button
+              type="button"
+              class="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold text-white/75 transition hover:bg-white/10"
             >
-              <span class="ux-icon text-white/90" aria-hidden="true">{{
-                item.icon
-              }}</span>
-            </span>
-            <div class="flex-1">
-              <p>{{ item.label }}</p>
-              <p class="text-[11px] font-normal text-white/60">
-                {{ item.description }}
-              </p>
-            </div>
-          </button>
+              <span
+                class="grid h-9 w-9 place-items-center rounded-xl bg-white/10"
+              >
+                <span class="ux-icon text-white/90" aria-hidden="true">{{
+                  item.icon
+                }}</span>
+              </span>
+              <div class="flex-1">
+                <p>{{ item.label }}</p>
+                <p class="text-[11px] font-normal text-white/60">
+                  {{ item.description }}
+                </p>
+              </div>
+            </button>
+            }
+          </li>
           }
-        </li>
-        }
         }
       </ul>
       }

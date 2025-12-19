@@ -32,6 +32,12 @@ type ReviewTab = 'details' | 'proceedings' | 'docs' | 'payment' | 'timeline';
 
 type ReviewPaneTab = 'scrutiny' | 'noting' | 'history';
 
+type TabDescriptor<T> = {
+  key: T;
+  label: string;
+  icon?: string;
+};
+
 type WorkflowActionConfig = {
   key: string;
   label: string;
@@ -187,34 +193,35 @@ export class ApplicationReviewComponent implements OnInit {
       label: 'Approve',
       icon: 'check_circle',
       accentClasses:
-        'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
+        'border-[#b8e6c7] bg-[#e7f8ed] text-[#166534] hover:bg-[#d5f3df]',
     },
     {
       key: 'reject',
       label: 'Reject',
       icon: 'close',
       accentClasses:
-        'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100',
+        'border-[#f5c4c8] bg-[#fff1f2] text-[#b42318] hover:bg-[#ffe1e3]',
     },
     {
       key: 'send-file',
       label: 'Send File',
       icon: 'upload_file',
-      accentClasses: 'border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100',
+      accentClasses:
+        'border-[#c7def8] bg-[#eef5ff] text-[#1a4c86] hover:bg-[#e0edff]',
     },
     {
       key: 'raise-query',
       label: 'Raise Query',
-      icon: 'help',
+      icon: 'question_answer',
       accentClasses:
-        'border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100',
+        'border-[#ffe5b5] bg-[#fff8eb] text-[#b46900] hover:bg-[#ffeccd]',
     },
     {
       key: 'send-back',
       label: 'Send Back',
       icon: 'undo',
       accentClasses:
-        'border-slate-200 bg-slate-50 text-slate-600 hover:bg-white',
+        'border-[#d4cfeb] bg-[#f5f3ff] text-[#5b36a4] hover:bg-[#ebe7ff]',
     },
   ];
 
@@ -275,18 +282,18 @@ export class ApplicationReviewComponent implements OnInit {
   );
   readonly documents = computed(() => this.buildDocumentList());
 
-  readonly primaryTabs: { key: ReviewTab; label: string }[] = [
-    { key: 'details', label: 'Details' },
-    { key: 'proceedings', label: 'Proceedings' },
-    { key: 'docs', label: 'Docs' },
-    { key: 'payment', label: 'Payment' },
-    { key: 'timeline', label: 'Timeline' },
+  readonly primaryTabs: TabDescriptor<ReviewTab>[] = [
+    { key: 'details', label: 'Details', icon: 'info' },
+    { key: 'proceedings', label: 'Proceedings', icon: 'gavel' },
+    { key: 'docs', label: 'Docs', icon: 'description' },
+    { key: 'payment', label: 'Payment', icon: 'payments' },
+    { key: 'timeline', label: 'Timeline', icon: 'schedule' },
   ];
 
-  readonly paneTabs: { key: ReviewPaneTab; label: string }[] = [
-    { key: 'scrutiny', label: 'Scrutiny' },
-    { key: 'noting', label: 'Noting' },
-    { key: 'history', label: 'History' },
+  readonly paneTabs: TabDescriptor<ReviewPaneTab>[] = [
+    { key: 'scrutiny', label: 'Scrutiny', icon: 'task_alt' },
+    { key: 'noting', label: 'Noting', icon: 'edit_note' },
+    { key: 'history', label: 'History', icon: 'history' },
   ];
 
   ngOnInit(): void {
