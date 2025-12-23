@@ -9,6 +9,6 @@ namespace RcsPunjabCoperateSociety.Repositories.Interfaces
         Task<IEnumerable<AuditOfficerAuditCalendar>> GetAuditOfficerCalendarList(long? societyId, long circleIds, string statusbyauditofficer, DateTime? fromDate, DateTime? toDate, int page, int size);
         Task InsertCalendarChangeRequest(AuditChangeRequestDto dto);
         Task UpdateChangeRequestStatusAsync(ChangeRequestApproval dto);
-        Task<IEnumerable<SrAuditorAuditCalendar>> GetAuditOfficerChangeRequestList(string status, int page, int size);
+        Task<IEnumerable<AuditCalendarChangeRequest>> GetAuditOfficerChangeRequestList(string status, int page, int size);
     }
 }

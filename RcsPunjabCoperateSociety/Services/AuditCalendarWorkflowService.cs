@@ -79,15 +79,15 @@ namespace RcsPunjabCoperateSociety.Services
         public async Task ChangeRequestStatusUpdateDraft(ChangeRequestApproval dto)
            => await _repo.UpdateChangeRequestStatusAsync(dto);
 
-        public async Task<PagedResult<SrAuditorAuditCalendar>> GetChangeRequestListForAuditOfficer(int pageNumber, int pageSize, string? status)
+        public async Task<PagedResult<AuditCalendarChangeRequest>> GetChangeRequestListForAuditOfficer(int pageNumber, int pageSize, string? status)
         {
             try
             {
-                var items = (await _repo.GetAuditOfficerChangeRequestList( status, pageNumber, pageSize))?.ToList() ?? new List<SrAuditorAuditCalendar>();
+                var items = (await _repo.GetAuditOfficerChangeRequestList( status, pageNumber, pageSize))?.ToList() ?? new List<AuditCalendarChangeRequest>();
 
                 var totalCount = items.Count;
 
-                return new PagedResult<SrAuditorAuditCalendar>
+                return new PagedResult<AuditCalendarChangeRequest>
                 {
                     Items = items,
                     TotalCount = totalCount,
@@ -101,9 +101,9 @@ namespace RcsPunjabCoperateSociety.Services
                 //_logger.LogError(ex, "Error in GetListForSrAuditor");
 
                 // Return empty but valid response
-                return new PagedResult<SrAuditorAuditCalendar>
+                return new PagedResult<AuditCalendarChangeRequest>
                 {
-                    Items = new List<SrAuditorAuditCalendar>(),
+                    Items = new List<AuditCalendarChangeRequest>(),
                     TotalCount = 0,
                     PageNumber = pageNumber,
                     PageSize = pageSize

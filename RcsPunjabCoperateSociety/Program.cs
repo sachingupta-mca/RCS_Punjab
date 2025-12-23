@@ -1,15 +1,8 @@
-
-using AuditLoggerService;
-using AuditLoggerService.Logging;
-using Authorization.Common.Authorization;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Npgsql;
 using RcsPunjabCoperateSociety.Configurations;
-using RcsPunjabCoperateSociety.Configuration;
 using RcsPunjabCoperateSociety.Middleware;
 using RcsPunjabCoperateSociety.Permissions;
 using RcsPunjabCoperateSociety.Repositories;
@@ -111,6 +104,10 @@ builder.Services.AddScoped<IDbConnection>(sp =>
     new NpgsqlConnection(connectionString)
 );
 
+builder.Services.AddScoped<IAuditReportVerificationService, AuditReportVerificationWorkflowService>();
+builder.Services.AddScoped<IAuditReportVerificationRepository, AuditReportVerificationRepository>();
+builder.Services.AddScoped<IAuditReportService, AuditReportService>();
+builder.Services.AddScoped<IAuditReportRepository, AuditReportRepository>();
 builder.Services.AddScoped<IAuditCalendarWorkflow, AuditCalendarWorkflowService>();
 builder.Services.AddScoped<IAuditCalendarWorkflowRepository, AuditCalendarWorkflowRepository>();
 builder.Services.AddScoped<IAuditCalendarRepository, AuditCalendarRepository>();
@@ -129,7 +126,6 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseCors("FrontendCors");
 
-// GLOBAL EXCEPTION — MUST BE BEFORE AUTH
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 app.UseAuthentication();

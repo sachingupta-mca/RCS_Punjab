@@ -9,6 +9,7 @@ namespace RcsPunjabCoperateSociety.Services.Interfaces
         Task SubmitDraft(AuditCalendarDto dto);
         Task UpdateDraft(AuditCalendarDto dto);
         Task StatusUpdateDraft(StatusAuditCalendarDto dto);
-        Task Delete(Guid id);
+        Task StatusUpdateReport(ReportAuditCalendarDto dto);
+        Task Delete(long id);
     }
 }

@@ -13,5 +13,6 @@
         public DateTime PaymentDate { get; set; }
         public string PaymentStatus { get; set; }
         public DateTime CreatedDate { get; set; }
+        public long SocietyID { get; set; }
     }
 }

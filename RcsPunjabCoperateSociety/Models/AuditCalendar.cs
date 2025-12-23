@@ -41,7 +41,8 @@ namespace RcsPunjabCoperateSociety.Models
         public int ScheduledMonth { get; set; }
         public DateTime? ActualAuditDate { get; set; }
         public DateTime? AuditOfficerDate { get; set; }
-        public string Status { get; set; }
+        public string StatusBySrAuditor { get; set; }
+        public string StatusByAuditOfficer { get; set; }
         public string CircleName { get; set; }
         public string SocietyTypeName { get; set; }
         public string ProposedSocietyName { get; set; }
