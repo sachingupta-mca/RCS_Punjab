@@ -70,7 +70,8 @@ namespace RcsPunjabCoperateSociety.Repositories
                     a.calendar_id As CalendarId,
                     a.financial_year AS FinancialYear,
                     a.scheduled_month AS ScheduledMonth,
-                    a.statusbyauditofficer AS Status,
+                    a.status AS StatusBySrAuditor,
+                    a.statusbyauditofficer AS StatusByAuditOfficer,
                     a.actual_audit_date AS ActualAuditDate,
                     a.auditofficer_audit_date As AuditOfficerDate,
                     s.proposed_society_name AS ProposedSocietyName,
@@ -117,7 +118,7 @@ namespace RcsPunjabCoperateSociety.Repositories
                 INSERT INTO audit_calendar_change_request
                 (calendar_id, requested_by_id, from_month, to_month, reason, financial_year)
                 VALUES (@CalendarId, @UserId, @FromMonth, @ToMonth, @Reason, @FinancialYear)
-                ();
+                
                 ";
 
                 await _db.ExecuteAsync(sql, new
@@ -159,39 +160,36 @@ namespace RcsPunjabCoperateSociety.Repositories
                 throw;
             }
         }
-        public async Task<IEnumerable<SrAuditorAuditCalendar>> GetAuditOfficerChangeRequestList(string status, int page, int size)
+        public async Task<IEnumerable<AuditCalendarChangeRequest>> GetAuditOfficerChangeRequestList(string status, int page, int size)
         {
             try
             {
                 string sql = @"
-                SELECT
-                a.change_req_id AS RequestId,
-                a.calendar_id AS CalendarId,
-                a.financial_year AS FinancialYear,
-                a.requested_by_id AS InspectorId,
-                a.from_month AS FromMonth,
-                a.to_month AS ToMonth,
-                a.reason AS Reason,
-                a.status AS Status,
-                s.proposed_society_name AS ProposedSocietyName,
-                s.type_of_society_id,
-                t.type_id,
-                t.type_name AS SocietyTypeName,
-                c.circle_id,
-                c.circle_name AS CircleName
-                FROM audit_calendar_change_request a
-                LEFT JOIN society_contact_details s ON a.society_id = s.type_of_society_id
-                LEFT JOIN type_of_society t ON s.type_of_society_id = t.type_id
-                LEFT JOIN circles_master c ON a.circle_id = c.circle_id
-                WHERE
-                (@status IS NULL OR a.status = @status)
-                AND
-                (@societyId IS NULL OR a.society_id = @societyId)
-                AND (@circleIds = -1 OR a.circle_id = @circleIds)
-              
-                ORDER BY a.actual_audit_date;
-                        ";
-                return await _db.QueryAsync<SrAuditorAuditCalendar>(sql, new
+                    SELECT
+                    a.change_req_id AS RequestId,
+                    a.calendar_id AS CalendarId,
+                    a.financial_year AS FinancialYear,
+                    a.requested_by_id AS InspectorId,
+                    a.decision_by_id AS AuditOfficer,
+                    a.from_month AS FromMonth,
+                    a.to_month AS ToMonth,
+                    a.reason AS Reason,
+                    a.status AS Status,
+                    a.created_at AS CreatedDate,
+                    ru.name AS RequestedByName,
+                    du.name AS DecisionByName,
+                    t.type_name AS SocietyName
+                    FROM audit_calendar_change_request a
+                    LEFT JOIN audit_calendar ac ON a.calendar_id = ac.calendar_id
+                    LEFT JOIN type_of_society t ON ac.society_id = t.type_id
+                    LEFT JOIN users ru ON a.requested_by_id = ru.id
+                    LEFT JOIN users du ON a.decision_by_id = du.id
+                    WHERE
+                    (@status IS NULL OR a.status = @status)
+                    
+                    ORDER BY a.created_at;
+                   ";
+                return await _db.QueryAsync<AuditCalendarChangeRequest>(sql, new
                 {
                     status, 
                     skip = (page - 1) * size,

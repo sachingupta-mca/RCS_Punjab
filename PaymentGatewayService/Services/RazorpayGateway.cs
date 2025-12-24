@@ -84,7 +84,8 @@ public sealed class RazorpayGateway : IPaymentGateway
                 Currency = "INR",
                 PaymentDate = DateTime.UtcNow,
                 PaymentStatus = "PENDING",
-                CreatedDate = DateTime.UtcNow
+                CreatedDate = DateTime.UtcNow,
+                SocietyID = request.SocietyID
             });
         }
         catch

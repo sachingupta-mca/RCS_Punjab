@@ -9,6 +9,6 @@ namespace RcsPunjabCoperateSociety.Services.Interfaces
         Task<PagedResult<AuditOfficerAuditCalendar>> GetListForAuditOfficer(int pageNumber, int pageSize, string? search, long? societyId, long circleId, string? status, DateTime? fromDate, DateTime? toDate);
         Task CalendarChangeRequest(AuditChangeRequestDto dto);
         Task ChangeRequestStatusUpdateDraft(ChangeRequestApproval dto);
-        Task<PagedResult<SrAuditorAuditCalendar>> GetChangeRequestListForAuditOfficer(int pageNumber, int pageSize, string? status);
+        Task<PagedResult<AuditCalendarChangeRequest>> GetChangeRequestListForAuditOfficer(int pageNumber, int pageSize, string? status);
     }
 }

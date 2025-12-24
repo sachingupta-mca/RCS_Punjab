@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Authorization.Common.Authorization;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RcsPunjabCoperateSociety.DTOs;
 using RcsPunjabCoperateSociety.Helpers;
@@ -23,12 +25,15 @@ namespace RcsPunjabCoperateSociety.Controllers
         /// <summary>
         /// This Api is used for submit the draft audit calendar 
         /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
+
+        /// <summary>
+        /// This Api is used for submit the draft audit calendar 
+        /// </summary>
+        //[Authorize(Policy = AppPermissions.AuditCalendarCreate)]
         [HttpPost("rows/Create")]
         public async Task<IActionResult> SubmitDraft(AuditCalendarDto dto)
         {
-            
+
             if (dto.UserId == null)
                 return Unauthorized("User ID missing.");
 
@@ -48,11 +53,11 @@ namespace RcsPunjabCoperateSociety.Controllers
             }
         }
 
+
         /// <summary>
         /// This Api is used for Update the draft audit calendar 
         /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
+        //[Authorize(Policy = AppPermissions.AuditCalendarUpdate)]
         [HttpPost("rows/update")]
         public async Task<IActionResult> UpdateDraft(AuditCalendarDto dto)
         {
@@ -78,16 +83,7 @@ namespace RcsPunjabCoperateSociety.Controllers
         /// <summary>
         /// This Api is used to get the List of calendar for Inspector, Also filter the data using Status,CircleId,SocietyId.
         /// </summary>
-        /// <param name="pageNumber"></param>
-        /// <param name="pageSize"></param>
-        /// <param name="search"></param>
-        /// <param name="societyId"></param>
-        /// <param name="circleId"></param>
-        /// <param name="SrAuditorstatus"></param>
-        /// <param name="AuditOfficerStatus"></param>
-        /// <param name="fromDate"></param>
-        /// <param name="toDate"></param>
-        /// <returns></returns>
+        //[Authorize(Policy = AppPermissions.AuditCalendarInspectorView)]
         [HttpGet("list")]
         public async Task<IActionResult> GetList(int pageNumber = 1, int pageSize = 10, string? search = null, long? societyId = null, long circleId = -1, string? SrAuditorstatus = null, string? AuditOfficerStatus = null, DateTime? fromDate = null, DateTime? toDate = null)
         {
@@ -112,10 +108,8 @@ namespace RcsPunjabCoperateSociety.Controllers
         /// <summary>
         /// This Api is used for deleting the submitted calendar by Inspector.
         /// </summary>
-        /// <param name="id"></param>
-        /// <returns></returns>
-       [HttpPost("rows/{id}/Delete")]
-        public async Task<IActionResult> Delete(Guid id)
+        [HttpPost("rows/{id}/Delete")]
+        public async Task<IActionResult> Delete(long id)
         {
             await _service.Delete(id);
             return Ok();
@@ -124,9 +118,8 @@ namespace RcsPunjabCoperateSociety.Controllers
         /// <summary>
         /// This Api is used for Approve and Reject the submitted calendar by Inspector.
         /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
-        [HttpPost("rows/StatusUpdate")]
+        [Authorize(Policy = AppPermissions.AuditCalendarSrAuditorStatusUpdate)]
+        [HttpPost("rows/SrAuditorStatusUpdate")]
         public async Task<IActionResult> StatusUpdateDraft(StatusAuditCalendarDto dto)
         {
             if (dto.UserId == null)
@@ -141,6 +134,69 @@ namespace RcsPunjabCoperateSociety.Controllers
                 return StatusCode(500, new
                 {
                     message = "An error occurred while updating the draft",
+                    error = ex.Message
+                });
+            }
+        }
+
+        [Authorize(Policy = AppPermissions.AuditCalendarAuditOfficerStatusUpdate)]
+        [HttpPost("rows/AuditOfficerStatusUpdate")]
+        public async Task<IActionResult> AuditOfficerStatusUpdateDraft(StatusAuditCalendarDto dto)
+        {
+            if (dto.UserId == null)
+                return Unauthorized("User ID missing.");
+            try
+            {
+                await _service.StatusUpdateDraft(dto);  
+                return Ok(new { message = "Draft updated successfully" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    message = "An error occurred while updating the draft",
+                    error = ex.Message
+                });
+            }
+        }
+
+        [Authorize(Policy = AppPermissions.AuditCalendarAuditOfficerReportUpdate)]
+        [HttpPost("rows/AuditOfficerUpdateReport")]
+        public async Task<IActionResult> AuditOfficerUpdateReport(ReportAuditCalendarDto dto)
+        {
+            if (dto.UserId == null)
+                return Unauthorized("User ID missing.");
+            try
+            {
+                await _service.StatusUpdateReport(dto);
+                return Ok(new { message = "Report Type updated successfully" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    message = "An error occurred while updating the Report",
+                    error = ex.Message
+                });
+            }
+        }
+
+        [Authorize(Policy = AppPermissions.AuditCalendarSrAuditorReportUpdate)]
+        [HttpPost("rows/SrAuditorUpdateReport")]
+        public async Task<IActionResult> SrAuditorUpdateReport(ReportAuditCalendarDto dto)
+        {
+            if (dto.UserId == null)
+                return Unauthorized("User ID missing.");
+            try
+            {
+                await _service.StatusUpdateReport(dto);
+                return Ok(new { message = "Report Type updated successfully" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    message = "An error occurred while updating the Report",
                     error = ex.Message
                 });
             }

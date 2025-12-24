@@ -181,4 +181,22 @@ public static class AppPermissions
     public const string ManageSystemSecurity = "manage:system_security";
     public const string ManageReports = "manage:reports";
     public const string ViewSystemWideData = "view_system_wide_data";
+
+    //Calendar Management
+    public const string AuditCalendarCreate = "AuditCalendar:Create";
+    public const string AuditCalendarUpdate = "AuditCalendar:Update";
+    public const string AuditCalendarInspectorView = "AuditCalendar:InspectorView";
+    public const string AuditCalendarDelete = "AuditCalendar:Delete";
+    public const string AuditCalendarSrAuditorStatusUpdate = "AuditCalendar:SrAuditorStatusUpdate";
+    public const string AuditCalendarAuditOfficerStatusUpdate = "AuditCalendar:AuditOfficerStatusUpdate";
+    public const string AuditCalendarAuditOfficerReportUpdate = "AuditCalendar:AuditOfficerReportUpdate";
+    public const string AuditCalendarSrAuditorReportUpdate = "AuditCalendar:SrAuditorReportUpdate";
+
+    // Audit Report Verification Management
+    public const string AuditReportAuditOfficerStatusUpdate = "AuditReport:AuditOfficerStatusUpdate";
+    public const string AuditReportSrAuditorStatusUpdate = "AuditReport:SrAuditorStatusUpdate";
+    public const string AuditReportChiefAuditorStatusUpdate = "AuditReport:ChiefAuditorStatusUpdate";
+    public const string AuditReportSrAuditorView = "AuditReport:SrAuditorView ";
+    public const string AuditReportAuditOfficerView = "AuditReport:AuditOfficerView";
+    public const string AuditReportChiefAuditorView = "AuditReport:ChiefAuditorView";
 }

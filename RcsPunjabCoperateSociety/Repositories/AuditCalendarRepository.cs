@@ -76,7 +76,7 @@ namespace RcsPunjabCoperateSociety.Repositories
             INSERT INTO audit_calendar 
             (society_id, circle_id, financial_year, scheduled_month, inspector_id, To_scheduled_month)
             VALUES 
-            (@SocietyId, @CircleId, @FinancialYear, @FromScheduledMonth, @UserId, ToScheduledMonth);
+            (@SocietyId, @CircleId, @FinancialYear, @FromScheduledMonth, @UserId, @ToScheduledMonth);
             ";
 
                 await _db.ExecuteAsync(sql, new
@@ -107,8 +107,8 @@ namespace RcsPunjabCoperateSociety.Repositories
                 circle_id       = COALESCE(@CircleId, circle_id),
                 financial_year  = COALESCE(@FinancialYear, financial_year),
                 scheduled_month = COALESCE(@FromScheduledMonth, scheduled_month),
-                inspector_id    = COALESCE(@InspectorId, inspector_id),
-                To_scheduled_month = COALESCE(@ToScheduledMonth, To_scheduled_month),
+                inspector_id    = COALESCE(@UserId, inspector_id),
+                To_scheduled_month = COALESCE(@ToScheduledMonth, To_scheduled_month)
                 WHERE calendar_id = @CalendarId;
                 ";
                 await _db.ExecuteAsync(sql, new
@@ -119,6 +119,7 @@ namespace RcsPunjabCoperateSociety.Repositories
                     dto.FromScheduledMonth,
                     dto.UserId,
                     dto.ToScheduledMonth,
+                    dto.CalendarId,
                 });
             }
             catch (Exception ex)
@@ -127,7 +128,7 @@ namespace RcsPunjabCoperateSociety.Repositories
             }
         }
 
-        public async Task DeleteAsync(Guid id)
+        public async Task DeleteAsync(long id)
         {
             try
             {
@@ -183,6 +184,30 @@ namespace RcsPunjabCoperateSociety.Repositories
                 {
                     CalendarId = dto.CalendarId,
                     Status = dto.Status,
+                    UserId = dto.UserId,
+                });
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+        }
+
+        public async Task UpdateReportTypeAsync(ReportAuditCalendarDto dto)
+        {
+            try
+            {
+                string sql = @"
+                 UPDATE audit_calendar
+                 SET 
+                    report_type = @Status
+                 WHERE calendar_id = @CalendarId;
+            ";
+
+                await _db.ExecuteAsync(sql, new
+                {
+                    CalendarId = dto.CalendarId,
+                    Status = dto.ReportType,
                     UserId = dto.UserId,
                 });
             }
