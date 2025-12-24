@@ -7,6 +7,7 @@ using Dapper;
 using Microsoft.Extensions.Logging;
 using RcsPunjabCoperateSociety.Helpers;
 using RcsPunjabCoperateSociety.Models;
+using RcsPunjabCoperateSociety.Models.Workflow;
 using RcsPunjabCoperateSociety.Repositories.Interfaces;
 
 namespace RcsPunjabCoperateSociety.Repositories;
@@ -38,12 +39,38 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
             if (!applicationExists)
             {
                 const string insertApplicationSql = @"
-                    INSERT INTO application_registration (application_id, applicant_user_id, status_id, created_on, created_by, application_number, last_updated_on, last_updated_by)
-                    VALUES (@ApplicationId, @ApplicantUserId, @StatusId, NOW(), @CreatedBy, @ApplicationNumber, NOW(), @CreatedBy);";
+                    INSERT INTO application_registration (
+                        application_id,
+                        applicant_user_id,
+                        status_id,
+                        current_status_code,
+                        assigned_role,
+                        created_on,
+                        created_by,
+                        application_number,
+                        last_updated_on,
+                        last_updated_by)
+                    VALUES (
+                        @ApplicationId,
+                        @ApplicantUserId,
+                        @StatusId,
+                        @CurrentStatusCode,
+                        @AssignedRole,
+                        NOW(),
+                        @CreatedBy,
+                        @ApplicationNumber,
+                        NOW(),
+                        @CreatedBy);";
 
                 await connection.ExecuteAsync(insertApplicationSql, new
                 {
-                    ApplicationId = applicationId, ApplicantUserId = applicantUserId, StatusId = ApplicationStatusConstants.Draft, CreatedBy = createdByUserId, ApplicationNumber = applicationNumber
+                    ApplicationId = applicationId,
+                    ApplicantUserId = applicantUserId,
+                    StatusId = ApplicationStatusConstants.Draft,
+                    CurrentStatusCode = WorkflowStatusCodes.Draft,
+                    AssignedRole = WorkflowActorRoles.Applicant,
+                    CreatedBy = createdByUserId,
+                    ApplicationNumber = applicationNumber
                 }, transaction);
             }
             else
@@ -377,13 +404,27 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
         {
             const string submitSql = @"
                 UPDATE application_registration
-                   SET status_id = @StatusId, submitted_on = NOW(), submitted_by = @SubmittedBy, submission_remarks = @SubmissionRemarks, last_updated_on = NOW(),    last_updated_by = @SubmittedBy
+                   SET status_id = @StatusId,
+                       current_status_code = CASE
+                           WHEN current_status_code = @ReturnedStatus THEN @ResubmittedStatus
+                           ELSE @SubmittedStatus
+                       END,
+                       assigned_role = @AssignedRole,
+                       submitted_on = NOW(),
+                       submitted_by = @SubmittedBy,
+                       submission_remarks = @SubmissionRemarks,
+                       last_updated_on = NOW(),
+                       last_updated_by = @SubmittedBy
                  WHERE application_id = @ApplicationId
                 RETURNING application_id;";
 
             var updatedRows = await connection.ExecuteScalarAsync<Guid?>(submitSql, new
             {
                 StatusId = ApplicationStatusConstants.Submitted,
+                SubmittedStatus = WorkflowStatusCodes.SubmittedNew,
+                ResubmittedStatus = WorkflowStatusCodes.SubmittedResubmit,
+                ReturnedStatus = WorkflowStatusCodes.ReturnedApplicant,
+                AssignedRole = WorkflowActorRoles.DealingHand,
                 SubmittedBy = submittedByUserId,
                 SubmissionRemarks = remarks,
                 ApplicationId = applicationId
@@ -434,6 +475,8 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
                 ar.applicant_user_id AS ApplicantUserId,
                 ar.status_id AS StatusId,
                 COALESCE(ast.status_name, '') AS StatusName,
+                ar.current_status_code AS CurrentStatusCode,
+                COALESCE(aws.display_name, '') AS CurrentStatusName,
                 ar.created_on AS CreatedOn,
                 ar.created_by AS CreatedBy,
                 ar.submitted_on AS SubmittedOn,
@@ -441,6 +484,7 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
                 ar.application_number AS ApplicationNumber
             FROM application_registration ar
             LEFT JOIN application_status ast ON ast.status_id = ar.status_id
+            LEFT JOIN application_workflow_status_master aws ON aws.status_code = ar.current_status_code
             WHERE ar.applicant_user_id = @ApplicantUserId
             ORDER BY ar.created_on DESC;";
 
@@ -470,6 +514,8 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
                 ar.applicant_user_id AS ApplicantUserId,
                 ar.status_id AS StatusId,
                 COALESCE(ast.status_name, '') AS StatusName,
+                ar.current_status_code AS CurrentStatusCode,
+                COALESCE(aws.display_name, '') AS CurrentStatusName,
                 ar.created_on AS CreatedOn,
                 ar.created_by AS CreatedBy,
                 ar.submitted_on AS SubmittedOn,
@@ -477,6 +523,7 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
                 ar.application_number AS ApplicationNumber
             FROM application_registration ar
             LEFT JOIN application_status ast ON ast.status_id = ar.status_id
+            LEFT JOIN application_workflow_status_master aws ON aws.status_code = ar.current_status_code
             WHERE ar.application_id = @ApplicationId;
 
             SELECT

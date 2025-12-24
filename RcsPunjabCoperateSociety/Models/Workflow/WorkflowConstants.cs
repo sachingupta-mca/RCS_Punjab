@@ -1,0 +1,42 @@
+namespace RcsPunjabCoperateSociety.Models.Workflow;
+
+public static class WorkflowStatusCodes
+{
+    public const string Draft = "DRAFT";
+    public const string SubmittedNew = "SUBMITTED_NEW";
+    public const string SubmittedResubmit = "SUBMITTED_RESUBMIT";
+    public const string PendingAccountVerify = "PENDING_ACCOUNT_VERIFY";
+    public const string PendingDrReview = "PENDING_DR_REVIEW";
+    public const string PendingArReview = "PENDING_AR_REVIEW";
+    public const string PendingInspectorVerify = "PENDING_INSPECTOR_VERIFY";
+    public const string PendingArApproval = "PENDING_AR_APPROVAL";
+    public const string PendingDrApproval = "PENDING_DR_APPROVAL";
+    public const string ApprovedPendingSigning = "APPROVED_PENDING_SIGNING";
+    public const string ReturnedApplicant = "RETURNED_APPLICANT";
+    public const string Rejected = "REJECTED";
+}
+
+public static class WorkflowActorRoles
+{
+    public const string Applicant = "APPLICANT";
+    public const string DealingHand = "DEALING_HAND";
+    public const string AccountOfficer = "ACCOUNT_OFFICER";
+    public const string DeputyRegistrar = "DEPUTY_REGISTRAR";
+    public const string AssistantRegistrar = "ASSISTANT_REGISTRAR";
+    public const string Inspector = "INSPECTOR";
+    public const string JointRegistrar = "JOINT_REGISTRAR";
+}
+
+public static class WorkflowActionKeys
+{
+    public const string ForwardAccount = "FORWARD_ACCOUNT";
+    public const string ForwardDr = "FORWARD_DR";
+    public const string ForwardAr = "FORWARD_AR";
+    public const string AssignInspector = "ASSIGN_INSPECTOR";
+    public const string InspectorSubmit = "INSPECTOR_SUBMIT";
+    public const string ForwardDrApproval = "FORWARD_DR_APPROVAL";
+    public const string DrFinalApproval = "DR_FINAL_APPROVAL";
+    public const string JointReject = "JOINT_REJECT";
+    public const string ReturnApplicant = "RETURN_APPLICANT";
+    public const string Resubmit = "RESUBMIT";
+}

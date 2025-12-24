@@ -25,12 +25,7 @@ import {
 } from '../../core/models/workflow.models';
 import { AuthService } from '../../core/services/auth.service';
 
-type ReviewTab =
-  | 'details'
-  | 'proceedings'
-  | 'docs'
-  | 'payment'
-  | 'timeline';
+type ReviewTab = 'details' | 'proceedings' | 'docs' | 'payment' | 'timeline';
 
 type ReviewPaneTab = 'scrutiny' | 'noting' | 'history';
 
@@ -194,8 +189,7 @@ export class ApplicationReviewComponent implements OnInit {
       key: 'send-file',
       label: 'Send File',
       icon: 'upload_file',
-      accentClasses:
-        'border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100',
+      accentClasses: 'border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100',
     },
     {
       key: 'raise-query',
@@ -224,6 +218,7 @@ export class ApplicationReviewComponent implements OnInit {
   readonly actionProcessing = signal(false);
   readonly newNoteMessage = signal('');
   readonly noteSubmitting = signal(false);
+  readonly checklistUpdating = signal<string | null>(null);
   readonly quickActionButtons = computed(() =>
     this.buildQuickActionButtons(this.availableActions())
   );
@@ -243,9 +238,9 @@ export class ApplicationReviewComponent implements OnInit {
   readonly checklistByTab = computed(() => this.caseDetail()?.checklist ?? []);
 
   readonly timelineSorted = computed(() =>
-    (this.caseDetail()?.timeline ?? []).slice().sort((a, b) =>
-      a.actionOn.localeCompare(b.actionOn)
-    )
+    (this.caseDetail()?.timeline ?? [])
+      .slice()
+      .sort((a, b) => a.actionOn.localeCompare(b.actionOn))
   );
   readonly documents = computed(() => this.buildDocumentList());
 
@@ -323,7 +318,10 @@ export class ApplicationReviewComponent implements OnInit {
     if (!action || !detail) {
       return;
     }
-    if (action.requiresChecklist && !this.isChecklistComplete(detail.checklist)) {
+    if (
+      action.requiresChecklist &&
+      !this.isChecklistComplete(detail.checklist)
+    ) {
       this.statusMessage.set(
         'Complete all checklist items before forwarding the case.'
       );
@@ -401,6 +399,38 @@ export class ApplicationReviewComponent implements OnInit {
     this.newNoteMessage.set('');
   }
 
+  async markChecklistItemStatus(
+    itemId: string,
+    status: WorkflowChecklistItem['status']
+  ): Promise<void> {
+    const detail = this.caseDetail();
+    if (!detail || this.checklistUpdating() === itemId) {
+      return;
+    }
+    this.checklistUpdating.set(itemId);
+    this.statusMessage.set('');
+    try {
+      const updatedItem = await firstValueFrom(
+        this.workflowService.updateChecklistItem(detail.caseId, itemId, {
+          status,
+        })
+      );
+      this.caseDetail.set({
+        ...detail,
+        checklist: detail.checklist.map((item) =>
+          item.id === itemId ? updatedItem : item
+        ),
+      });
+    } catch (error) {
+      console.error('Checklist update failed', error);
+      this.statusMessage.set(
+        'Unable to update checklist item. Please try again.'
+      );
+    } finally {
+      this.checklistUpdating.set(null);
+    }
+  }
+
   canOpenDocument(doc: WorkflowDocument): boolean {
     return !!this.getDocumentUrl(doc);
   }
@@ -436,10 +466,22 @@ export class ApplicationReviewComponent implements OnInit {
       const key =
         userRole.roleKey?.toUpperCase() || userRole.roleName?.toUpperCase();
       if (!key) return false;
-      return aliases.some(
-        (alias) => key === alias.toUpperCase() || key.includes(alias.toUpperCase())
-      );
+      const normalizedKey = this.normalizeRoleKey(key);
+      return aliases.some((alias) => {
+        const normalizedAlias = this.normalizeRoleKey(alias);
+        return (
+          normalizedKey === normalizedAlias ||
+          (normalizedAlias && normalizedKey.includes(normalizedAlias))
+        );
+      });
     });
+  }
+
+  private normalizeRoleKey(value?: string | null): string {
+    if (!value) {
+      return '';
+    }
+    return value.replace(/[^a-z0-9]/gi, '').toUpperCase();
   }
 
   private buildQuickActionButtons(
@@ -492,7 +534,10 @@ export class ApplicationReviewComponent implements OnInit {
     action: WorkflowActionConfig,
     currentStatus: WorkflowStatus
   ): boolean {
-    if (currentStatus === 'SUBMITTED_NEW' || currentStatus === 'SUBMITTED_RESUBMIT') {
+    if (
+      currentStatus === 'SUBMITTED_NEW' ||
+      currentStatus === 'SUBMITTED_RESUBMIT'
+    ) {
       if (action.key === 'FORWARD_ACCOUNT') return true;
     }
     switch (currentStatus) {
@@ -512,9 +557,11 @@ export class ApplicationReviewComponent implements OnInit {
       case 'PENDING_AR_APPROVAL':
         return ['FORWARD_DR_APPROVAL', 'RETURN_APPLICANT'].includes(action.key);
       case 'PENDING_DR_APPROVAL':
-        return ['DR_FINAL_APPROVAL', 'RETURN_APPLICANT', 'JOINT_REJECT'].includes(
-          action.key
-        );
+        return [
+          'DR_FINAL_APPROVAL',
+          'RETURN_APPLICANT',
+          'JOINT_REJECT',
+        ].includes(action.key);
       default:
         return action.key === 'JOINT_REJECT';
     }
@@ -522,9 +569,12 @@ export class ApplicationReviewComponent implements OnInit {
 
   private isChecklistComplete(items: WorkflowChecklistItem[]): boolean {
     if (!items?.length) {
-      return false;
+      // no checklist provided, treat as already satisfied
+      return true;
     }
-    return items.every((item) => item.status === 'verified');
+    return items.every(
+      (item) => item.status?.toLowerCase() === 'verified'
+    );
   }
 
   private buildSampleCase(caseId: string): WorkflowCaseDetail {
@@ -653,12 +703,7 @@ export class ApplicationReviewComponent implements OnInit {
   }
 
   private buildDocumentKey(doc: WorkflowDocument): string {
-    return (
-      (doc.id ?? doc.name ?? '')
-        .toString()
-        .trim()
-        .toLowerCase() || ''
-    );
+    return (doc.id ?? doc.name ?? '').toString().trim().toLowerCase() || '';
   }
 
   private getDocumentUrl(doc: WorkflowDocument): string | null {

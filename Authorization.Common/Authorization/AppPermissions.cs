@@ -3,7 +3,8 @@ namespace Authorization.Common.Authorization;
 public static class AppPermissions
 {
     //Dashboard Permissions UI
-    public const string WorkspaceDashboard = "workspace:dashboard";    
+    public const string WorkspaceDashboard = "workspace:dashboard";
+    public const string WorksCenterViewAllModulesData = "workscenter:view_all_modules_data";        
     public const string SidebarRegistration = "sidebar:registration";
     public const string SidebarAuditOfCooperativeSocieties = "sidebar:audit_of_cooperative_societies";
     public const string SidebarSettlementOfDisputes = "sidebar:settlement_of_disputes";

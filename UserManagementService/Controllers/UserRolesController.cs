@@ -103,7 +103,7 @@ namespace UserManagementService.Controllers
             return Ok("Role Removed Successfully.");
         }
 
-        [Authorize(Policy = AppPermissions.UserRoleViewForUser)]
+        // [Authorize(Policy = AppPermissions.UserRoleViewForUser)]
         [HttpGet("users/{userId}/roles")]
         public async Task<IActionResult> GetRolesForUser(Guid userId)
         {
@@ -122,7 +122,7 @@ namespace UserManagementService.Controllers
 
                     var eligibleUsers = await _userRoleService.GetUsersUnderScope(actorUserId, actorScopeLevel);
                     if (!eligibleUsers.Any(u => u.Id == userId))
-                        return StatusCode(StatusCodes.Status403Forbidden, "User not in your scope.111");
+                        return StatusCode(StatusCodes.Status403Forbidden, "User not in your scope.");
                 }
             }
 

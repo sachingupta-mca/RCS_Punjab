@@ -1,34 +1,26 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
-using Npgsql;
 using RcsPunjabCoperateSociety.Configurations;
 using RcsPunjabCoperateSociety.Middleware;
-using RcsPunjabCoperateSociety.Permissions;
-using RcsPunjabCoperateSociety.Repositories;
-using RcsPunjabCoperateSociety.Repositories.Interfaces;
-using RcsPunjabCoperateSociety.Services;
-using RcsPunjabCoperateSociety.Services.Interfaces;
-using System.Data;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-
 builder.Services.AddAutoMapper(typeof(Program));
-
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("FrontendCors", policy =>
     {
         policy.WithOrigins("http://localhost:4200")
-              .AllowAnyHeader()
-              .AllowAnyMethod()
-              .AllowCredentials();
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .AllowCredentials();
     });
-});
-
+}); 
+builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
@@ -45,7 +37,7 @@ builder.Services.AddSwaggerGen(options =>
         Scheme = "bearer",
         BearerFormat = "JWT",
         In = ParameterLocation.Header,
-        Description = "JWT Bearer authentication",
+        Description = "JWT Authorization header using the Bearer scheme.",
         Reference = new OpenApiReference
         {
             Type = ReferenceType.SecurityScheme,
@@ -56,20 +48,39 @@ builder.Services.AddSwaggerGen(options =>
     options.AddSecurityDefinition("Bearer", securityScheme);
     options.AddSecurityRequirement(new OpenApiSecurityRequirement
     {
-        { securityScheme, Array.Empty<string>() }
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = securityScheme.Reference
+            },
+            Array.Empty<string>()
+        }
     });
+});
+
+//Authorization for custom permissions check
+builder.Services.AddPermissionClient(builder.Configuration);
+builder.Services.AddScoped<IAuthorizationHandler, PermissionHandler>();
+builder.Services.AddAuthorization(options =>
+{
+    AuthorizationPolicyRegistrar.RegisterPolicies(options);
 });
 
 var jwtSection = builder.Configuration.GetSection("Jwt");
 if (!jwtSection.Exists())
 {
-    jwtSection = builder.Configuration.GetSection("JWT"); // fallback
+    jwtSection = builder.Configuration.GetSection("JWT");
 }
 
-var jwtSecret = jwtSection["Secret"] ?? throw new Exception("JWT Secret missing!");
+
+var jwtSecret = jwtSection["Secret"];
+if (string.IsNullOrWhiteSpace(jwtSecret))
+{
+    throw new InvalidOperationException("Jwt:Secret configuration is missing.");
+}
+
 var jwtIssuer = jwtSection["ValidIssuer"];
 var jwtAudience = jwtSection["ValidAudience"];
-
 var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret));
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -79,10 +90,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     {
         ValidateIssuer = !string.IsNullOrWhiteSpace(jwtIssuer),
         ValidIssuer = jwtIssuer,
-
         ValidateAudience = !string.IsNullOrWhiteSpace(jwtAudience),
         ValidAudience = jwtAudience,
-
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
         IssuerSigningKey = signingKey
@@ -128,9 +137,13 @@ app.UseCors("FrontendCors");
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
+app.UseHttpsRedirection();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;
 
 app.Run();

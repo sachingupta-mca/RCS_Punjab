@@ -24,6 +24,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITypeOfSocietyService, TypeOfSocietyService>();
         services.AddScoped<IApplicableActRepository, ApplicableActRepository>();
         services.AddScoped<IApplicableActService, ApplicableActService>();
+        services.AddSingleton<IWorkflowCasesRepository, WorkflowCasesRepository>();
+        services.AddSingleton<IWorkflowCasesService, WorkflowCasesService>();
 
         services.AddAutoMapper(typeof(ApplicationRegistrationProfile).Assembly);
 

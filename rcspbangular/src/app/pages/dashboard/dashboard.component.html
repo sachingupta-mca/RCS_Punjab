@@ -190,7 +190,17 @@
         </div>
       </div>
 
-      @if (highlighted.statusId === Status.Draft) {
+      @if (
+        isDraftLikeStatus(
+          highlighted.statusId,
+          highlighted.statusName,
+          highlighted.workflowStatus,
+          highlighted.workflowStatusName,
+          highlighted.currentWorkflowStatus,
+          highlighted.currentStatus,
+          highlighted.status
+        )
+      ) {
       <div
         class="flex flex-wrap items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 text-sm text-white/90"
       >
@@ -393,7 +403,17 @@
               >
                 View Details
               </button>
-              @if (application.statusId === Status.Draft) {
+              @if (
+                isDraftLikeStatus(
+                  application.statusId,
+                  application.statusName,
+                  application.workflowStatus,
+                  application.workflowStatusName,
+                  application.currentWorkflowStatus,
+                  application.currentStatus,
+                  application.status
+                )
+              ) {
               <a
                 [routerLink]="[
                   '/dashboard/registration',

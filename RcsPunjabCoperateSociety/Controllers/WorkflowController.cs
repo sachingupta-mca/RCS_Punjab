@@ -1,0 +1,88 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using RcsPunjabCoperateSociety.DTOs;
+using RcsPunjabCoperateSociety.Services.Interfaces;
+
+namespace RcsPunjabCoperateSociety.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class WorkflowController : ControllerBase
+{
+    private readonly IWorkflowCasesService _workflowService;
+    private readonly ILogger<WorkflowController> _logger;
+
+    public WorkflowController(IWorkflowCasesService workflowService, ILogger<WorkflowController> logger)
+    {
+        _workflowService = workflowService;
+        _logger = logger;
+    }
+
+    [HttpGet("inbox")]
+    public async Task<ActionResult<IReadOnlyCollection<WorkflowCaseSummaryDto>>> GetInboxAsync(
+        [FromQuery] string? status,
+        [FromQuery] string? role,
+        [FromQuery] string? module,
+        CancellationToken cancellationToken)
+    {
+        var inbox = await _workflowService.GetInboxAsync(status, role, module, cancellationToken);
+        return Ok(inbox);
+    }
+
+    [HttpGet("cases/{caseId:guid}")]
+    public async Task<ActionResult<WorkflowCaseDetailDto>> GetCaseAsync(Guid caseId, CancellationToken cancellationToken)
+    {
+        var detail = await _workflowService.GetCaseAsync(caseId, cancellationToken);
+        if (detail is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(detail);
+    }
+
+    [HttpPost("cases/{caseId:guid}/actions")]
+    public async Task<ActionResult<WorkflowActionResponseDto>> PerformActionAsync(
+        Guid caseId,
+        [FromBody] WorkflowActionRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        if (request is null)
+        {
+            return BadRequest("A workflow action payload is required.");
+        }
+
+        var response = await _workflowService.PerformActionAsync(caseId, request, cancellationToken);
+        return Ok(response);
+    }
+
+    [HttpPatch("cases/{caseId:guid}/checklist/{itemId}")]
+    public async Task<ActionResult<WorkflowChecklistItemDto>> UpdateChecklistItemAsync(
+        Guid caseId,
+        string itemId,
+        [FromBody] WorkflowChecklistUpdateRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        if (request is null)
+        {
+            return BadRequest("Checklist update payload is required.");
+        }
+
+        var updated = await _workflowService.UpdateChecklistItemAsync(caseId, itemId, request, cancellationToken);
+        return Ok(updated);
+    }
+
+    [HttpGet("documents/{documentId}/download")]
+    public async Task<IActionResult> DownloadDocumentAsync(string documentId, CancellationToken cancellationToken)
+    {
+        var document = await _workflowService.GetDocumentAsync(documentId, cancellationToken);
+        if (!document.HasValue)
+        {
+            _logger.LogWarning("Document {DocumentId} was not found for workflow download.", documentId);
+            return NotFound();
+        }
+
+        var (fileName, content, contentType) = document.Value;
+        return File(content, contentType, fileName);
+    }
+}
