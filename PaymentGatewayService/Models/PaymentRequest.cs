@@ -9,5 +9,6 @@ namespace PaymentGatewayService.Models
         public decimal Amount { get; set; }
         public string PaymentMethod { get; set; }
         public PaymentGateway Gateway { get; set; }
+        public long SocietyID { get; set; }
     }
 }

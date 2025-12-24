@@ -9,7 +9,8 @@ namespace RcsPunjabCoperateSociety.Repositories.Interfaces
         Task InsertDraftAsync(AuditCalendarDto dto);
         Task UpdateDraftAsync(AuditCalendarDto dto);
         Task UpdateDraftStatusAsync(StatusAuditCalendarDto dto);
-        Task DeleteAsync(Guid id);
+        Task UpdateReportTypeAsync(ReportAuditCalendarDto dto);
+        Task DeleteAsync(long id);
 
     }
 

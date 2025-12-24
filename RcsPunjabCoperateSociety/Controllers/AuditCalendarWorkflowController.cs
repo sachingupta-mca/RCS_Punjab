@@ -20,15 +20,7 @@ namespace RcsPunjabCoperateSociety.Controllers
         /// <summary>
         /// This Api is used to get the List of calendar for Sr.Auditor also filter the data using Status,CircleId,SocietyId.
         /// </summary>
-        /// <param name="pageNumber"></param>
-        /// <param name="pageSize"></param>
-        /// <param name="search"></param>
-        /// <param name="societyId"></param>
-        /// <param name="circleId"></param>
-        /// <param name="status"></param>
-        /// <param name="fromDate"></param>
-        /// <param name="toDate"></param>
-        /// <returns></returns>
+        
         [HttpGet("ListForSrAuditor")]
         public async Task<IActionResult> ListForSrAuditor(int pageNumber = 1, int pageSize = 10, string? search = null, long? societyId = null, long circleId = -1, string? status = null, DateOnly? fromDate = null, DateOnly? toDate = null)
         {
@@ -52,15 +44,7 @@ namespace RcsPunjabCoperateSociety.Controllers
         /// <summary>
         /// This Api is used to get the List of calendar for Audit Officer also filter the data using Status,CircleId,SocietyId.
         /// </summary>
-        /// <param name="pageNumber"></param>
-        /// <param name="pageSize"></param>
-        /// <param name="search"></param>
-        /// <param name="societyId"></param>
-        /// <param name="circleId"></param>
-        /// <param name="status"></param>
-        /// <param name="fromDate"></param>
-        /// <param name="toDate"></param>
-        /// <returns></returns>
+        
         [HttpGet("ListForAuditOfficer")]
         public async Task<IActionResult> ListForAuditOfficer(int pageNumber = 1, int pageSize = 10, string? search = null, long? societyId = null, long circleId = -1, string? status = null, DateTime? fromDate = null, DateTime? toDate = null)
         {
@@ -112,8 +96,7 @@ namespace RcsPunjabCoperateSociety.Controllers
         /// <summary>
         /// This Api is used for Approved and reject the change request of audit month submitted by Inspector
         /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
+
         [HttpPost("rows/ChangeRequestStatusUpdate")]
         public async Task<IActionResult> ChangeRequestStatusUpdate(ChangeRequestApproval dto)
         {
@@ -122,18 +105,20 @@ namespace RcsPunjabCoperateSociety.Controllers
             try
             {
                 await _service.ChangeRequestStatusUpdateDraft(dto);
-                return Ok(new { message = "Request Approved successfully" });
+                return Ok(new { message = "Request ${dto.Status} successfully" });
             }
             catch (Exception ex)
             {
                 return StatusCode(500, new
                 {
-                    message = "An error occurred while Approving the request",
+                    message = "An error occurred while ${dto.Status} the request",
                     error = ex.Message
                 });
-            }
+            } 
         }
-
+        /// <summary>
+        /// This Api is used for getting the list of the change request of audit month submitted by Inspector
+        /// </summary>
         [HttpGet("ChangeRequestList")]
         public async Task<IActionResult> ChangeRequestList(int pageNumber = 1, int pageSize = 10, string? status = null)
         {

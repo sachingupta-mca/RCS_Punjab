@@ -20,6 +20,7 @@ public sealed class SbiepayGateway : IPaymentGateway
         _repo = repo;
     }
 
+
     private async Task<JsonDocument> CreateTransactionAsync(decimal amount, string orderId, CancellationToken ct = default)
     {
         try
@@ -29,7 +30,7 @@ public sealed class SbiepayGateway : IPaymentGateway
                 ["merchantId"] = _merchantId,
                 ["amount"] = amount,
                 ["orderId"] = orderId
-            };
+            };                                           
 
             using var content = new StringContent(
                 JsonSerializer.Serialize(payload),

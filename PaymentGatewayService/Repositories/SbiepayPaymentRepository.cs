@@ -20,11 +20,10 @@ namespace PaymentGatewayService.Repositories
             {
                 const string sql = @"
                 INSERT INTO transactions
-                (payment_id, order_id, user_id, payment_amount, payment_method, transaction_id, payment_gateway, currency, payment_date, payment_status, created_date)
+                (payment_id, order_id, user_id, payment_amount, payment_method, transaction_id, payment_gateway, currency, payment_date, payment_status, created_date, society_id)
                 VALUES
-                (@PaymentId, @OrderId, @UserId, @Amount, @PaymentMethod, @TransactionId, @PaymentGateway, @Currency, @PaymentDate, @PaymentStatus, @CreatedDate);
+                (@PaymentId, @OrderId, @UserId, @Amount, @PaymentMethod, @TransactionId, @PaymentGateway, @Currency, @PaymentDate, @PaymentStatus, @CreatedDate, @SocietyID);
                 ";
-
                 await EnsureOpenConnectionAsync();
                 await _db.ExecuteAsync(sql, log);
             }

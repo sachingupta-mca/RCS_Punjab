@@ -37,11 +37,14 @@ namespace RcsPunjabCoperateSociety.Services
         public async Task UpdateDraft(AuditCalendarDto dto)
            => await _repo.UpdateDraftAsync(dto);
         
-        public async Task Delete(Guid id)
+        public async Task Delete(long id)
             => await _repo.DeleteAsync(id);
 
         public async Task StatusUpdateDraft(StatusAuditCalendarDto dto)
            => await _repo.UpdateDraftStatusAsync(dto);
+
+        public async Task StatusUpdateReport(ReportAuditCalendarDto dto)
+           => await _repo.UpdateReportTypeAsync(dto);
 
     }
 }
