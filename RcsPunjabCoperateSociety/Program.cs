@@ -2,7 +2,12 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using RcsPunjabCoperateSociety.Configurations;
 using RcsPunjabCoperateSociety.Middleware;
+using Microsoft.OpenApi.Models;
+using Microsoft.AspNetCore.Authorization;
+using System.Data;
+using Npgsql;
 using System.Text;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -59,12 +64,12 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 //Authorization for custom permissions check
-builder.Services.AddPermissionClient(builder.Configuration);
-builder.Services.AddScoped<IAuthorizationHandler, PermissionHandler>();
-builder.Services.AddAuthorization(options =>
-{
-    AuthorizationPolicyRegistrar.RegisterPolicies(options);
-});
+// builder.Services.AddPermissionClient(builder.Configuration);
+// builder.Services.AddScoped<IAuthorizationHandler, PermissionHandler>();
+// builder.Services.AddAuthorization(options =>
+// {
+//     AuthorizationPolicyRegistrar.RegisterPolicies(options);
+// });
 
 var jwtSection = builder.Configuration.GetSection("Jwt");
 if (!jwtSection.Exists())
@@ -98,12 +103,12 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     };
 });
 
-builder.Services.AddAuthorization(options =>
-{
-    options.AddPolicy(ApplicationPermissions.ManageApplications, p => p.RequireAuthenticatedUser());
-    options.AddPolicy(ApplicationPermissions.ReviewApplications, p => p.RequireAuthenticatedUser());
-    options.AddPolicy(ApplicationPermissions.ViewApplications, p => p.RequireAuthenticatedUser());
-});
+// builder.Services.AddAuthorization(options =>
+// {
+//     options.AddPolicy(ApplicationPermissions.ManageApplications, p => p.RequireAuthenticatedUser());
+//     options.AddPolicy(ApplicationPermissions.ReviewApplications, p => p.RequireAuthenticatedUser());
+//     options.AddPolicy(ApplicationPermissions.ViewApplications, p => p.RequireAuthenticatedUser());
+// });
 
 var connectionString = builder.Configuration["Database:ConnectionString"];
 if (string.IsNullOrWhiteSpace(connectionString))
@@ -113,14 +118,14 @@ builder.Services.AddScoped<IDbConnection>(sp =>
     new NpgsqlConnection(connectionString)
 );
 
-builder.Services.AddScoped<IAuditReportVerificationService, AuditReportVerificationWorkflowService>();
-builder.Services.AddScoped<IAuditReportVerificationRepository, AuditReportVerificationRepository>();
-builder.Services.AddScoped<IAuditReportService, AuditReportService>();
-builder.Services.AddScoped<IAuditReportRepository, AuditReportRepository>();
-builder.Services.AddScoped<IAuditCalendarWorkflow, AuditCalendarWorkflowService>();
-builder.Services.AddScoped<IAuditCalendarWorkflowRepository, AuditCalendarWorkflowRepository>();
-builder.Services.AddScoped<IAuditCalendarRepository, AuditCalendarRepository>();
-builder.Services.AddScoped<IAuditCalendarService, AuditCalendarService>();
+// builder.Services.AddScoped<IAuditReportVerificationService, AuditReportVerificationWorkflowService>();
+// builder.Services.AddScoped<IAuditReportVerificationRepository, AuditReportVerificationRepository>();
+// builder.Services.AddScoped<IAuditReportService, AuditReportService>();
+// builder.Services.AddScoped<IAuditReportRepository, AuditReportRepository>();
+// builder.Services.AddScoped<IAuditCalendarWorkflow, AuditCalendarWorkflowService>();
+// builder.Services.AddScoped<IAuditCalendarWorkflowRepository, AuditCalendarWorkflowRepository>();
+// builder.Services.AddScoped<IAuditCalendarRepository, AuditCalendarRepository>();
+// builder.Services.AddScoped<IAuditCalendarService, AuditCalendarService>();
 builder.Services.AddCooperativeSocietyModule(builder.Configuration);
 
 var app = builder.Build();
