@@ -14,5 +14,8 @@ namespace RcsPunjabCoperateSociety.Repositories.Interfaces
         Task DeleteAsync(long reportId, bool Status);
         Task DeleteParasByReportIdAsync(long reportId, bool Status);
         Task<IEnumerable<AuditReport>> GetAuditReportList(long? reportId, string? Active, int page, int size);
+        Task<AuditPara?> GetParaByIdAsync(long paraId);
+        Task UpdateParaAsync(AuditPara para);
+        Task UpdateParaStatusAsync(long paraId, string status, Guid? userId = null);
     }
 }

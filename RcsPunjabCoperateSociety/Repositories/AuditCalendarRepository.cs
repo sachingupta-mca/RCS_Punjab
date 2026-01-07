@@ -36,7 +36,8 @@ namespace RcsPunjabCoperateSociety.Repositories
                 c.circle_id,
                 c.circle_name AS CircleName
                 FROM audit_calendar a
-                LEFT JOIN society_contact_details s ON a.society_id = s.type_of_society_id
+                LEFT JOIN societies soc ON a.society_id = soc.id
+                LEFT JOIN society_contact_details s ON soc.application_id = s.application_id
                 LEFT JOIN type_of_society t ON s.type_of_society_id = t.type_id
                 LEFT JOIN circles_master c ON a.circle_id = c.circle_id
                 WHERE
@@ -210,6 +211,36 @@ namespace RcsPunjabCoperateSociety.Repositories
                     Status = dto.ReportType,
                     UserId = dto.UserId,
                 });
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+        }
+
+        public async Task<CalendarStatus> GetStatusAsync(long calendarId)
+        {
+            try
+            {
+                string sql = "SELECT status FROM audit_calendar WHERE calendar_id = @calendarId";
+                var statusStr = await _db.ExecuteScalarAsync<string>(sql, new { calendarId });
+                if (string.IsNullOrEmpty(statusStr))
+                    throw new Exception("Calendar entry not found");
+
+                return Enum.Parse<CalendarStatus>(statusStr, true);
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+        }
+
+        public async Task<long> GetSocietyIdByCalendarIdAsync(long calendarId)
+        {
+            try
+            {
+                string sql = "SELECT society_id FROM audit_calendar WHERE calendar_id = @calendarId";
+                return await _db.ExecuteScalarAsync<long>(sql, new { calendarId });
             }
             catch (Exception ex)
             {

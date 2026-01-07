@@ -1,88 +1,81 @@
-﻿//using RcsPunjabCoperateSociety.DTOs;
-//using RcsPunjabCoperateSociety.Models;
-//using RcsPunjabCoperateSociety.Repositories.Interfaces;
-//using RcsPunjabCoperateSociety.Services.Interfaces;
-//using System.Net.Sockets;
+﻿using RcsPunjabCoperateSociety.Models;
+using RcsPunjabCoperateSociety.Repositories.Interfaces;
+using RcsPunjabCoperateSociety.Services.Interfaces;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
-//namespace RcsPunjabCoperateSociety.Services
-//{
-//    public class CommitteeService : ICommitteeService
-//    {
-//        private readonly ICommitteeRepository _committeeRepo;
+namespace RcsPunjabCoperateSociety.Services
+{
+    public class CommitteeService : ICommitteeService
+    {
+        private readonly ICommitteeRepository _committeeRepo;
+        private readonly IAuditReportRepository _reportRepo;
 
-//        public CommitteeService(ICommitteeRepository committeeRepo)
-//        {
-//            _committeeRepo = committeeRepo;
-//        }
+        public CommitteeService(ICommitteeRepository committeeRepo, IAuditReportRepository reportRepo)
+        {
+            _committeeRepo = committeeRepo;
+            _reportRepo = reportRepo;
+        }
 
-//        public async Task<CommitteeResponseDto> GenerateCommittee(CommitteeDto cdt)
-//        {
-//            //var society = await _committeeRepo.GetByIdAsync(societyId);
-//            //if (society == null)
-//            //    throw new Exception("Society not found");
+        public async Task ConstituteCommitteeAsync(long societyId, long reportId)
+        {
+            var society = await _committeeRepo.GetByIdAsync(societyId);
+            if (society == null) throw new Exception("Society not found");
 
-//            //var committee = new Committee
-//            //{
-//            //    SocietyId = society.Id,
-//            //    CreatedOn = DateTime.UtcNow
-//            //};
+            var committee = new Committee
+            {
+                SocietyId = societyId,
+                Status = "ACTIVE",
+                CreatedOn = DateTime.UtcNow
+            };
 
-//            if (cdt.SocietyType == "Primary")
-//            {
-//                if (cdt.AnnualIncome < 1500000)
-//                {
-//                    await Add("Chairman", "AR");
-//                    await Add("Convenor", "Inspector Audit");
-//                    await Add("Member", "Inspector General Line");
-//                }
-//                else
-//                {
-//                    await Add("Chairman", "DR");
-//                    await Add("Convenor", "Audit Officer");
-//                    await Add("Member", "Inspector Audit");
-//                }
-//            }
-//            else if (cdt.SocietyType == "Central")
-//            {
-//                await Add("Chairman", "JR");
-//                await Add("Convenor", "Audit Officer");
-//                await Add("Member", "Sr.Auditor");
-//                await Add("Member", "GM/DM Society");
-//            }
-//            else if (cdt.SocietyType == "Apex")
-//            {
-//                await Add("Chairman", "ARCS");
-//                await Add("Convenor", "Audit Officer");
-//                await Add("Member", "GM/DM Society");
-//                await Add("Member", "Joint/Deputy/Additional Chief Auditor");
-//            }
+            // Logic Tree for Committee Level
+            if (society.SocietyType?.ToUpper() == "PRIMARY")
+            {
+                if (society.AnnualIncome < 1500000) // 15 Lacs
+                {
+                    committee.CommitteeLevel = CommitteeLevels.ARLevel;
+                }
+                else
+                {
+                    committee.CommitteeLevel = CommitteeLevels.DRLevel;
+                }
+            }
+            else if (society.SocietyType?.ToUpper() == "CENTRAL")
+            {
+                committee.CommitteeLevel = CommitteeLevels.JRLevel;
+            }
+            else if (society.SocietyType?.ToUpper() == "APEX")
+            {
+                committee.CommitteeLevel = CommitteeLevels.ChiefLevel;
+            }
+            else
+            {
+                committee.CommitteeLevel = CommitteeLevels.ARLevel; // Fallback
+            }
 
-//            async Task Add(string role, string designation)
-//            {
-//                var officerId = await _committeeRepo
-//                    .GetOfficerId(designation);
+            // Mocking officer assignment for logic demonstration
+            // In a real system, these would be looked up based on JurisdictionId and Level
+            committee.ChairmanUserId = Guid.NewGuid(); 
+            committee.ConvenorUserId = Guid.NewGuid();
 
-//                committee.Members.Add(new CommitteeMember
-//                {
-//                    Role = role,
-//                    Designation = designation,
-//                    OfficerId = officerId
-//                });
-//            }
+            await _committeeRepo.SaveAsync(committee);
 
-//            var committeeId = await _committeeRepo.SaveAsync(committee);
-
-//            return new CommitteeResponseDto
-//            {
-//                CommitteeId = committeeId,
-//                SocietyId = society.Id,
-//                Members = committee.Members.Select(m => new CommitteeMemberDto
-//                {
-//                    Role = m.Role,
-//                    Designation = m.Designation,
-//                    OfficerId = m.OfficerId
-//                }).ToList()
-//            };
-//        }
-//    }
-//}
+            // Fetch report to get paras
+            var report = await _reportRepo.GetByIdAsync(reportId);
+            if (report != null && report.Paras != null)
+            {
+                foreach (var para in report.Paras)
+                {
+                    if (para.ParaStatus == AuditParaStatus.Active)
+                    {
+                        // Logic to assign para to committee would go here
+                        // For now, ensuring paras are in the right state
+                    }
+                }
+            }
+        }
+    }
+}

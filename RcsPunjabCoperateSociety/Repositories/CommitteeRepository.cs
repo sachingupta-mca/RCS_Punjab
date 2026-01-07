@@ -53,19 +53,19 @@ namespace RcsPunjabCoperateSociety.Repositories
             try
             {
                 string committeeSql = @"
-                INSERT INTO committees (society_id, created_on)
-                VALUES (@SocietyId, NOW())
+                INSERT INTO committees (society_id, committee_level, chairman_user_id, convenor_user_id, status, created_on)
+                VALUES (@SocietyId, @CommitteeLevel, @ChairmanUserId, @ConvenorUserId, @Status, NOW())
                 RETURNING id";
 
                 long committeeId = await _db.ExecuteScalarAsync<long>(
                     committeeSql,
-                    new { committee.SocietyId },
+                    committee,
                     tx);
 
                 string memberSql = @"
                 INSERT INTO committee_members
-                (committee_id, role, designation, officer_id)
-                VALUES (@CommitteeId, @Role, @Designation, @OfficerId)";
+                (committee_id, role, designation, user_id)
+                VALUES (@CommitteeId, @Role, @Designation, @UserId)";
 
                 foreach (var m in committee.Members)
                 {
@@ -74,7 +74,7 @@ namespace RcsPunjabCoperateSociety.Repositories
                         CommitteeId = committeeId,
                         m.Role,
                         m.Designation,
-                        m.OfficerId
+                        m.UserId
                     }, tx);
                 }
 
@@ -88,5 +88,4 @@ namespace RcsPunjabCoperateSociety.Repositories
             }
         }
     }
-
 }

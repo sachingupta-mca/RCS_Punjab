@@ -9,14 +9,23 @@ namespace RcsPunjabCoperateSociety.Services
     public class AuditReportService : IAuditReportService
     {
         private readonly IAuditReportRepository _repo;
+        private readonly IAuditCalendarRepository _calendarRepo;
 
-        public AuditReportService(IAuditReportRepository repo)
+        public AuditReportService(IAuditReportRepository repo, IAuditCalendarRepository calendarRepo)
         {
             _repo = repo;
+            _calendarRepo = calendarRepo;
         }
 
         public async Task<long> SaveDraftAsync(AuditReportCreateDto dto)
         {
+            // Validate Calendar Status
+            var calendarStatus = await _calendarRepo.GetStatusAsync(dto.CalendarId);
+            if (calendarStatus != CalendarStatus.APPROVED)
+            {
+                throw new Exception($"Cannot start audit. Calendar status is {calendarStatus}, but must be APPROVED.");
+            }
+
             var report = new AuditReport
             {
                 CalendarId = dto.CalendarId,

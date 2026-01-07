@@ -8,10 +8,39 @@ namespace RcsPunjabCoperateSociety.Services
     public class AuditFeeService : IAuditFeeService
     {
         private readonly IAuditFeeRepository _repo;
+        private readonly ICommitteeRepository _societyRepo;
+        private readonly IAuditReportRepository _reportRepo;
 
-        public AuditFeeService(IAuditFeeRepository repo)
+        public AuditFeeService(IAuditFeeRepository repo, ICommitteeRepository societyRepo, IAuditReportRepository reportRepo)
         {
             _repo = repo;
+            _societyRepo = societyRepo;
+            _reportRepo = reportRepo;
+        }
+
+        public async Task TriggerFeeTaskAsync(long societyId, long auditId)
+        {
+            // 1. Fetch society details (turnover and type)
+            var society = await _societyRepo.GetByIdAsync(societyId);
+            if (society == null) throw new Exception("Society not found");
+
+            // 2. Fetch society type ID (helper needed or hardcoded for now)
+            long societyTypeId = 1; // Placeholder: Need a way to map "PRIMARY" string to ID
+
+            // 3. Calculate Fee Amount based on Rule 50
+            decimal feeAmount = await _repo.GetAuditFeeAsync(societyTypeId, society.AnnualIncome);
+
+            // 4. Create PENDING payment record (this triggers the task for the society)
+            var payment = new AuditFeePayment
+            {
+                SocietyId = societyId,
+                AuditId = auditId,
+                FinancialYear = "2023-24", // Should be fetched from audit record
+                FeeAmount = feeAmount,
+                PaymentStatus = "PENDING"
+            };
+
+            await _repo.CreatePaymentAsync(payment);
         }
 
         public async Task<AuditFeeTaskDto> GetAuditFeeTaskAsync(long societyId, long auditId)

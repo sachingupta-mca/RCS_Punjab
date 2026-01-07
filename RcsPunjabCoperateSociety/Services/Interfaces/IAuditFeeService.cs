@@ -7,5 +7,6 @@ namespace RcsPunjabCoperateSociety.Services.Interfaces
         Task<AuditFeeTaskDto> GetAuditFeeTaskAsync(long societyId, long auditId);
         Task<long> InitiatePaymentAsync(InitiateAuditFeePaymentDto dto);
         Task<AuditFeeReceiptDto> ConfirmPaymentAsync(AuditFeePaymentCallbackDto dto);
+        Task TriggerFeeTaskAsync(long societyId, long auditId);
     }
 }

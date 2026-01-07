@@ -32,7 +32,8 @@ namespace RcsPunjabCoperateSociety.Repositories
                 c.circle_id,
                 c.circle_name AS CircleName
                 FROM audit_calendar a
-                LEFT JOIN society_contact_details s ON a.society_id = s.type_of_society_id
+                LEFT JOIN societies soc ON a.society_id = soc.id
+                LEFT JOIN society_contact_details s ON soc.application_id = s.application_id
                 LEFT JOIN type_of_society t ON s.type_of_society_id = t.type_id
                 LEFT JOIN circles_master c ON a.circle_id = c.circle_id
                 WHERE
@@ -81,11 +82,12 @@ namespace RcsPunjabCoperateSociety.Repositories
                     c.circle_id,
                     c.circle_name AS CircleName
                     FROM audit_calendar a
-                    LEFT JOIN society_contact_details s ON a.society_id = s.type_of_society_id
+                    LEFT JOIN societies soc ON a.society_id = soc.id
+                    LEFT JOIN society_contact_details s ON soc.application_id = s.application_id
                     LEFT JOIN type_of_society t ON s.type_of_society_id = t.type_id
                     LEFT JOIN circles_master c ON a.circle_id = c.circle_id
                     WHERE
-                    (a.status != 'DRAFT' or a.status != 'REJECT')
+                    (a.status != 'DRAFT' AND a.status != 'REJECT')
                     AND
                     (@statusbyauditofficer is null or a.statusbyauditofficer = @statusbyauditofficer)
                     AND
@@ -181,7 +183,9 @@ namespace RcsPunjabCoperateSociety.Repositories
                     t.type_name AS SocietyName
                     FROM audit_calendar_change_request a
                     LEFT JOIN audit_calendar ac ON a.calendar_id = ac.calendar_id
-                    LEFT JOIN type_of_society t ON ac.society_id = t.type_id
+                    LEFT JOIN societies soc ON ac.society_id = soc.id
+                    LEFT JOIN society_contact_details scd ON soc.application_id = scd.application_id
+                    LEFT JOIN type_of_society t ON scd.type_of_society_id = t.type_id
                     LEFT JOIN users ru ON a.requested_by_id = ru.id
                     LEFT JOIN users du ON a.decision_by_id = du.id
                     WHERE

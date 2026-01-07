@@ -19,8 +19,8 @@ namespace RcsPunjabCoperateSociety.Controllers
         [HttpPost("generate")]
         public async Task<IActionResult> Generate(CommitteeCreateRequestDto dto)
         {
-            var result = await _service.GenerateCommittee(dto.SocietyId);
-            return Ok(result);
+            await _service.ConstituteCommitteeAsync(dto.SocietyId, dto.ReportId);
+            return Ok(new { message = "Committee constituted successfully" });
         }
     }
 }

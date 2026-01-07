@@ -24,7 +24,23 @@ namespace RcsPunjabCoperateSociety.Models
         public int ParaNumber { get; set; }
         public string ParaDescription { get; set; } = null!;
         public decimal? AmountInvolved { get; set; }
-        public string ParaStatus { get; set; } = "ACTIVE";
+        public string ParaStatus { get; set; } = AuditParaStatus.Active;
+
+        // Workflow fields
+        public string? SocietyReplyText { get; set; }
+        public string? SocietyEvidencePath { get; set; }
+        public string? MeetingProceedingsPath { get; set; }
+        public Guid? RemovedByUserID { get; set; }
+        public DateTime? RemovedAt { get; set; }
+    }
+
+    public static class AuditParaStatus
+    {
+        public const string Active = "ACTIVE";
+        public const string ReplySubmitted = "REPLY_SUBMITTED";
+        public const string PendingChairmanApproval = "PENDING_CHAIRMAN_APPROVAL";
+        public const string ParaRemoved = "PARA_REMOVED";
+        public const string Rejected = "REJECTED";
     }
     public static class AuditConstants
     {

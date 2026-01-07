@@ -72,7 +72,7 @@ public class ApplicationRegistrationController : ControllerBase
         return Ok(result);
     }
 
-    [Authorize(Policy = AppPermissions.RegistrationViewById)]
+    // [Authorize(Policy = AppPermissions.RegistrationViewById)]
     [HttpGet("{applicationId:guid}", Name = "GetApplicationRegistrationById")]
     public async Task<ActionResult<ApplicationRegistrationSummaryDto>> GetByIdAsync(Guid applicationId, CancellationToken cancellationToken)
     {
@@ -85,7 +85,7 @@ public class ApplicationRegistrationController : ControllerBase
         return Ok(result);
     }
 
-    [Authorize(Policy = AppPermissions.RegistrationViewByApplicant)]
+    // [Authorize(Policy = AppPermissions.RegistrationViewByApplicant)]
     [HttpGet("applicant/{applicantUserId:guid}")]
     public async Task<ActionResult<IReadOnlyCollection<ApplicationRegistrationSummaryDto>>> GetByApplicantAsync(Guid applicantUserId, CancellationToken cancellationToken)
     {

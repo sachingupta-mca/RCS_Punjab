@@ -226,5 +226,64 @@ namespace RcsPunjabCoperateSociety.Repositories
             return lookup.Values;
         }
 
+        public async Task<AuditPara?> GetParaByIdAsync(long paraId)
+        {
+            try
+            {
+                return await _db.QueryFirstOrDefaultAsync<AuditPara>(
+                    @"SELECT para_id AS ParaId, report_id AS ReportId, para_number AS ParaNumber, 
+                             para_description AS ParaDescription, amount_involved AS AmountInvolved, 
+                             para_status AS ParaStatus, society_reply_text AS SocietyReplyText, 
+                             society_evidence_path AS SocietyEvidencePath, 
+                             meeting_proceedings_path AS MeetingProceedingsPath, 
+                             removed_by_user_id AS RemovedByUserID, removed_at AS RemovedAt
+                      FROM audit_paras WHERE para_id = @paraId",
+                    new { paraId }
+                );
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error getting audit para by id", ex);
+            }
+        }
+
+        public async Task UpdateParaAsync(AuditPara para)
+        {
+            try
+            {
+                var sql = @"
+                UPDATE audit_paras
+                SET society_reply_text = @SocietyReplyText,
+                    society_evidence_path = @SocietyEvidencePath,
+                    meeting_proceedings_path = @MeetingProceedingsPath,
+                    para_status = @ParaStatus,
+                    removed_by_user_id = @RemovedByUserID,
+                    removed_at = @RemovedAt
+                WHERE para_id = @ParaId;
+                ";
+                await _db.ExecuteAsync(sql, para);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error updating audit para", ex);
+            }
+        }
+
+        public async Task UpdateParaStatusAsync(long paraId, string status, Guid? userId = null)
+        {
+            try
+            {
+                var sql = @"
+                UPDATE audit_paras
+                SET para_status = @status" + (userId.HasValue ? ", removed_by_user_id = @userId, removed_at = NOW()" : "") + @"
+                WHERE para_id = @paraId;
+                ";
+                await _db.ExecuteAsync(sql, new { paraId, status, userId });
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error updating audit para status", ex);
+            }
+        }
     }
 }

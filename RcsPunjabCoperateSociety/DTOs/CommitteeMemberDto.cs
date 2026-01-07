@@ -21,6 +21,7 @@
     public class CommitteeCreateRequestDto
     {
         public long SocietyId { get; set; }
+        public long ReportId { get; set; }
     }
     public enum SocietyType
     {
