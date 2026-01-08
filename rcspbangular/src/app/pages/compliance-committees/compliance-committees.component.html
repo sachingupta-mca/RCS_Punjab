@@ -1,0 +1,80 @@
+<app-portal-shell
+  pageTitle="Compliance Committees"
+  breadcrumbParentLabel="Dashboard"
+  breadcrumbParentLink="/dashboard"
+  breadcrumbLabel="Compliance Committees"
+  activeNav="Compliance Committees"
+>
+  <div class="space-y-6">
+    <section class="rounded-3xl border border-slate-200 bg-sky-50 px-6 py-8 shadow-sm">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Audit of Cooperative Societies / Compliance Committees
+          </p>
+          <h1 class="mt-2 text-3xl font-semibold text-slate-900">Compliance Committees</h1>
+          <p class="mt-2 text-sm text-slate-600">
+            Constitute committees to oversee audit report follow-ups.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <div
+      *ngIf="statusMessage()"
+      class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
+    >
+      {{ statusMessage() }}
+    </div>
+    <div
+      *ngIf="errorMessage()"
+      class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+    >
+      {{ errorMessage() }}
+    </div>
+
+    <section class="rounded-3xl bg-white p-6 shadow-sm">
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 class="text-xl font-semibold text-slate-900">Generate Committee</h2>
+          <p class="text-sm text-slate-600">
+            Provide the society and report IDs to constitute the committee.
+          </p>
+        </div>
+      </div>
+      <form
+        [formGroup]="committeeForm"
+        (ngSubmit)="generateCommittee()"
+        class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2"
+      >
+        <label class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          Society ID
+          <input
+            class="mt-2 w-full rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-700 focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100"
+            type="number"
+            formControlName="societyId"
+            min="1"
+          />
+        </label>
+        <label class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          Report ID
+          <input
+            class="mt-2 w-full rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-700 focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100"
+            type="number"
+            formControlName="reportId"
+            min="1"
+          />
+        </label>
+        <div class="md:col-span-2">
+          <button
+            class="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-60"
+            type="submit"
+            [disabled]="loading()"
+          >
+            Generate Committee
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+</app-portal-shell>

@@ -128,6 +128,11 @@ public static class AppPermissions
     public const string RegistrationDeleteDraft = "registration:delete_draft";
 
     // Module 2 : Audit
+    public const string SidebarAuditCalendar = "sidebar:audit_calendar";
+    public const string SidebarAuditReports = "sidebar:audit_reports";
+    public const string SidebarParaRemoval = "sidebar:para_removal";
+    public const string SidebarAuditFees = "sidebar:audit_fees";
+    public const string SidebarComplianceCommittees = "sidebar:compliance_committees";
  
     // Module 3 : Disputes
 

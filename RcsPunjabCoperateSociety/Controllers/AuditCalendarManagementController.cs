@@ -1,17 +1,14 @@
 ﻿using Authorization.Common.Authorization;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RcsPunjabCoperateSociety.DTOs;
-using RcsPunjabCoperateSociety.Helpers;
 using RcsPunjabCoperateSociety.Services.Interfaces;
-using System.IdentityModel.Tokens.Jwt;
 
 namespace RcsPunjabCoperateSociety.Controllers
 {
     // Controllers/AuditCalendarController.cs
     [ApiController]
-    [Route("api/audit-calendar")]
+    [Route("api/[controller]")]
     public class AuditCalendarManagementController : ControllerBase
     {
         private readonly IAuditCalendarService _service;
@@ -57,7 +54,7 @@ namespace RcsPunjabCoperateSociety.Controllers
         /// <summary>
         /// This Api is used for Update the draft audit calendar 
         /// </summary>
-        //[Authorize(Policy = AppPermissions.AuditCalendarUpdate)]
+        // [Authorize(Policy = AppPermissions.AuditCalendarUpdate)]
         [HttpPost("rows/update")]
         public async Task<IActionResult> UpdateDraft(AuditCalendarDto dto)
         {
@@ -83,7 +80,7 @@ namespace RcsPunjabCoperateSociety.Controllers
         /// <summary>
         /// This Api is used to get the List of calendar for Inspector, Also filter the data using Status,CircleId,SocietyId.
         /// </summary>
-        //[Authorize(Policy = AppPermissions.AuditCalendarInspectorView)]
+        // [Authorize(Policy = AppPermissions.AuditCalendarInspectorView)]
         [HttpGet("list")]
         public async Task<IActionResult> GetList(int pageNumber = 1, int pageSize = 10, string? search = null, long? societyId = null, long circleId = -1, string? SrAuditorstatus = null, string? AuditOfficerStatus = null, DateTime? fromDate = null, DateTime? toDate = null)
         {

@@ -7,6 +7,10 @@ using Microsoft.AspNetCore.Authorization;
 using System.Data;
 using Npgsql;
 using System.Text;
+using RcsPunjabCoperateSociety.Repositories;
+using RcsPunjabCoperateSociety.Repositories.Interfaces;
+using RcsPunjabCoperateSociety.Services;
+using RcsPunjabCoperateSociety.Services.Interfaces;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -124,8 +128,8 @@ builder.Services.AddScoped<IDbConnection>(sp =>
 // builder.Services.AddScoped<IAuditReportRepository, AuditReportRepository>();
 // builder.Services.AddScoped<IAuditCalendarWorkflow, AuditCalendarWorkflowService>();
 // builder.Services.AddScoped<IAuditCalendarWorkflowRepository, AuditCalendarWorkflowRepository>();
-// builder.Services.AddScoped<IAuditCalendarRepository, AuditCalendarRepository>();
-// builder.Services.AddScoped<IAuditCalendarService, AuditCalendarService>();
+builder.Services.AddScoped<IAuditCalendarRepository, AuditCalendarRepository>();
+builder.Services.AddScoped<IAuditCalendarService, AuditCalendarService>();
 builder.Services.AddCooperativeSocietyModule(builder.Configuration);
 
 var app = builder.Build();

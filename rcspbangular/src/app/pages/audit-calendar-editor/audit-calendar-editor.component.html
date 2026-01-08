@@ -1,0 +1,204 @@
+<app-portal-shell
+  [pageTitle]="isEditMode() ? 'Edit Audit Calendar' : 'Create Audit Calendar'"
+  breadcrumbParentLabel="Audit Calendar"
+  breadcrumbParentLink="/dashboard/audit/calendar"
+  [breadcrumbLabel]="isEditMode() ? 'Edit' : 'Create'"
+  activeNav="Audit of Cooperative Societies"
+>
+  <div class="space-y-6">
+    <!-- Hero Section -->
+    <section class="rounded-3xl border border-slate-200 bg-sky-50 px-6 py-8 shadow-sm">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Audit Module / Calendar Management
+          </p>
+          <h1 class="mt-2 text-3xl font-semibold text-slate-900">
+            {{ isEditMode() ? 'Edit Audit Calendar' : 'Create Audit Calendar' }}
+          </h1>
+          <p class="mt-2 text-sm text-slate-600">
+            {{ isEditMode() ? 'Update scheduling details for an audit calendar.' : 'Schedule a new audit cycle for a society.' }}
+          </p>
+        </div>
+        <button
+          type="button"
+          (click)="navigateBack()"
+          class="inline-flex items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+        >
+          <svg
+            class="h-4 w-4"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+          </svg>
+          Back to List
+        </button>
+      </div>
+    </section>
+
+    <!-- Form Section -->
+    <section class="rounded-3xl bg-white p-6 shadow-sm">
+      <form [formGroup]="calendarForm" (ngSubmit)="submitForm()" class="space-y-6">
+        <!-- Alert Messages -->
+        @if (statusMessage()) {
+          <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+            <div class="flex items-center gap-2">
+              <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+              </svg>
+              <span>{{ statusMessage() }}</span>
+            </div>
+          </div>
+        }
+
+        @if (errorMessage()) {
+          <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            <div class="flex items-center gap-2">
+              <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" />
+              </svg>
+              <span>{{ errorMessage() }}</span>
+            </div>
+          </div>
+        }
+
+        <!-- Form Fields -->
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <!-- Society ID -->
+          <div class="space-y-2">
+            <label for="societyId" class="block text-sm font-medium text-slate-700">
+              Society ID
+              <span class="text-red-500">*</span>
+            </label>
+            <input
+              id="societyId"
+              type="number"
+              formControlName="societyId"
+              min="1"
+              class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
+              placeholder="Enter society ID"
+            />
+            @if (calendarForm.get('societyId')?.invalid && calendarForm.get('societyId')?.touched) {
+              <p class="text-xs text-red-600">Society ID is required and must be greater than 0.</p>
+            }
+          </div>
+
+          <!-- Circle ID -->
+          <div class="space-y-2">
+            <label for="circleId" class="block text-sm font-medium text-slate-700">
+              Circle ID
+              <span class="text-red-500">*</span>
+            </label>
+            <input
+              id="circleId"
+              type="number"
+              formControlName="circleId"
+              min="1"
+              class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
+              placeholder="Enter circle ID"
+            />
+            @if (calendarForm.get('circleId')?.invalid && calendarForm.get('circleId')?.touched) {
+              <p class="text-xs text-red-600">Circle ID is required and must be greater than 0.</p>
+            }
+          </div>
+
+          <!-- Financial Year -->
+          <div class="space-y-2">
+            <label for="financialYear" class="block text-sm font-medium text-slate-700">
+              Financial Year
+              <span class="text-red-500">*</span>
+            </label>
+            <input
+              id="financialYear"
+              type="text"
+              formControlName="financialYear"
+              class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
+              placeholder="e.g., 2024-25"
+            />
+            @if (calendarForm.get('financialYear')?.invalid && calendarForm.get('financialYear')?.touched) {
+              <p class="text-xs text-red-600">Financial Year is required.</p>
+            }
+          </div>
+
+          <!-- Scheduled Month -->
+          <div class="space-y-2">
+            <label for="scheduledMonth" class="block text-sm font-medium text-slate-700">
+              Scheduled Month
+              <span class="text-red-500">*</span>
+            </label>
+            <input
+              id="scheduledMonth"
+              type="number"
+              formControlName="scheduledMonth"
+              min="1"
+              max="12"
+              class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
+              placeholder="1-12"
+            />
+            @if (calendarForm.get('scheduledMonth')?.invalid && calendarForm.get('scheduledMonth')?.touched) {
+              <p class="text-xs text-red-600">Scheduled Month must be between 1 and 12.</p>
+            }
+          </div>
+
+          <!-- To Scheduled Month -->
+          <div class="space-y-2">
+            <label for="toScheduledMonth" class="block text-sm font-medium text-slate-700">
+              To Scheduled Month
+              <span class="text-xs text-slate-500">(Optional)</span>
+            </label>
+            <input
+              id="toScheduledMonth"
+              type="number"
+              formControlName="toScheduledMonth"
+              min="1"
+              max="12"
+              class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
+              placeholder="1-12 (optional)"
+            />
+            @if (calendarForm.get('toScheduledMonth')?.invalid && calendarForm.get('toScheduledMonth')?.touched) {
+              <p class="text-xs text-red-600">If provided, must be between 1 and 12.</p>
+            }
+          </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="flex items-center gap-3 border-t border-slate-200 pt-6">
+          <button
+            type="submit"
+            [disabled]="saving() || calendarForm.invalid"
+            class="inline-flex items-center justify-center gap-2 rounded-full bg-sky-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            @if (saving()) {
+              <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              Saving...
+            } @else {
+              <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+              </svg>
+              {{ isEditMode() ? 'Update Calendar' : 'Create Calendar' }}
+            }
+          </button>
+
+          <button
+            type="button"
+            (click)="resetForm()"
+            [disabled]="saving()"
+            class="inline-flex items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M15.312 11.424a5.5 5.5 0 01-9.201 2.466l-.312-.311h2.433a.75.75 0 000-1.5H3.989a.75.75 0 00-.75.75v4.242a.75.75 0 001.5 0v-2.43l.31.31a7 7 0 0011.712-3.138.75.75 0 00-1.449-.39zm1.23-3.723a.75.75 0 00.219-.53V2.929a.75.75 0 00-1.5 0V5.36l-.31-.31A7 7 0 003.239 8.188a.75.75 0 101.448.389A5.5 5.5 0 0113.89 6.11l.311.31h-2.432a.75.75 0 000 1.5h4.243a.75.75 0 00.53-.219z" clip-rule="evenodd" />
+            </svg>
+            Reset
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+</app-portal-shell>

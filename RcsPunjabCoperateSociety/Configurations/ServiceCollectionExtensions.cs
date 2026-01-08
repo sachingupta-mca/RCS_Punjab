@@ -24,6 +24,22 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITypeOfSocietyService, TypeOfSocietyService>();
         services.AddScoped<IApplicableActRepository, ApplicableActRepository>();
         services.AddScoped<IApplicableActService, ApplicableActService>();
+
+        services.AddScoped<IAuditCalendarRepository, AuditCalendarRepository>();
+        services.AddScoped<IAuditCalendarService, AuditCalendarService>();
+        services.AddScoped<IAuditCalendarWorkflow, AuditCalendarWorkflowService>();
+        services.AddScoped<IAuditCalendarWorkflowRepository, AuditCalendarWorkflowRepository>();
+
+        services.AddScoped<IAuditReportRepository, AuditReportRepository>();
+        services.AddScoped<IAuditReportService, AuditReportService>();
+        services.AddScoped<IAuditReportVerificationRepository, AuditReportVerificationRepository>();
+        services.AddScoped<IAuditReportVerificationService, AuditReportVerificationWorkflowService>();
+        services.AddScoped<IAuditFeeRepository, AuditFeeRepository>();
+        services.AddScoped<IAuditFeeService, AuditFeeService>();
+        services.AddScoped<IAuditNotificationService, AuditNotificationService>();
+        services.AddScoped<ICommitteeRepository, CommitteeRepository>();
+        services.AddScoped<ICommitteeService, CommitteeService>();
+        
         services.AddSingleton<IWorkflowCasesRepository, WorkflowCasesRepository>();
         services.AddSingleton<IWorkflowCasesService, WorkflowCasesService>();
 

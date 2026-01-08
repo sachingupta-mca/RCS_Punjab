@@ -1,0 +1,364 @@
+<app-portal-shell
+  pageTitle="Audit Calendar Workflow"
+  breadcrumbParentLabel="Dashboard"
+  breadcrumbParentLink="/dashboard"
+  breadcrumbLabel="Calendar Workflow"
+  activeNav="Calendar Workflow"
+>
+  <div class="space-y-6">
+    <section class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500">
+            Workflow
+          </p>
+          <h1 class="mt-1 text-2xl font-semibold text-slate-900">
+            Audit Calendar Workflow
+          </h1>
+          <p class="text-sm text-slate-500">
+            Review schedules, approve updates, and handle audit month change requests.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 rounded-2xl bg-slate-50 px-4 py-2 text-sm">
+          <span class="font-semibold text-slate-600">
+            Total Items:
+            {{
+              activeTab() === 'srAuditor'
+                ? srAuditorCalendars().length
+                : activeTab() === 'auditOfficer'
+                ? auditOfficerCalendars().length
+                : changeRequests().length
+            }}
+          </span>
+          <button
+            type="button"
+            class="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 hover:border-sky-200 hover:text-sky-700"
+            (click)="applyFilters()"
+          >
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <div
+        class="mt-5 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3"
+      >
+        <button
+          type="button"
+          class="rounded-full px-3 py-1 text-xs font-semibold transition"
+          [ngClass]="
+            activeTab() === 'srAuditor'
+              ? 'bg-slate-900 text-white'
+              : 'bg-white text-slate-600'
+          "
+          (click)="setTab('srAuditor')"
+        >
+          Sr. Auditor Queue
+        </button>
+        <button
+          type="button"
+          class="rounded-full px-3 py-1 text-xs font-semibold transition"
+          [ngClass]="
+            activeTab() === 'auditOfficer'
+              ? 'bg-slate-900 text-white'
+              : 'bg-white text-slate-600'
+          "
+          (click)="setTab('auditOfficer')"
+        >
+          Audit Officer Queue
+        </button>
+        <button
+          type="button"
+          class="rounded-full px-3 py-1 text-xs font-semibold transition"
+          [ngClass]="
+            activeTab() === 'changeRequests'
+              ? 'bg-slate-900 text-white'
+              : 'bg-white text-slate-600'
+          "
+          (click)="setTab('changeRequests')"
+        >
+          Change Requests
+        </button>
+
+        <div class="ms-auto flex flex-wrap items-center gap-3">
+          <input
+            *ngIf="activeTab() !== 'changeRequests'"
+            type="search"
+            class="form-input w-64"
+            placeholder="Search by society or year..."
+            [value]="searchText()"
+            (input)="searchText.set($any($event.target).value)"
+          />
+          <select
+            *ngIf="activeTab() !== 'changeRequests'"
+            class="form-input"
+            [value]="statusFilter()"
+            (change)="statusFilter.set($any($event.target).value)"
+          >
+            <option value="">All Status</option>
+            <option value="DRAFT">Draft</option>
+            <option value="PENDING_SR_AUDITOR">Pending Sr. Auditor</option>
+            <option value="PENDING_AUDIT_OFFICER">Pending Audit Officer</option>
+            <option value="APPROVED">Approved</option>
+            <option value="REJECTED">Rejected</option>
+          </select>
+        </div>
+      </div>
+
+      <div
+        *ngIf="activeTab() !== 'changeRequests'"
+        class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3"
+      >
+        <input
+          type="date"
+          class="form-input"
+          [value]="fromDate()"
+          (input)="fromDate.set($any($event.target).value)"
+        />
+        <input
+          type="date"
+          class="form-input"
+          [value]="toDate()"
+          (input)="toDate.set($any($event.target).value)"
+        />
+        <button
+          class="inline-flex items-center justify-center rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:border-sky-200 hover:text-sky-700"
+          (click)="applyFilters()"
+        >
+          Apply Filters
+        </button>
+      </div>
+    </section>
+
+    <div
+      *ngIf="errorMessage()"
+      class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+    >
+      {{ errorMessage() }}
+    </div>
+
+    <section class="rounded-3xl border border-slate-100 bg-white p-0 shadow-sm">
+      <div
+        *ngIf="activeTab() === 'changeRequests'"
+        class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50 px-4 py-3 text-sm"
+      >
+        <span class="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500">
+          Filters
+        </span>
+        <select
+          class="form-input w-56"
+          [value]="changeRequestStatus()"
+          (change)="changeRequestStatus.set($any($event.target).value); loadChangeRequests()"
+        >
+          <option value="">All Status</option>
+          <option value="PENDING">Pending</option>
+          <option value="APPROVED">Approved</option>
+          <option value="REJECTED">Rejected</option>
+        </select>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-full table-fixed text-left text-sm">
+          <thead class="text-xs uppercase text-slate-500">
+            <tr *ngIf="activeTab() !== 'changeRequests'">
+              <th class="px-4 py-3 font-semibold">Calendar ID</th>
+              <th class="px-4 py-3 font-semibold">Society</th>
+              <th class="px-4 py-3 font-semibold">Financial Year</th>
+              <th class="px-4 py-3 font-semibold">Scheduled Month</th>
+              <th class="px-4 py-3 font-semibold">Status</th>
+              <th class="px-4 py-3 font-semibold sr-only">Actions</th>
+            </tr>
+            <tr *ngIf="activeTab() === 'changeRequests'">
+              <th class="px-4 py-3 font-semibold">Request ID</th>
+              <th class="px-4 py-3 font-semibold">Calendar ID</th>
+              <th class="px-4 py-3 font-semibold">Financial Year</th>
+              <th class="px-4 py-3 font-semibold">Change</th>
+              <th class="px-4 py-3 font-semibold">Status</th>
+              <th class="px-4 py-3 font-semibold sr-only">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="loading()">
+              <td class="px-4 py-8 text-center text-sm text-slate-500" colspan="6">
+                Loading workflow data…
+              </td>
+            </tr>
+
+            <tr
+              *ngIf="!loading() && activeTab() === 'srAuditor' && srAuditorCalendars().length === 0"
+            >
+              <td class="px-4 py-8 text-center text-sm text-slate-500" colspan="6">
+                No calendars in the Sr. Auditor queue.
+              </td>
+            </tr>
+            <tr
+              *ngIf="!loading() && activeTab() === 'auditOfficer' && auditOfficerCalendars().length === 0"
+            >
+              <td class="px-4 py-8 text-center text-sm text-slate-500" colspan="6">
+                No calendars in the Audit Officer queue.
+              </td>
+            </tr>
+            <tr
+              *ngIf="!loading() && activeTab() === 'changeRequests' && changeRequests().length === 0"
+            >
+              <td class="px-4 py-8 text-center text-sm text-slate-500" colspan="6">
+                No change requests found.
+              </td>
+            </tr>
+
+            <tr
+              *ngFor="let calendar of srAuditorCalendars()"
+              class="border-t border-slate-100"
+              [class.hidden]="activeTab() !== 'srAuditor'"
+            >
+              <td class="px-4 py-3 font-mono text-slate-800">
+                {{ calendar.calendarId }}
+              </td>
+              <td class="px-4 py-3">
+                <p class="font-semibold text-slate-900">
+                  {{ calendar.proposedSocietyName || 'Society ' + calendar.societyId }}
+                </p>
+                <p class="text-xs text-slate-500">Circle: {{ calendar.circleName || calendar.circleId }}</p>
+              </td>
+              <td class="px-4 py-3 text-slate-600">{{ calendar.financialYear }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ calendar.scheduledMonth }}</td>
+              <td class="px-4 py-3">
+                <span class="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                  {{ calendar.srAuditorStatus || 'Pending' }}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-right">
+                <button
+                  class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:border-emerald-200 hover:text-emerald-700"
+                  (click)="updateCalendarStatus(calendar.calendarId, 'APPROVED', 'srAuditor')"
+                >
+                  Approve
+                </button>
+                <button
+                  class="ml-2 inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:border-rose-200 hover:text-rose-700"
+                  (click)="updateCalendarStatus(calendar.calendarId, 'REJECTED', 'srAuditor')"
+                >
+                  Reject
+                </button>
+              </td>
+            </tr>
+
+            <tr
+              *ngFor="let calendar of auditOfficerCalendars()"
+              class="border-t border-slate-100"
+              [class.hidden]="activeTab() !== 'auditOfficer'"
+            >
+              <td class="px-4 py-3 font-mono text-slate-800">
+                {{ calendar.calendarId }}
+              </td>
+              <td class="px-4 py-3">
+                <p class="font-semibold text-slate-900">
+                  {{ calendar.proposedSocietyName || 'Society ' + calendar.societyId }}
+                </p>
+                <p class="text-xs text-slate-500">Circle: {{ calendar.circleName || calendar.circleId }}</p>
+              </td>
+              <td class="px-4 py-3 text-slate-600">{{ calendar.financialYear }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ calendar.scheduledMonth }}</td>
+              <td class="px-4 py-3">
+                <span class="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                  {{ calendar.auditOfficerStatus || 'Pending' }}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-right">
+                <button
+                  class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:border-emerald-200 hover:text-emerald-700"
+                  (click)="updateCalendarStatus(calendar.calendarId, 'APPROVED', 'auditOfficer')"
+                >
+                  Approve
+                </button>
+                <button
+                  class="ml-2 inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:border-rose-200 hover:text-rose-700"
+                  (click)="updateCalendarStatus(calendar.calendarId, 'REJECTED', 'auditOfficer')"
+                >
+                  Reject
+                </button>
+              </td>
+            </tr>
+
+            <tr
+              *ngFor="let request of changeRequests()"
+              class="border-t border-slate-100"
+              [class.hidden]="activeTab() !== 'changeRequests'"
+            >
+              <td class="px-4 py-3 font-mono text-slate-800">
+                {{ request.changeRequestId || '—' }}
+              </td>
+              <td class="px-4 py-3 text-slate-600">{{ request.calendarId }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ request.financialYear || 'N/A' }}</td>
+              <td class="px-4 py-3 text-slate-600">
+                {{ request.fromMonth }} → {{ request.toMonth }}
+              </td>
+              <td class="px-4 py-3">
+                <span class="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                  {{ request.status || 'Pending' }}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-right">
+                <button
+                  class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:border-emerald-200 hover:text-emerald-700"
+                  (click)="updateChangeRequestStatus(request.changeRequestId || 0, 'APPROVED')"
+                  [disabled]="!request.changeRequestId"
+                >
+                  Approve
+                </button>
+                <button
+                  class="ml-2 inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:border-rose-200 hover:text-rose-700"
+                  (click)="updateChangeRequestStatus(request.changeRequestId || 0, 'REJECTED')"
+                  [disabled]="!request.changeRequestId"
+                >
+                  Reject
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section *ngIf="activeTab() === 'changeRequests'" class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">
+      <h2 class="text-base font-semibold text-slate-900">Raise a Change Request</h2>
+      <p class="mt-1 text-sm text-slate-500">
+        Submit a new audit month change request for an existing calendar.
+      </p>
+      <form
+        [formGroup]="changeRequestForm"
+        (ngSubmit)="submitChangeRequest()"
+        class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2"
+      >
+        <label class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          Calendar ID
+          <input type="number" class="form-input w-full" formControlName="calendarId" min="1" />
+        </label>
+        <label class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          Financial Year
+          <input type="text" class="form-input w-full" formControlName="financialYear" placeholder="2024-25" />
+        </label>
+        <label class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          From Month
+          <input type="number" class="form-input w-full" formControlName="fromMonth" min="1" max="12" />
+        </label>
+        <label class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          To Month
+          <input type="number" class="form-input w-full" formControlName="toMonth" min="1" max="12" />
+        </label>
+        <label class="text-xs font-semibold uppercase tracking-wide text-slate-500 md:col-span-2">
+          Reason
+          <textarea class="form-input w-full" rows="3" formControlName="reason"></textarea>
+        </label>
+        <div class="md:col-span-2">
+          <button
+            type="submit"
+            class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:border-sky-200 hover:text-sky-700"
+            [disabled]="loading()"
+          >
+            Submit Request
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+</app-portal-shell>

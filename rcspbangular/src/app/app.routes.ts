@@ -23,6 +23,13 @@ import { LocationManagementComponent } from './pages/location-management/locatio
 import { ApprovalsInboxComponent } from './pages/approvals-inbox/approvals-inbox.component';
 import { ApplicationReviewComponent } from './pages/application-review/application-review.component';
 import { ApplicableActComponent } from './pages/applicable-act/applicable-act.component';
+import { AuditCalendarListComponent } from './pages/audit-calendar-list/audit-calendar-list.component';
+import { AuditCalendarEditorComponent } from './pages/audit-calendar-editor/audit-calendar-editor.component';
+import { AuditCalendarWorkflowComponent } from './pages/audit-calendar-workflow/audit-calendar-workflow.component';
+import { AuditReportsComponent } from './pages/audit-reports/audit-reports.component';
+import { AuditVerificationWorkflowComponent } from './pages/audit-verification-workflow/audit-verification-workflow.component';
+import { AuditFeeComponent } from './pages/audit-fee/audit-fee.component';
+import { ComplianceCommitteesComponent } from './pages/compliance-committees/compliance-committees.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -202,6 +209,79 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: {
       permissions: ['sidebar:role_permissions'],
+    },
+  },
+  // Audit Module Routes
+  {
+    path: 'dashboard/audit/calendar',
+    component: AuditCalendarListComponent,
+    canActivate: [authGuard, roleGuard],
+    data: {
+      context: 'staff',
+      permissions: ['sidebar:audit_calendar', 'workspace:dashboard'],
+    },
+  },
+  {
+    path: 'dashboard/audit/calendar/new',
+    component: AuditCalendarEditorComponent,
+    canActivate: [authGuard, roleGuard],
+    data: {
+      context: 'staff',
+      permissions: ['sidebar:audit_calendar', 'workspace:dashboard'],
+    },
+  },
+  {
+    path: 'dashboard/audit/calendar/:calendarId/edit',
+    component: AuditCalendarEditorComponent,
+    canActivate: [authGuard, roleGuard],
+    data: {
+      context: 'staff',
+      permissions: ['sidebar:audit_calendar', 'workspace:dashboard'],
+    },
+  },
+  {
+    path: 'dashboard/audit/calendar/workflow',
+    component: AuditCalendarWorkflowComponent,
+    canActivate: [authGuard, roleGuard],
+    data: {
+      context: 'staff',
+      permissions: ['sidebar:audit_calendar', 'workspace:dashboard'],
+    },
+  },
+  {
+    path: 'dashboard/audit/reports',
+    component: AuditReportsComponent,
+    canActivate: [authGuard, roleGuard],
+    data: {
+      context: 'staff',
+      permissions: ['sidebar:audit_reports', 'workspace:dashboard'],
+    },
+  },
+  {
+    path: 'dashboard/audit/reports/verification',
+    component: AuditVerificationWorkflowComponent,
+    canActivate: [authGuard, roleGuard],
+    data: {
+      context: 'staff',
+      permissions: ['sidebar:audit_reports', 'workspace:dashboard'],
+    },
+  },
+  {
+    path: 'dashboard/audit/fees',
+    component: AuditFeeComponent,
+    canActivate: [authGuard, roleGuard],
+    data: {
+      context: 'staff',
+      permissions: ['sidebar:audit_fees', 'workspace:dashboard'],
+    },
+  },
+  {
+    path: 'dashboard/audit/committees',
+    component: ComplianceCommitteesComponent,
+    canActivate: [authGuard, roleGuard],
+    data: {
+      context: 'staff',
+      permissions: ['sidebar:compliance_committees', 'workspace:dashboard'],
     },
   },
   {

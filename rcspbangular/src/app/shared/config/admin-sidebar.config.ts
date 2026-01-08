@@ -212,6 +212,72 @@ export const ADMIN_SIDEBAR_ITEMS: SidebarMenuItem[] = [
     href: '/audo/paras',
   },
 
+  // Audit Management Module
+  {
+    group: 'Modules',
+    label: 'Audit Management',
+    icon: 'fact_check',
+    accent: 'bg-purple-500/20 text-purple-50',
+    children: [
+      {
+        label: 'Audit Calendar',
+        icon: 'calendar_month',
+        href: '/dashboard/audit/calendar',
+      },
+      {
+        label: 'Audit Reports',
+        icon: 'description',
+        href: '/dashboard/audit/reports',
+      },
+      {
+        label: 'Para Removal',
+        icon: 'rule',
+        href: '/dashboard/audit/paras',
+      },
+      {
+        label: 'Fee Payment',
+        icon: 'payments',
+        href: '/dashboard/audit/fees',
+      },
+      {
+        label: 'Compliance Committees',
+        icon: 'groups',
+        href: '/dashboard/audit/committees',
+      },
+    ],
+  },
+  {
+    group: 'Modules',
+    label: 'Work Centre',
+    icon: 'work',
+    accent: 'bg-sky-500/20 text-sky-50',
+    children: [
+      {
+        label: 'Application Workflow',
+        icon: 'assignment_turned_in',
+        href: '/dashboard/approvals',
+      },
+      {
+        label: 'Calendar Workflow',
+        icon: 'calendar_month',
+        href: '/dashboard/audit/calendar/workflow',
+      },
+      {
+        label: 'Audit Workflow',
+        icon: 'verified',
+        href: '/dashboard/audit/reports/verification',
+      },
+      {
+        label: 'Inspection Workflow',
+        icon: 'fact_check',
+      },
+      {
+        label: 'Dispute Workflow',
+        icon: 'balance',
+      },
+    ],
+  },
+
   // Management
   {
     group: 'Management',
