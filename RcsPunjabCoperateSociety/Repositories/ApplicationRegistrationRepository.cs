@@ -586,10 +586,23 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
                 fd.calculated_on AS CalculatedOn,
                 fd.calculated_by AS CalculatedBy
             FROM fees_details fd
-            WHERE fd.application_id = @ApplicationId;";
+            WHERE fd.application_id = @ApplicationId;
+
+            SELECT
+                h.action_comments AS LatestReturnRemarks
+            FROM application_workflow_history h
+            JOIN application_workflow_status_master ts ON ts.status_id = h.to_status_id
+            WHERE h.application_id = @ApplicationId
+              AND ts.status_code = @ReturnedStatus
+            ORDER BY h.created_on DESC
+            LIMIT 1;";
         
         // Execute multiple queries to fetch all related data using Dapper's QueryMultipleAsync
-        var multi = await connection.QueryMultipleAsync(sql, new { ApplicationId = applicationId });
+        var multi = await connection.QueryMultipleAsync(sql, new
+        {
+            ApplicationId = applicationId,
+            ReturnedStatus = WorkflowStatusCodes.ReturnedApplicant
+        });
 
         // Map the Results from Each SELECT, If no row -> throw error.
         var application = await multi.ReadFirstOrDefaultAsync<ApplicationRegistration>()
@@ -600,6 +613,11 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
         application.Members = (await multi.ReadAsync<MemberDetail>()).ToList();
         application.Documents = (await multi.ReadAsync<DocumentUploadDetail>()).ToList();
         application.FeeDetail = await multi.ReadFirstOrDefaultAsync<FeeDetail>();
+        application.LatestReturnRemarks = await multi.ReadFirstOrDefaultAsync<string>();
+        if (!string.Equals(application.CurrentStatusCode, WorkflowStatusCodes.ReturnedApplicant, StringComparison.OrdinalIgnoreCase))
+        {
+            application.LatestReturnRemarks = null;
+        }
 
         return application;
     }

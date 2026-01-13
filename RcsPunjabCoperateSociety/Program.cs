@@ -1,3 +1,4 @@
+using Authorization.Common.Authorization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using RcsPunjabCoperateSociety.Configurations;
@@ -67,13 +68,13 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-//Authorization for custom permissions check
-// builder.Services.AddPermissionClient(builder.Configuration);
-// builder.Services.AddScoped<IAuthorizationHandler, PermissionHandler>();
-// builder.Services.AddAuthorization(options =>
-// {
-//     AuthorizationPolicyRegistrar.RegisterPolicies(options);
-// });
+// Authorization for custom permissions check
+builder.Services.AddPermissionClient(builder.Configuration);
+builder.Services.AddScoped<IAuthorizationHandler, PermissionHandler>();
+builder.Services.AddAuthorization(options =>
+{
+    AuthorizationPolicyRegistrar.RegisterPolicies(options);
+});
 
 var jwtSection = builder.Configuration.GetSection("Jwt");
 if (!jwtSection.Exists())

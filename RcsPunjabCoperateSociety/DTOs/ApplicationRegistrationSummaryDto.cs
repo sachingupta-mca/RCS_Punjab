@@ -11,6 +11,7 @@ public class ApplicationRegistrationSummaryDto
     public string StatusName { get; set; } = string.Empty;
     public string? WorkflowStatus { get; set; }
     public string? WorkflowStatusName { get; set; }
+    public string? LatestReturnRemarks { get; set; }
     public DateTime CreatedOn { get; set; }
     public DateTime? SubmittedOn { get; set; }
     public SocietyContactDetailsDto? SocietyContactDetails { get; set; }

@@ -16,7 +16,7 @@ public class ApplicationRegistrationController : ControllerBase
     {
         _applicationRegistrationService = applicationRegistrationService;
     }
-    // [Authorize(Policy = AppPermissions.RegistrationSaveSocietyContactDetails)]
+    [Authorize(Policy = AppPermissions.RegistrationSaveSocietyContactDetails)]
     [HttpPost("society-contact-details")]
     public async Task<ActionResult<ApplicationRegistrationSummaryDto>> SaveSocietyContactDetailsAsync(
         [FromBody] SocietyContactDetailsRequestDto request,
@@ -25,7 +25,7 @@ public class ApplicationRegistrationController : ControllerBase
         var result = await _applicationRegistrationService.SaveSocietyContactDetailsAsync(request, cancellationToken);
         return CreatedAtRoute("GetApplicationRegistrationById", new { applicationId = result.ApplicationId }, result);
     }
-    // [Authorize(Policy = AppPermissions.RegistrationUpdateSocietyContactDetails)]
+    [Authorize(Policy = AppPermissions.RegistrationUpdateSocietyContactDetails)]
     [HttpPut("society-contact-details/{applicationId:guid}")]
     public async Task<ActionResult<ApplicationRegistrationSummaryDto>> UpdateSocietyContactDetailsAsync(
         Guid applicationId,
@@ -42,7 +42,7 @@ public class ApplicationRegistrationController : ControllerBase
         return Ok(result);
     }
 
-    // [Authorize(Policy = AppPermissions.RegistrationSaveMembers)]
+    [Authorize(Policy = AppPermissions.RegistrationSaveMembers)]
     [HttpPut("members")]
     public async Task<ActionResult<ApplicationRegistrationSummaryDto>> SaveMembersAsync(
         [FromBody] MembersUpsertRequestDto request,

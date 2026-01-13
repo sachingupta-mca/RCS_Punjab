@@ -3,7 +3,7 @@ using Polly;
 using Polly.Extensions.Http;
 using RcsPunjabCoperateSociety.APIClients;
 
-namespace RcsPunjabCoperateSociety.Configuration
+namespace RcsPunjabCoperateSociety.Configurations
 {
     public static class PermissionApiClientRegistration
     {

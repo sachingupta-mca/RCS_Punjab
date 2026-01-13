@@ -15,6 +15,7 @@ export interface ApplicationRegistrationSummary {
   currentWorkflowStatus?: string | null;
   currentStatus?: string | null;
   status?: string | null;
+  latestReturnRemarks?: string | null;
   createdOn: string;
   submittedOn?: string | null;
 }

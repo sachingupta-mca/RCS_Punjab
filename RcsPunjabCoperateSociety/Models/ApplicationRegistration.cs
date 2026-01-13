@@ -16,6 +16,7 @@ public class ApplicationRegistration
     public DateTime? SubmittedOn { get; set; }
     public Guid? SubmittedBy { get; set; }
     public string ApplicationNumber { get; set; } = string.Empty;
+    public string? LatestReturnRemarks { get; set; }
 
     public SocietyContactDetails? SocietyContactDetails { get; set; }
     public IList<MemberDetail> Members { get; set; } = new List<MemberDetail>();
