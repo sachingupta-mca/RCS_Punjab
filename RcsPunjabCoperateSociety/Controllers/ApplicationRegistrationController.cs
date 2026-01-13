@@ -52,7 +52,7 @@ public class ApplicationRegistrationController : ControllerBase
         return Ok(result);
     }
 
-    // [Authorize(Policy = AppPermissions.RegistrationSaveDocumentsAndFees)]
+    [Authorize(Policy = AppPermissions.RegistrationSaveDocumentsAndFees)]
     [HttpPut("documents-and-fees")]
     public async Task<ActionResult<ApplicationRegistrationSummaryDto>> SaveDocumentsAndFeesAsync(
         [FromBody] DocumentsAndFeeRequestDto request,
@@ -62,7 +62,7 @@ public class ApplicationRegistrationController : ControllerBase
         return Ok(result);
     }
     
-    // [Authorize(Policy = AppPermissions.RegistrationSubmitApplication)]
+    [Authorize(Policy = AppPermissions.RegistrationSubmitApplication)]
     [HttpPost("submit")]
     public async Task<ActionResult<ApplicationRegistrationSummaryDto>> SubmitApplicationAsync(
         [FromBody] ApplicationSubmissionRequestDto request,
@@ -72,7 +72,7 @@ public class ApplicationRegistrationController : ControllerBase
         return Ok(result);
     }
 
-    // [Authorize(Policy = AppPermissions.RegistrationViewById)]
+    [Authorize(Policy = AppPermissions.RegistrationViewById)]
     [HttpGet("{applicationId:guid}", Name = "GetApplicationRegistrationById")]
     public async Task<ActionResult<ApplicationRegistrationSummaryDto>> GetByIdAsync(Guid applicationId, CancellationToken cancellationToken)
     {
@@ -85,7 +85,7 @@ public class ApplicationRegistrationController : ControllerBase
         return Ok(result);
     }
 
-    // [Authorize(Policy = AppPermissions.RegistrationViewByApplicant)]
+    [Authorize(Policy = AppPermissions.RegistrationViewByApplicant)]
     [HttpGet("applicant/{applicantUserId:guid}")]
     public async Task<ActionResult<IReadOnlyCollection<ApplicationRegistrationSummaryDto>>> GetByApplicantAsync(Guid applicantUserId, CancellationToken cancellationToken)
     {
@@ -93,7 +93,7 @@ public class ApplicationRegistrationController : ControllerBase
         return Ok(result);
     }
 
-    // [Authorize(Policy = AppPermissions.RegistrationDeleteDraft)]
+    [Authorize(Policy = AppPermissions.RegistrationDeleteDraft)]
     [HttpDelete("{applicationId:guid}")]
     public async Task<IActionResult> DeleteAsync(Guid applicationId, CancellationToken cancellationToken)
     {

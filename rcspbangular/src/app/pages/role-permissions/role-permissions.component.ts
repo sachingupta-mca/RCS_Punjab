@@ -48,6 +48,7 @@ export class RolePermissionsComponent implements OnInit {
     content: 'Content Management',
     application: 'Application Modules',
     action: 'Workflow Actions',
+    actions: 'Workflow Actions',
     audit: 'Audit & Compliance',
     dashboard: 'Dashboards',
     workspace: 'Workspace Views',
