@@ -41,6 +41,14 @@ public class WorkflowController : ControllerBase
         return Ok(detail);
     }
 
+    [HttpGet("actions")]
+    public async Task<ActionResult<IReadOnlyCollection<WorkflowActionConfigDto>>> GetActionConfigsAsync(
+        CancellationToken cancellationToken)
+    {
+        var configs = await _workflowService.GetActionConfigsAsync(cancellationToken);
+        return Ok(configs);
+    }
+
     [HttpGet("cases/{caseId:guid}/notes")]
     public async Task<ActionResult<IReadOnlyCollection<WorkflowNoteDto>>> GetCaseNotesAsync(
         Guid caseId,

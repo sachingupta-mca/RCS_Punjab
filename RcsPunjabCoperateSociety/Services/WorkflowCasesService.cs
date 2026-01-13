@@ -99,6 +99,53 @@ public class WorkflowCasesService : IWorkflowCasesService
         return CloneCase(state.Detail);
     }
 
+    public async Task<IReadOnlyCollection<WorkflowActionConfigDto>> GetActionConfigsAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        await EnsureInitializedAsync(cancellationToken);
+
+        var userId = GetCurrentUserId();
+        if (userId == Guid.Empty)
+        {
+            return Array.Empty<WorkflowActionConfigDto>();
+        }
+
+        var rows = await _workflowRepository.GetWorkflowActionConfigsAsync(userId, cancellationToken);
+        var grouped = rows
+            .GroupBy(row => new
+            {
+                row.ActionCode,
+                row.ActionName,
+                row.ToStatusCode,
+                row.RemarksRequired,
+                row.RequiresChecklist,
+                row.Description
+            })
+            .Select(group => new WorkflowActionConfigDto
+            {
+                Key = group.Key.ActionCode,
+                Label = group.Key.ActionName,
+                Description = group.Key.Description ?? string.Empty,
+                ToStatus = group.Key.ToStatusCode,
+                FromStatuses = group
+                    .Select(item => item.FromStatusCode)
+                    .Where(status => !string.IsNullOrWhiteSpace(status))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList(),
+                PermissionIds = group
+                    .Select(item => item.PermissionId)
+                    .Where(permissionId => permissionId != Guid.Empty)
+                    .Distinct()
+                    .ToList(),
+                RemarksRequired = group.Key.RemarksRequired,
+                RequiresChecklist = group.Key.RequiresChecklist
+            })
+            .OrderBy(item => item.Key, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        return grouped;
+    }
+
     public async Task<IReadOnlyCollection<WorkflowNoteDto>> GetNotesAsync(Guid caseId, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

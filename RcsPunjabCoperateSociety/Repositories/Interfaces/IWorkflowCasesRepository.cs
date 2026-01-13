@@ -8,6 +8,7 @@ public interface IWorkflowCasesRepository
     Task<WorkflowApplicationRow?> GetApplicationByIdAsync(Guid applicationId, CancellationToken cancellationToken);
     Task<IReadOnlyCollection<WorkflowHistoryRow>> GetWorkflowHistoryAsync(IEnumerable<Guid> applicationIds, CancellationToken cancellationToken);
     Task<IReadOnlyCollection<WorkflowNoteRecord>> GetWorkflowNotesAsync(IEnumerable<Guid> applicationIds, CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<WorkflowActionConfigRow>> GetWorkflowActionConfigsAsync(Guid userId, CancellationToken cancellationToken);
     Task<int> GetWorkflowStatusIdAsync(string statusCode, CancellationToken cancellationToken);
     Task<int> GetWorkflowActionIdAsync(string actionCode, int fromStatusId, CancellationToken cancellationToken);
     Task PersistWorkflowTransitionAsync(

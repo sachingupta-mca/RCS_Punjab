@@ -113,6 +113,17 @@ export interface WorkflowActionResponse {
   statusMessage: string;
 }
 
+export interface WorkflowActionConfig {
+  key: string;
+  label: string;
+  description: string;
+  toStatus: WorkflowStatus;
+  fromStatuses: WorkflowStatus[];
+  permissionIds?: string[];
+  remarksRequired?: boolean;
+  requiresChecklist?: boolean;
+}
+
 export interface WorkflowChecklistUpdateRequest {
   status: WorkflowChecklistItem['status'];
   remarks?: string | null;

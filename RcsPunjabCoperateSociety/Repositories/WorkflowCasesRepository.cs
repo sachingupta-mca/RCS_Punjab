@@ -106,15 +106,13 @@ SELECT
     h.history_id     AS HistoryId,
     fs.status_code   AS FromStatusCode,
     ts.status_code   AS ToStatusCode,
-    fr.permission_key AS ActorRoleKey,
-    tr.permission_key AS TargetRoleKey,
     h.created_on     AS ActionOn,
     h.action_comments AS Remarks
 FROM application_workflow_history h
     LEFT JOIN application_workflow_status_master fs ON fs.status_id = h.from_status_id
     JOIN application_workflow_status_master ts ON ts.status_id = h.to_status_id
-    LEFT JOIN permissions fr ON fr.id = fs.assigned_permissions_id
-    LEFT JOIN permissions tr ON tr.id = ts.assigned_permissions_id
+    LEFT JOIN role_permissions fr ON fr.permission_id = fs.assigned_permissions_id
+    LEFT JOIN role_permissions tr ON tr.permission_id = ts.assigned_permissions_id
 WHERE h.application_id = ANY(@ApplicationIds)
 ORDER BY h.application_id, h.created_on;";
 
@@ -161,6 +159,42 @@ ORDER BY application_id, created_on DESC;";
             cancellationToken: cancellationToken));
 
         return notes.ToList();
+    }
+
+    public async Task<IReadOnlyCollection<WorkflowActionConfigRow>> GetWorkflowActionConfigsAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+
+        const string sql = @"
+SELECT
+    a.action_code AS ActionCode,
+    a.action_name AS ActionName,
+    fs.status_code AS FromStatusCode,
+    ts.status_code AS ToStatusCode,
+    fs.assigned_permissions_id AS PermissionId,
+    a.remarks_required AS RemarksRequired,
+    a.requires_checklist AS RequiresChecklist,
+    a.description AS Description
+FROM application_workflow_action_master a
+    JOIN application_workflow_status_master fs ON fs.status_id = a.from_status_id
+    JOIN application_workflow_status_master ts ON ts.status_id = a.to_status_id
+    JOIN role_permissions rp ON rp.permission_id = fs.assigned_permissions_id
+    JOIN user_roles ur ON ur.role_id = rp.role_id
+WHERE a.is_active = TRUE
+  AND fs.is_active = TRUE
+  AND ts.is_active = TRUE
+  AND ur.user_id = @UserId
+ORDER BY a.action_code, fs.sequence_no, fs.status_code;";
+
+        var rows = await connection.QueryAsync<WorkflowActionConfigRow>(new CommandDefinition(
+            sql,
+            new { UserId = userId },
+            cancellationToken: cancellationToken));
+
+        return rows.ToList();
     }
 
     public async Task<int> GetWorkflowStatusIdAsync(string statusCode, CancellationToken cancellationToken)

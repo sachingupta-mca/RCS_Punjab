@@ -4,6 +4,7 @@ import { environment } from '../../../environments/environment';
 import {
   WorkflowActionRequest,
   WorkflowActionResponse,
+  WorkflowActionConfig,
   WorkflowCaseDetail,
   WorkflowCaseSummary,
   WorkflowChecklistItem,
@@ -43,6 +44,12 @@ export class WorkflowCasesService {
   getCaseById(caseId: string) {
     return this.http.get<WorkflowCaseDetail>(
       `${this.apiBase}/workflow/cases/${caseId}`
+    );
+  }
+
+  getActionConfigs() {
+    return this.http.get<WorkflowActionConfig[]>(
+      `${this.apiBase}/workflow/actions`
     );
   }
 

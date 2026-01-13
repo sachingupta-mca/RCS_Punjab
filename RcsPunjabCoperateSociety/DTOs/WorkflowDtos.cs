@@ -101,6 +101,18 @@ public class WorkflowActionResponseDto
     public string StatusMessage { get; init; } = string.Empty;
 }
 
+public class WorkflowActionConfigDto
+{
+    public string Key { get; set; } = string.Empty;
+    public string Label { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public string ToStatus { get; set; } = string.Empty;
+    public List<string> FromStatuses { get; set; } = new();
+    public List<Guid> PermissionIds { get; set; } = new();
+    public bool RemarksRequired { get; set; }
+    public bool RequiresChecklist { get; set; }
+}
+
 public class WorkflowChecklistUpdateRequestDto
 {
     [Required]
