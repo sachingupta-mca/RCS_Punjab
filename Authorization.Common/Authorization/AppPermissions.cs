@@ -115,6 +115,19 @@ public static class AppPermissions
     public const string ApprovalsCaseActionDrFinalApproval     = "approvals_case:action_dr_final_approval";
     public const string ApprovalsCaseActionJointReject         = "approvals_case:action_joint_reject";
 
+    // Workflow action groups (status-based)
+    public const string WorkflowActionsSubmittedNew            = "actions:submitted_new";
+    public const string WorkflowActionsSubmittedResubmit       = "actions:submitted_resubmit";
+    public const string WorkflowActionsReturnedApplicant       = "actions:returned_applicant";
+    public const string WorkflowActionsPendingAccountVerify    = "actions:pending_account_verify";
+    public const string WorkflowActionsPendingDrReview         = "actions:pending_dr_review";
+    public const string WorkflowActionsPendingArReview         = "actions:pending_ar_review";
+    public const string WorkflowActionsPendingInspectorVerify  = "actions:pending_inspector_verify";
+    public const string WorkflowActionsPendingArApproval       = "actions:pending_ar_approval";
+    public const string WorkflowActionsPendingDrApproval       = "actions:pending_dr_approval";
+    public const string WorkflowActionsApprovedPendingSigning  = "actions:approved_pending_signing";
+    public const string WorkflowActionsRejected                = "actions:rejected";
+
     // Module 1 : Registration
     public const string RegistrationUpdate = "registration:update";
     public const string RegistrationDelete = "registration:delete";

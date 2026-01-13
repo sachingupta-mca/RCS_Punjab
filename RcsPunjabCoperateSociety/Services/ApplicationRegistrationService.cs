@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using RcsPunjabCoperateSociety.Configurations;
 using RcsPunjabCoperateSociety.DTOs;
+using RcsPunjabCoperateSociety.Exceptions;
 using RcsPunjabCoperateSociety.Models;
 using RcsPunjabCoperateSociety.Repositories.Interfaces;
 using RcsPunjabCoperateSociety.Services.Interfaces;
@@ -48,18 +49,18 @@ public class ApplicationRegistrationService : IApplicationRegistrationService
     {
         if (!request.ApplicationId.HasValue || request.ApplicationId.Value == Guid.Empty)
         {
-            throw new ArgumentException("ApplicationId is required when updating society contact details.", nameof(request.ApplicationId));
+            throw new BadRequestException("ApplicationId is required when updating society contact details.");
         }
 
         var existingApplication = await _repository.GetAsync(request.ApplicationId.Value, cancellationToken);
         if (existingApplication is null)
         {
-            throw new InvalidOperationException($"Application {request.ApplicationId.Value} was not found.");
+            throw new NotFoundException($"Application {request.ApplicationId.Value} was not found.");
         }
 
         if (!IsApplicantEditable(existingApplication))
         {
-            throw new InvalidOperationException($"Application {request.ApplicationId.Value} is not in draft status and cannot be edited.");
+            throw new ConflictException($"Application {request.ApplicationId.Value} is not in draft status and cannot be edited.");
         }
 
         var contactDetails = _mapper.Map<SocietyContactDetails>(request);

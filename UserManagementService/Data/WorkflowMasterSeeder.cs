@@ -9,20 +9,21 @@ public class WorkflowMasterSeeder
     private readonly IDbConnection _db;
     private readonly Dictionary<string, int> _roleCache = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, int> _statusCache = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, Guid> _permissionCache = new(StringComparer.OrdinalIgnoreCase);
 
     private static readonly WorkflowStatusSeed[] StatusSeeds =
     {
-        new("SUBMITTED_NEW", "Submitted (New)", "dealinghand", 10, "Newly submitted application awaiting scrutiny by dealing hand."),
-        new("SUBMITTED_RESUBMIT", "Submitted (Resubmission)", "dealinghand", 20, "Application resubmitted by applicant after objections."),
-        new("RETURNED_APPLICANT", "Returned to Applicant", "applicant", 30, "Application returned to applicant for corrections."),
-        new("PENDING_ACCOUNT_VERIFY", "Pending Account Officer Verification", "accountofficer", 40, "Awaiting fee verification by account officer."),
-        new("PENDING_DR_REVIEW", "Pending Deputy Registrar Review", "deputyregistrar", 50, "Deputy Registrar to review and mark jurisdiction."),
-        new("PENDING_AR_REVIEW", "Pending Assistant Registrar Review", "assistantregistrar", 60, "Assistant Registrar review and inspector assignment."),
-        new("PENDING_INSPECTOR_VERIFY", "Pending Inspector Verification", "inspector", 70, "Inspector to perform field verification."),
-        new("PENDING_AR_APPROVAL", "Pending Assistant Registrar Approval", "assistantregistrar", 80, "Assistant Registrar to review inspector report."),
-        new("PENDING_DR_APPROVAL", "Pending Deputy Registrar Approval", "deputyregistrar", 90, "Deputy Registrar final approval pending."),
-        new("APPROVED_PENDING_SIGNING", "Approved - Pending Signing", "assistantregistrar", 100, "Approved by DR, awaiting AR digital signing."),
-        new("REJECTED", "Rejected", "jointregistrar", 110, "Application rejected with speaking order.")
+        new("SUBMITTED_NEW", "Submitted (New)", "actions:submitted_new", 10, "Newly submitted application awaiting scrutiny by dealing hand."),
+        new("SUBMITTED_RESUBMIT", "Submitted (Resubmission)", "actions:submitted_resubmit", 20, "Application resubmitted by applicant after objections."),
+        new("RETURNED_APPLICANT", "Returned to Applicant", "actions:returned_applicant", 30, "Application returned to applicant for corrections."),
+        new("PENDING_ACCOUNT_VERIFY", "Pending Account Officer Verification", "actions:pending_account_verify", 40, "Awaiting fee verification by account officer."),
+        new("PENDING_DR_REVIEW", "Pending Deputy Registrar Review", "actions:pending_dr_review", 50, "Deputy Registrar to review and mark jurisdiction."),
+        new("PENDING_AR_REVIEW", "Pending Assistant Registrar Review", "actions:pending_ar_review", 60, "Assistant Registrar review and inspector assignment."),
+        new("PENDING_INSPECTOR_VERIFY", "Pending Inspector Verification", "actions:pending_inspector_verify", 70, "Inspector to perform field verification."),
+        new("PENDING_AR_APPROVAL", "Pending Assistant Registrar Approval", "actions:pending_ar_approval", 80, "Assistant Registrar to review inspector report."),
+        new("PENDING_DR_APPROVAL", "Pending Deputy Registrar Approval", "actions:pending_dr_approval", 90, "Deputy Registrar final approval pending."),
+        new("APPROVED_PENDING_SIGNING", "Approved - Pending Signing", "actions:approved_pending_signing", 100, "Approved by DR, awaiting AR digital signing."),
+        new("REJECTED", "Rejected", "actions:rejected", 110, "Application rejected with speaking order.")
     };
 
     private static readonly WorkflowActionSeed[] ActionSeeds =
@@ -46,21 +47,20 @@ public class WorkflowMasterSeeder
     };
 
     private const string StatusUpsertSql = @"
-        INSERT INTO application_workflow_status_master (status_code, display_name, assigned_role_id, sequence_no, description)
-        VALUES (@StatusCode, @DisplayName, @RoleId, @SequenceNo, @Description)
+        INSERT INTO application_workflow_status_master (status_code, display_name, assigned_permissions_id, sequence_no, description)
+        VALUES (@StatusCode, @DisplayName, @PermissionId, @SequenceNo, @Description)
         ON CONFLICT (status_code) DO UPDATE
         SET display_name = EXCLUDED.display_name,
-            assigned_role_id = EXCLUDED.assigned_role_id,
+            assigned_permissions_id = EXCLUDED.assigned_permissions_id,
             sequence_no = EXCLUDED.sequence_no,
             description = EXCLUDED.description,
             is_active = TRUE;";
 
     private const string ActionUpsertSql = @"
-        INSERT INTO application_workflow_action_master (action_code, action_name, from_status_id, to_status_id, allowed_role_id, remarks_required, requires_checklist, description)
-        VALUES (@ActionCode, @ActionName, @FromStatusId, @ToStatusId, @RoleId, @RemarksRequired, @RequiresChecklist, @Description)
+        INSERT INTO application_workflow_action_master (action_code, action_name, from_status_id, to_status_id, remarks_required, requires_checklist, description)
+        VALUES (@ActionCode, @ActionName, @FromStatusId, @ToStatusId, @RemarksRequired, @RequiresChecklist, @Description)
         ON CONFLICT (action_code, from_status_id) DO UPDATE
         SET to_status_id = EXCLUDED.to_status_id,
-            allowed_role_id = EXCLUDED.allowed_role_id,
             remarks_required = EXCLUDED.remarks_required,
             requires_checklist = EXCLUDED.requires_checklist,
             description = EXCLUDED.description,
@@ -75,12 +75,12 @@ public class WorkflowMasterSeeder
     {
         foreach (var status in StatusSeeds)
         {
-            var roleId = await GetRoleIdAsync(status.RoleKey);
+            var permissionId = await GetPermissionIdAsync(status.PermissionKey);
             await _db.ExecuteAsync(StatusUpsertSql, new
             {
                 status.StatusCode,
                 status.DisplayName,
-                RoleId = roleId,
+                PermissionId = permissionId,
                 status.SequenceNo,
                 status.Description
             });
@@ -124,6 +124,23 @@ public class WorkflowMasterSeeder
         return id.Value;
     }
 
+    private async Task<Guid> GetPermissionIdAsync(string permissionKey)
+    {
+        if (_permissionCache.TryGetValue(permissionKey, out var cached))
+        {
+            return cached;
+        }
+
+        var id = await _db.ExecuteScalarAsync<Guid?>("SELECT id FROM permissions WHERE permission_key = @permissionKey", new { permissionKey });
+        if (!id.HasValue)
+        {
+            throw new InvalidOperationException($"Permission '{permissionKey}' not found while seeding workflow masters.");
+        }
+
+        _permissionCache[permissionKey] = id.Value;
+        return id.Value;
+    }
+
     private async Task<int> GetStatusIdAsync(string statusCode)
     {
         if (_statusCache.TryGetValue(statusCode, out var cached))
@@ -141,7 +158,7 @@ public class WorkflowMasterSeeder
         return id.Value;
     }
 
-    private sealed record WorkflowStatusSeed(string StatusCode, string DisplayName, string RoleKey, int SequenceNo, string Description);
+    private sealed record WorkflowStatusSeed(string StatusCode, string DisplayName, string PermissionKey, int SequenceNo, string Description);
 
     private sealed record WorkflowActionSeed(
         string ActionCode,

@@ -41,3 +41,27 @@ public sealed class WorkflowChecklistItemNotFoundException : ApiException
     {
     }
 }
+
+public sealed class BadRequestException : ApiException
+{
+    public BadRequestException(string message, object? details = null)
+        : base(message, StatusCodes.Status400BadRequest, details)
+    {
+    }
+}
+
+public sealed class NotFoundException : ApiException
+{
+    public NotFoundException(string message, object? details = null)
+        : base(message, StatusCodes.Status404NotFound, details)
+    {
+    }
+}
+
+public sealed class ConflictException : ApiException
+{
+    public ConflictException(string message, object? details = null)
+        : base(message, StatusCodes.Status409Conflict, details)
+    {
+    }
+}
