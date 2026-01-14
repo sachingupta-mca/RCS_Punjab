@@ -150,15 +150,8 @@ export class DashboardComponent implements OnInit {
   readonly permissionsError = signal('');
 
   readonly totalUsers = computed(() => this.users().length);
-  readonly staffUsers = computed(
-    () => this.users().filter((user) => this.isStaffUser(user.userType)).length
-  );
-  readonly applicantUsers = computed(
-    () =>
-      this.users().filter(
-        (user) => (user.userType ?? '').toLowerCase() === 'applicant'
-      ).length
-  );
+  readonly staffUsers = computed(() => this.users().length);
+  readonly applicantUsers = computed(() => this.users().length);
   readonly permissionCount = computed(() => this.permissions().length);
 
   readonly adminStatCards = computed(() => [
@@ -249,15 +242,13 @@ export class DashboardComponent implements OnInit {
   readonly heroRegistrationNumber = computed(
     () => this.highlightedApplication()?.applicationNumber || '—'
   );
-  readonly heroStatus = computed(
-    () => {
-      const highlighted = this.highlightedApplication();
-      if (!highlighted) {
-        return 'No active applications';
-      }
-      return this.displayStatusName(highlighted);
+  readonly heroStatus = computed(() => {
+    const highlighted = this.highlightedApplication();
+    if (!highlighted) {
+      return 'No active applications';
     }
-  );
+    return this.displayStatusName(highlighted);
+  });
   readonly timelineApplications = computed(() =>
     this.applications().slice(0, 5)
   );
@@ -340,8 +331,7 @@ export class DashboardComponent implements OnInit {
         error: (error) => {
           this.deletingApplicationId.set(null);
           const message =
-            error?.error ||
-            'Unable to delete the draft application right now.';
+            error?.error || 'Unable to delete the draft application right now.';
           this.heroErrorMessage.set(message);
         },
       });
@@ -678,16 +668,5 @@ export class DashboardComponent implements OnInit {
 
   private formatNumber(value: number): string {
     return new Intl.NumberFormat('en-IN').format(value);
-  }
-
-  private isStaffUser(userType?: string | null): boolean {
-    if (!userType) {
-      return false;
-    }
-    const normalized = userType.toLowerCase();
-    if (normalized === 'applicant') {
-      return false;
-    }
-    return true;
   }
 }

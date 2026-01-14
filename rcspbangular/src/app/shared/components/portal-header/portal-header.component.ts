@@ -12,7 +12,6 @@ type PortalUser = {
   name?: string | null;
   email?: string | null;
   mobile?: string | null;
-  userType?: string | null;
   permissions?: UserPermission[] | null;
 };
 

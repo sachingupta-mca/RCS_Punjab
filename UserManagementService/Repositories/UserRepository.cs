@@ -31,8 +31,8 @@ namespace UserManagementService.Repositories
             var normalizedEmail = NormalizeOptionalValue(user.Email);
             var normalizedMobile = NormalizeOptionalValue(user.Mobile);
 
-            const string sql = @"INSERT INTO users (id, name, password, email, mobile, aadhaar_number, user_type, country, state, district, tehsil, circle, is_active, created_at)
-                    VALUES (@Id, @Name, @Password, @Email, @Mobile, @AadhaarNumber, @UserType, @Country, @State, @District, @Tehsil, @Circle, @IsActive, NOW())";
+            const string sql = @"INSERT INTO users (id, name, password, email, mobile, aadhaar_number, country, state, district, tehsil, circle, is_active, created_at)
+                    VALUES (@Id, @Name, @Password, @Email, @Mobile, @AadhaarNumber, @Country, @State, @District, @Tehsil, @Circle, @IsActive, NOW())";
 
             await _db.ExecuteAsync(sql, new
             {
@@ -42,7 +42,6 @@ namespace UserManagementService.Repositories
                 Email = normalizedEmail,
                 Mobile = normalizedMobile,
                 user.AadhaarNumber,
-                user.UserType,
                 user.Country,
                 user.State,
                 user.District,
@@ -184,8 +183,8 @@ namespace UserManagementService.Repositories
         }
         public async Task UpdateUserAsync(Guid userId, User user)
         {
-            const string sql = "UPDATE users SET name = @Name, aadhaar_number = @AadhaarNumber, user_type = @UserType, district = @District, tehsil = @Tehsil, circle = @Circle WHERE id = @UserId";
-            var affectedRows = await _db.ExecuteAsync(sql, new { UserId = userId, Name = user.Name, AadhaarNumber = user.AadhaarNumber, UserType = user.UserType, District = user.District, Tehsil = user.Tehsil, Circle = user.Circle });
+            const string sql = "UPDATE users SET name = @Name, aadhaar_number = @AadhaarNumber, district = @District, tehsil = @Tehsil, circle = @Circle WHERE id = @UserId";
+            var affectedRows = await _db.ExecuteAsync(sql, new { UserId = userId, Name = user.Name, AadhaarNumber = user.AadhaarNumber, District = user.District, Tehsil = user.Tehsil, Circle = user.Circle });
 
             if (affectedRows == 0)
             {

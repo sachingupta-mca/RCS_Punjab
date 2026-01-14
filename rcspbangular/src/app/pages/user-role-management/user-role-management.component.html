@@ -110,7 +110,6 @@
               <tr>
                 <th class="px-4 py-3">Name</th>
                 <th class="px-4 py-3">Contact</th>
-                <th class="px-4 py-3">User Type</th>
                 <th class="px-4 py-3">District</th>
               </tr>
             </thead>
@@ -129,11 +128,6 @@
                 </td>
                 <td class="px-4 py-3 text-slate-500">
                   {{ user.email || user.mobile || "—" }}
-                </td>
-                <td class="px-4 py-3">
-                  <span class="rounded-full bg-slate-100 px-2 py-1 text-xs">{{
-                    user.userType || "n/a"
-                  }}</span>
                 </td>
                 <td class="px-4 py-3 text-slate-500">
                   {{ user.district || "State" }}
@@ -175,9 +169,6 @@
           </p>
           <p class="text-xs text-slate-500">
             Country: {{ selected.country }} · State: {{ selected.state }}
-          </p>
-          <p class="text-xs text-slate-500">
-            User Type: {{ selected.userType || "n/a" }}
           </p>
         </div>
         } @else {

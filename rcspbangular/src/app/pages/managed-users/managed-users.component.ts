@@ -27,7 +27,7 @@ import {
   TehsilOption,
 } from '../../core/models/location.models';
 import { AuthService } from '../../core/services/auth.service';
-import { hasSystemWideAccess, isStaffUser } from '../../core/utils/user-access';
+import { hasSystemWideAccess } from '../../core/utils/user-access';
 import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
 import { Router } from '@angular/router';
 import { LocationService } from '../../core/services/location.service';
@@ -74,7 +74,6 @@ export class ManagedUsersComponent implements OnInit {
   readonly statusFilter = signal<StatusFilter>('all');
   readonly editForm = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(256)]],
-    userType: [{ value: '', disabled: true }],
     district: ['', [Validators.required]],
     tehsil: ['', [Validators.required]],
     circle: ['', [Validators.required]],
@@ -121,13 +120,8 @@ export class ManagedUsersComponent implements OnInit {
   });
 
   readonly totalUsers = computed(() => this.activeUsers().length);
-  readonly staffCount = computed(
-    () => this.activeUsers().filter((user) => isStaffUser(user.userType)).length
-  );
-  readonly applicantCount = computed(
-    () =>
-      this.activeUsers().filter((user) => !isStaffUser(user.userType)).length
-  );
+  readonly staffCount = computed(() => this.activeUsers().length);
+  readonly applicantCount = computed(() => this.activeUsers().length);
   readonly coverageCount = computed(
     () =>
       new Set(
@@ -176,7 +170,6 @@ export class ManagedUsersComponent implements OnInit {
     this.actionMenuUserId.set(null);
     this.editForm.patchValue({
       name: user.name || '',
-      userType: user.userType || '',
       district: user.district || '',
       tehsil: user.tehsil || '',
       circle: user.circle || '',

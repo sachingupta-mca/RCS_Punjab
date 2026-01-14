@@ -134,7 +134,6 @@ namespace UserManagementService.Controllers
         {
             var normalizedChannel = "";
             normalizedChannel = model.MobileNumber != null ? OtpChannel.mobile.ToString() : OtpChannel.email.ToString();
-            var normalizedUserType = model.UserType.ToString().ToLower();
             try
             {
                 await _userService.ValidatePasswordAsync(model.Password, model.ConfirmPassword);
@@ -155,7 +154,6 @@ namespace UserManagementService.Controllers
                         Name = model.Name,
                         Mobile = model.MobileNumber,
                         Email = model.Email,
-                        UserType = normalizedUserType,
                         Country = "India",
                         State = "Punjab",
                         District = model.District,
@@ -188,7 +186,6 @@ namespace UserManagementService.Controllers
                         Name = model.Name,
                         Mobile = model.MobileNumber,
                         Email = model.Email,
-                        UserType = normalizedUserType,
                         Country = "India",
                         State = "Punjab",
                         District = model.District,

@@ -13,36 +13,12 @@ namespace UserManagementService.Repositories
 
         public async Task AssignRoleAsync(Guid userId, int roleId)
         {
-            var UserKey = await _db.QueryFirstOrDefaultAsync<string>("SELECT role_key FROM roles WHERE id = @RoleId", new { RoleId = roleId });
-            if (string.IsNullOrWhiteSpace(UserKey))
-            {
-                throw new ArgumentException("Invalid roleId provided.", nameof(roleId));
-            }
-            const string sql = "UPDATE users SET user_type = @UserKey WHERE id = @Id";
-            var affectedRows = await _db.ExecuteAsync(sql, new { Id = userId, UserKey });
-
-            if (affectedRows == 0)
-            {
-                throw new InvalidOperationException("user_key update failed because the user was not found.");
-            }
             await _db.ExecuteAsync("INSERT INTO user_roles (user_id, role_id) VALUES (@UserId, @RoleId)", new { userId, roleId });
             
         }
 
         public async Task RemoveRoleAsync(Guid userId, int roleId)
         {
-            var UserKey = "applicant"; // Default role key
-            if (string.IsNullOrWhiteSpace(UserKey))
-            {
-                throw new ArgumentException("Invalid roleId provided.", nameof(roleId));
-            }
-            const string sql = "UPDATE users SET user_type = @UserKey WHERE id = @Id";
-            var affectedRows = await _db.ExecuteAsync(sql, new { Id = userId, UserKey });
-
-            if (affectedRows == 0)
-            {
-                throw new InvalidOperationException("user_key update failed because the user was not found.");
-            }
             await _db.ExecuteAsync("DELETE FROM user_roles WHERE user_id = @UserId AND role_id = @RoleId", new { userId, roleId });
         }
 

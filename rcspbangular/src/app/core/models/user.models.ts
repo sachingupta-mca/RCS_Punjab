@@ -8,7 +8,6 @@ export interface UserProfile {
   name: string;
   email: string;
   mobile?: string | null;
-  userType?: string | null;
   district?: string | null;
   tehsil?: string | null;
   circle?: string | null;
@@ -37,7 +36,6 @@ export interface ManagedUserSummary {
   name: string;
   email: string;
   mobile?: string | null;
-  userType?: string | null;
   isActive?: boolean | null;
   lastLogin?: string | null;
   roles?: string[] | null;

@@ -56,11 +56,3 @@ export function hasSystemWideAccess(user?: UserProfile | null): boolean {
   }
   return hasGlobalPermission(user.permissions);
 }
-
-export function isStaffUser(userType?: string | null): boolean {
-  if (!userType) {
-    return false;
-  }
-  const normalized = userType.toLowerCase();
-  return !['applicant', 'society'].includes(normalized);
-}

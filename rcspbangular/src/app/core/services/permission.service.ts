@@ -57,18 +57,9 @@ export class PermissionService {
         role.scopeLevel,
         role.category,
       ];
-      if (
-        candidates.some(
-          (value) => this.normalize(value) === target
-        )
-      ) {
+      if (candidates.some((value) => this.normalize(value) === target)) {
         return true;
       }
-    }
-
-    const userType = subject?.userType ?? this.currentUser?.userType;
-    if (userType?.toLowerCase().includes(target)) {
-      return true;
     }
 
     return false;
@@ -85,9 +76,7 @@ export class PermissionService {
     return value?.toLowerCase().trim() ?? '';
   }
 
-  private extractPermissionKeys(
-    subject?: UserProfile | null
-  ): Set<string> {
+  private extractPermissionKeys(subject?: UserProfile | null): Set<string> {
     const permissions = subject?.permissions ?? this.currentUser?.permissions;
     const set = new Set<string>();
     if (!permissions?.length) {

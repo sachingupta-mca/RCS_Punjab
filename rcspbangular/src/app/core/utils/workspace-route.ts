@@ -1,5 +1,5 @@
 import { UserProfile, UserPermission } from '../models/user.models';
-import { hasSystemWideAccess, isStaffUser } from './user-access';
+import { hasSystemWideAccess } from './user-access';
 
 const DASHBOARD_ROUTE = '/dashboard';
 const APPLICANT_PROFILE_ROUTE = '/dashboard/profile';
@@ -100,10 +100,6 @@ export function canAccessDashboard(
     return true;
   }
 
-  if (isStaffUser(user.userType)) {
-    return true;
-  }
-
   return false;
 }
 
@@ -122,8 +118,7 @@ function matchRouteFromPermissions(permissionKeys: Set<string>): string | null {
 }
 
 function resolveRouteFromUserType(user?: UserProfile | null): string | null {
-  const normalized = user?.userType?.toLowerCase().trim() ?? '';
-  if (!normalized) {
+  if (!user) {
     return null;
   }
 
