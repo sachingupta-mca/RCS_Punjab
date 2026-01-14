@@ -83,6 +83,9 @@
           <p class="text-sm font-semibold text-[#102540]">
             {{ user?.name || 'Applicant User' }}
           </p>
+          <p class="text-xs font-semibold text-[#2d74c4]">
+            {{ getPrimaryRole(user) }}
+          </p>
           <p class="text-xs text-[#60708c]">
             {{ user?.email || user?.mobile || 'No contact info' }}
           </p>

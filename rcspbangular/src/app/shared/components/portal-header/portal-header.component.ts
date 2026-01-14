@@ -13,6 +13,7 @@ type PortalUser = {
   email?: string | null;
   mobile?: string | null;
   permissions?: UserPermission[] | null;
+  roles?: { roleName?: string | null }[] | null;
 };
 
 @Component({
@@ -49,5 +50,10 @@ export class PortalHeaderComponent {
     const last =
       parts.length > 1 ? parts[parts.length - 1][0]?.toUpperCase() ?? 'D' : '';
     return `${first}${last || 'D'}`;
+  }
+
+  getPrimaryRole(user: PortalUser | null): string {
+    const role = user?.roles?.[0]?.roleName?.trim();
+    return role || 'Applicant';
   }
 }

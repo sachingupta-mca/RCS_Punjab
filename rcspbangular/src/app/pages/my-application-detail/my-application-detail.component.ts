@@ -124,6 +124,13 @@ export class MyApplicationDetailComponent implements OnInit {
   }
 
   getDocumentLink(document: DocumentUpload): string | null {
+    const documentId = document?.documentId;
+    const applicationId = this.application()?.applicationId;
+    if (documentId && applicationId) {
+      return this.resolveDocumentUrl(
+        `/registrations/${applicationId}/documents/${documentId}/download`
+      );
+    }
     return this.resolveDocumentUrl(document?.storagePath);
   }
 

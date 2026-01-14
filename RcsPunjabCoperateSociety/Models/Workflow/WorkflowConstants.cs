@@ -38,5 +38,6 @@ public static class WorkflowActionKeys
     public const string DrFinalApproval = "DR_FINAL_APPROVAL";
     public const string JointReject = "JOINT_REJECT";
     public const string ReturnApplicant = "RETURN_APPLICANT";
+    public const string ReturnPrevious = "RETURN_PREVIOUS";
     public const string Resubmit = "RESUBMIT";
 }

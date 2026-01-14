@@ -99,6 +99,7 @@ public class WorkflowCasesService : IWorkflowCasesService
             }
         }
 
+        await EnsureRegistrationDocumentsAsync(state, cancellationToken);
         return CloneCase(state.Detail);
     }
 
@@ -145,6 +146,24 @@ public class WorkflowCasesService : IWorkflowCasesService
             })
             .OrderBy(item => item.Key, StringComparer.OrdinalIgnoreCase)
             .ToList();
+
+        if (!grouped.Any(item => string.Equals(item.Key, WorkflowActionKeys.ReturnPrevious, StringComparison.OrdinalIgnoreCase)))
+        {
+            if (WorkflowMasterDefinitions.Actions.TryGetValue(WorkflowActionKeys.ReturnPrevious, out var definition))
+            {
+                grouped.Add(new WorkflowActionConfigDto
+                {
+                    Key = definition.Key,
+                    Label = definition.Label,
+                    Description = "Send file back to the previous officer.",
+                    ToStatus = definition.ToStatus,
+                    FromStatuses = definition.FromStatuses.ToList(),
+                    PermissionIds = new List<Guid>(),
+                    RemarksRequired = definition.RemarksRequired,
+                    RequiresChecklist = definition.RequiresChecklist
+                });
+            }
+        }
 
         return grouped;
     }
@@ -485,6 +504,10 @@ public class WorkflowCasesService : IWorkflowCasesService
             }
 
             var targetStatus = actionDefinition.ToStatus;
+            if (string.Equals(actionDefinition.Key, WorkflowActionKeys.ReturnPrevious, StringComparison.OrdinalIgnoreCase))
+            {
+                targetStatus = ResolvePreviousStatus(state, currentStatus);
+            }
             var assignedRole = WorkflowMasterDefinitions.GetStatus(targetStatus).AssignedRole;
             var actorDisplayName = GetActorDisplayName(actorRole);
             var statusMessage = string.IsNullOrWhiteSpace(actionDefinition.StatusMessage)
@@ -505,6 +528,22 @@ public class WorkflowCasesService : IWorkflowCasesService
                 string.Equals(targetStatus, WorkflowStatusCodes.ReturnedApplicant, StringComparison.OrdinalIgnoreCase),
                 string.Equals(request.Action, WorkflowActionKeys.Resubmit, StringComparison.OrdinalIgnoreCase));
         }
+    }
+
+    private static string ResolvePreviousStatus(WorkflowCaseState state, string currentStatus)
+    {
+        var lastEvent = state.Detail.Timeline
+            .OrderByDescending(evt => evt.ActionOn)
+            .FirstOrDefault(evt =>
+                string.Equals(evt.ToStatus, currentStatus, StringComparison.OrdinalIgnoreCase));
+
+        if (lastEvent?.FromStatus is null)
+        {
+            throw new WorkflowActionValidationException(
+                "Previous officer could not be determined for this case.");
+        }
+
+        return lastEvent.FromStatus;
     }
 
     private WorkflowActionResponseDto ApplyTransition(WorkflowCaseState state, WorkflowTransitionPlan plan)
@@ -866,6 +905,41 @@ public class WorkflowCasesService : IWorkflowCasesService
         }
     }
 
+    private async Task EnsureRegistrationDocumentsAsync(WorkflowCaseState state, CancellationToken cancellationToken)
+    {
+        if (state.Detail.Documents.Count > 0)
+        {
+            return;
+        }
+
+        using var scope = _serviceProvider.CreateScope();
+        var registrationRepository = scope.ServiceProvider.GetRequiredService<IApplicationRegistrationRepository>();
+        var application = await registrationRepository.GetAsync(state.Detail.CaseId, cancellationToken);
+        if (application?.Documents is null || application.Documents.Count == 0)
+        {
+            return;
+        }
+
+        var documents = application.Documents.Select(doc => new WorkflowDocumentDto
+        {
+            Id = doc.DocumentId.ToString(),
+            Name = doc.OriginalFileName,
+            Category = string.IsNullOrWhiteSpace(doc.DocumentTypeName) ? "Supporting Document" : doc.DocumentTypeName,
+            Status = "Uploaded",
+            UploadedOn = doc.UploadedOn,
+            UploadedBy = "Applicant",
+            DownloadUrl = BuildRegistrationDownloadPath(state.Detail.CaseId, doc.DocumentId)
+        }).ToList();
+
+        lock (state.SyncLock)
+        {
+            if (state.Detail.Documents.Count == 0)
+            {
+                state.Detail.Documents = documents;
+            }
+        }
+    }
+
     private async Task<WorkflowCaseState?> LoadSingleCaseFromDatabaseAsync(
         Guid caseId,
         CancellationToken cancellationToken)
@@ -1051,6 +1125,11 @@ public class WorkflowCasesService : IWorkflowCasesService
             Checklist = new List<WorkflowChecklistItemDto>(),
             Notes = MapNotes(noteRows)
         };
+    }
+
+    private static string BuildRegistrationDownloadPath(Guid applicationId, Guid documentId)
+    {
+        return $"/registrations/{applicationId}/documents/{documentId}/download";
     }
 
     private static List<WorkflowNoteDto> MapNotes(IEnumerable<WorkflowNoteRecord>? noteRows)

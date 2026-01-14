@@ -39,6 +39,19 @@ public class RegistrationDocumentsController : ControllerBase
         return Ok(document);
     }
 
+    [HttpGet("{documentId:guid}/download")]
+    public async Task<IActionResult> DownloadDocumentAsync(Guid applicationId, Guid documentId, CancellationToken cancellationToken)
+    {
+        var document = await _applicationRegistrationService.GetDocumentAsync(applicationId, documentId, cancellationToken);
+        if (!document.HasValue)
+        {
+            return NotFound();
+        }
+
+        var (fileName, content, contentType) = document.Value;
+        return File(content, contentType, fileName);
+    }
+
     [HttpDelete("{documentId:guid}")]
     public async Task<IActionResult> DeleteDocumentAsync(Guid applicationId, Guid documentId, CancellationToken cancellationToken)
     {

@@ -30,6 +30,7 @@ import { RolePermissionsService } from '../../core/services/role-permissions.ser
 import { UserRolesService } from '../../core/services/user-roles.service';
 import { Permission } from '../../core/models/permission.models';
 import { UserProfile } from '../../core/models/user.models';
+import { environment } from '../../../environments/environment';
 
 type ReviewTab = 'details' | 'proceedings' | 'docs' | 'payment' | 'timeline';
 
@@ -79,6 +80,24 @@ type WorkflowProgressViewModel = WorkflowProgressStage & {
 };
 
 const CASE_VIEW_PERMISSION_KEY = 'approvals_case:view';
+const SCRUTINY_CHECKLIST_DEFAULTS = [
+  {
+    key: 'document-copies',
+    label: 'All Document Copies Legible & Correct',
+  },
+  {
+    key: 'office-address',
+    label: 'Field Verification of Office Address Complete',
+  },
+  {
+    key: 'member-authenticity',
+    label: 'Random Member Authenticity Check (2 Members)',
+  },
+  {
+    key: 'area-conflict',
+    label: 'No Conflict with Existing Societies in Area',
+  },
+];
 
 const DEFAULT_WORKFLOW_PROGRESS_STAGES: WorkflowProgressStage[] = [
   {
@@ -134,6 +153,7 @@ export class ApplicationReviewComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly rolePermissionsService = inject(RolePermissionsService);
   private readonly userRolesService = inject(UserRolesService);
+  private readonly rcsApiBase = environment.rcsapiBaseUrl.replace(/\/$/, '');
   private readonly quickActionDescriptors: QuickActionDescriptor[] = [
     {
       key: 'approve',
@@ -193,10 +213,13 @@ export class ApplicationReviewComponent implements OnInit {
     this.buildQuickActionButtons(this.availableActions())
   );
   readonly forwardTargets: { key: string; label: string }[] = [
-    { key: 'JOINT_REGISTRAR', label: 'Joint Registrar' },
-    { key: 'DEPUTY_REGISTRAR', label: 'Deputy Registrar' },
+    {
+      key: 'DEPUTY_REGISTRAR',
+      label: 'Deputy Registrar (with Verification Note)',
+    },
     { key: 'ASSISTANT_REGISTRAR', label: 'Assistant Registrar' },
     { key: 'INSPECTOR', label: 'Inspector' },
+    { key: 'JOINT_REGISTRAR', label: 'Joint Registrar' },
     { key: 'SYSTEM_ADMIN', label: 'System Admin (Technical)' },
   ];
   readonly sendFileDialogOpen = signal(false);
@@ -205,6 +228,11 @@ export class ApplicationReviewComponent implements OnInit {
   readonly sendFileAttachment = signal<File | null>(null);
   readonly sendFileProcessing = signal(false);
   readonly sendFileStatus = signal('');
+  readonly queryDialogOpen = signal(false);
+  readonly queryDetails = signal('');
+  readonly queryDeadline = signal('');
+  readonly queryAttachments = signal<File[]>([]);
+  readonly queryStatus = signal('');
 
   readonly hasCaseAccess = computed(() =>
     this.hasPermissionKey(CASE_VIEW_PERMISSION_KEY, this.permissionKeys())
@@ -229,6 +257,16 @@ export class ApplicationReviewComponent implements OnInit {
   );
 
   readonly checklistByTab = computed(() => this.caseDetail()?.checklist ?? []);
+  readonly hasChecklistQuery = computed(() =>
+    this.checklistByTab().some((item) => item.status === 'query')
+  );
+  readonly canSubmitScrutiny = computed(() => {
+    const items = this.checklistByTab();
+    if (!items.length) {
+      return true;
+    }
+    return this.isChecklistComplete(items) || this.hasChecklistQuery();
+  });
 
   readonly timelineSorted = computed(() =>
     (this.caseDetail()?.timeline ?? [])
@@ -297,7 +335,10 @@ export class ApplicationReviewComponent implements OnInit {
       const detail = await firstValueFrom(
         this.workflowService.getCaseById(caseId)
       );
-      this.caseDetail.set(detail);
+      this.caseDetail.set({
+        ...detail,
+        checklist: this.mergeChecklistDefaults(detail.checklist),
+      });
     } catch (error) {
       console.warn('Workflow service unreachable', error);
       this.errorMessage.set(
@@ -333,6 +374,9 @@ export class ApplicationReviewComponent implements OnInit {
     console.log('Selected action', action);
     this.selectedAction.set(action);
     this.actionRemarks.set('');
+    if (this.isQueryAction(action)) {
+      this.openQueryDialog();
+    }
   }
 
   triggerQuickAction(button: QuickActionButton): void {
@@ -356,6 +400,10 @@ export class ApplicationReviewComponent implements OnInit {
     const action = this.selectedAction();
     const detail = this.caseDetail();
     if (!action || !detail) {
+      return;
+    }
+    if (this.isQueryAction(action)) {
+      this.openQueryDialog();
       return;
     }
     if (!this.canPerformAction(action)) {
@@ -458,21 +506,17 @@ export class ApplicationReviewComponent implements OnInit {
       this.sendFileStatus.set('Select the officer to forward the file.');
       return;
     }
-    const file = this.sendFileAttachment();
-    if (!file) {
-      this.sendFileStatus.set('Attach a document before forwarding the file.');
-      return;
-    }
     this.sendFileProcessing.set(true);
     this.sendFileStatus.set('');
     try {
-      const base64Content = await this.readFileAsBase64(file);
+      const file = this.sendFileAttachment();
+      const base64Content = file ? await this.readFileAsBase64(file) : '';
       const response = await firstValueFrom(
         this.workflowService.forwardFile(detail.caseId, {
           forwardTo,
           remarks: this.sendFileRemarks().trim(),
-          fileName: file.name,
-          mimeType: file.type || 'application/octet-stream',
+          fileName: file?.name ?? 'remarks.txt',
+          mimeType: file?.type || 'text/plain',
           fileContentBase64: base64Content,
         })
       );
@@ -497,6 +541,90 @@ export class ApplicationReviewComponent implements OnInit {
     this.sendFileStatus.set('');
   }
 
+  openQueryDialog(): void {
+    this.resetQueryForm();
+    this.queryDialogOpen.set(true);
+  }
+
+  closeQueryDialog(): void {
+    if (this.actionProcessing()) {
+      return;
+    }
+    this.queryDialogOpen.set(false);
+    this.selectedAction.set(null);
+  }
+
+  handleQueryFilesSelection(event: Event): void {
+    const input = event.target as HTMLInputElement | null;
+    const files = Array.from(input?.files ?? []);
+    this.queryAttachments.set(files);
+    this.queryStatus.set('');
+  }
+
+  async submitQueryAction(): Promise<void> {
+    const detail = this.caseDetail();
+    const action = this.selectedAction();
+    if (!detail || !action || !this.isQueryAction(action)) {
+      return;
+    }
+    const message = this.queryDetails().trim();
+    if (!message) {
+      this.queryStatus.set('Add query details before submitting.');
+      return;
+    }
+    const deadline = this.queryDeadline().trim();
+    if (!deadline) {
+      this.queryStatus.set('Set a response deadline before submitting.');
+      return;
+    }
+    if (!this.canPerformAction(action)) {
+      this.queryStatus.set('You are not allowed to perform this action.');
+      return;
+    }
+    if (!this.isActionEnabledForCase(action, detail)) {
+      this.queryStatus.set(
+        'This workflow action is not valid for the current case status.'
+      );
+      return;
+    }
+    const attachments = await this.readFilesAsBase64(
+      this.queryAttachments()
+    );
+    const payload: WorkflowActionRequest = {
+      action: action.key,
+      remarks: message,
+      payload: {
+        targetStatus: action.toStatus,
+        queryDeadline: deadline,
+        attachments,
+      },
+    };
+    this.actionProcessing.set(true);
+    this.queryStatus.set('');
+    try {
+      const response = await firstValueFrom(
+        this.workflowService.performAction(detail.caseId, payload)
+      );
+      this.handleActionResponse(response);
+      this.queryDialogOpen.set(false);
+      this.selectedAction.set(null);
+    } catch (error) {
+      console.error('Unable to submit query action', error);
+      this.queryStatus.set(
+        'Unable to submit the query. Please try again shortly.'
+      );
+    } finally {
+      this.actionProcessing.set(false);
+    }
+  }
+
+  private resetQueryForm(): void {
+    this.queryDetails.set(this.buildQueryTemplate());
+    this.queryDeadline.set(this.buildDefaultDeadline());
+    this.queryAttachments.set([]);
+    this.queryStatus.set('');
+  }
+
   private readFileAsBase64(file: File): Promise<string> {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -512,6 +640,22 @@ export class ApplicationReviewComponent implements OnInit {
       reader.onerror = () => reject(reader.error);
       reader.readAsDataURL(file);
     });
+  }
+
+  private async readFilesAsBase64(files: File[]): Promise<
+    { fileName: string; mimeType: string; fileContentBase64: string }[]
+  > {
+    if (!files.length) {
+      return [];
+    }
+    const results = await Promise.all(
+      files.map(async (file) => ({
+        fileName: file.name,
+        mimeType: file.type || 'application/octet-stream',
+        fileContentBase64: await this.readFileAsBase64(file),
+      }))
+    );
+    return results;
   }
 
   async addNote(): Promise<void> {
@@ -558,6 +702,15 @@ export class ApplicationReviewComponent implements OnInit {
     if (!detail || this.checklistUpdating() === itemId) {
       return;
     }
+    if (this.isLocalChecklistItem(itemId)) {
+      this.caseDetail.set({
+        ...detail,
+        checklist: detail.checklist.map((item) =>
+          item.id === itemId ? { ...item, status } : item
+        ),
+      });
+      return;
+    }
     this.checklistUpdating.set(itemId);
     this.statusMessage.set('');
     try {
@@ -600,6 +753,30 @@ export class ApplicationReviewComponent implements OnInit {
 
   formatStatus(status: WorkflowStatus): string {
     return status.replace(/_/g, ' ');
+  }
+
+  handleScrutinyPrimaryAction(): void {
+    const items = this.checklistByTab();
+    if (!items.length || this.isChecklistComplete(items)) {
+      this.openSendFileDialog();
+      return;
+    }
+    if (this.hasChecklistQuery()) {
+      const queryAction = this.availableActions().find((action) =>
+        this.matchesQuickAction('raise-query', action)
+      );
+      if (queryAction) {
+        this.selectAction(queryAction);
+        return;
+      }
+      this.statusMessage.set(
+        'No query action is available for this case at the moment.'
+      );
+      return;
+    }
+    this.statusMessage.set(
+      'Verify all checklist items or raise a query before forwarding.'
+    );
   }
 
   private normalizeWorkflowStages(
@@ -752,6 +929,7 @@ export class ApplicationReviewComponent implements OnInit {
     action: WorkflowActionConfig
   ): boolean {
     const status = action.toStatus?.toUpperCase() ?? '';
+    const actionKey = action.key?.toUpperCase() ?? '';
     switch (key) {
       case 'approve':
         return this.isApprovalAction(action);
@@ -764,10 +942,17 @@ export class ApplicationReviewComponent implements OnInit {
           !status.includes('RETURN')
         );
       case 'raise-query':
-        return action.type === 'return';
+        return status.includes('RETURNED_APPLICANT') || actionKey.includes('RETURN_APPLICANT');
       case 'send-back':
-        return status.includes('RETURN') || action.key.includes('RETURN');
+        return actionKey.includes('RETURN_PREVIOUS');
     }
+  }
+
+  isQueryAction(action: WorkflowActionConfig | null): boolean {
+    if (!action) {
+      return false;
+    }
+    return this.matchesQuickAction('raise-query', action);
   }
 
   private isApprovalAction(action: WorkflowActionConfig): boolean {
@@ -786,6 +971,100 @@ export class ApplicationReviewComponent implements OnInit {
       return true;
     }
     return items.every((item) => item.status?.toLowerCase() === 'verified');
+  }
+
+  private mergeChecklistDefaults(
+    checklist: WorkflowChecklistItem[]
+  ): WorkflowChecklistItem[] {
+    const existing = (checklist ?? []).map((item) => ({
+      ...item,
+      status: this.normalizeChecklistStatus(item.status),
+    }));
+    if (!existing.length) {
+      return SCRUTINY_CHECKLIST_DEFAULTS.map((item) => ({
+        id: `local-${item.key}`,
+        label: item.label,
+        status: 'pending',
+      }));
+    }
+    const normalizedExisting = new Map<string, WorkflowChecklistItem>();
+    for (const item of existing) {
+      normalizedExisting.set(this.normalizeChecklistLabel(item.label), item);
+    }
+    const used = new Set<WorkflowChecklistItem>();
+    const merged: WorkflowChecklistItem[] = SCRUTINY_CHECKLIST_DEFAULTS.map(
+      (item) => {
+      const match = normalizedExisting.get(
+        this.normalizeChecklistLabel(item.label)
+      );
+      if (match) {
+        used.add(match);
+        return {
+          ...match,
+          label: item.label,
+        };
+      }
+      return {
+        id: `local-${item.key}`,
+        label: item.label,
+        status: 'pending',
+      };
+    }
+    );
+    existing.forEach((item) => {
+      if (!used.has(item)) {
+        merged.push(item);
+      }
+    });
+    return merged;
+  }
+
+  private normalizeChecklistLabel(label: string): string {
+    return label
+      .toLowerCase()
+      .replace(/&/g, 'and')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  }
+
+  private isLocalChecklistItem(itemId: string): boolean {
+    return itemId.startsWith('local-');
+  }
+
+  private normalizeChecklistStatus(
+    status: string | null | undefined
+  ): WorkflowChecklistItem['status'] {
+    switch ((status ?? '').toLowerCase()) {
+      case 'verified':
+        return 'verified';
+      case 'query':
+        return 'query';
+      default:
+        return 'pending';
+    }
+  }
+
+  private buildQueryTemplate(): string {
+    const caseId = this.caseDetail()?.caseId ?? 'REG-AR-VERIFY';
+    const queryItems = this.checklistByTab()
+      .filter((item) => item.status === 'query')
+      .map((item) => item.label);
+    const lines = queryItems.length
+      ? queryItems.map((label) => `- ${label}`)
+      : ['- [Add clarification point]'];
+    return [
+      `Regarding application ${caseId}, please address the following points:`,
+      '',
+      ...lines,
+      '',
+      'Please provide clarification or corrected documents.',
+    ].join('\n');
+  }
+
+  private buildDefaultDeadline(): string {
+    const date = new Date();
+    date.setDate(date.getDate() + 7);
+    return date.toISOString().split('T')[0] ?? '';
   }
 
   private buildDocumentList(): WorkflowDocument[] {
@@ -811,12 +1090,39 @@ export class ApplicationReviewComponent implements OnInit {
     return (doc.id ?? doc.name ?? '').toString().trim().toLowerCase() || '';
   }
 
+  private resolveRcsDocumentUrl(path: string): string {
+    const trimmed = path.trim();
+    if (!trimmed) {
+      return '';
+    }
+    if (/^https?:\/\//i.test(trimmed)) {
+      return trimmed;
+    }
+    if (trimmed.startsWith(this.rcsApiBase)) {
+      return trimmed;
+    }
+    const normalized = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+    return `${this.rcsApiBase}${normalized}`;
+  }
+
+  private isGuid(value: string): boolean {
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      value.trim()
+    );
+  }
+
   private getDocumentUrl(doc: WorkflowDocument): string | null {
     const explicit = doc.downloadUrl?.trim();
     if (explicit) {
-      return explicit;
+      return this.resolveRcsDocumentUrl(explicit);
     }
     if (doc.id) {
+      const caseId = this.caseDetail()?.caseId;
+      if (caseId && this.isGuid(doc.id)) {
+        return this.resolveRcsDocumentUrl(
+          `/registrations/${caseId}/documents/${doc.id}/download`
+        );
+      }
       return this.workflowService.getDocumentDownloadUrl(doc.id);
     }
     return null;

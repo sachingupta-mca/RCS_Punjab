@@ -90,6 +90,32 @@ public static class WorkflowMasterDefinitions
                     RemarksRequired = true,
                     StatusMessage = "Returned to applicant with objections."
                 },
+                [WorkflowActionKeys.ReturnPrevious] = new WorkflowActionDefinition
+                {
+                    Key = WorkflowActionKeys.ReturnPrevious,
+                    Label = "Send Back",
+                    ToStatus = WorkflowStatusCodes.PendingAccountVerify,
+                    FromStatuses = new []
+                    {
+                        WorkflowStatusCodes.PendingAccountVerify,
+                        WorkflowStatusCodes.PendingDrReview,
+                        WorkflowStatusCodes.PendingArReview,
+                        WorkflowStatusCodes.PendingInspectorVerify,
+                        WorkflowStatusCodes.PendingArApproval,
+                        WorkflowStatusCodes.PendingDrApproval
+                    },
+                    ActorRoles = new Dictionary<string, string>
+                    {
+                        [WorkflowStatusCodes.PendingAccountVerify] = WorkflowActorRoles.AccountOfficer,
+                        [WorkflowStatusCodes.PendingDrReview] = WorkflowActorRoles.DeputyRegistrar,
+                        [WorkflowStatusCodes.PendingArReview] = WorkflowActorRoles.AssistantRegistrar,
+                        [WorkflowStatusCodes.PendingInspectorVerify] = WorkflowActorRoles.Inspector,
+                        [WorkflowStatusCodes.PendingArApproval] = WorkflowActorRoles.AssistantRegistrar,
+                        [WorkflowStatusCodes.PendingDrApproval] = WorkflowActorRoles.DeputyRegistrar
+                    },
+                    RemarksRequired = true,
+                    StatusMessage = "Sent back to the previous officer for review."
+                },
                 [WorkflowActionKeys.Resubmit] = new WorkflowActionDefinition
                 {
                     Key = WorkflowActionKeys.Resubmit,

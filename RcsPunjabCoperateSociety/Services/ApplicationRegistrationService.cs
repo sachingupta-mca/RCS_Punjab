@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using AutoMapper;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using RcsPunjabCoperateSociety.Configurations;
@@ -204,6 +205,71 @@ public class ApplicationRegistrationService : IApplicationRegistrationService
             TryDeletePhysicalFile(relativePath);
             throw;
         }
+    }
+
+    public async Task<(string FileName, byte[] Content, string ContentType)?> GetDocumentAsync(Guid applicationId, Guid documentId, CancellationToken cancellationToken)
+    {
+        var document = await _repository.GetDocumentAsync(applicationId, documentId, cancellationToken);
+        if (document is null)
+        {
+            return null;
+        }
+
+        if (string.IsNullOrWhiteSpace(document.StoragePath))
+        {
+            return null;
+        }
+
+        var absolutePath = ResolveExistingDocumentPath(document.StoragePath);
+        if (string.IsNullOrWhiteSpace(absolutePath))
+        {
+            return null;
+        }
+
+        var content = await File.ReadAllBytesAsync(absolutePath, cancellationToken);
+        var contentTypeProvider = new FileExtensionContentTypeProvider();
+        if (!contentTypeProvider.TryGetContentType(document.OriginalFileName, out var contentType))
+        {
+            contentType = "application/octet-stream";
+        }
+
+        return (document.OriginalFileName, content, contentType);
+    }
+
+    private string? ResolveExistingDocumentPath(string storagePath)
+    {
+        if (string.IsNullOrWhiteSpace(storagePath))
+        {
+            return null;
+        }
+
+        if (Path.IsPathRooted(storagePath))
+        {
+            return File.Exists(storagePath) ? storagePath : null;
+        }
+
+        var normalized = NormalizeRelativePath(storagePath);
+        var primary = GetAbsolutePath(normalized);
+        if (File.Exists(primary))
+        {
+            return primary;
+        }
+
+        var baseDir = AppContext.BaseDirectory;
+        var fallback = Path.GetFullPath(Path.Combine(baseDir, normalized));
+        if (File.Exists(fallback))
+        {
+            return fallback;
+        }
+
+        var workingDir = Directory.GetCurrentDirectory();
+        var fallbackWorking = Path.GetFullPath(Path.Combine(workingDir, normalized));
+        if (File.Exists(fallbackWorking))
+        {
+            return fallbackWorking;
+        }
+
+        return null;
     }
 
     public async Task<bool> DeleteDocumentAsync(Guid applicationId, Guid documentId, CancellationToken cancellationToken)

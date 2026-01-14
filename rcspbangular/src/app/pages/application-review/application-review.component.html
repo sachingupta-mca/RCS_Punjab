@@ -397,7 +397,7 @@
           </div>
           }
 
-          @if (selectedAction()) {
+          @if (selectedAction() && !isQueryAction(selectedAction())) {
           <div class="mt-4 rounded-2xl border border-[#cbdaf0] bg-[#f5f8ff] p-4">
             <p class="text-sm font-semibold text-[#102540]">
               {{ selectedAction()?.label }}
@@ -474,7 +474,7 @@
                     >checklist</span
                   >
                   <div>
-                    <p class="text-lg font-semibold text-[#0e1f3b]">DR Scrutiny</p>
+                    <p class="text-lg font-semibold text-[#0e1f3b]">AR Scrutiny</p>
                     <p class="text-sm text-[#5b6f8a]">
                       Verify each item before proceeding.
                     </p>
@@ -520,11 +520,14 @@
                 </div>
                 <button
                   type="button"
-                  class="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#2d74c4] px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-[#1f5ea3]"
-                  (click)="openSendFileDialog()"
+                  class="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#2d74c4] px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-[#1f5ea3] disabled:cursor-not-allowed disabled:opacity-60"
+                  (click)="handleScrutinyPrimaryAction()"
+                  [disabled]="!canSubmitScrutiny() || actionProcessing()"
                 >
-                  <span class="ux-icon ux-icon--sm" aria-hidden="true">send</span>
-                  Submit Scrutiny &amp; Forward
+                  <span class="ux-icon ux-icon--sm" aria-hidden="true">
+                    {{ hasChecklistQuery() ? 'question_answer' : 'send' }}
+                  </span>
+                  {{ hasChecklistQuery() ? 'Raise Query' : 'Submit Scrutiny & Forward' }}
                 </button>
               </div>
               }
@@ -623,10 +626,10 @@
       <div class="flex items-start justify-between gap-3">
         <div>
           <p class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">
-            Forward File: {{ caseDetail()?.caseId }}
+            Forward File: {{ caseDetail()?.caseId || 'REG-AR-VERIFY' }}
           </p>
           <h2 class="mt-1 text-xl font-semibold text-slate-900">
-            Select the next officer and attach covering note
+            Select the next officer and add remarks for sending the file.
           </h2>
         </div>
         <button
@@ -652,27 +655,14 @@
           </select>
         </label>
         <label class="block text-[#1b2940]">
-          <span class="text-xs font-semibold uppercase tracking-[0.3em] text-[#7a8fac]">Remarks / Instructions</span>
+          <span class="text-xs font-semibold uppercase tracking-[0.3em] text-[#7a8fac]">Remarks/Instructions (Optional)</span>
           <textarea
             class="mt-1 w-full rounded-xl border border-[#cbdaf0] bg-white p-3 text-sm"
             rows="3"
-            placeholder="Add remarks for the receiving officer"
+            placeholder="Add any remarks or specific instructions..."
             [ngModel]="sendFileRemarks()"
             (ngModelChange)="sendFileRemarks.set($event)"
           ></textarea>
-        </label>
-        <label class="block text-[#1b2940]">
-          <span class="text-xs font-semibold uppercase tracking-[0.3em] text-[#7a8fac]">Attach Document</span>
-          <input
-            type="file"
-            class="mt-1 block w-full text-sm"
-            (change)="handleSendFileSelection($event)"
-          />
-          @if (sendFileAttachment()) {
-          <p class="mt-1 text-xs text-slate-500">
-            Selected: {{ sendFileAttachment()?.name }}
-          </p>
-          }
         </label>
         @if (sendFileStatus()) {
         <p class="text-sm text-rose-600">
@@ -696,6 +686,104 @@
           [disabled]="sendFileProcessing()"
         >
           {{ sendFileProcessing() ? 'Forwarding…' : 'Confirm & Forward' }}
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+  @if (queryDialogOpen()) {
+  <div
+    class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/60 px-4 py-6 text-left"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="w-full max-w-2xl rounded-2xl border border-[#dbe6f6] bg-[#f0f8ff] p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <span
+            class="ux-icon ux-icon--lg rounded-full bg-white px-2 py-2 text-rose-500 shadow-sm"
+            aria-hidden="true"
+            >error</span
+          >
+          <div>
+            <h2 class="text-lg font-semibold text-[#12223d]">
+              Raise Query for Application: {{ caseDetail()?.caseId || 'REG-AR-VERIFY' }}
+            </h2>
+            <p class="mt-1 text-sm text-[#1b4b86]">
+              Clearly state the deficiencies or clarifications required from the applicant.
+              Set a response deadline.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="text-slate-500 hover:text-slate-700"
+          aria-label="Close"
+          (click)="closeQueryDialog()"
+        >
+          &times;
+        </button>
+      </div>
+      <div class="mt-5 space-y-4 text-sm">
+        <label class="block text-[#1b2940]">
+          <span class="text-sm font-semibold text-[#1b2940]">Query Details</span>
+          <textarea
+            class="mt-2 h-44 w-full rounded-xl border border-[#dbe6f6] bg-white p-3 text-sm text-[#1b2940]"
+            placeholder="Specify the query details..."
+            [ngModel]="queryDetails()"
+            (ngModelChange)="queryDetails.set($event)"
+          ></textarea>
+        </label>
+        <label class="block text-[#1b2940]">
+          <span class="text-sm font-semibold text-[#1b2940]">Attach Documents (Optional)</span>
+          <div class="mt-2 rounded-xl border border-[#dbe6f6] bg-white px-3 py-2">
+            <input
+              type="file"
+              multiple
+              class="block w-full text-sm"
+              (change)="handleQueryFilesSelection($event)"
+            />
+          </div>
+          <p class="mt-2 text-xs text-[#1b4b86]">
+            You can attach supporting documents for clarification.
+          </p>
+          @if (queryAttachments().length) {
+          <ul class="mt-2 text-xs text-slate-600">
+            @for (file of queryAttachments(); track file.name) {
+            <li>{{ file.name }}</li>
+            }
+          </ul>
+          }
+        </label>
+        <label class="block text-[#1b2940]">
+          <span class="text-sm font-semibold text-[#1b2940]">Response Deadline</span>
+          <input
+            type="date"
+            class="mt-2 w-full rounded-xl border border-[#dbe6f6] bg-white px-3 py-2 text-sm"
+            [ngModel]="queryDeadline()"
+            (ngModelChange)="queryDeadline.set($event)"
+          />
+        </label>
+        @if (queryStatus()) {
+        <p class="text-sm text-rose-600">{{ queryStatus() }}</p>
+        }
+      </div>
+      <div class="mt-6 flex flex-wrap justify-end gap-3">
+        <button
+          type="button"
+          class="rounded-full border border-[#cbdaf0] px-4 py-2 text-sm font-semibold text-[#5b6f8a]"
+          (click)="closeQueryDialog()"
+          [disabled]="actionProcessing()"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="rounded-full bg-[#1b4b86] px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#163a67] disabled:opacity-50"
+          (click)="submitQueryAction()"
+          [disabled]="actionProcessing()"
+        >
+          {{ actionProcessing() ? 'Submitting…' : 'Submit Query' }}
         </button>
       </div>
     </div>
