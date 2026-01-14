@@ -15,4 +15,5 @@ public interface IApplicationRegistrationRepository
     Task<ApplicationRegistration?> GetAsync(Guid applicationId, CancellationToken cancellationToken);
     Task<IReadOnlyCollection<ApplicationRegistration>> GetByApplicantAsync(Guid applicantUserId, CancellationToken cancellationToken);
     Task<bool> DeleteAsync(Guid applicationId, CancellationToken cancellationToken);
+    Task<Guid> CreateSocietyFromApplicationAsync(Guid applicationId, DateTime registrationDate, string certificateNumber, string? certificatePath, DateTime? certificateIssuedOn, Guid issuedByUserId, CancellationToken cancellationToken);
 }

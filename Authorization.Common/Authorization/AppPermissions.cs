@@ -139,6 +139,7 @@ public static class AppPermissions
     public const string RegistrationViewById = "registration:view_by_id";
     public const string RegistrationViewByApplicant = "registration:view_by_applicant";
     public const string RegistrationDeleteDraft = "registration:delete_draft";
+    public const string RegistrationIssueCertificate = "registration:issue_certificate";
 
     // Module 2 : Audit
     public const string SidebarAuditCalendar = "sidebar:audit_calendar";

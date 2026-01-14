@@ -24,6 +24,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITypeOfSocietyService, TypeOfSocietyService>();
         services.AddScoped<IApplicableActRepository, ApplicableActRepository>();
         services.AddScoped<IApplicableActService, ApplicableActService>();
+        services.AddScoped<ISocietyMasterRepository, SocietyMasterRepository>();
+        services.AddScoped<ISocietyMasterService, SocietyMasterService>();
 
         services.AddScoped<IAuditCalendarRepository, AuditCalendarRepository>();
         services.AddScoped<IAuditCalendarService, AuditCalendarService>();

@@ -25,6 +25,7 @@ public class WorkflowCasesService : IWorkflowCasesService
 {
     private readonly ConcurrentDictionary<Guid, WorkflowCaseState> _cases = new();
     private readonly IWorkflowCasesRepository _workflowRepository;
+    private readonly IServiceProvider _serviceProvider;
     private readonly ILogger<WorkflowCasesService> _logger;
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly string _forwardFilesRoot;
@@ -46,11 +47,13 @@ public class WorkflowCasesService : IWorkflowCasesService
 
     public WorkflowCasesService(
         IWorkflowCasesRepository workflowRepository,
+        IServiceProvider serviceProvider,
         ILogger<WorkflowCasesService> logger,
         IHttpContextAccessor httpContextAccessor,
         IOptions<FileStorageOptions>? fileStorageOptions = null)
     {
         _workflowRepository = workflowRepository;
+        _serviceProvider = serviceProvider;
         _logger = logger;
         _httpContextAccessor = httpContextAccessor;
         _forwardFilesRoot = ResolveForwardFilesRoot(fileStorageOptions?.Value);
@@ -243,6 +246,48 @@ public class WorkflowCasesService : IWorkflowCasesService
 
         var transitionPlan = BuildTransitionPlan(state, request, actionDefinition);
         await PersistWorkflowTransitionAsync(caseId, transitionPlan, cancellationToken);
+        
+        // Log action for debugging
+        _logger.LogInformation("Workflow action performed: {Action} for case {CaseId}", request.Action, caseId);
+        
+        // Automatically create society master record when DR approves
+        if (request.Action.Equals(WorkflowActionKeys.DrFinalApproval, StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                _logger.LogInformation("DR_FINAL_APPROVAL action detected! Auto-creating society for application {CaseId}", caseId);
+                
+                var certificateNumber = $"RCS/{DateTime.UtcNow.Year}/{caseId.ToString().Substring(0, 8).ToUpper()}";
+                var actorUserId = GetCurrentUserId();
+                
+                _logger.LogInformation("Certificate number: {CertificateNumber}, Actor user: {ActorUserId}", certificateNumber, actorUserId);
+                
+                // Use service scope to resolve scoped repository
+                using var scope = _serviceProvider.CreateScope();
+                var appRegRepository = scope.ServiceProvider.GetRequiredService<IApplicationRegistrationRepository>();
+                
+                await appRegRepository.CreateSocietyFromApplicationAsync(
+                    caseId,
+                    DateTime.UtcNow,
+                    certificateNumber,
+                    null,  // Certificate path can be updated later
+                    DateTime.UtcNow,
+                    actorUserId,
+                    cancellationToken);
+                
+                _logger.LogInformation("✅ Successfully auto-created society for application {CaseId}", caseId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "❌ Failed to auto-create society for application {CaseId}. Error: {ErrorMessage}", caseId, ex.Message);
+                // Don't fail the workflow action if society creation fails
+            }
+        }
+        else
+        {
+            _logger.LogInformation("Action '{Action}' does not match DR_FINAL_APPROVAL, skipping society creation", request.Action);
+        }
+        
         return ApplyTransition(state, transitionPlan);
     }
 

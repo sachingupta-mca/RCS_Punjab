@@ -93,10 +93,33 @@ public class ApplicationRegistrationController : ControllerBase
         return Ok(result);
     }
 
+    [Authorize(Policy = AppPermissions.RegistrationIssueCertificate)]
+    [HttpPost("{applicationId:guid}/issue-certificate")]
+    public async Task<ActionResult<IssueCertificateResponseDto>> IssueCertificateAsync(
+        Guid applicationId,
+        [FromBody] IssueCertificateRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var issuedByUserId = GetCurrentUserId();
+        if (issuedByUserId == Guid.Empty)
+        {
+            return Unauthorized();
+        }
+
+        var result = await _applicationRegistrationService.IssueCertificateAsync(
+            applicationId,
+            request,
+            issuedByUserId,
+            cancellationToken);
+
+        return Ok(result);
+    }
+
     [Authorize(Policy = AppPermissions.RegistrationDeleteDraft)]
     [HttpDelete("{applicationId:guid}")]
     public async Task<IActionResult> DeleteAsync(Guid applicationId, CancellationToken cancellationToken)
     {
+
         var deleted = await _applicationRegistrationService.DeleteDraftAsync(applicationId, cancellationToken);
         if (!deleted)
         {
@@ -104,5 +127,11 @@ public class ApplicationRegistrationController : ControllerBase
         }
 
         return NoContent();
+    }
+
+    private Guid GetCurrentUserId()
+    {
+        var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+        return userIdClaim != null && Guid.TryParse(userIdClaim.Value, out var userId) ? userId : Guid.Empty;
     }
 }

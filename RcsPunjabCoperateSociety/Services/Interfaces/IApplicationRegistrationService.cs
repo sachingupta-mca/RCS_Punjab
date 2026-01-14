@@ -16,4 +16,5 @@ public interface IApplicationRegistrationService
     Task<ApplicationRegistrationSummaryDto?> GetByIdAsync(Guid applicationId, CancellationToken cancellationToken);
     Task<IReadOnlyCollection<ApplicationRegistrationSummaryDto>> GetByApplicantAsync(Guid applicantUserId, CancellationToken cancellationToken);
     Task<bool> DeleteDraftAsync(Guid applicationId, CancellationToken cancellationToken);
+    Task<IssueCertificateResponseDto> IssueCertificateAsync(Guid applicationId, IssueCertificateRequestDto request, Guid issuedByUserId, CancellationToken cancellationToken);
 }

@@ -20,7 +20,6 @@ namespace UserManagementService.Controllers
             _locationService = locationService;
         }
 
-        // [Authorize(Policy = AppPermissions.LocationViewHierarchy)]
         [HttpGet("hierarchy/{stateCode}")]
         public async Task<IActionResult> GetStateHierarchy(string stateCode)
         {
@@ -34,7 +33,6 @@ namespace UserManagementService.Controllers
             return Ok(hierarchy);
         }
 
-        // [Authorize(Policy = AppPermissions.LocationViewStates)]
         [HttpGet("states")]
         public async Task<IActionResult> GetStates()
         {
@@ -42,7 +40,6 @@ namespace UserManagementService.Controllers
             return Ok(states);
         }
 
-        // [Authorize(Policy = AppPermissions.LocationViewState)]
         [HttpGet("states/{stateId:long}")]
         public async Task<IActionResult> GetState(long stateId)
         {

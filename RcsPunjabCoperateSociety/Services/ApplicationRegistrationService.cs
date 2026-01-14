@@ -249,6 +249,74 @@ public class ApplicationRegistrationService : IApplicationRegistrationService
         return applications.Select(_mapper.Map<ApplicationRegistrationSummaryDto>).ToList();
     }
 
+    public async Task<IssueCertificateResponseDto> IssueCertificateAsync(
+        Guid applicationId,
+        IssueCertificateRequestDto request,
+        Guid issuedByUserId,
+        CancellationToken cancellationToken)
+    {
+        // Validate application exists
+        var application = await _repository.GetAsync(applicationId, cancellationToken);
+        if (application is null)
+        {
+            throw new NotFoundException($"Application {applicationId} was not found.");
+        }
+
+        // Validate application is in approved status
+        if (!string.Equals(
+            application.CurrentStatusCode,
+            WorkflowStatusCodes.ApprovedPendingSigning,
+            StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ConflictException(
+                $"Certificate can only be issued for applications in '{WorkflowStatusCodes.ApprovedPendingSigning}' status. " +
+                $"Current status is '{application.CurrentStatusCode}'.");
+        }
+
+        // Validate society contact details exist
+        if (application.SocietyContactDetails is null)
+        {
+            throw new ConflictException(
+                $"Society contact details are required before issuing certificate for application {applicationId}.");
+        }
+
+        _logger.LogInformation(
+            "Issuing certificate for application {ApplicationId} with certificate number {CertificateNumber}",
+            applicationId,
+            request.CertificateNumber);
+
+        // Create society master record and map user
+        var societyId = await _repository.CreateSocietyFromApplicationAsync(
+            applicationId,
+            request.RegistrationDate,
+            request.CertificateNumber,
+            request.CertificatePath,
+            request.CertificateIssuedOn,
+            issuedByUserId,
+            cancellationToken);
+
+        _logger.LogInformation(
+            "Successfully created society {SocietyId} from application {ApplicationId}",
+            societyId,
+            applicationId);
+
+        // Return response
+        return new IssueCertificateResponseDto
+        {
+            SocietyId = societyId,
+            ApplicationId = applicationId,
+            SocietyName = application.SocietyContactDetails.ProposedSocietyName,
+            RegistrationNumber = application.ApplicationNumber,
+            RegistrationDate = request.RegistrationDate,
+            CertificateNumber = request.CertificateNumber,
+            CertificatePath = request.CertificatePath,
+            CertificateIssuedOn = request.CertificateIssuedOn ?? DateTime.UtcNow,
+            Message = $"Certificate issued successfully. Society '{application.SocietyContactDetails.ProposedSocietyName}' has been registered with ID {societyId}. The applicant has been mapped to the society and their role updated to 'societyuser'."
+        };
+    }
+
+
+
     public async Task<bool> DeleteDraftAsync(Guid applicationId, CancellationToken cancellationToken)
     {
         var application = await _repository.GetAsync(applicationId, cancellationToken);
