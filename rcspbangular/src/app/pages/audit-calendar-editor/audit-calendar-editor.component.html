@@ -68,22 +68,35 @@
 
         <!-- Form Fields -->
         <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <!-- Society ID -->
+          <!-- Society -->
           <div class="space-y-2">
             <label for="societyId" class="block text-sm font-medium text-slate-700">
-              Society ID
+              Society
               <span class="text-red-500">*</span>
             </label>
-            <input
+            <select
               id="societyId"
-              type="number"
               formControlName="societyId"
-              min="1"
               class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
-              placeholder="Enter society ID"
-            />
+            >
+              <option value="" disabled>Select a society</option>
+              @for (society of societies(); track society.societyId) {
+                <option [value]="society.societyId">
+                  {{ society.societyName }} ({{ society.registrationNumber }})
+                </option>
+              }
+            </select>
+            @if (societyLoading()) {
+              <p class="text-xs text-slate-500">Loading societies...</p>
+            }
+            @if (!societyLoading() && societyLoadError()) {
+              <p class="text-xs text-red-600">{{ societyLoadError() }}</p>
+            }
+            @if (!societyLoading() && !societyLoadError() && societies().length === 0) {
+              <p class="text-xs text-amber-600">No societies are assigned to your profile.</p>
+            }
             @if (calendarForm.get('societyId')?.invalid && calendarForm.get('societyId')?.touched) {
-              <p class="text-xs text-red-600">Society ID is required and must be greater than 0.</p>
+              <p class="text-xs text-red-600">Society selection is required.</p>
             }
           </div>
 

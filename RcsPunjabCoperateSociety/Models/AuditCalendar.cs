@@ -5,7 +5,7 @@ namespace RcsPunjabCoperateSociety.Models
     public class InspectorAuditCalendar
     {
         public long CalendarId { get; set; }
-        public int SocietyId { get; set; }
+        public Guid SocietyId { get; set; }
         public long CircleId { get; set; }
         public string FinancialYear { get; set; }
         public int ScheduledMonth { get; set; }
@@ -21,7 +21,7 @@ namespace RcsPunjabCoperateSociety.Models
     public class SrAuditorAuditCalendar
     {
         public long CalendarId { get; set; }
-        public int SocietyId { get; set; }
+        public Guid SocietyId { get; set; }
         public long CircleId { get; set; }
         public string FinancialYear { get; set; }
         public int ScheduledMonth { get; set; }
@@ -35,7 +35,7 @@ namespace RcsPunjabCoperateSociety.Models
     public class AuditOfficerAuditCalendar
     {
         public long CalendarId { get; set; }
-        public int SocietyId { get; set; }
+        public Guid SocietyId { get; set; }
         public long CircleId { get; set; }
         public string FinancialYear { get; set; }
         public int ScheduledMonth { get; set; }

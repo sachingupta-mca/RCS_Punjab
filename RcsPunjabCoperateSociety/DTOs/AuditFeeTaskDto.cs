@@ -9,7 +9,7 @@
     }
     public class InitiateAuditFeePaymentDto
     {
-        public long UserSoceityId { get; set; }
+        public Guid UserSoceityId { get; set; }
         public long AuditId { get; set; }
         public string? FinancialYear { get; set; }
     }

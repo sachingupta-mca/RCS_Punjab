@@ -19,7 +19,7 @@ namespace RcsPunjabCoperateSociety.Services
             _reportRepo = reportRepo;
         }
 
-        public async Task ConstituteCommitteeAsync(long societyId, long reportId)
+        public async Task ConstituteCommitteeAsync(Guid societyId, long reportId)
         {
             var society = await _committeeRepo.GetByIdAsync(societyId);
             if (society == null) throw new Exception("Society not found");

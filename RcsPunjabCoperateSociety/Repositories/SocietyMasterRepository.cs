@@ -227,6 +227,32 @@ ORDER BY sm.society_name;";
         return rows.ToList();
     }
 
+    public async Task<IReadOnlyCollection<SocietySummaryDto>> GetAllSocietiesAsync(
+        string? search,
+        CancellationToken cancellationToken)
+    {
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+
+        const string sql = @"
+SELECT
+    sm.society_id AS SocietyId,
+    sm.society_name AS SocietyName,
+    sm.registration_number AS RegistrationNumber,
+    sm.status AS Status
+FROM society_master sm
+WHERE (@Search IS NULL OR sm.society_name ILIKE '%' || @Search || '%'
+    OR sm.registration_number ILIKE '%' || @Search || '%')
+ORDER BY sm.society_name;";
+
+        var rows = await connection.QueryAsync<SocietySummaryDto>(new CommandDefinition(
+            sql,
+            new { Search = search },
+            cancellationToken: cancellationToken));
+
+        return rows.ToList();
+    }
+
     private static async Task OpenConnectionAsync(IDbConnection connection, CancellationToken cancellationToken)
     {
         if (connection is DbConnection dbConnection)

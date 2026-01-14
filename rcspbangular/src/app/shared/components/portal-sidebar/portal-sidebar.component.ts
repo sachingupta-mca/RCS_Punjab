@@ -74,7 +74,7 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     isVisible: false,
     children: [
       {
-        label: 'Audit Calendar',
+        label: 'Audit Calendar Management',
         description: 'Plan and schedule audits',
         icon: 'calendar_month',
         requiredPermissions: ['sidebar:audit_calendar'],

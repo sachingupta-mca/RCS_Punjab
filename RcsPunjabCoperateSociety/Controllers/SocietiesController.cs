@@ -46,6 +46,16 @@ public class SocietiesController : ControllerBase
         return Ok(results);
     }
 
+    [Authorize]
+    [HttpGet]
+    public async Task<ActionResult<IReadOnlyCollection<SocietySummaryDto>>> GetAllAsync(
+        [FromQuery] string? search,
+        CancellationToken cancellationToken)
+    {
+        var results = await _societyMasterService.GetAllSocietiesAsync(search, cancellationToken);
+        return Ok(results);
+    }
+
     private Guid GetCurrentUserId()
     {
         var claim = User.FindFirst(ClaimTypes.NameIdentifier);

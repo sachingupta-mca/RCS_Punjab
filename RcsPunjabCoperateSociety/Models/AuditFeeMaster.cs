@@ -12,7 +12,7 @@
     public class AuditFeePayment
     {
         public long PaymentId { get; set; }
-        public long SocietyId { get; set; }
+        public Guid SocietyId { get; set; }
         public long AuditId { get; set; }
         public string FinancialYear { get; set; }
         public decimal FeeAmount { get; set; }

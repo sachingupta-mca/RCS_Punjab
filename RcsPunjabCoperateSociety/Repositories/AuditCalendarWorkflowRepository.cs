@@ -13,28 +13,27 @@ namespace RcsPunjabCoperateSociety.Repositories
         {
             _db = db;
         }
-        public async Task<IEnumerable<SrAuditorAuditCalendar>> GetSrAuditorCalendarList(long? societyId, long circleIds, string status, DateOnly? fromDate, DateOnly? toDate, int page, int size)
+        public async Task<IEnumerable<SrAuditorAuditCalendar>> GetSrAuditorCalendarList(Guid? societyId, long circleIds, string status, DateOnly? fromDate, DateOnly? toDate, int page, int size)
         {
             try
             {
                 string sql = @"
                 SELECT 
                 a.calendar_id As CalendarId,
+                a.society_id AS SocietyId,
                 a.financial_year AS FinancialYear,
                 a.scheduled_month AS ScheduledMonth,
                 a.status AS Status,
                 a.actual_audit_date AS ActualAuditDate,
                 a.srauditor_audit_date AS SrAuditorAuditDate,
-                s.proposed_society_name AS ProposedSocietyName,
-                s.type_of_society_id,
-                t.type_id,
+                sm.society_name AS ProposedSocietyName,
+                sm.type_of_society_id,
                 t.type_name AS SocietyTypeName,
                 c.circle_id,
                 c.circle_name AS CircleName
                 FROM audit_calendar a
-                LEFT JOIN societies soc ON a.society_id = soc.id
-                LEFT JOIN society_contact_details s ON soc.application_id = s.application_id
-                LEFT JOIN type_of_society t ON s.type_of_society_id = t.type_id
+                LEFT JOIN society_master sm ON a.society_id = sm.society_id
+                LEFT JOIN type_of_society t ON sm.type_of_society_id = t.type_id
                 LEFT JOIN circles_master c ON a.circle_id = c.circle_id
                 WHERE
                 (@status IS NULL OR a.status = @status)
@@ -62,29 +61,28 @@ namespace RcsPunjabCoperateSociety.Repositories
             
         }
 
-        public async Task<IEnumerable<AuditOfficerAuditCalendar>> GetAuditOfficerCalendarList(long? societyId, long circleIds, string statusbyauditofficer, DateTime? fromDate, DateTime? toDate, int page, int size)
+        public async Task<IEnumerable<AuditOfficerAuditCalendar>> GetAuditOfficerCalendarList(Guid? societyId, long circleIds, string statusbyauditofficer, DateTime? fromDate, DateTime? toDate, int page, int size)
         {
             try
             {
                 string sql = @"
                     SELECT 
                     a.calendar_id As CalendarId,
+                    a.society_id AS SocietyId,
                     a.financial_year AS FinancialYear,
                     a.scheduled_month AS ScheduledMonth,
                     a.status AS StatusBySrAuditor,
                     a.statusbyauditofficer AS StatusByAuditOfficer,
                     a.actual_audit_date AS ActualAuditDate,
                     a.auditofficer_audit_date As AuditOfficerDate,
-                    s.proposed_society_name AS ProposedSocietyName,
-                    s.type_of_society_id,
-                    t.type_id,
+                    sm.society_name AS ProposedSocietyName,
+                    sm.type_of_society_id,
                     t.type_name AS SocietyTypeName,
                     c.circle_id,
                     c.circle_name AS CircleName
                     FROM audit_calendar a
-                    LEFT JOIN societies soc ON a.society_id = soc.id
-                    LEFT JOIN society_contact_details s ON soc.application_id = s.application_id
-                    LEFT JOIN type_of_society t ON s.type_of_society_id = t.type_id
+                    LEFT JOIN society_master sm ON a.society_id = sm.society_id
+                    LEFT JOIN type_of_society t ON sm.type_of_society_id = t.type_id
                     LEFT JOIN circles_master c ON a.circle_id = c.circle_id
                     WHERE
                     (a.status != 'DRAFT' AND a.status != 'REJECT')
@@ -180,12 +178,10 @@ namespace RcsPunjabCoperateSociety.Repositories
                     a.created_at AS CreatedDate,
                     ru.name AS RequestedByName,
                     du.name AS DecisionByName,
-                    t.type_name AS SocietyName
+                    sm.society_name AS SocietyName
                     FROM audit_calendar_change_request a
                     LEFT JOIN audit_calendar ac ON a.calendar_id = ac.calendar_id
-                    LEFT JOIN societies soc ON ac.society_id = soc.id
-                    LEFT JOIN society_contact_details scd ON soc.application_id = scd.application_id
-                    LEFT JOIN type_of_society t ON scd.type_of_society_id = t.type_id
+                    LEFT JOIN society_master sm ON ac.society_id = sm.society_id
                     LEFT JOIN users ru ON a.requested_by_id = ru.id
                     LEFT JOIN users du ON a.decision_by_id = du.id
                     WHERE

@@ -77,7 +77,7 @@ public class AuditFeeRepository : IAuditFeeRepository
         await _db.ExecuteAsync(sql, payment);
     }
 
-    public async Task<AuditFeeTaskDto?> GetAuditFeeTaskAsync(long societyId, long auditId)
+    public async Task<AuditFeeTaskDto?> GetAuditFeeTaskAsync(Guid societyId, long auditId)
     {
         string sql = @"
             SELECT

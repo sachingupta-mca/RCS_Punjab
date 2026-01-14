@@ -18,7 +18,7 @@ namespace RcsPunjabCoperateSociety.Services
             _reportRepo = reportRepo;
         }
 
-        public async Task TriggerFeeTaskAsync(long societyId, long auditId)
+        public async Task TriggerFeeTaskAsync(Guid societyId, long auditId)
         {
             // 1. Fetch society details (turnover and type)
             var society = await _societyRepo.GetByIdAsync(societyId);
@@ -43,7 +43,7 @@ namespace RcsPunjabCoperateSociety.Services
             await _repo.CreatePaymentAsync(payment);
         }
 
-        public async Task<AuditFeeTaskDto> GetAuditFeeTaskAsync(long societyId, long auditId)
+        public async Task<AuditFeeTaskDto> GetAuditFeeTaskAsync(Guid societyId, long auditId)
         {
             return await _repo.GetAuditFeeTaskAsync(societyId, auditId);
         }

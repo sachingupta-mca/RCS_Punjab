@@ -18,10 +18,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
 import { AuditCalendarService } from '../../core/services/audit-calendar.service';
 import { AuthService } from '../../core/services/auth.service';
+import { SocietyService } from '../../core/services/society.service';
 import {
   AuditCalendar,
   AuditCalendarCreateRequest,
 } from '../../core/models/audit-module.models';
+import { SocietySummary } from '../../core/models/society.models';
 
 @Component({
   selector: 'app-audit-calendar-editor',
@@ -35,6 +37,7 @@ export class AuditCalendarEditorComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly auditCalendarService = inject(AuditCalendarService);
   private readonly authService = inject(AuthService);
+  private readonly societyService = inject(SocietyService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly fb = inject(NonNullableFormBuilder);
@@ -43,11 +46,22 @@ export class AuditCalendarEditorComponent implements OnInit {
   readonly saving = signal(false);
   readonly statusMessage = signal('');
   readonly errorMessage = signal('');
+  readonly societies = signal<SocietySummary[]>([]);
+  readonly societyLoading = signal(false);
+  readonly societyLoadError = signal('');
 
   readonly isEditMode = computed(() => this.calendarId() !== null);
 
   readonly calendarForm = this.fb.group({
-    societyId: [0, [Validators.required, Validators.min(1)]],
+    societyId: [
+      '',
+      [
+        Validators.required,
+        Validators.pattern(
+          /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/
+        ),
+      ],
+    ],
     circleId: [0, [Validators.required, Validators.min(1)]],
     financialYear: ['', [Validators.required, Validators.maxLength(20)]],
     scheduledMonth: [1, [Validators.required, Validators.min(1), Validators.max(12)]],
@@ -55,6 +69,7 @@ export class AuditCalendarEditorComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.loadSocieties();
     const calendarId = Number(this.route.snapshot.paramMap.get('calendarId'));
     if (!Number.isNaN(calendarId) && calendarId > 0) {
       this.calendarId.set(calendarId);
@@ -128,7 +143,7 @@ export class AuditCalendarEditorComponent implements OnInit {
 
   resetForm(): void {
     this.calendarForm.reset({
-      societyId: 0,
+      societyId: '',
       circleId: 0,
       financialYear: '',
       scheduledMonth: 1,
@@ -157,5 +172,28 @@ export class AuditCalendarEditorComponent implements OnInit {
       scheduledMonth: calendar.scheduledMonth,
       toScheduledMonth: calendar.scheduledMonth,
     });
+  }
+
+  private loadSocieties(): void {
+    this.societyLoading.set(true);
+    this.societyLoadError.set('');
+
+    this.societyService
+      .getAll()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (societies) => {
+          this.societies.set(societies ?? []);
+          this.societyLoading.set(false);
+        },
+        error: (error) => {
+          this.societyLoading.set(false);
+          this.societyLoadError.set(
+            error?.error?.message ??
+              error?.message ??
+              'Unable to load societies. Please try again.'
+          );
+        },
+      });
   }
 }

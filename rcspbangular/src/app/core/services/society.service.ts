@@ -20,4 +20,12 @@ export class SocietyService {
       `${this.apiBase}/Societies/users/${userId}`
     );
   }
+
+  getAll(search?: string): Observable<SocietySummary[]> {
+    const params = search ? { search } : undefined;
+    return this.http.get<SocietySummary[]>(
+      `${this.apiBase}/Societies`,
+      { params }
+    );
+  }
 }

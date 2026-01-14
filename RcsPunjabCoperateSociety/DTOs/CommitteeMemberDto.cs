@@ -9,18 +9,18 @@
     public class CommitteeResponseDto
     {
         public long CommitteeId { get; set; }
-        public long SocietyId { get; set; }
+        public Guid SocietyId { get; set; }
         public List<CommitteeMemberDto> Members { get; set; }
     }
     public class CommitteeDto
     {
-        public long SocietyId { get; set; }
+        public Guid SocietyId { get; set; }
         public string SocietyType { get; set; }
         public decimal AnnualIncome { get; set; }
     }
     public class CommitteeCreateRequestDto
     {
-        public long SocietyId { get; set; }
+        public Guid SocietyId { get; set; }
         public long ReportId { get; set; }
     }
     public enum SocietyType

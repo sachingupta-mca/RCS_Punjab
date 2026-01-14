@@ -15,13 +15,14 @@ namespace RcsPunjabCoperateSociety.Repositories
             _db = db;
         }
 
-        public async Task<IEnumerable<InspectorAuditCalendar>> GetCalendarList(long? societyId, long circleIds, string SrAuditorstatus, string AuditOfficerStatus, DateTime? fromDate, DateTime? toDate, int page, int size)
+        public async Task<IEnumerable<InspectorAuditCalendar>> GetCalendarList(Guid? societyId, long circleIds, string SrAuditorstatus, string AuditOfficerStatus, DateTime? fromDate, DateTime? toDate, int page, int size)
         {
             try
             {
                 string sql = @"
                 SELECT 
                 a.calendar_id As CalendarId,
+                a.society_id AS SocietyId,
                 a.financial_year AS FinancialYear,
                 a.scheduled_month AS ScheduledMonth,
                 a.status AS SrAuditorStatus,
@@ -29,16 +30,14 @@ namespace RcsPunjabCoperateSociety.Repositories
                 a.srauditor_audit_date AS SrAuditorAuditDate,
                 a.auditofficer_audit_date AS AuditOfficerAuditDate,
                 a.statusbyauditofficer AS AuditOfficerStatus,
-                s.proposed_society_name AS ProposedSocietyName,
-                s.type_of_society_id,
-                t.type_id,
+                sm.society_name AS ProposedSocietyName,
+                sm.type_of_society_id,
                 t.type_name AS SocietyTypeName,
                 c.circle_id,
                 c.circle_name AS CircleName
                 FROM audit_calendar a
-                LEFT JOIN societies soc ON a.society_id = soc.id
-                LEFT JOIN society_contact_details s ON soc.application_id = s.application_id
-                LEFT JOIN type_of_society t ON s.type_of_society_id = t.type_id
+                LEFT JOIN society_master sm ON a.society_id = sm.society_id
+                LEFT JOIN type_of_society t ON sm.type_of_society_id = t.type_id
                 LEFT JOIN circles_master c ON a.circle_id = c.circle_id
                 WHERE
                 (@SrAuditorstatus IS NULL OR a.status = @SrAuditorstatus)
@@ -235,12 +234,12 @@ namespace RcsPunjabCoperateSociety.Repositories
             }
         }
 
-        public async Task<long> GetSocietyIdByCalendarIdAsync(long calendarId)
+        public async Task<Guid> GetSocietyIdByCalendarIdAsync(long calendarId)
         {
             try
             {
                 string sql = "SELECT society_id FROM audit_calendar WHERE calendar_id = @calendarId";
-                return await _db.ExecuteScalarAsync<long>(sql, new { calendarId });
+                return await _db.ExecuteScalarAsync<Guid>(sql, new { calendarId });
             }
             catch (Exception ex)
             {

@@ -22,7 +22,7 @@ namespace RcsPunjabCoperateSociety.Controllers
         /// </summary>
         
         [HttpGet("ListForSrAuditor")]
-        public async Task<IActionResult> ListForSrAuditor(int pageNumber = 1, int pageSize = 10, string? search = null, long? societyId = null, long circleId = -1, string? status = null, DateOnly? fromDate = null, DateOnly? toDate = null)
+        public async Task<IActionResult> ListForSrAuditor(int pageNumber = 1, int pageSize = 10, string? search = null, Guid? societyId = null, long circleId = -1, string? status = null, DateOnly? fromDate = null, DateOnly? toDate = null)
         {
             try
             {
@@ -46,7 +46,7 @@ namespace RcsPunjabCoperateSociety.Controllers
         /// </summary>
         
         [HttpGet("ListForAuditOfficer")]
-        public async Task<IActionResult> ListForAuditOfficer(int pageNumber = 1, int pageSize = 10, string? search = null, long? societyId = null, long circleId = -1, string? status = null, DateTime? fromDate = null, DateTime? toDate = null)
+        public async Task<IActionResult> ListForAuditOfficer(int pageNumber = 1, int pageSize = 10, string? search = null, Guid? societyId = null, long circleId = -1, string? status = null, DateTime? fromDate = null, DateTime? toDate = null)
         {
             try
             {

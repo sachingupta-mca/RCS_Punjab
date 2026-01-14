@@ -10,7 +10,7 @@ namespace RcsPunjabCoperateSociety.Repositories.Interfaces
         Task<AuditFeePayment?> GetPaymentByIdAsync(long paymentId);
         Task<long> CreatePaymentAsync(AuditFeePayment payment);
         Task UpdatePaymentAsync(AuditFeePayment payment);
-        Task<AuditFeeTaskDto?> GetAuditFeeTaskAsync(long societyId, long auditId);
+        Task<AuditFeeTaskDto?> GetAuditFeeTaskAsync(Guid societyId, long auditId);
         Task<AuditFeeReceiptDto?> GetReceiptAsync(long paymentId);
     }
 }

@@ -1,7 +1,7 @@
 // Audit Calendar Models
 export interface AuditCalendar {
   calendarId: number;
-  societyId: number;
+  societyId: string;
   circleId: number;
   financialYear: string;
   scheduledMonth: number;
@@ -27,7 +27,7 @@ export type CalendarStatus =
   | 'REJECTED';
 
 export interface AuditCalendarCreateRequest {
-  societyId: number;
+  societyId: string;
   circleId: number;
   financialYear: string;
   scheduledMonth: number;
@@ -160,7 +160,7 @@ export interface AuditFeeTask {
 
 export interface AuditFeePayment {
   paymentId: number;
-  societyId: number;
+  societyId: string;
   auditId: number;
   financialYear: string;
   feeAmount: number;
@@ -172,7 +172,7 @@ export interface AuditFeePayment {
 }
 
 export interface InitiateAuditFeePaymentRequest {
-  userSocietyId: number;
+  userSocietyId: string;
   auditId: number;
   financialYear: string;
 }
@@ -194,7 +194,7 @@ export interface AuditFeeReceipt {
 // Compliance Committee Models
 export interface ComplianceCommittee {
   id: number;
-  societyId: number;
+  societyId: string;
   committeeLevel: string;
   chairmanUserId: string;
   convenorUserId: string;
@@ -212,6 +212,6 @@ export interface CommitteeMember {
 }
 
 export interface CommitteeCreateRequest {
-  societyId: number;
+  societyId: string;
   reportId: number;
 }

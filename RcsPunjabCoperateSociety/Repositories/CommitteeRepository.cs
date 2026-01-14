@@ -14,7 +14,7 @@ namespace RcsPunjabCoperateSociety.Repositories
             _db = db;
         }
 
-        public async Task<Society> GetByIdAsync(long societyId)
+        public async Task<Society> GetByIdAsync(Guid societyId)
         {
             string sql = @"
             SELECT id,

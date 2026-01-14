@@ -58,15 +58,14 @@ export class AuditCalendarListComponent implements OnInit {
     this.error.set('');
 
     try {
-      const societyId = Number(this.societyIdFilter());
+      const societyId = this.societyIdFilter().trim();
       const circleId = Number(this.circleIdFilter());
       const response = await firstValueFrom(
         this.auditCalendarService.getCalendarList({
           page: this.currentPage(),
           pageSize: this.pageSize(),
           search: this.searchText() || undefined,
-          societyId:
-            !Number.isNaN(societyId) && societyId > 0 ? societyId : undefined,
+          societyId: societyId ? societyId : undefined,
           circleId:
             !Number.isNaN(circleId) && circleId > 0 ? circleId : undefined,
           srAuditorStatus: this.srAuditorStatusFilter() || undefined,

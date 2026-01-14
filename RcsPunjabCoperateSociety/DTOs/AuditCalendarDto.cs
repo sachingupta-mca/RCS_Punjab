@@ -3,7 +3,7 @@
     public class AuditCalendarDto
     {
         public Guid UserId { get; set; }
-        public int SocietyId { get; set; }
+        public Guid SocietyId { get; set; }
         public long CircleId { get; set; }
         public string? FinancialYear { get; set; }
         public int? FromScheduledMonth { get; set; }

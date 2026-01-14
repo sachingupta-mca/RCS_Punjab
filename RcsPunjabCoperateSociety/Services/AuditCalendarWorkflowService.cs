@@ -13,7 +13,7 @@ namespace RcsPunjabCoperateSociety.Services
             _repo = repo;
         }
 
-        public async Task<PagedResult<SrAuditorAuditCalendar>> GetListForSrAuditor(int pageNumber, int pageSize, string? search, long? societyId, long circleId, string? status, DateOnly? fromDate, DateOnly? toDate)
+        public async Task<PagedResult<SrAuditorAuditCalendar>> GetListForSrAuditor(int pageNumber, int pageSize, string? search, Guid? societyId, long circleId, string? status, DateOnly? fromDate, DateOnly? toDate)
         {
             try
             {
@@ -45,7 +45,7 @@ namespace RcsPunjabCoperateSociety.Services
             }
 
         }
-        public async Task<PagedResult<AuditOfficerAuditCalendar>> GetListForAuditOfficer(int pageNumber, int pageSize, string? search, long? societyId, long circleId, string? status, DateTime? fromDate, DateTime? toDate)
+        public async Task<PagedResult<AuditOfficerAuditCalendar>> GetListForAuditOfficer(int pageNumber, int pageSize, string? search, Guid? societyId, long circleId, string? status, DateTime? fromDate, DateTime? toDate)
         {
             try
             {

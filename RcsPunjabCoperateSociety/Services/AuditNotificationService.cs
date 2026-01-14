@@ -18,7 +18,7 @@ namespace RcsPunjabCoperateSociety.Services
             _societyRepo = societyRepo;
         }
 
-        public async Task SendCompletionIntimationsAsync(long reportId, long societyId)
+        public async Task SendCompletionIntimationsAsync(long reportId, Guid societyId)
         {
             var report = await _reportRepo.GetByIdAsync(reportId);
             var society = await _societyRepo.GetByIdAsync(societyId);

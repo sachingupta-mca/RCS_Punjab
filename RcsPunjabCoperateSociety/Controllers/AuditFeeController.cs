@@ -17,7 +17,7 @@ namespace RcsPunjabCoperateSociety.Controllers
             _logger = logger;
         }
         [HttpGet("task/{auditId}")]
-        public async Task<IActionResult> GetAuditFeeTask(long UserSocietyId, long auditId)
+        public async Task<IActionResult> GetAuditFeeTask(Guid UserSocietyId, long auditId)
         {
             var result = await _service.GetAuditFeeTaskAsync(UserSocietyId, auditId);
             return Ok(result);

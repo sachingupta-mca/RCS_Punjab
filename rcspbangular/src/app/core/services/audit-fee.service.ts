@@ -17,12 +17,12 @@ export class AuditFeeService {
   private readonly baseUrl = `${environment.rcsapiBaseUrl}/AuditFee`;
 
   getAuditFeeTask(
-    userSocietyId: number,
+    userSocietyId: string,
     auditId: number
   ): Observable<AuditFeeTask> {
     const params = new HttpParams().set(
       'UserSocietyId',
-      userSocietyId.toString()
+      userSocietyId
     );
     return this.http.get<AuditFeeTask>(`${this.baseUrl}/task/${auditId}`, {
       params,

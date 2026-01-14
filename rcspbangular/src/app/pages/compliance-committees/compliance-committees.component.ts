@@ -31,7 +31,15 @@ export class ComplianceCommitteesComponent {
   readonly statusMessage = signal('');
 
   readonly committeeForm = this.fb.group({
-    societyId: [0, [Validators.required, Validators.min(1)]],
+    societyId: [
+      '',
+      [
+        Validators.required,
+        Validators.pattern(
+          /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/
+        ),
+      ],
+    ],
     reportId: [0, [Validators.required, Validators.min(1)]],
   });
 
@@ -48,7 +56,7 @@ export class ComplianceCommitteesComponent {
         this.committeeService.generateCommittee(this.committeeForm.getRawValue())
       );
       this.statusMessage.set('Committee constituted successfully.');
-      this.committeeForm.reset({ societyId: 0, reportId: 0 });
+      this.committeeForm.reset({ societyId: '', reportId: 0 });
     } catch (error: any) {
       this.errorMessage.set(
         error?.error?.message ??

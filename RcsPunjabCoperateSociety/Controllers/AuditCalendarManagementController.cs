@@ -19,13 +19,7 @@ namespace RcsPunjabCoperateSociety.Controllers
             _service = service;
             _logger = logger;
         }
-        /// <summary>
-        /// This Api is used for submit the draft audit calendar 
-        /// </summary>
-
-        /// <summary>
-        /// This Api is used for submit the draft audit calendar 
-        /// </summary>
+        
         //[Authorize(Policy = AppPermissions.AuditCalendarCreate)]
         [HttpPost("rows/Create")]
         public async Task<IActionResult> SubmitDraft(AuditCalendarDto dto)
@@ -50,10 +44,6 @@ namespace RcsPunjabCoperateSociety.Controllers
             }
         }
 
-
-        /// <summary>
-        /// This Api is used for Update the draft audit calendar 
-        /// </summary>
         // [Authorize(Policy = AppPermissions.AuditCalendarUpdate)]
         [HttpPost("rows/update")]
         public async Task<IActionResult> UpdateDraft(AuditCalendarDto dto)
@@ -77,12 +67,9 @@ namespace RcsPunjabCoperateSociety.Controllers
             }
         }
 
-        /// <summary>
-        /// This Api is used to get the List of calendar for Inspector, Also filter the data using Status,CircleId,SocietyId.
-        /// </summary>
         // [Authorize(Policy = AppPermissions.AuditCalendarInspectorView)]
         [HttpGet("list")]
-        public async Task<IActionResult> GetList(int pageNumber = 1, int pageSize = 10, string? search = null, long? societyId = null, long circleId = -1, string? SrAuditorstatus = null, string? AuditOfficerStatus = null, DateTime? fromDate = null, DateTime? toDate = null)
+        public async Task<IActionResult> GetList(int pageNumber = 1, int pageSize = 10, string? search = null, Guid? societyId = null, long circleId = -1, string? SrAuditorstatus = null, string? AuditOfficerStatus = null, DateTime? fromDate = null, DateTime? toDate = null)
         {
             try
             {
@@ -102,9 +89,6 @@ namespace RcsPunjabCoperateSociety.Controllers
             }
         }
 
-        /// <summary>
-        /// This Api is used for deleting the submitted calendar by Inspector.
-        /// </summary>
         [HttpPost("rows/{id}/Delete")]
         public async Task<IActionResult> Delete(long id)
         {
@@ -112,9 +96,6 @@ namespace RcsPunjabCoperateSociety.Controllers
             return Ok();
         }
 
-        /// <summary>
-        /// This Api is used for Approve and Reject the submitted calendar by Inspector.
-        /// </summary>
         [Authorize(Policy = AppPermissions.AuditCalendarSrAuditorStatusUpdate)]
         [HttpPost("rows/SrAuditorStatusUpdate")]
         public async Task<IActionResult> StatusUpdateDraft(StatusAuditCalendarDto dto)

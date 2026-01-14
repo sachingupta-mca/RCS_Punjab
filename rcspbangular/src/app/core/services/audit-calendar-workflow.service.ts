@@ -19,7 +19,7 @@ export class AuditCalendarWorkflowService {
     page?: number;
     pageSize?: number;
     search?: string;
-    societyId?: number;
+    societyId?: string;
     circleId?: number;
     status?: string;
     fromDate?: string;
@@ -39,7 +39,7 @@ export class AuditCalendarWorkflowService {
         params = params.set('pageSize', filters.pageSize.toString());
       if (filters.search) params = params.set('search', filters.search);
       if (filters.societyId)
-        params = params.set('societyId', filters.societyId.toString());
+        params = params.set('societyId', filters.societyId);
       if (filters.circleId)
         params = params.set('circleId', filters.circleId.toString());
       if (filters.status) params = params.set('status', filters.status);
@@ -59,7 +59,7 @@ export class AuditCalendarWorkflowService {
     page?: number;
     pageSize?: number;
     search?: string;
-    societyId?: number;
+    societyId?: string;
     circleId?: number;
     status?: string;
     fromDate?: string;
@@ -79,7 +79,7 @@ export class AuditCalendarWorkflowService {
         params = params.set('pageSize', filters.pageSize.toString());
       if (filters.search) params = params.set('search', filters.search);
       if (filters.societyId)
-        params = params.set('societyId', filters.societyId.toString());
+        params = params.set('societyId', filters.societyId);
       if (filters.circleId)
         params = params.set('circleId', filters.circleId.toString());
       if (filters.status) params = params.set('status', filters.status);

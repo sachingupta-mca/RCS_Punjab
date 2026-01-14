@@ -19,4 +19,8 @@ public interface ISocietyMasterRepository
     Task<IReadOnlyCollection<SocietySummaryDto>> GetSocietiesForUserAsync(
         Guid userId,
         CancellationToken cancellationToken);
+
+    Task<IReadOnlyCollection<SocietySummaryDto>> GetAllSocietiesAsync(
+        string? search,
+        CancellationToken cancellationToken);
 }

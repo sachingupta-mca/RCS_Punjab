@@ -5,7 +5,7 @@ namespace RcsPunjabCoperateSociety.Models
     public class Committee
     {
         public long Id { get; set; }
-        public long SocietyId { get; set; }
+        public Guid SocietyId { get; set; }
         public string CommitteeLevel { get; set; } = null!; // AR_LEVEL, DR_LEVEL, etc.
         public Guid ChairmanUserId { get; set; }
         public Guid ConvenorUserId { get; set; }
@@ -33,7 +33,7 @@ namespace RcsPunjabCoperateSociety.Models
 
     public class Society
     {
-        public long Id { get; set; }
+        public Guid Id { get; set; }
         public string SocietyType { get; set; }   // Primary, Central, Apex
         public decimal AnnualIncome { get; set; }
         public long JurisdictionId { get; set; }
