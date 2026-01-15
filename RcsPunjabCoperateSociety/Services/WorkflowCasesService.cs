@@ -44,6 +44,11 @@ public class WorkflowCasesService : IWorkflowCasesService
         "internal",
         "external"
     };
+    private static readonly HashSet<string> ApplicantOnlyStatuses = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "RETURNED_APPLICANT",
+        "DRAFT"
+    };
 
     public WorkflowCasesService(
         IWorkflowCasesRepository workflowRepository,
@@ -65,7 +70,9 @@ public class WorkflowCasesService : IWorkflowCasesService
         cancellationToken.ThrowIfCancellationRequested();
         await EnsureInitializedAsync(cancellationToken);
 
-        IEnumerable<WorkflowCaseSummaryDto> query = _cases.Values.Select(state => ToSummary(state.Detail));
+        IEnumerable<WorkflowCaseSummaryDto> query = _cases.Values
+            .Select(state => ToSummary(state.Detail))
+            .Where(item => !ApplicantOnlyStatuses.Contains(item.CurrentStatus));
 
         if (!string.IsNullOrWhiteSpace(status))
         {
@@ -83,6 +90,83 @@ public class WorkflowCasesService : IWorkflowCasesService
         }
 
         return query.ToList();
+    }
+
+    public async Task<PagedResult<WorkflowCaseSummaryDto>> GetInboxPagedAsync(
+        string? status,
+        string? role,
+        string? module,
+        string? search,
+        int pageNumber,
+        int pageSize,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        await EnsureInitializedAsync(cancellationToken);
+
+        IEnumerable<WorkflowCaseSummaryDto> query = _cases.Values
+            .Select(state => ToSummary(state.Detail))
+            .Where(item => !ApplicantOnlyStatuses.Contains(item.CurrentStatus));
+
+        var normalizedStatuses = ParseStatusFilter(status);
+        if (normalizedStatuses.Count > 0)
+        {
+            query = query.Where(item => normalizedStatuses.Contains(item.CurrentStatus));
+        }
+
+        if (!string.IsNullOrWhiteSpace(role))
+        {
+            query = query.Where(item => string.Equals(item.AssignedRole, role, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (!string.IsNullOrWhiteSpace(module))
+        {
+            query = query.Where(item => string.Equals(item.Module, module, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var needle = search.Trim();
+            query = query.Where(item =>
+                item.CaseId.ToString().Contains(needle, StringComparison.OrdinalIgnoreCase) ||
+                item.SocietyName.Contains(needle, StringComparison.OrdinalIgnoreCase) ||
+                item.Module.Contains(needle, StringComparison.OrdinalIgnoreCase));
+        }
+
+        var ordered = query.OrderByDescending(item => item.SubmittedOn);
+        var totalCount = ordered.Count();
+        var safePage = Math.Max(pageNumber, 1);
+        var safePageSize = Math.Max(pageSize, 1);
+        var items = ordered
+            .Skip((safePage - 1) * safePageSize)
+            .Take(safePageSize)
+            .ToList();
+
+        return new PagedResult<WorkflowCaseSummaryDto>
+        {
+            Items = items,
+            TotalCount = totalCount,
+            PageNumber = safePage,
+            PageSize = safePageSize
+        };
+    }
+
+    private static HashSet<string> ParseStatusFilter(string? status)
+    {
+        if (string.IsNullOrWhiteSpace(status))
+        {
+            return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        }
+
+        if (string.Equals(status.Trim(), "ALL", StringComparison.OrdinalIgnoreCase))
+        {
+            return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        }
+
+        var parts = status
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+        return new HashSet<string>(parts, StringComparer.OrdinalIgnoreCase);
     }
 
     public async Task<WorkflowCaseDetailDto?> GetCaseAsync(Guid caseId, CancellationToken cancellationToken)

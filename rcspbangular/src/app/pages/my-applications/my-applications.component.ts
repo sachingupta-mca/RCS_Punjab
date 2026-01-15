@@ -11,7 +11,7 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { finalize, startWith } from 'rxjs';
+import { debounceTime, distinctUntilChanged, finalize, startWith } from 'rxjs';
 
 import { RegistrationService } from '../../core/services/registration.service';
 import { RegistrationApplication } from '../../core/models/registration-application.models';
@@ -81,6 +81,34 @@ export class MyApplicationsComponent implements OnInit {
   readonly loading = signal(true);
   readonly error = signal('');
   readonly usingSampleData = signal(false);
+  readonly currentPage = signal(1);
+  readonly pageSize = signal(10);
+  readonly totalCount = signal(0);
+
+  readonly totalPages = computed(() => {
+    const total = this.totalCount();
+    const size = this.pageSize();
+    return Math.max(1, Math.ceil(total / size));
+  });
+
+  readonly pageStart = computed(() => {
+    const total = this.totalCount();
+    if (!total) {
+      return 0;
+    }
+    return (this.currentPage() - 1) * this.pageSize() + 1;
+  });
+
+  readonly pageEnd = computed(() => {
+    const total = this.totalCount();
+    if (!total) {
+      return 0;
+    }
+    return Math.min(
+      total,
+      (this.currentPage() - 1) * this.pageSize() + this.applications().length
+    );
+  });
 
   readonly statusConfig: Record<
     RegistrationApplication['status'],
@@ -104,21 +132,13 @@ export class MyApplicationsComponent implements OnInit {
     },
   };
 
-  readonly filteredApplications = computed(() => {
-    const query = (this.searchTerm() ?? '').trim().toLowerCase();
-    const apps = this.applications();
-    if (!query) {
-      return apps;
-    }
-
-    return apps.filter((application) => {
-      const idMatch = application.applicationId.toLowerCase().includes(query);
-      const nameMatch = application.societyName.toLowerCase().includes(query);
-      return idMatch || nameMatch;
-    });
-  });
-
   ngOnInit(): void {
+    this.searchControl.valueChanges
+      .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.currentPage.set(1);
+        this.loadApplications();
+      });
     this.loadApplications();
   }
 
@@ -127,14 +147,28 @@ export class MyApplicationsComponent implements OnInit {
     this.error.set('');
 
     this.registrationService
-      .getMyApplications()
+      .getMyApplicationsPaged({
+        pageNumber: this.currentPage(),
+        pageSize: this.pageSize(),
+        search: (this.searchTerm() ?? '').trim(),
+      })
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.loading.set(false))
       )
       .subscribe({
-        next: (applications) => {
-          this.applications.set(applications ?? []);
+        next: (result) => {
+          const totalCount = result.totalCount ?? 0;
+          const pageSize = this.pageSize();
+          const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+          if (totalCount > 0 && this.currentPage() > totalPages) {
+            this.currentPage.set(totalPages);
+            this.loadApplications();
+            return;
+          }
+          this.applications.set(result.items ?? []);
+          this.totalCount.set(totalCount);
+          this.currentPage.set(result.pageNumber ?? this.currentPage());
           this.error.set('');
           this.usingSampleData.set(false);
         },
@@ -144,10 +178,50 @@ export class MyApplicationsComponent implements OnInit {
             err?.message ||
               'Unable to load applications from the server. Showing sample data for preview.'
           );
-          this.applications.set(this.sampleApplications);
           this.usingSampleData.set(true);
+          this.applySampleData();
         },
       });
+  }
+
+  previousPage(): void {
+    this.setPage(this.currentPage() - 1);
+  }
+
+  nextPage(): void {
+    this.setPage(this.currentPage() + 1);
+  }
+
+  setPage(page: number): void {
+    const total = this.totalPages();
+    const safePage = Math.min(Math.max(page, 1), total);
+    this.currentPage.set(safePage);
+    if (this.usingSampleData()) {
+      this.applySampleData();
+      return;
+    }
+    this.loadApplications();
+  }
+
+  private applySampleData(): void {
+    const query = (this.searchTerm() ?? '').trim().toLowerCase();
+    const filtered = query
+      ? this.sampleApplications.filter((application) => {
+          const idMatch = application.applicationId.toLowerCase().includes(query);
+          const nameMatch = application.societyName.toLowerCase().includes(query);
+          return idMatch || nameMatch;
+        })
+      : this.sampleApplications;
+
+    const totalCount = filtered.length;
+    const pageSize = this.pageSize();
+    const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+    const safePage = Math.min(Math.max(this.currentPage(), 1), totalPages);
+    const startIndex = (safePage - 1) * pageSize;
+
+    this.currentPage.set(safePage);
+    this.totalCount.set(totalCount);
+    this.applications.set(filtered.slice(startIndex, startIndex + pageSize));
   }
 
   viewApplication(application: RegistrationApplication): void {

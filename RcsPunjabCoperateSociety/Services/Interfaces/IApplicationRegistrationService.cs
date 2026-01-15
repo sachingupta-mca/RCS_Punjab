@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using RcsPunjabCoperateSociety.DTOs;
+using RcsPunjabCoperateSociety.Models;
 
 namespace RcsPunjabCoperateSociety.Services.Interfaces;
 
@@ -16,6 +17,12 @@ public interface IApplicationRegistrationService
     Task<ApplicationRegistrationSummaryDto> SubmitApplicationAsync(ApplicationSubmissionRequestDto request, CancellationToken cancellationToken);
     Task<ApplicationRegistrationSummaryDto?> GetByIdAsync(Guid applicationId, CancellationToken cancellationToken);
     Task<IReadOnlyCollection<ApplicationRegistrationSummaryDto>> GetByApplicantAsync(Guid applicantUserId, CancellationToken cancellationToken);
+    Task<PagedResult<ApplicationRegistrationSummaryDto>> GetByApplicantPagedAsync(
+        Guid applicantUserId,
+        string? search,
+        int pageNumber,
+        int pageSize,
+        CancellationToken cancellationToken);
     Task<bool> DeleteDraftAsync(Guid applicationId, CancellationToken cancellationToken);
     Task<IssueCertificateResponseDto> IssueCertificateAsync(Guid applicationId, IssueCertificateRequestDto request, Guid issuedByUserId, CancellationToken cancellationToken);
 }

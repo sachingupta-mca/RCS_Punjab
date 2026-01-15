@@ -315,6 +315,29 @@ public class ApplicationRegistrationService : IApplicationRegistrationService
         return applications.Select(_mapper.Map<ApplicationRegistrationSummaryDto>).ToList();
     }
 
+    public async Task<PagedResult<ApplicationRegistrationSummaryDto>> GetByApplicantPagedAsync(
+        Guid applicantUserId,
+        string? search,
+        int pageNumber,
+        int pageSize,
+        CancellationToken cancellationToken)
+    {
+        var (items, total) = await _repository.GetByApplicantPagedAsync(
+            applicantUserId,
+            search,
+            pageNumber,
+            pageSize,
+            cancellationToken);
+
+        return new PagedResult<ApplicationRegistrationSummaryDto>
+        {
+            Items = items.Select(_mapper.Map<ApplicationRegistrationSummaryDto>).ToList(),
+            TotalCount = total,
+            PageNumber = pageNumber,
+            PageSize = pageSize
+        };
+    }
+
     public async Task<IssueCertificateResponseDto> IssueCertificateAsync(
         Guid applicationId,
         IssueCertificateRequestDto request,

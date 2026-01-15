@@ -1,10 +1,19 @@
 using RcsPunjabCoperateSociety.DTOs;
+using RcsPunjabCoperateSociety.Models;
 
 namespace RcsPunjabCoperateSociety.Services.Interfaces;
 
 public interface IWorkflowCasesService
 {
     Task<IReadOnlyCollection<WorkflowCaseSummaryDto>> GetInboxAsync(string? status, string? role, string? module, CancellationToken cancellationToken);
+    Task<PagedResult<WorkflowCaseSummaryDto>> GetInboxPagedAsync(
+        string? status,
+        string? role,
+        string? module,
+        string? search,
+        int pageNumber,
+        int pageSize,
+        CancellationToken cancellationToken);
     Task<WorkflowCaseDetailDto?> GetCaseAsync(Guid caseId, CancellationToken cancellationToken);
     Task<IReadOnlyCollection<WorkflowActionConfigDto>> GetActionConfigsAsync(CancellationToken cancellationToken);
     Task<IReadOnlyCollection<WorkflowNoteDto>> GetNotesAsync(Guid caseId, CancellationToken cancellationToken);

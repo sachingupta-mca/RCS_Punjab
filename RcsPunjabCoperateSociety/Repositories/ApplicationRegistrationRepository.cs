@@ -494,6 +494,70 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
         return applications.ToList();
     }
 
+    public async Task<(IReadOnlyCollection<ApplicationRegistration> Items, int TotalCount)> GetByApplicantPagedAsync(
+        Guid applicantUserId,
+        string? search,
+        int pageNumber,
+        int pageSize,
+        CancellationToken cancellationToken)
+    {
+        const string baseSelect = @"
+            FROM application_registration ar
+            LEFT JOIN society_contact_details scd ON scd.application_id = ar.application_id
+            LEFT JOIN application_status ast ON ast.status_id = ar.status_id
+            LEFT JOIN application_workflow_status_master aws ON aws.status_code = ar.current_status_code
+            WHERE ar.applicant_user_id = @ApplicantUserId";
+
+        var normalizedSearch = string.IsNullOrWhiteSpace(search)
+            ? null
+            : $"%{search.Trim().ToLowerInvariant()}%";
+
+        var searchClause = string.IsNullOrWhiteSpace(normalizedSearch)
+            ? string.Empty
+            : @"
+            AND (
+                LOWER(ar.application_number) LIKE @Search
+                OR LOWER(CAST(ar.application_id AS TEXT)) LIKE @Search
+                OR LOWER(COALESCE(scd.proposed_society_name, '')) LIKE @Search
+            )";
+
+        var countSql = $"SELECT COUNT(*) {baseSelect}{searchClause};";
+        var itemsSql = $@"
+            SELECT
+                ar.application_id AS ApplicationId,
+                ar.applicant_user_id AS ApplicantUserId,
+                ar.status_id AS StatusId,
+                COALESCE(ast.status_name, '') AS StatusName,
+                ar.current_status_code AS CurrentStatusCode,
+                COALESCE(aws.display_name, '') AS CurrentStatusName,
+                ar.created_on AS CreatedOn,
+                ar.created_by AS CreatedBy,
+                ar.submitted_on AS SubmittedOn,
+                ar.submitted_by AS SubmittedBy,
+                ar.application_number AS ApplicationNumber
+            {baseSelect}
+            {searchClause}
+            ORDER BY ar.created_on DESC
+            LIMIT @PageSize OFFSET @Offset;";
+
+        var offset = (pageNumber - 1) * pageSize;
+
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+
+        var parameters = new
+        {
+            ApplicantUserId = applicantUserId,
+            Search = normalizedSearch,
+            PageSize = pageSize,
+            Offset = offset
+        };
+
+        var total = await connection.ExecuteScalarAsync<int>(countSql, parameters);
+        var items = await connection.QueryAsync<ApplicationRegistration>(itemsSql, parameters);
+        return (items.ToList(), total);
+    }
+
     public async Task<Guid> CreateSocietyFromApplicationAsync(
         Guid applicationId,
         DateTime registrationDate,

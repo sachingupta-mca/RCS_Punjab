@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using RcsPunjabCoperateSociety.DTOs;
+using RcsPunjabCoperateSociety.Models;
 using RcsPunjabCoperateSociety.Services.Interfaces;
 
 namespace RcsPunjabCoperateSociety.Controllers;
@@ -11,6 +12,7 @@ public class WorkflowController : ControllerBase
 {
     private readonly IWorkflowCasesService _workflowService;
     private readonly ILogger<WorkflowController> _logger;
+    private const int MaxPageSize = 100;
 
     public WorkflowController(IWorkflowCasesService workflowService, ILogger<WorkflowController> logger)
     {
@@ -23,9 +25,32 @@ public class WorkflowController : ControllerBase
         [FromQuery] string? status,
         [FromQuery] string? role,
         [FromQuery] string? module,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken = default)
     {
         var inbox = await _workflowService.GetInboxAsync(status, role, module, cancellationToken);
+        return Ok(inbox);
+    }
+
+    [HttpGet("inbox/paged")]
+    public async Task<ActionResult<PagedResult<WorkflowCaseSummaryDto>>> GetInboxPagedAsync(
+        [FromQuery] string? status,
+        [FromQuery] string? role,
+        [FromQuery] string? module,
+        [FromQuery] string? search,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 10,
+        CancellationToken cancellationToken = default)
+    {
+        pageNumber = NormalizePage(pageNumber);
+        pageSize = NormalizePageSize(pageSize);
+        var inbox = await _workflowService.GetInboxPagedAsync(
+            status,
+            role,
+            module,
+            search,
+            pageNumber,
+            pageSize,
+            cancellationToken);
         return Ok(inbox);
     }
 
@@ -132,4 +157,10 @@ public class WorkflowController : ControllerBase
         var (fileName, content, contentType) = document.Value;
         return File(content, contentType, fileName);
     }
+
+    private static int NormalizePage(int pageNumber)
+        => pageNumber < 1 ? 1 : pageNumber;
+
+    private static int NormalizePageSize(int pageSize)
+        => Math.Min(Math.Max(pageSize, 1), MaxPageSize);
 }

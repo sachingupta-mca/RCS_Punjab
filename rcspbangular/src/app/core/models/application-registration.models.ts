@@ -76,6 +76,14 @@ export interface ApplicationRegistrationDetail
   feeDetail?: FeeDetail | null;
 }
 
+export interface PagedResult<T> {
+  items: T[];
+  totalCount: number;
+  pageNumber: number;
+  pageSize: number;
+  totalPages?: number;
+}
+
 export interface SocietyContactDetailsRequest {
   applicationId?: string | null;
   applicantUserId: string;

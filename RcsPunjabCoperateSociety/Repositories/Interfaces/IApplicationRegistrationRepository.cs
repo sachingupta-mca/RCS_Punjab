@@ -14,6 +14,12 @@ public interface IApplicationRegistrationRepository
     Task<ApplicationRegistration> SubmitApplicationAsync(Guid applicationId, Guid submittedByUserId, string? remarks, CancellationToken cancellationToken);
     Task<ApplicationRegistration?> GetAsync(Guid applicationId, CancellationToken cancellationToken);
     Task<IReadOnlyCollection<ApplicationRegistration>> GetByApplicantAsync(Guid applicantUserId, CancellationToken cancellationToken);
+    Task<(IReadOnlyCollection<ApplicationRegistration> Items, int TotalCount)> GetByApplicantPagedAsync(
+        Guid applicantUserId,
+        string? search,
+        int pageNumber,
+        int pageSize,
+        CancellationToken cancellationToken);
     Task<bool> DeleteAsync(Guid applicationId, CancellationToken cancellationToken);
     Task<Guid> CreateSocietyFromApplicationAsync(Guid applicationId, DateTime registrationDate, string certificateNumber, string? certificatePath, DateTime? certificateIssuedOn, Guid issuedByUserId, CancellationToken cancellationToken);
 }

@@ -2,6 +2,7 @@ using Authorization.Common.Authorization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RcsPunjabCoperateSociety.DTOs;
+using RcsPunjabCoperateSociety.Models;
 using RcsPunjabCoperateSociety.Services.Interfaces;
 
 namespace RcsPunjabCoperateSociety.Controllers;
@@ -11,6 +12,7 @@ namespace RcsPunjabCoperateSociety.Controllers;
 public class ApplicationRegistrationController : ControllerBase
 {
     private readonly IApplicationRegistrationService _applicationRegistrationService;
+    private const int MaxPageSize = 100;
 
     public ApplicationRegistrationController(IApplicationRegistrationService applicationRegistrationService)
     {
@@ -93,6 +95,27 @@ public class ApplicationRegistrationController : ControllerBase
         return Ok(result);
     }
 
+    [Authorize(Policy = AppPermissions.RegistrationViewByApplicant)]
+    [HttpGet("applicant/{applicantUserId:guid}/paged")]
+    public async Task<ActionResult<PagedResult<ApplicationRegistrationSummaryDto>>> GetByApplicantPagedAsync(
+        Guid applicantUserId,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 10,
+        [FromQuery] string? search = null,
+        CancellationToken cancellationToken = default)
+    {
+        pageNumber = NormalizePage(pageNumber);
+        pageSize = NormalizePageSize(pageSize);
+
+        var result = await _applicationRegistrationService.GetByApplicantPagedAsync(
+            applicantUserId,
+            search,
+            pageNumber,
+            pageSize,
+            cancellationToken);
+        return Ok(result);
+    }
+
     [Authorize(Policy = AppPermissions.RegistrationIssueCertificate)]
     [HttpPost("{applicationId:guid}/issue-certificate")]
     public async Task<ActionResult<IssueCertificateResponseDto>> IssueCertificateAsync(
@@ -134,4 +157,10 @@ public class ApplicationRegistrationController : ControllerBase
         var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
         return userIdClaim != null && Guid.TryParse(userIdClaim.Value, out var userId) ? userId : Guid.Empty;
     }
+
+    private static int NormalizePage(int pageNumber)
+        => pageNumber < 1 ? 1 : pageNumber;
+
+    private static int NormalizePageSize(int pageSize)
+        => Math.Min(Math.Max(pageSize, 1), MaxPageSize);
 }

@@ -44,10 +44,15 @@ export class ApprovalsInboxComponent implements OnInit {
   private readonly rolePermissionsService = inject(RolePermissionsService);
   private readonly userRolesService = inject(UserRolesService);
   private readonly authService = inject(AuthService);
+  private searchDebounceId: ReturnType<typeof setTimeout> | null = null;
+  private readonly searchDebounceMs = 300;
 
   readonly loading = signal(true);
   readonly errorMessage = signal('');
   readonly query = signal('');
+  readonly currentPage = signal(1);
+  readonly pageSize = signal(10);
+  readonly totalCount = signal(0);
   readonly permissionsLoading = signal(true);
   private readonly permissionKeys = signal<Set<string>>(new Set());
   private readonly applicantOnlyStatuses = ['RETURNED_APPLICANT', 'DRAFT'];
@@ -114,37 +119,33 @@ export class ApprovalsInboxComponent implements OnInit {
   });
   readonly cases = signal<WorkflowCaseSummary[]>([]);
   readonly hasInboxAccess = computed(() => this.statusOptions().length > 0);
-  private readonly permittedStatusValues = computed(() => {
-    const allowed = new Set<WorkflowStatus>();
-    for (const option of this.statusOptions()) {
-      if (option.value !== 'ALL') {
-        allowed.add(option.value);
-      }
-    }
-    return allowed;
-  });
   readonly filteredCases = computed(() => {
-    const search = this.query().trim().toLowerCase();
-    const statusFilter = this.statusFilter().value;
-    const permissionKeys = this.permissionKeys();
-    return this.cases().filter((item) => {
-      if (!this.canViewCaseStatus(item.currentStatus, permissionKeys)) {
-        return false;
-      }
-      const matchesStatus =
-        statusFilter === 'ALL' || item.currentStatus === statusFilter;
-      if (!matchesStatus) {
-        return false;
-      }
-      if (!search) {
-        return true;
-      }
-      return (
-        item.caseId.toLowerCase().includes(search) ||
-        item.societyName.toLowerCase().includes(search) ||
-        item.module.toLowerCase().includes(search)
-      );
-    });
+    return this.cases();
+  });
+
+  readonly totalPages = computed(() => {
+    const total = this.totalCount();
+    const size = this.pageSize();
+    return Math.max(1, Math.ceil(total / size));
+  });
+
+  readonly pageStart = computed(() => {
+    const total = this.totalCount();
+    if (!total) {
+      return 0;
+    }
+    return (this.currentPage() - 1) * this.pageSize() + 1;
+  });
+
+  readonly pageEnd = computed(() => {
+    const total = this.totalCount();
+    if (!total) {
+      return 0;
+    }
+    return Math.min(
+      total,
+      (this.currentPage() - 1) * this.pageSize() + this.cases().length
+    );
   });
 
   private readonly syncFilterEffect = effect(() => {
@@ -161,6 +162,8 @@ export class ApprovalsInboxComponent implements OnInit {
     );
     if (!stillAllowed) {
       this.statusFilter.set(available[0]);
+      this.currentPage.set(1);
+      void this.loadInbox();
     }
   });
 
@@ -173,14 +176,37 @@ export class ApprovalsInboxComponent implements OnInit {
     this.loading.set(true);
     this.errorMessage.set('');
     try {
-      const items = await firstValueFrom(this.workflowService.getInbox());
-      this.cases.set(this.filterApplicantOnlyCases(items));
+      const statusValue = this.statusFilter().value;
+      const status = statusValue === 'ALL' ? undefined : statusValue;
+      const search = this.query().trim();
+      const pageNumber = this.currentPage();
+      const pageSize = this.pageSize();
+      const result = await firstValueFrom(
+        this.workflowService.getInboxPaged({
+          pageNumber,
+          pageSize,
+          search,
+          status,
+        })
+      );
+      const items = this.filterApplicantOnlyCases(result.items ?? []);
+      const totalCount = result.totalCount ?? 0;
+      const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+      if (totalCount > 0 && pageNumber > totalPages) {
+        this.currentPage.set(totalPages);
+        await this.loadInbox();
+        return;
+      }
+      this.cases.set(items);
+      this.totalCount.set(totalCount);
+      this.currentPage.set(result.pageNumber ?? pageNumber);
     } catch (error: any) {
       console.error('Failed to load workflow inbox', error);
       this.errorMessage.set(
         'Unable to load inbox data from the workflow service. Please try again after confirming the backend API is available.'
       );
       this.cases.set([]);
+      this.totalCount.set(0);
     } finally {
       this.loading.set(false);
     }
@@ -188,6 +214,29 @@ export class ApprovalsInboxComponent implements OnInit {
 
   updateStatusFilter(option: StatusFilterOption): void {
     this.statusFilter.set(option);
+    this.currentPage.set(1);
+    void this.loadInbox();
+  }
+
+  handleSearchChange(value: string): void {
+    this.query.set(value);
+    this.currentPage.set(1);
+    this.queueSearch();
+  }
+
+  previousPage(): void {
+    this.setPage(this.currentPage() - 1);
+  }
+
+  nextPage(): void {
+    this.setPage(this.currentPage() + 1);
+  }
+
+  setPage(page: number): void {
+    const total = this.totalPages();
+    const safePage = Math.min(Math.max(page, 1), total);
+    this.currentPage.set(safePage);
+    void this.loadInbox();
   }
 
   reviewCase(item: WorkflowCaseSummary): void {
@@ -219,16 +268,6 @@ export class ApprovalsInboxComponent implements OnInit {
     return option.requiredPermissions.some((permission) =>
       this.hasPermission(permission, permissionKeys)
     );
-  }
-
-  private canViewCaseStatus(
-    status: WorkflowStatus,
-    permissionKeys: Set<string>
-  ): boolean {
-    if (this.hasPermission('approvals_inbox:view_all', permissionKeys)) {
-      return true;
-    }
-    return this.permittedStatusValues().has(status);
   }
 
   private hasPermission(
@@ -303,5 +342,16 @@ export class ApprovalsInboxComponent implements OnInit {
       return Number.isFinite(numeric) ? numeric : null;
     }
     return null;
+  }
+
+  private queueSearch(): void {
+    if (this.searchDebounceId) {
+      clearTimeout(this.searchDebounceId);
+    }
+
+    this.searchDebounceId = setTimeout(() => {
+      this.searchDebounceId = null;
+      void this.loadInbox();
+    }, this.searchDebounceMs);
   }
 }

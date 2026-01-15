@@ -116,7 +116,7 @@
           <span class="h-2 w-2 animate-pulse  bg-sky-500"></span>
           Loading your latest applications…
         </div>
-      } @else if (filteredApplications().length === 0) {
+      } @else if (applications().length === 0) {
         <div class="mt-10  border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center text-sm text-slate-1000">
           No applications found for your search.
         </div>
@@ -170,7 +170,7 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-              @for (application of filteredApplications(); track application.applicationId) {
+              @for (application of applications(); track application.applicationId) {
                 <tr class="text-sm text-slate-1000 transition hover:bg-slate-50">
                   <td class="whitespace-nowrap px-4 py-4 font-medium text-slate-1000">
                     {{ application.applicationId }}
@@ -226,6 +226,36 @@
             </tbody>
           </table>
         </div>
+        @if (totalCount()) {
+          <div
+            class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-sm"
+          >
+            <p class="text-slate-1000">
+              Showing {{ pageStart() }}-{{ pageEnd() }} of {{ totalCount() }}
+            </p>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                class="border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-1000 transition hover:border-sky-200 hover:text-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
+                (click)="previousPage()"
+                [disabled]="currentPage() === 1"
+              >
+                Prev
+              </button>
+              <span class="text-xs text-slate-1000">
+                Page {{ currentPage() }} of {{ totalPages() }}
+              </span>
+              <button
+                type="button"
+                class="border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-1000 transition hover:border-sky-200 hover:text-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
+                (click)="nextPage()"
+                [disabled]="currentPage() === totalPages()"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        }
       }
     </section>
   </div>

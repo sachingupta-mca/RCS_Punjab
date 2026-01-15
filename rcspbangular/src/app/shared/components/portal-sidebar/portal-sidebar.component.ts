@@ -27,7 +27,6 @@ import { filter, of, switchMap } from 'rxjs';
 let DASHBOARD_MENU_ITEMS: DashboardMenuItem[] = [
   {
     label: 'Dashboard',
-    description: 'Overview of all activity',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
     requiredPermissions: ['workspace:dashboard'],
@@ -38,7 +37,6 @@ let DASHBOARD_MENU_ITEMS: DashboardMenuItem[] = [
 let sidebarmenuitem: SidebarMenuItem[] = [
   {
     label: 'Registration',
-    description: 'Application workflow',
     icon: 'app_registration',
     accent: 'bg-emerald-500/20 text-emerald-100',
     requiredPermissions: ['sidebar:registration'],
@@ -46,7 +44,6 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     children: [
       {
         label: 'New Registration',
-        description: 'Start a new application',
         icon: 'add_circle',
         requiredPermissions: ['registration:submit_application'],
         href: '/dashboard/registration/new',
@@ -54,7 +51,6 @@ let sidebarmenuitem: SidebarMenuItem[] = [
       },
       {
         label: 'My Applications',
-        description: 'Track submitted registrations',
         icon: 'visibility',
         requiredPermissions: [
           'registration:view_by_id',
@@ -67,7 +63,6 @@ let sidebarmenuitem: SidebarMenuItem[] = [
   },
   {
     label: 'Audit of Cooperative Societies',
-    description: 'Schedule and manage audits',
     icon: 'fact_check',
     accent: 'bg-purple-500/20 text-purple-100',
     requiredPermissions: ['sidebar:audit_of_cooperative_societies'],
@@ -75,7 +70,6 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     children: [
       {
         label: 'Audit Calendar Management',
-        description: 'Plan and schedule audits',
         icon: 'calendar_month',
         requiredPermissions: ['sidebar:audit_calendar'],
         href: '/dashboard/audit/calendar',
@@ -83,7 +77,6 @@ let sidebarmenuitem: SidebarMenuItem[] = [
       },
       {
         label: 'Audit Reports',
-        description: 'View and manage audit reports',
         icon: 'description',
         requiredPermissions: ['sidebar:audit_reports'],
         href: '/dashboard/audit/reports',
@@ -91,7 +84,6 @@ let sidebarmenuitem: SidebarMenuItem[] = [
       },
       {
         label: 'Para Removal',
-        description: 'Manage audit objections',
         icon: 'rule',
         requiredPermissions: ['sidebar:para_removal'],
         href: '/dashboard/audit/paras',
@@ -99,7 +91,6 @@ let sidebarmenuitem: SidebarMenuItem[] = [
       },
       {
         label: 'Fee Payment',
-        description: 'Audit fee management',
         icon: 'payments',
         requiredPermissions: ['sidebar:audit_fees'],
         href: '/dashboard/audit/fees',
@@ -107,7 +98,6 @@ let sidebarmenuitem: SidebarMenuItem[] = [
       },
       {
         label: 'Compliance Committees',
-        description: 'Committee management',
         icon: 'groups',
         requiredPermissions: ['sidebar:compliance_committees'],
         href: '/dashboard/audit/committees',
@@ -117,46 +107,40 @@ let sidebarmenuitem: SidebarMenuItem[] = [
   },
   {
     label: 'Work Centre',
-    description: 'Workflow approvals & reviews',
     icon: 'work',
     accent: 'bg-sky-500/20 text-sky-100',
     requiredPermissions: ['workscenter:view_all_modules_data'],
     isVisible: false,
     children: [
       {
-        label: 'Application Workflow',
-        description: 'Registration approvals',
+        label: 'Application',
         icon: 'assignment_turned_in',
         requiredPermissions: ['workscenter:view_all_modules_data'],
         href: '/dashboard/approvals',
         isVisible: false,
       },
       {
-        label: 'Calendar Workflow',
-        description: 'Audit calendar approvals',
+        label: 'Calendar',
         icon: 'calendar_month',
         requiredPermissions: ['sidebar:audit_calendar'],
         href: '/dashboard/audit/calendar/workflow',
         isVisible: false,
       },
       {
-        label: 'Audit Workflow',
-        description: 'Audit report verification',
+        label: 'Audit',
         icon: 'verified',
         requiredPermissions: ['sidebar:audit_reports'],
         href: '/dashboard/audit/reports/verification',
         isVisible: false,
       },
       {
-        label: 'Inspection Workflow',
-        description: 'Coming soon',
+        label: 'Inspection',
         icon: 'fact_check',
         requiredPermissions: ['sidebar:inspections'],
         isVisible: false,
       },
       {
-        label: 'Dispute Workflow',
-        description: 'Coming soon',
+        label: 'Dispute',
         icon: 'balance',
         requiredPermissions: ['sidebar:settlement_of_disputes'],
         isVisible: false,
@@ -165,7 +149,6 @@ let sidebarmenuitem: SidebarMenuItem[] = [
   },
   {
     label: 'Settlement of Disputes',
-    description: 'Manage dispute resolutions',
     icon: 'balance',
     accent: 'bg-orange-500/20 text-orange-100',
     requiredPermissions: ['sidebar:settlement_of_disputes'],
@@ -174,7 +157,6 @@ let sidebarmenuitem: SidebarMenuItem[] = [
   },
   {
     label: 'Appeals',
-    description: 'Handle appeal cases',
     icon: 'gavel',
     accent: 'bg-red-500/20 text-red-100',
     requiredPermissions: ['sidebar:appeals'],
@@ -183,7 +165,6 @@ let sidebarmenuitem: SidebarMenuItem[] = [
   },
   {
     label: 'Inspections',
-    description: 'Department notices',
     icon: 'fact_check',
     accent: 'bg-indigo-500/20 text-indigo-100',
     requiredPermissions: ['sidebar:inspections'],
@@ -192,7 +173,6 @@ let sidebarmenuitem: SidebarMenuItem[] = [
   },
   {
     label: 'Elections',
-    description: 'Manage cooperative elections',
     icon: 'how_to_vote',
     accent: 'bg-green-500/20 text-green-100',
     requiredPermissions: ['sidebar:elections'],
@@ -201,7 +181,6 @@ let sidebarmenuitem: SidebarMenuItem[] = [
   },
   {
     label: 'Complaints / Grievances',
-    description: 'Raise & track issues',
     icon: 'support_agent',
     accent: 'bg-rose-500/20 text-rose-100',
     requiredPermissions: ['sidebar:complaints_grievances'],
@@ -210,7 +189,6 @@ let sidebarmenuitem: SidebarMenuItem[] = [
   },
   {
     label: 'Annual Return',
-    description: 'Review submitted returns',
     icon: 'assignment_turned_in',
     accent: 'bg-purple-500/20 text-purple-100',
     requiredPermissions: ['sidebar:annual_return'],
@@ -219,7 +197,6 @@ let sidebarmenuitem: SidebarMenuItem[] = [
   },
   {
     label: 'Amendment',
-    description: 'Bye-law updates',
     icon: 'contract_edit',
     accent: 'bg-amber-500/20 text-amber-100',
     requiredPermissions: ['sidebar:amendment'],
@@ -228,7 +205,6 @@ let sidebarmenuitem: SidebarMenuItem[] = [
   },
   {
     label: 'Liquidation',
-    description: 'Closure requests',
     icon: 'science',
     accent: 'bg-fuchsia-500/20 text-fuchsia-100',
     requiredPermissions: ['sidebar:liquidation'],
@@ -240,7 +216,6 @@ let sidebarmenuitem: SidebarMenuItem[] = [
 let sidebarSupport: SidebarSupportItem[] = [
   {
     label: 'Team Access',
-    description: 'Manage linked users & roles',
     icon: 'groups',
     accent: 'bg-violet-500/20 text-violet-100',
     requiredPermissions: ['sidebar:team_access'],
@@ -249,7 +224,6 @@ let sidebarSupport: SidebarSupportItem[] = [
   },
   {
     label: 'User Management',
-    description: 'Admin directory & role mapping',
     icon: 'manage_accounts',
     accent: 'bg-rose-500/20 text-rose-100',
     href: '/dashboard/user-management',
@@ -258,7 +232,6 @@ let sidebarSupport: SidebarSupportItem[] = [
   },
   {
     label: 'Role Permissions',
-    description: 'Assign capabilities per role',
     icon: 'workspace_premium',
     accent: 'bg-amber-500/20 text-amber-100',
     requiredPermissions: [
@@ -270,7 +243,6 @@ let sidebarSupport: SidebarSupportItem[] = [
   },
   {
     label: 'Payments',
-    description: 'Complete online payments',
     icon: 'credit_card',
     accent: 'bg-white/15',
     requiredPermissions: ['sidebar:payments'],
@@ -278,7 +250,6 @@ let sidebarSupport: SidebarSupportItem[] = [
   },
   {
     label: 'Profile',
-    description: 'Manage applicant details',
     icon: 'account_circle',
     accent: 'bg-white/15',
     href: '/dashboard/profile',
@@ -287,7 +258,6 @@ let sidebarSupport: SidebarSupportItem[] = [
   },
   {
     label: 'User Access',
-    description: 'Assign workspace roles',
     icon: 'workspace_premium',
     accent: 'bg-white/15',
     href: '/dashboard/users/access',
@@ -296,7 +266,6 @@ let sidebarSupport: SidebarSupportItem[] = [
   },
   {
     label: 'Type of Society',
-    description: 'Browse all society categories',
     icon: 'category',
     accent: 'bg-white/15',
     href: '/dashboard/type-of-society',
@@ -305,7 +274,6 @@ let sidebarSupport: SidebarSupportItem[] = [
   },
   {
     label: 'Applicable Acts',
-    description: 'Manage act references',
     icon: 'gavel',
     accent: 'bg-white/15',
     href: '/dashboard/applicable-acts',
@@ -314,7 +282,6 @@ let sidebarSupport: SidebarSupportItem[] = [
   },
   {
     label: 'Locations',
-    description: 'Manage districts & tehsils',
     icon: 'map',
     accent: 'bg-white/15',
     href: '/dashboard/locations',
@@ -323,7 +290,6 @@ let sidebarSupport: SidebarSupportItem[] = [
   },
   {
     label: 'Help & FAQ',
-    description: 'Guides and escalation',
     icon: 'contact_support',
     accent: 'bg-white/15',
     requiredPermissions: ['sidebar:help_and_faq'],

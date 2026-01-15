@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import {
   Observable,
@@ -16,6 +16,7 @@ import {
   ApplicationRegistrationDetail,
   ApplicationRegistrationSummary,
   ApplicationRegistrationStatus,
+  PagedResult,
   isDraftLikeStatus,
 } from '../models/application-registration.models';
 import { AuthService } from './auth.service';
@@ -56,6 +57,68 @@ export class RegistrationService {
           );
 
           return forkJoin(detailRequests);
+        })
+      );
+  }
+
+  getMyApplicationsPaged(params: {
+    pageNumber: number;
+    pageSize: number;
+    search?: string;
+  }): Observable<PagedResult<RegistrationApplication>> {
+    const applicantUserId = this.authService.userId;
+    if (!applicantUserId) {
+      return throwError(() => new Error('Please log in to view applications.'));
+    }
+
+    let query = new HttpParams()
+      .set('pageNumber', params.pageNumber)
+      .set('pageSize', params.pageSize);
+    const search = params.search?.trim();
+    if (search) {
+      query = query.set('search', search);
+    }
+
+    return this.http
+      .get<PagedResult<ApplicationRegistrationSummary>>(
+        `${this.apiBase}/ApplicationRegistration/applicant/${applicantUserId}/paged`,
+        { params: query }
+      )
+      .pipe(
+        switchMap((paged) => {
+          const summaries = paged.items ?? [];
+          if (!summaries.length) {
+            return of<PagedResult<RegistrationApplication>>({
+              items: [],
+              totalCount: paged.totalCount ?? 0,
+              pageNumber: paged.pageNumber ?? params.pageNumber,
+              pageSize: paged.pageSize ?? params.pageSize,
+              totalPages: paged.totalPages,
+            });
+          }
+
+          const detailRequests = summaries.map((summary) =>
+            this.http
+              .get<ApplicationRegistrationDetail>(
+                `${this.apiBase}/ApplicationRegistration/${summary.applicationId}`
+              )
+              .pipe(
+                map((detail) => this.composeApplication(summary, detail)),
+                catchError(() =>
+                  of(this.composeApplication(summary, null))
+                )
+              )
+          );
+
+          return forkJoin(detailRequests).pipe(
+            map((applications) => ({
+              items: applications,
+              totalCount: paged.totalCount ?? applications.length,
+              pageNumber: paged.pageNumber ?? params.pageNumber,
+              pageSize: paged.pageSize ?? params.pageSize,
+              totalPages: paged.totalPages,
+            }))
+          );
         })
       );
   }

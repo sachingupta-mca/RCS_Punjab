@@ -13,6 +13,7 @@ import {
   WorkflowForwardFileResponse,
   WorkflowNote,
   WorkflowNoteRequest,
+  PagedResult,
 } from '../models/workflow.models';
 
 @Injectable({ providedIn: 'root' })
@@ -37,6 +38,35 @@ export class WorkflowCasesService {
     }
     return this.http.get<WorkflowCaseSummary[]>(
       `${this.apiBase}/workflow/inbox`,
+      { params }
+    );
+  }
+
+  getInboxPaged(filters: {
+    pageNumber: number;
+    pageSize: number;
+    search?: string;
+    status?: string;
+    role?: string;
+    module?: string;
+  }) {
+    let params = new HttpParams()
+      .set('pageNumber', filters.pageNumber)
+      .set('pageSize', filters.pageSize);
+    if (filters.search) {
+      params = params.set('search', filters.search);
+    }
+    if (filters.status) {
+      params = params.set('status', filters.status);
+    }
+    if (filters.role) {
+      params = params.set('role', filters.role);
+    }
+    if (filters.module) {
+      params = params.set('module', filters.module);
+    }
+    return this.http.get<PagedResult<WorkflowCaseSummary>>(
+      `${this.apiBase}/workflow/inbox/paged`,
       { params }
     );
   }
