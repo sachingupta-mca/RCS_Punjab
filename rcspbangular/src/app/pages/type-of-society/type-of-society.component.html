@@ -10,20 +10,20 @@
     <div class=" border border-slate-200 bg-white px-6 py-5 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p class="text-xs uppercasetext-slate-500">
+          <p class="text-xs uppercasetext-slate-1000">
             {{ isEditing() ? 'Update Society Type' : 'Add Society Type' }}
           </p>
-          <h2 class="mt-1 text-2xl font-semibold text-slate-900">
+          <h2 class="mt-1 text-2xl font-semibold text-slate-1000">
             {{ isEditing() ? 'Edit the selected classification' : 'Create a new classification' }}
           </h2>
-          <p class="text-sm text-slate-600">
+          <p class="text-sm text-slate-1000">
             Maintain the central list in real-time for applicants.
           </p>
         </div>
         @if (isEditing()) {
         <button
           type="button"
-          class=" border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300"
+          class=" border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-1000 transition hover:border-slate-300"
           (click)="cancelEditing()"
         >
           Cancel editing
@@ -37,8 +37,8 @@
         (ngSubmit)="submitSocietyForm()"
       >
         <div class="grid gap-4 md:grid-cols-2">
-          <label class="text-sm font-semibold text-slate-700">
-            <span class="mb-1 block text-xs uppercase text-slate-500">
+          <label class="text-sm font-semibold text-slate-1000">
+            <span class="mb-1 block text-xs uppercase text-slate-1000">
               Type Name *
             </span>
             <input
@@ -51,8 +51,8 @@
             <small class="text-xs text-rose-600">Type name is required.</small>
             }
           </label>
-          <label class="text-sm font-semibold text-slate-700">
-            <span class="mb-1 block text-xs uppercase text-slate-500">
+          <label class="text-sm font-semibold text-slate-1000">
+            <span class="mb-1 block text-xs uppercase text-slate-1000">
               Status
             </span>
             <select
@@ -64,8 +64,8 @@
             </select>
           </label>
         </div>
-        <label class="block text-sm font-semibold text-slate-700">
-          <span class="mb-1 block text-xs uppercase text-slate-500">
+        <label class="block text-sm font-semibold text-slate-1000">
+          <span class="mb-1 block text-xs uppercase text-slate-1000">
             Description
           </span>
           <textarea
@@ -91,7 +91,7 @@
           @if (isEditing()) {
           <button
             type="button"
-            class=" border border-slate-200 px-6 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300"
+            class=" border border-slate-200 px-6 py-2 text-sm font-semibold text-slate-1000 transition hover:border-slate-300"
             (click)="cancelEditing()"
             [disabled]="saving()"
           >
@@ -114,28 +114,28 @@
     <div class=" border border-slate-200 bg-white px-6 py-5 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p class="text-xs uppercasetext-slate-500">
+          <p class="text-xs uppercasetext-slate-1000">
             Overview
           </p>
-          <h2 class="mt-2 text-2xl font-semibold text-slate-900">
+          <h2 class="mt-2 text-2xl font-semibold text-slate-1000">
             Society classifications
           </h2>
-          <p class="text-sm text-slate-600">
+          <p class="text-sm text-slate-1000">
             Reference list from the department for applicant guidance.
           </p>
         </div>
         <div class="flex items-center gap-3">
           @if (lastUpdatedAt()) {
-          <p class="text-xs text-slate-500">
+          <p class="text-xs text-slate-1000">
             Updated
-            <span class="font-semibold text-slate-700">
+            <span class="font-semibold text-slate-1000">
               {{ lastUpdatedAt() | date: 'MMM d, y, h:mm a' }}
             </span>
           </p>
           }
           <button
             type="button"
-            class=" border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300"
+            class=" border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-1000 transition hover:border-slate-300"
             (click)="loadSocieties()"
             [disabled]="loading()"
           >
@@ -145,10 +145,10 @@
       </div>
       <div class="mt-5 grid gap-4 md:grid-cols-3">
         <div class=" border border-slate-100 bg-slate-50 px-4 py-3">
-          <p class="text-xs uppercase text-slate-500">
+          <p class="text-xs uppercase text-slate-1000">
             Total Types
           </p>
-          <p class="mt-2 text-3xl font-semibold text-slate-900">
+          <p class="mt-2 text-3xl font-semibold text-slate-1000">
             {{ societies().length }}
           </p>
         </div>
@@ -196,10 +196,10 @@
     </div>
     } @else if (!societies().length) {
     <div class=" border border-slate-200 bg-white px-6 py-10 text-center">
-      <p class="text-base font-semibold text-slate-900">
+      <p class="text-base font-semibold text-slate-1000">
         No society types available yet
       </p>
-      <p class="mt-2 text-sm text-slate-600">
+      <p class="mt-2 text-sm text-slate-1000">
         Once the department publishes society classifications, they will appear
         here automatically.
       </p>
@@ -210,10 +210,10 @@
       <article class=" border border-slate-200 bg-white px-6 py-5 shadow-sm">
         <div class="flex items-start justify-between gap-3">
           <div>
-            <p class="text-sm uppercasetext-slate-500">
+            <p class="text-sm uppercasetext-slate-1000">
               Type ID #{{ society.typeId }}
             </p>
-            <h3 class="mt-1 text-xl font-semibold text-slate-900">
+            <h3 class="mt-1 text-xl font-semibold text-slate-1000">
               {{ society.typeName }}
             </h3>
           </div>
@@ -222,13 +222,13 @@
             [ngClass]="
               society.isActive
                 ? 'bg-emerald-100 text-emerald-700'
-                : 'bg-slate-200 text-slate-600'
+                : 'bg-slate-200 text-slate-1000'
             "
           >
             {{ society.isActive ? "Active" : "Inactive" }}
           </span>
         </div>
-        <p class="mt-3 text-sm text-slate-600">
+        <p class="mt-3 text-sm text-slate-1000">
           {{
             society.description
               ? society.description

@@ -9,23 +9,23 @@
     <section class=" border border-slate-100 bg-white p-6 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p class="text-xs font-semibold uppercase text-slate-500">
+          <p class="text-xs font-semibold uppercase text-slate-1000">
             Workflow
           </p>
-          <h1 class="mt-1 text-2xl font-semibold text-slate-900">
+          <h1 class="mt-1 text-2xl font-semibold text-slate-1000">
             Audit Verification Workflow
           </h1>
-          <p class="text-sm text-slate-500">
+          <p class="text-sm text-slate-1000">
             Approve audit reports based on your role in the verification chain.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-3  bg-slate-50 px-4 py-2 text-sm">
-          <span class="font-semibold text-slate-600">
+          <span class="font-semibold text-slate-1000">
             Total Reports: {{ reports().length }}
           </span>
           <button
             type="button"
-            class=" border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 hover:border-sky-200 hover:text-sky-700"
+            class=" border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-1000 hover:border-sky-200 hover:text-sky-700"
             (click)="loadQueue()"
           >
             Refresh
@@ -42,7 +42,7 @@
           [ngClass]="
             activeTab() === 'srAuditor'
               ? 'bg-slate-900 text-white'
-              : 'bg-white text-slate-600'
+              : 'bg-white text-slate-1000'
           "
           (click)="setTab('srAuditor')"
         >
@@ -54,7 +54,7 @@
           [ngClass]="
             activeTab() === 'auditOfficer'
               ? 'bg-slate-900 text-white'
-              : 'bg-white text-slate-600'
+              : 'bg-white text-slate-1000'
           "
           (click)="setTab('auditOfficer')"
         >
@@ -66,7 +66,7 @@
           [ngClass]="
             activeTab() === 'chiefAuditor'
               ? 'bg-slate-900 text-white'
-              : 'bg-white text-slate-600'
+              : 'bg-white text-slate-1000'
           "
           (click)="setTab('chiefAuditor')"
         >
@@ -105,7 +105,7 @@
     <section class=" border border-slate-100 bg-white p-0 shadow-sm">
       <div class="overflow-x-auto">
         <table class="min-w-full table-fixed text-left text-sm">
-          <thead class="text-xs uppercase text-slate-500">
+          <thead class="text-xs uppercase text-slate-1000">
             <tr>
               <th class="px-4 py-3 font-semibold">Report ID</th>
               <th class="px-4 py-3 font-semibold">Calendar</th>
@@ -116,33 +116,33 @@
           </thead>
           <tbody>
             <tr *ngIf="loading()">
-              <td class="px-4 py-8 text-center text-sm text-slate-500" colspan="5">
+              <td class="px-4 py-8 text-center text-sm text-slate-1000" colspan="5">
                 Loading reports…
               </td>
             </tr>
             <tr *ngIf="!loading() && reports().length === 0">
-              <td class="px-4 py-8 text-center text-sm text-slate-500" colspan="5">
+              <td class="px-4 py-8 text-center text-sm text-slate-1000" colspan="5">
                 No reports awaiting verification.
               </td>
             </tr>
             <tr *ngFor="let report of reports()" class="border-t border-slate-100">
-              <td class="px-4 py-3 font-mono text-slate-800">
+              <td class="px-4 py-3 font-mono text-slate-1000">
                 {{ report.reportId }}
               </td>
-              <td class="px-4 py-3 text-slate-600">
+              <td class="px-4 py-3 text-slate-1000">
                 {{ report.calendarId }}
               </td>
-              <td class="px-4 py-3 text-slate-600">
+              <td class="px-4 py-3 text-slate-1000">
                 {{ report.reportType }}
               </td>
               <td class="px-4 py-3">
-                <span class="inline-flex  bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                <span class="inline-flex  bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-1000">
                   {{ report.status }}
                 </span>
               </td>
               <td class="px-4 py-3 text-right">
                 <button
-                  class="inline-flex items-center gap-2  border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:border-emerald-200 hover:text-emerald-700"
+                  class="inline-flex items-center gap-2  border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-1000 hover:border-emerald-200 hover:text-emerald-700"
                   (click)="approveReport(report.reportId)"
                 >
                   Approve

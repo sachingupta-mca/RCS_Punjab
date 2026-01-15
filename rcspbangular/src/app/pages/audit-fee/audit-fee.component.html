@@ -9,11 +9,11 @@
     <section class=" border border-slate-200 bg-sky-50 px-6 py-8 shadow-sm">
       <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <p class="text-xs font-semibold uppercase text-slate-500">
+          <p class="text-xs font-semibold uppercase text-slate-1000">
             Audit of Cooperative Societies / Fee Payments
           </p>
-          <h1 class="mt-2 text-3xl font-semibold text-slate-900">Audit Fee Payments</h1>
-          <p class="mt-2 text-sm text-slate-600">
+          <h1 class="mt-2 text-3xl font-semibold text-slate-1000">Audit Fee Payments</h1>
+          <p class="mt-2 text-sm text-slate-1000">
             Check outstanding audit fees, initiate payments, and confirm receipts.
           </p>
         </div>
@@ -36,8 +36,8 @@
     <section class=" bg-white p-6 shadow-sm">
       <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
-          <h2 class="text-xl font-semibold text-slate-900">Fetch Audit Fee Task</h2>
-          <p class="text-sm text-slate-600">Locate the pending audit fee for a society.</p>
+          <h2 class="text-xl font-semibold text-slate-1000">Fetch Audit Fee Task</h2>
+          <p class="text-sm text-slate-1000">Locate the pending audit fee for a society.</p>
         </div>
       </div>
       <form
@@ -45,19 +45,19 @@
         (ngSubmit)="fetchTask()"
         class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3"
       >
-        <label class="text-xs font-semibold uppercase text-slate-500">
+        <label class="text-xs font-semibold uppercase text-slate-1000">
           Society ID (UUID)
           <input
-            class="mt-2 w-full  border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-700 focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100"
+            class="mt-2 w-full  border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-1000 focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100"
             type="text"
             placeholder="e.g., 1f7b9a2e-1d8b-4b23-9a8e-3f2c9b8e7d61"
             formControlName="userSocietyId"
           />
         </label>
-        <label class="text-xs font-semibold uppercase text-slate-500">
+        <label class="text-xs font-semibold uppercase text-slate-1000">
           Audit ID
           <input
-            class="mt-2 w-full  border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-700 focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100"
+            class="mt-2 w-full  border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-1000 focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100"
             type="number"
             formControlName="auditId"
             min="1"
@@ -77,19 +77,19 @@
 
     <section *ngIf="task()" class="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <div class=" bg-white p-6 shadow-sm">
-        <h3 class="text-lg font-semibold text-slate-900">Task Details</h3>
-        <div class="mt-4 space-y-2 text-sm text-slate-600">
-          <p><span class="font-semibold text-slate-700">Audit ID:</span> {{ task()?.auditId }}</p>
-          <p><span class="font-semibold text-slate-700">Financial Year:</span> {{ task()?.financialYear }}</p>
-          <p><span class="font-semibold text-slate-700">Fee Amount:</span> {{ task()?.feeAmount }}</p>
-          <p><span class="font-semibold text-slate-700">Payment Status:</span> {{ task()?.paymentStatus }}</p>
+        <h3 class="text-lg font-semibold text-slate-1000">Task Details</h3>
+        <div class="mt-4 space-y-2 text-sm text-slate-1000">
+          <p><span class="font-semibold text-slate-1000">Audit ID:</span> {{ task()?.auditId }}</p>
+          <p><span class="font-semibold text-slate-1000">Financial Year:</span> {{ task()?.financialYear }}</p>
+          <p><span class="font-semibold text-slate-1000">Fee Amount:</span> {{ task()?.feeAmount }}</p>
+          <p><span class="font-semibold text-slate-1000">Payment Status:</span> {{ task()?.paymentStatus }}</p>
         </div>
 
         <form [formGroup]="initiateForm" (ngSubmit)="initiatePayment()" class="mt-6 space-y-4">
-          <label class="text-xs font-semibold uppercase text-slate-500">
+          <label class="text-xs font-semibold uppercase text-slate-1000">
             Financial Year
             <input
-              class="mt-2 w-full  border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-700 focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100"
+              class="mt-2 w-full  border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-1000 focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100"
               type="text"
               formControlName="financialYear"
             />
@@ -105,37 +105,37 @@
       </div>
 
       <div class=" bg-white p-6 shadow-sm">
-        <h3 class="text-lg font-semibold text-slate-900">Confirm Payment</h3>
+        <h3 class="text-lg font-semibold text-slate-1000">Confirm Payment</h3>
         <form [formGroup]="confirmForm" (ngSubmit)="confirmPayment()" class="mt-4 space-y-4">
-          <label class="text-xs font-semibold uppercase text-slate-500">
+          <label class="text-xs font-semibold uppercase text-slate-1000">
             Payment ID
             <input
-              class="mt-2 w-full  border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-700 focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100"
+              class="mt-2 w-full  border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-1000 focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100"
               type="number"
               formControlName="paymentId"
               min="1"
             />
           </label>
-          <label class="text-xs font-semibold uppercase text-slate-500">
+          <label class="text-xs font-semibold uppercase text-slate-1000">
             Transaction ID
             <input
-              class="mt-2 w-full  border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-700 focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100"
+              class="mt-2 w-full  border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-1000 focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100"
               type="text"
               formControlName="transactionId"
             />
           </label>
-          <label class="text-xs font-semibold uppercase text-slate-500">
+          <label class="text-xs font-semibold uppercase text-slate-1000">
             Payment Reference
             <input
-              class="mt-2 w-full  border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-700 focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100"
+              class="mt-2 w-full  border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-1000 focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100"
               type="text"
               formControlName="paymentReference"
             />
           </label>
-          <label class="text-xs font-semibold uppercase text-slate-500">
+          <label class="text-xs font-semibold uppercase text-slate-1000">
             Payment Status
             <select
-              class="mt-2 w-full  border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-700 focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100"
+              class="mt-2 w-full  border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-1000 focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100"
               formControlName="paymentStatus"
             >
               <option value="PAID">Paid</option>
@@ -153,11 +153,11 @@
         </form>
 
         <div *ngIf="receipt()" class="mt-6  border border-slate-200 bg-slate-50 p-4">
-          <h4 class="text-sm font-semibold text-slate-800">Receipt</h4>
-          <p class="mt-2 text-sm text-slate-600">Receipt No: {{ receipt()?.receiptNo }}</p>
-          <p class="text-sm text-slate-600">Paid On: {{ receipt()?.paidOn }}</p>
-          <p class="text-sm text-slate-600">Fee Amount: {{ receipt()?.feeAmount }}</p>
-          <p class="text-sm text-slate-600">Financial Year: {{ receipt()?.financialYear }}</p>
+          <h4 class="text-sm font-semibold text-slate-1000">Receipt</h4>
+          <p class="mt-2 text-sm text-slate-1000">Receipt No: {{ receipt()?.receiptNo }}</p>
+          <p class="text-sm text-slate-1000">Paid On: {{ receipt()?.paidOn }}</p>
+          <p class="text-sm text-slate-1000">Fee Amount: {{ receipt()?.feeAmount }}</p>
+          <p class="text-sm text-slate-1000">Financial Year: {{ receipt()?.financialYear }}</p>
         </div>
       </div>
     </section>

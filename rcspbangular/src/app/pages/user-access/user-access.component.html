@@ -5,7 +5,7 @@
   <ng-container shell-header-actions>
     <a
       routerLink="/dashboard/users"
-      class="inline-flex items-center gap-2  border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-sky-300 hover:text-sky-700"
+      class="inline-flex items-center gap-2  border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-1000 shadow-sm transition hover:border-sky-300 hover:text-sky-700"
     >
       <span class="ux-icon ux-icon--sm" aria-hidden="true">group</span>
       View Directory
@@ -19,10 +19,10 @@
       >
         <header class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p class="text-sm font-semibold text-slate-900">
+            <p class="text-sm font-semibold text-slate-1000">
               Select a user to manage roles
             </p>
-            <p class="text-xs text-slate-500">
+            <p class="text-xs text-slate-1000">
               Powered by
               <code class="rounded bg-slate-100 px-1.5 py-0.5">
                 {{
@@ -40,8 +40,8 @@
                 class=" px-4 py-1.5 text-xs font-semibold"
                 [ngClass]="
                   viewMode() === 'scope'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-500'
+                    ? 'bg-white text-slate-1000 shadow-sm'
+                    : 'text-slate-1000'
                 "
                 (click)="switchUserView('scope')"
               >
@@ -52,8 +52,8 @@
                 class=" px-4 py-1.5 text-xs font-semibold"
                 [disabled]="!canViewGlobal()"
                 [ngClass]="{
-                  'bg-white text-slate-900 shadow-sm': viewMode() === 'global',
-                  'text-slate-500 opacity-60': !canViewGlobal()
+                  'bg-white text-slate-1000 shadow-sm': viewMode() === 'global',
+                  'text-slate-1000 opacity-60': !canViewGlobal()
                 }"
                 (click)="switchUserView('global')"
               >
@@ -62,20 +62,20 @@
             </div>
             <div class="relative">
               <span
-                class="pointer-events-none absolute left-3 top-2 text-slate-400"
+                class="pointer-events-none absolute left-3 top-2 text-slate-1000"
               >
                 <span class="ux-icon ux-icon--sm" aria-hidden="true">search</span>
               </span>
               <input
                 type="search"
-                class="h-10 w-56  border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-600"
+                class="h-10 w-56  border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-1000"
                 placeholder="Search name or email"
                 (input)="handleSearch($event)"
               />
             </div>
             <button
               type="button"
-              class="inline-flex items-center gap-2  border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-slate-300 disabled:cursor-not-allowed disabled:opacity-60"
+              class="inline-flex items-center gap-2  border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-1000 transition hover:border-slate-300 disabled:cursor-not-allowed disabled:opacity-60"
               (click)="refreshUsers()"
               [disabled]="usersLoading()"
             >
@@ -86,7 +86,7 @@
         </header>
 
         @if (usersLoading()) {
-        <div class="py-10 text-center text-sm text-slate-500">
+        <div class="py-10 text-center text-sm text-slate-1000">
           Loading users…
         </div>
         } @else if (usersError()) {
@@ -96,7 +96,7 @@
         } @else {
         <div class="mt-4 overflow-hidden  border border-slate-100">
           <table class="min-w-full divide-y divide-slate-100 text-sm">
-            <thead class="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
+            <thead class="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-1000">
               <tr>
                 <th class="px-4 py-3">User</th>
                 <th class="px-4 py-3">Contact</th>
@@ -113,19 +113,19 @@
                   'bg-slate-50': selectedUser()?.id === user.id
                 }"
               >
-                <td class="px-4 py-3 font-semibold text-slate-900">
+                <td class="px-4 py-3 font-semibold text-slate-1000">
                   {{ user.name }}
                 </td>
-                <td class="px-4 py-3 text-slate-500">
+                <td class="px-4 py-3 text-slate-1000">
                   {{ user.email || user.mobile || '—' }}
                 </td>
-                <td class="px-4 py-3 text-slate-500">
+                <td class="px-4 py-3 text-slate-1000">
                   {{ user.district || 'State wide' }}
                 </td>
               </tr>
               } @empty {
               <tr>
-                <td colspan="4" class="px-4 py-6 text-center text-sm text-slate-500">
+                <td colspan="4" class="px-4 py-6 text-center text-sm text-slate-1000">
                   No users returned for this view.
                 </td>
               </tr>
@@ -137,19 +137,19 @@
       </article>
 
       <article class=" border border-slate-200 bg-white p-6 shadow-sm">
-        <p class="text-sm font-semibold text-slate-900">Role catalog</p>
+        <p class="text-sm font-semibold text-slate-1000">Role catalog</p>
         @if (rolesLoading()) {
-        <p class="py-6 text-sm text-slate-500">Loading roles…</p>
+        <p class="py-6 text-sm text-slate-1000">Loading roles…</p>
         } @else if (rolesError()) {
         <p class="py-6 text-sm text-rose-600">{{ rolesError() }}</p>
         } @else if (!roles().length) {
-        <p class="py-6 text-sm text-slate-500">No roles returned by API.</p>
+        <p class="py-6 text-sm text-slate-1000">No roles returned by API.</p>
         } @else {
         <div class="mt-4 space-y-3 text-sm">
-          <label class="flex flex-col gap-1 text-slate-600">
+          <label class="flex flex-col gap-1 text-slate-1000">
             Role
             <select
-              class=" border border-slate-200 px-3 py-2 text-sm text-slate-800"
+              class=" border border-slate-200 px-3 py-2 text-sm text-slate-1000"
               [value]="selectedRoleId()"
               (change)="handleRoleChange($event)"
             >
@@ -161,7 +161,7 @@
               }
             </select>
           </label>
-          <p class="text-xs text-slate-500">
+          <p class="text-xs text-slate-1000">
             Roles without numeric identifiers cannot be assigned until backend
             responses include <code>id</code>.
           </p>
@@ -174,10 +174,10 @@
       <article class=" border border-slate-200 bg-white p-6 shadow-sm">
         <header class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p class="text-sm font-semibold text-slate-900">
+            <p class="text-sm font-semibold text-slate-1000">
               Current assignments
             </p>
-            <p class="text-xs text-slate-500">
+            <p class="text-xs text-slate-1000">
               Served via
               <code class="rounded bg-slate-100 px-1.5 py-0.5"
                 >/api/user-roles/users/{{ '{' }}id{{ '}' }}/roles</code
@@ -186,7 +186,7 @@
           </div>
           <button
             type="button"
-            class=" border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 disabled:cursor-not-allowed disabled:opacity-60"
+            class=" border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-1000 disabled:cursor-not-allowed disabled:opacity-60"
             (click)="assignRole()"
             [disabled]="assignInProgress()"
           >
@@ -195,11 +195,11 @@
         </header>
 
         @if (!selectedUser()) {
-        <div class="py-8 text-center text-sm text-slate-500">
+        <div class="py-8 text-center text-sm text-slate-1000">
           Select a user to inspect their roles.
         </div>
         } @else if (userRolesLoading()) {
-        <div class="py-8 text-center text-sm text-slate-500">
+        <div class="py-8 text-center text-sm text-slate-1000">
           Loading roles…
         </div>
         } @else if (userRolesError()) {
@@ -207,7 +207,7 @@
           {{ userRolesError() }}
         </div>
         } @else if (!userRoles().length) {
-        <div class="py-8 text-center text-sm text-slate-500">
+        <div class="py-8 text-center text-sm text-slate-1000">
           No roles assigned yet.
         </div>
         } @else {
@@ -217,8 +217,8 @@
             class="flex flex-wrap items-center justify-between gap-3  border border-slate-100 px-4 py-3"
           >
             <div>
-              <p class="font-semibold text-slate-900">{{ role.roleName }}</p>
-              <p class="text-xs text-slate-500">
+              <p class="font-semibold text-slate-1000">{{ role.roleName }}</p>
+              <p class="text-xs text-slate-1000">
                 Scope: {{ role.scopeLevel || 'N/A' }} · Level:
                 {{ role.hierarchyLevel || '—' }}
               </p>
@@ -253,29 +253,29 @@
       </article>
 
       <article class=" border border-slate-200 bg-white p-6 shadow-sm">
-        <p class="text-sm font-semibold text-slate-900">Selected user</p>
+        <p class="text-sm font-semibold text-slate-1000">Selected user</p>
         @if (selectedUser(); as user) {
         <div class="mt-4 space-y-2 text-sm">
-          <p class="text-lg font-semibold text-slate-900">
+          <p class="text-lg font-semibold text-slate-1000">
             {{ user.name }}
           </p>
-          <p class="text-slate-500">
+          <p class="text-slate-1000">
             {{ user.email || user.mobile || 'No contact info' }}
           </p>
-          <p class="text-xs text-slate-500">
+          <p class="text-xs text-slate-1000">
             District: {{ user.district || 'State' }} · Tehsil:
             {{ user.tehsil || '—' }} · Circle: {{ user.circle || '—' }}
           </p>
-          <p class="text-xs text-slate-500">
+          <p class="text-xs text-slate-1000">
             Country: {{ user.country }}
           </p>
         </div>
         } @else {
-        <p class="py-4 text-sm text-slate-500">
+        <p class="py-4 text-sm text-slate-1000">
           Select a user in the table to populate details.
         </p>
         }
-        <p class="mt-4 text-xs text-slate-500">
+        <p class="mt-4 text-xs text-slate-1000">
           Only users returned by the backend can be managed here. If a user is
           missing, please ensure they fall within your workspace scope or switch
           to the global view (if permitted).

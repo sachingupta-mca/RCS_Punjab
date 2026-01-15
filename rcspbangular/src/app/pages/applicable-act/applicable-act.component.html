@@ -10,24 +10,24 @@
     <div class=" border border-slate-200 bg-white px-6 py-5 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p class="text-xs uppercasetext-slate-500">
+          <p class="text-xs uppercasetext-slate-1000">
             {{ isEditing() ? 'Update Applicable Act' : 'Add Applicable Act' }}
           </p>
-          <h2 class="mt-1 text-2xl font-semibold text-slate-900">
+          <h2 class="mt-1 text-2xl font-semibold text-slate-1000">
             {{
               isEditing()
                 ? 'Edit the selected act'
                 : 'Publish a new act reference'
             }}
           </h2>
-          <p class="text-sm text-slate-600">
+          <p class="text-sm text-slate-1000">
             Maintain the master list of acts referenced in applications.
           </p>
         </div>
         @if (isEditing()) {
         <button
           type="button"
-          class=" border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300"
+          class=" border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-1000 transition hover:border-slate-300"
           (click)="cancelEditing()"
         >
           Cancel editing
@@ -37,8 +37,8 @@
 
       <form class="mt-6 space-y-4" [formGroup]="actForm" (ngSubmit)="submitActForm()">
         <div class="grid gap-4 md:grid-cols-2">
-          <label class="text-sm font-semibold text-slate-700">
-            <span class="mb-1 block text-xs uppercase text-slate-500">
+          <label class="text-sm font-semibold text-slate-1000">
+            <span class="mb-1 block text-xs uppercase text-slate-1000">
               Act Name *
             </span>
             <input
@@ -51,8 +51,8 @@
             <small class="text-xs text-rose-600">Act name is required.</small>
             }
           </label>
-          <label class="text-sm font-semibold text-slate-700">
-            <span class="mb-1 block text-xs uppercase text-slate-500">
+          <label class="text-sm font-semibold text-slate-1000">
+            <span class="mb-1 block text-xs uppercase text-slate-1000">
               Status
             </span>
             <select
@@ -63,8 +63,8 @@
               <option [ngValue]="false">Inactive</option>
             </select>
           </label>
-          <label class="text-sm font-semibold text-slate-700">
-            <span class="mb-1 block text-xs uppercase text-slate-500">
+          <label class="text-sm font-semibold text-slate-1000">
+            <span class="mb-1 block text-xs uppercase text-slate-1000">
               Registration Fee (₹) *
             </span>
             <input
@@ -84,8 +84,8 @@
             }
           </label>
         </div>
-        <label class="block text-sm font-semibold text-slate-700">
-          <span class="mb-1 block text-xs uppercase text-slate-500">
+        <label class="block text-sm font-semibold text-slate-1000">
+          <span class="mb-1 block text-xs uppercase text-slate-1000">
             Description
           </span>
           <textarea
@@ -111,7 +111,7 @@
           @if (isEditing()) {
           <button
             type="button"
-            class=" border border-slate-200 px-6 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300"
+            class=" border border-slate-200 px-6 py-2 text-sm font-semibold text-slate-1000 transition hover:border-slate-300"
             (click)="cancelEditing()"
             [disabled]="saving()"
           >
@@ -134,28 +134,28 @@
     <div class=" border border-slate-200 bg-white px-6 py-5 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p class="text-xs uppercasetext-slate-500">
+          <p class="text-xs uppercasetext-slate-1000">
             Overview
           </p>
-          <h2 class="mt-2 text-2xl font-semibold text-slate-900">
+          <h2 class="mt-2 text-2xl font-semibold text-slate-1000">
             Applicable acts directory
           </h2>
-          <p class="text-sm text-slate-600">
+          <p class="text-sm text-slate-1000">
             Reference list surfaced to applicants in eligibility questions.
           </p>
         </div>
         <div class="flex items-center gap-3">
           @if (lastUpdatedAt()) {
-          <p class="text-xs text-slate-500">
+          <p class="text-xs text-slate-1000">
             Updated
-            <span class="font-semibold text-slate-700">
+            <span class="font-semibold text-slate-1000">
               {{ lastUpdatedAt() | date: 'MMM d, y, h:mm a' }}
             </span>
           </p>
           }
           <button
             type="button"
-            class=" border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300"
+            class=" border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-1000 transition hover:border-slate-300"
             (click)="loadActs()"
             [disabled]="loading()"
           >
@@ -165,10 +165,10 @@
       </div>
       <div class="mt-5 grid gap-4 md:grid-cols-3">
         <div class=" border border-slate-100 bg-slate-50 px-4 py-3">
-          <p class="text-xs uppercase text-slate-500">
+          <p class="text-xs uppercase text-slate-1000">
             Total Acts
           </p>
-          <p class="mt-2 text-3xl font-semibold text-slate-900">
+          <p class="mt-2 text-3xl font-semibold text-slate-1000">
             {{ acts().length }}
           </p>
         </div>
@@ -216,10 +216,10 @@
     </div>
     } @else if (!acts().length) {
     <div class=" border border-slate-200 bg-white px-6 py-10 text-center">
-      <p class="text-base font-semibold text-slate-900">
+      <p class="text-base font-semibold text-slate-1000">
         No applicable acts configured yet
       </p>
-      <p class="mt-2 text-sm text-slate-600">
+      <p class="mt-2 text-sm text-slate-1000">
         Add the acts that govern cooperative registrations to display them
         across workflows.
       </p>
@@ -230,10 +230,10 @@
       <article class=" border border-slate-200 bg-white px-6 py-5 shadow-sm">
         <div class="flex items-start justify-between gap-3">
           <div>
-            <p class="text-sm uppercasetext-slate-500">
+            <p class="text-sm uppercasetext-slate-1000">
               Act ID #{{ act.actId }}
             </p>
-            <h3 class="mt-1 text-xl font-semibold text-slate-900">
+            <h3 class="mt-1 text-xl font-semibold text-slate-1000">
               {{ act.actName }}
             </h3>
           </div>
@@ -242,20 +242,20 @@
             [ngClass]="
               act.isActive
                 ? 'bg-emerald-100 text-emerald-700'
-                : 'bg-slate-200 text-slate-600'
+                : 'bg-slate-200 text-slate-1000'
             "
           >
             {{ act.isActive ? "Active" : "Inactive" }}
           </span>
         </div>
-        <p class="mt-3 text-sm text-slate-600">
+        <p class="mt-3 text-sm text-slate-1000">
           {{
             act.description
               ? act.description
               : 'No description was provided for this act.'
           }}
         </p>
-        <p class="mt-3 text-sm font-semibold text-slate-900">
+        <p class="mt-3 text-sm font-semibold text-slate-1000">
           Registration Fee:
           {{
             act.registrationFee | currency : 'INR' : 'symbol' : '1.0-0'

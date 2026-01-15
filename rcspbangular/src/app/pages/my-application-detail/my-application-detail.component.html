@@ -10,7 +10,7 @@
       <button
         type="button"
         (click)="goBack()"
-        class="inline-flex items-center gap-2  border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+        class="inline-flex items-center gap-2  border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-1000 hover:bg-slate-50"
       >
         <svg
           class="h-4 w-4"
@@ -42,16 +42,16 @@
       <section class=" border border-slate-200 bg-white p-6 shadow-sm">
         <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>
-            <p class="text-xs font-semibold uppercase text-slate-500">
+            <p class="text-xs font-semibold uppercase text-slate-1000">
               Application Summary
             </p>
-            <h1 class="mt-2 text-3xl font-semibold text-slate-900">
+            <h1 class="mt-2 text-3xl font-semibold text-slate-1000">
               {{ detail.societyContactDetails?.proposedSocietyName || 'Society Registration' }}
             </h1>
-            <p class="mt-2 text-sm text-slate-600">
+            <p class="mt-2 text-sm text-slate-1000">
               Application Number: {{ detail.applicationNumber || detail.applicationId }}
             </p>
-            <p class="text-sm text-slate-500">Internal ID: {{ detail.applicationId }}</p>
+            <p class="text-sm text-slate-1000">Internal ID: {{ detail.applicationId }}</p>
             @if (
               isDraftLikeStatus(
                 detail.statusId,
@@ -84,21 +84,21 @@
               </div>
             }
           </div>
-          <div class=" bg-slate-50 p-4 text-sm text-slate-700">
-            <p class="text-xs uppercase text-slate-500">
+          <div class=" bg-slate-50 p-4 text-sm text-slate-1000">
+            <p class="text-xs uppercase text-slate-1000">
               Current Status
             </p>
             <p class="mt-1 inline-flex items-center gap-2  px-3 py-1 text-sm font-semibold" [ngClass]="statusClasses()">
               {{ displayStatus() }}
             </p>
-            <dl class="mt-4 grid grid-cols-1 gap-2 text-xs text-slate-500">
+            <dl class="mt-4 grid grid-cols-1 gap-2 text-xs text-slate-1000">
               <div class="flex justify-between">
                 <dt>Submitted</dt>
-                <dd class="text-slate-800">{{ detail.submittedOn || detail.createdOn | date: 'mediumDate' }}</dd>
+                <dd class="text-slate-1000">{{ detail.submittedOn || detail.createdOn | date: 'mediumDate' }}</dd>
               </div>
               <div class="flex justify-between">
                 <dt>Last Updated</dt>
-                <dd class="text-slate-800">
+                <dd class="text-slate-1000">
                   @if (lastActivity(); as updated) {
                     {{ updated | date: 'medium' }}
                   } @else {
@@ -108,11 +108,11 @@
               </div>
               <div class="flex justify-between">
                 <dt>Type</dt>
-                <dd class="text-slate-800">{{ detail.societyContactDetails?.typeOfSocietyName || 'Not Specified' }}</dd>
+                <dd class="text-slate-1000">{{ detail.societyContactDetails?.typeOfSocietyName || 'Not Specified' }}</dd>
               </div>
               <div class="flex justify-between">
                 <dt>Applicable Act</dt>
-                <dd class="text-slate-800">{{ detail.societyContactDetails?.applicableActName || 'Not Specified' }}</dd>
+                <dd class="text-slate-1000">{{ detail.societyContactDetails?.applicableActName || 'Not Specified' }}</dd>
               </div>
             </dl>
           </div>
@@ -130,38 +130,38 @@
       <section class=" border border-slate-200 bg-white p-6 shadow-sm">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-xl font-semibold text-slate-900">Society & Contact Details</h2>
-            <p class="text-sm text-slate-600">Submitted information from your registration form.</p>
+            <h2 class="text-xl font-semibold text-slate-1000">Society & Contact Details</h2>
+            <p class="text-sm text-slate-1000">Submitted information from your registration form.</p>
           </div>
         </div>
         <dl class="mt-6 grid gap-6 md:grid-cols-2">
           <div>
-            <dt class="text-xs uppercase text-slate-500">Society Name</dt>
-            <dd class="mt-2 text-lg text-slate-900">{{ contact()?.proposedSocietyName || '—' }}</dd>
+            <dt class="text-xs uppercase text-slate-1000">Society Name</dt>
+            <dd class="mt-2 text-lg text-slate-1000">{{ contact()?.proposedSocietyName || '—' }}</dd>
           </div>
           <div>
-            <dt class="text-xs uppercase text-slate-500">Type</dt>
-            <dd class="mt-2 text-lg text-slate-900">{{ contact()?.typeOfSocietyName || '—' }}</dd>
+            <dt class="text-xs uppercase text-slate-1000">Type</dt>
+            <dd class="mt-2 text-lg text-slate-1000">{{ contact()?.typeOfSocietyName || '—' }}</dd>
           </div>
           <div>
-            <dt class="text-xs uppercase text-slate-500">Applicable Act</dt>
-            <dd class="mt-2 text-lg text-slate-900">{{ contact()?.applicableActName || '—' }}</dd>
+            <dt class="text-xs uppercase text-slate-1000">Applicable Act</dt>
+            <dd class="mt-2 text-lg text-slate-1000">{{ contact()?.applicableActName || '—' }}</dd>
           </div>
           <div>
-            <dt class="text-xs uppercase text-slate-500">Primary Contact</dt>
-            <dd class="mt-2 text-lg text-slate-900">
+            <dt class="text-xs uppercase text-slate-1000">Primary Contact</dt>
+            <dd class="mt-2 text-lg text-slate-1000">
               {{ contact()?.primaryContactPersonName || '—' }}
-              <p class="text-sm text-slate-600">{{ contact()?.contactMobile || '—' }}</p>
-              <p class="text-sm text-slate-600">{{ contact()?.societyEmail || '—' }}</p>
+              <p class="text-sm text-slate-1000">{{ contact()?.contactMobile || '—' }}</p>
+              <p class="text-sm text-slate-1000">{{ contact()?.societyEmail || '—' }}</p>
             </dd>
           </div>
           <div>
-            <dt class="text-xs uppercase text-slate-500">District</dt>
-            <dd class="mt-2 text-lg text-slate-900">{{ contact()?.districtName || '—' }}</dd>
+            <dt class="text-xs uppercase text-slate-1000">District</dt>
+            <dd class="mt-2 text-lg text-slate-1000">{{ contact()?.districtName || '—' }}</dd>
           </div>
           <div class="md:col-span-2">
-            <dt class="text-xs uppercase text-slate-500">Registered Address</dt>
-            <dd class="mt-2 text-lg text-slate-900">
+            <dt class="text-xs uppercase text-slate-1000">Registered Address</dt>
+            <dd class="mt-2 text-lg text-slate-1000">
               {{ contact()?.proposedRegisteredAddress || '—' }}, PIN {{ contact()?.pinCode || '—' }}
             </dd>
           </div>
@@ -170,29 +170,29 @@
 
       <section class=" border border-slate-200 bg-white p-6 shadow-sm">
         <div class="flex items-center justify-between">
-          <h2 class="text-xl font-semibold text-slate-900">Promoter Members</h2>
-          <p class="text-sm text-slate-600">Total Members: {{ members().length }}</p>
+          <h2 class="text-xl font-semibold text-slate-1000">Promoter Members</h2>
+          <p class="text-sm text-slate-1000">Total Members: {{ members().length }}</p>
         </div>
         @if (members().length === 0) {
-          <p class="mt-4 text-sm text-slate-500">No members have been recorded.</p>
+          <p class="mt-4 text-sm text-slate-1000">No members have been recorded.</p>
         } @else {
           <div class="mt-4 overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-200 text-sm">
               <thead class="bg-slate-50">
                 <tr>
-                  <th class="px-4 py-2 text-left text-xs font-semibold uppercase text-slate-500">Name</th>
-                  <th class="px-4 py-2 text-left text-xs font-semibold uppercase text-slate-500">Aadhaar</th>
-                  <th class="px-4 py-2 text-left text-xs font-semibold uppercase text-slate-500">Designation</th>
-                  <th class="px-4 py-2 text-left text-xs font-semibold uppercase text-slate-500">Share Capital</th>
+                  <th class="px-4 py-2 text-left text-xs font-semibold uppercase text-slate-1000">Name</th>
+                  <th class="px-4 py-2 text-left text-xs font-semibold uppercase text-slate-1000">Aadhaar</th>
+                  <th class="px-4 py-2 text-left text-xs font-semibold uppercase text-slate-1000">Designation</th>
+                  <th class="px-4 py-2 text-left text-xs font-semibold uppercase text-slate-1000">Share Capital</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">
                 @for (member of members(); track member.memberId) {
                   <tr>
-                    <td class="px-4 py-3 font-medium text-slate-900">{{ member.fullName }}</td>
-                    <td class="px-4 py-3 text-slate-700">{{ member.aadhaar }}</td>
-                    <td class="px-4 py-3 text-slate-700">{{ member.designationName || 'Member' }}</td>
-                    <td class="px-4 py-3 text-slate-700">{{ member.shareCapital | currency: 'INR':'symbol':'1.0-0' }}</td>
+                    <td class="px-4 py-3 font-medium text-slate-1000">{{ member.fullName }}</td>
+                    <td class="px-4 py-3 text-slate-1000">{{ member.aadhaar }}</td>
+                    <td class="px-4 py-3 text-slate-1000">{{ member.designationName || 'Member' }}</td>
+                    <td class="px-4 py-3 text-slate-1000">{{ member.shareCapital | currency: 'INR':'symbol':'1.0-0' }}</td>
                   </tr>
                 }
               </tbody>
@@ -203,25 +203,25 @@
 
       <section class=" border border-slate-200 bg-white p-6 shadow-sm">
         <div class="flex items-center justify-between">
-          <h2 class="text-xl font-semibold text-slate-900">Documents</h2>
-          <p class="text-sm text-slate-600">Uploaded proof & supporting files.</p>
+          <h2 class="text-xl font-semibold text-slate-1000">Documents</h2>
+          <p class="text-sm text-slate-1000">Uploaded proof & supporting files.</p>
         </div>
         @if (documents().length === 0) {
-          <p class="mt-4 text-sm text-slate-500">No documents uploaded yet.</p>
+          <p class="mt-4 text-sm text-slate-1000">No documents uploaded yet.</p>
         } @else {
           <ul class="mt-4 divide-y divide-slate-200">
             @for (document of documents(); track document.documentId) {
               <li class="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div>
-                  <p class="text-sm font-semibold text-slate-900">
+                  <p class="text-sm font-semibold text-slate-1000">
                     {{ document.documentTypeName || 'Supporting Document' }}
                   </p>
-                  <p class="text-xs text-slate-500">{{ document.originalFileName }}</p>
-                  <p class="text-xs text-slate-400">Uploaded {{ document.uploadedOn | date: 'medium' }}</p>
+                  <p class="text-xs text-slate-1000">{{ document.originalFileName }}</p>
+                  <p class="text-xs text-slate-1000">Uploaded {{ document.uploadedOn | date: 'medium' }}</p>
                 </div>
                 @if (getDocumentLink(document); as docLink) {
                   <a
-                    class="inline-flex items-center gap-1  border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                    class="inline-flex items-center gap-1  border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-1000 hover:bg-slate-50"
                     [href]="docLink"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -243,7 +243,7 @@
                     </svg>
                   </a>
                 } @else {
-                  <span class="text-xs text-slate-500">File URL unavailable</span>
+                  <span class="text-xs text-slate-1000">File URL unavailable</span>
                 }
               </li>
             }

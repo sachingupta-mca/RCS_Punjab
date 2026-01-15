@@ -88,7 +88,7 @@ export class MyApplicationsComponent implements OnInit {
   > = {
     DRAFT: {
       label: 'Draft',
-      classes: 'bg-slate-100 text-slate-600 text-xs font-semibold px-3 py-1 ',
+      classes: 'bg-slate-100 text-slate-1000 text-xs font-semibold px-3 py-1 ',
     },
     SUBMITTED: {
       label: 'Submitted',

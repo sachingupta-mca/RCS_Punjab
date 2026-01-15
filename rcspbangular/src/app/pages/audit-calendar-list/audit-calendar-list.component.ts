@@ -147,7 +147,7 @@ export class AuditCalendarListComponent implements OnInit {
   readonly statusConfig: Record<string, { label: string; classes: string }> = {
     DRAFT: {
       label: 'Draft',
-      classes: 'bg-slate-100 text-slate-600 text-xs font-semibold px-3 py-1 ',
+      classes: 'bg-slate-100 text-slate-1000 text-xs font-semibold px-3 py-1 ',
     },
     PENDING_SR_AUDITOR: {
       label: 'Pending Sr. Auditor',

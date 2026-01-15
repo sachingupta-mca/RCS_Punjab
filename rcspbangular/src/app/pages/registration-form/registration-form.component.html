@@ -10,7 +10,7 @@
   <ng-container shell-header-actions>
     <a
       routerLink="/dashboard"
-      class=" border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-sky-200 hover:text-sky-700"
+      class=" border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-1000 transition hover:border-sky-200 hover:text-sky-700"
     >
       Back to Dashboard
     </a>
@@ -22,17 +22,17 @@
     >
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p class="text-xs uppercase text-slate-500">
+          <p class="text-xs uppercase text-slate-1000">
             Punjab e-RCS Portal
           </p>
-          <h1 class="mt-2 text-3xl font-semibold text-slate-900">
+          <h1 class="mt-2 text-3xl font-semibold text-slate-1000">
             {{
               isEditMode()
                 ? 'Resume Draft Application'
                 : 'New Society Registration'
             }}
           </h1>
-          <p class="text-sm text-slate-600 max-w-2xl">
+          <p class="text-sm text-slate-1000 max-w-2xl">
             Provide society details, promoter member information, and upload
             supporting documents to create a draft application. You can resume
             the workflow later from the applicant dashboard.
@@ -40,7 +40,7 @@
         </div>
         <a
           routerLink="/dashboard"
-          class="inline-flex items-center gap-2  border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-sky-300 hover:text-sky-700"
+          class="inline-flex items-center gap-2  border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-1000 shadow-sm transition hover:border-sky-300 hover:text-sky-700"
         >
           <span aria-hidden="true">←</span>
           Back to Dashboard
@@ -62,7 +62,7 @@
     </div>
     } @else if (isEditMode()) {
     <div
-      class=" border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-slate-800"
+      class=" border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-slate-1000"
     >
       Editing draft
       <strong>{{ applicationId() || '—' }}</strong
@@ -94,7 +94,7 @@
           'border-sky-300 bg-sky-50 text-sky-800': idx === currentStepIndex(),
           'border-emerald-200 bg-emerald-50 text-emerald-800':
             idx < currentStepIndex(),
-          'border-slate-200 bg-white text-slate-700': idx > currentStepIndex()
+          'border-slate-200 bg-white text-slate-1000': idx > currentStepIndex()
         }"
       >
         <div class="flex items-center justify-between text-xs font-semibold">
@@ -110,7 +110,7 @@
             >{{ idx < currentStepIndex() ? 'check_circle' : 'navigate_next' }}</span
           >
         </div>
-        <p class="mt-1 text-[13px] text-slate-500">{{ step.caption }}</p>
+        <p class="mt-1 text-[13px] text-slate-1000">{{ step.caption }}</p>
       </div>
       }
     </div>
@@ -126,13 +126,13 @@
         class=" border border-slate-200 bg-white shadow-[0_20px_45px_rgba(15,23,42,0.08)]"
       >
         <div class="border-b border-slate-100 px-6 py-5">
-          <div class="flex items-center gap-3 text-slate-800">
+          <div class="flex items-center gap-3 text-slate-1000">
             <span class="ux-icon text-lg text-sky-600" aria-hidden="true"
               >description</span
             >
             <div>
               <h2 class="text-xl font-semibold">Society & Contact Details</h2>
-              <p class="text-sm text-slate-500">
+              <p class="text-sm text-slate-1000">
                 Primary information for the proposed society.
               </p>
             </div>
@@ -161,7 +161,7 @@
               }
             </select>
             @if (sectorsLoading()) {
-            <small class="text-xs text-slate-500">Loading society types…</small>
+            <small class="text-xs text-slate-1000">Loading society types…</small>
             } @else if (sectorsError()) {
             <small class="text-xs text-amber-600">{{ sectorsError() }}</small>
             } @else if (hasSocietyError('sector')) {
@@ -177,13 +177,13 @@
               }
             </select>
             @if (applicableActsLoading()) {
-            <small class="text-xs text-slate-500">Loading applicable acts…</small>
+            <small class="text-xs text-slate-1000">Loading applicable acts…</small>
             } @else if (applicableActsError()) {
             <small class="text-xs text-amber-600">{{ applicableActsError() }}</small>
             } @else if (hasSocietyError('applicableActId')) {
             <small class="error-text">Select the applicable act.</small>
             } @else if (selectedApplicableAct()) {
-            <small class="text-xs text-slate-600">
+            <small class="text-xs text-slate-1000">
               Registration Fee:
               {{
                 selectedApplicableAct()?.registrationFee
@@ -201,7 +201,7 @@
               }
             </select>
             @if (districtsLoading()) {
-            <small class="text-xs text-slate-500">Loading districts…</small>
+            <small class="text-xs text-slate-1000">Loading districts…</small>
             } @else if (districtsError()) {
             <small class="text-xs text-amber-600">{{ districtsError() }}</small>
             } @else if (hasSocietyError('districtId')) {
@@ -282,13 +282,13 @@
         class=" border border-slate-200 bg-white shadow-[0_20px_45px_rgba(15,23,42,0.08)]"
       >
         <div class="border-b border-slate-100 px-6 py-5">
-          <div class="flex items-center gap-3 text-slate-800">
+          <div class="flex items-center gap-3 text-slate-1000">
             <span class="ux-icon text-lg text-sky-600" aria-hidden="true"
               >groups</span
             >
             <div>
               <h2 class="text-xl font-semibold">Promoter Members</h2>
-              <p class="text-sm text-slate-500">
+              <p class="text-sm text-slate-1000">
                 Minimum {{ minMembersRequired }} members are recommended for
                 society registration.
               </p>
@@ -300,20 +300,20 @@
             class="space-y-4  border border-dashed border-slate-300 bg-slate-50 px-4 py-4"
           >
             <div
-              class="flex flex-wrap items-start justify-between gap-4 text-slate-800"
+              class="flex flex-wrap items-start justify-between gap-4 text-slate-1000"
             >
               <div class="space-y-1">
-                <p class="text-xs font-semibold uppercase text-slate-500">
+                <p class="text-xs font-semibold uppercase text-slate-1000">
                   Member Details (CSV Upload - Optional)
                 </p>
                 <h3 class="text-lg font-semibold">Upload Member List CSV</h3>
-                <p class="text-sm text-slate-500 max-w-3xl">
+                <p class="text-sm text-slate-1000 max-w-3xl">
                   CSV format: Name, Aadhaar, Share Amount, Signature (img URL or
                   placeholder), Address, Designation.
                 </p>
               </div>
               <label
-                class="inline-flex cursor-pointer items-center justify-center  border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-sky-300 hover:text-sky-700"
+                class="inline-flex cursor-pointer items-center justify-center  border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-1000 shadow-sm transition hover:border-sky-300 hover:text-sky-700"
               >
                 <input
                   type="file"
@@ -329,10 +329,10 @@
               class="flex items-center justify-between  bg-white px-3 py-2 text-sm"
             >
               <div>
-                <p class="font-semibold text-slate-800">
+                <p class="font-semibold text-slate-1000">
                   {{ memberCsvFile()?.name }}
                 </p>
-                <p class="text-xs text-slate-500">
+                <p class="text-xs text-slate-1000">
                   Size:
                   {{
                     ((memberCsvFile()?.size || 0) / 1024) | number : "1.0-1"
@@ -353,13 +353,13 @@
 
           <div class=" border border-slate-200 bg-white shadow-sm">
             <div class="border-b border-slate-100 px-4 py-3 md:px-6">
-              <p class="text-xs font-semibold uppercase text-slate-500">
+              <p class="text-xs font-semibold uppercase text-slate-1000">
                 - OR -
               </p>
-              <h3 class="text-lg font-semibold text-slate-800">
+              <h3 class="text-lg font-semibold text-slate-1000">
                 Add New Promoter Member Manually
               </h3>
-              <p class="text-sm text-slate-500">
+              <p class="text-sm text-slate-1000">
                 Provide the details of each promoter as per Aadhaar.
               </p>
             </div>
@@ -437,7 +437,7 @@
                 <div
                   class="md:col-span-2 flex flex-wrap items-center justify-between gap-3"
                 >
-                  <p class="text-sm text-slate-500">
+                  <p class="text-sm text-slate-1000">
                     Add at least {{ minMembersRequired }} members before
                     continuing.
                   </p>
@@ -454,14 +454,14 @@
           </div>
 
           @if (members().length === 0) {
-          <p class=" bg-slate-50 px-4 py-3 text-sm text-slate-600">
+          <p class=" bg-slate-50 px-4 py-3 text-sm text-slate-1000">
             No members added yet. Use the form above to add promoter members.
           </p>
           } @else {
           <div class="overflow-x-auto">
             <table class="min-w-full text-left text-sm">
               <thead>
-                <tr class="text-slate-500">
+                <tr class="text-slate-1000">
                   <th class="px-3 py-2 font-semibold">Full Name</th>
                   <th class="px-3 py-2 font-semibold">Aadhaar</th>
                   <th class="px-3 py-2 font-semibold">Full Address</th>
@@ -475,25 +475,25 @@
               <tbody>
                 @for (member of members(); track trackMember($index, member)) {
                 <tr class="border-t border-slate-100 align-top">
-                  <td class="px-3 py-2 font-medium text-slate-800">
+                  <td class="px-3 py-2 font-medium text-slate-1000">
                     {{ member.name }}
                   </td>
-                  <td class="px-3 py-2 font-mono text-slate-600">
+                  <td class="px-3 py-2 font-mono text-slate-1000">
                     {{ member.aadhaar }}
                   </td>
-                  <td class="px-3 py-2 text-slate-600">
+                  <td class="px-3 py-2 text-slate-1000">
                     {{ member.address || '—' }}
                   </td>
                   <td class="px-3 py-2 text-right font-mono">
                     ₹{{ member.shareCapital | number : "1.0-2" }}
                   </td>
-                  <td class="px-3 py-2 text-slate-700">
+                  <td class="px-3 py-2 text-slate-1000">
                     {{ member.designation }}
                   </td>
                   <td class="px-3 py-2 text-right">
                     <button
                       type="button"
-                      class=" border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600 hover:text-rose-600"
+                      class=" border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-1000 hover:text-rose-600"
                       (click)="removeMember(member.id)"
                     >
                       Remove
@@ -510,7 +510,7 @@
             <span [ngClass]="memberCountClasses()"
               >Total Members: {{ members().length }}</span
             >
-            <span class="text-slate-700"
+            <span class="text-slate-1000"
               >Total Share Capital: ₹{{
                 totalShareCapital() | number : "1.0-2"
               }}</span
@@ -526,13 +526,13 @@
         class=" border border-slate-200 bg-white shadow-[0_20px_45px_rgba(15,23,42,0.08)]"
       >
         <div class="border-b border-slate-100 px-6 py-5">
-          <div class="flex items-center gap-3 text-slate-800">
+          <div class="flex items-center gap-3 text-slate-1000">
             <span class="ux-icon text-lg text-sky-600" aria-hidden="true"
               >file_present</span
             >
             <div>
               <h2 class="text-xl font-semibold">Mandatory Documents</h2>
-              <p class="text-sm text-slate-500">
+              <p class="text-sm text-slate-1000">
                 Upload scans in PDF or image format. Maximum size 5 MB each.
               </p>
             </div>
@@ -543,18 +543,18 @@
           <label
             class="flex flex-col  border border-slate-200 bg-slate-50 px-4 py-4 text-sm"
           >
-            <span class="font-semibold text-slate-800">
+            <span class="font-semibold text-slate-1000">
               {{ doc.label }}
               @if (doc.required) {
               <span class="text-rose-500">*</span>
               }
             </span>
-            <span class="text-xs text-slate-500">{{
+            <span class="text-xs text-slate-1000">{{
               doc.helper || "Upload a clear scan."
             }}</span>
             <input
               type="file"
-              class="mt-3 text-xs text-slate-500"
+              class="mt-3 text-xs text-slate-1000"
               (change)="handleDocumentChange(doc.key, $event)"
             />
             @if (documents()[doc.key]) {
@@ -562,11 +562,11 @@
               class="mt-3 flex flex-col gap-2  bg-white px-3 py-2 text-xs sm:flex-row sm:items-center sm:justify-between"
             >
               <div>
-                <span class="font-medium text-slate-700">{{
+                <span class="font-medium text-slate-1000">{{
                   documents()[doc.key]?.name
                 }}</span>
                 @if (documents()[doc.key]?.url) {
-                <div class="text-[11px] text-slate-500">
+                <div class="text-[11px] text-slate-1000">
                   <a
                     class="text-sky-700 underline"
                     [href]="documents()[doc.key]?.url"
@@ -595,29 +595,29 @@
             class="space-y-4  border border-slate-200 bg-slate-50 px-5 py-5"
           >
             <div
-              class="flex flex-wrap items-start justify-between gap-4 text-slate-800"
+              class="flex flex-wrap items-start justify-between gap-4 text-slate-1000"
             >
               <div>
-                <p class="text-xs uppercasetext-slate-500">
+                <p class="text-xs uppercasetext-slate-1000">
                   Estimated Total Payment
                 </p>
                 <p class="mt-2 text-3xl font-semibold">
                   ₹{{ estimatedRegistrationFee() | number : "1.2-2" }}
                 </p>
-                <p class="text-sm text-slate-500">
+                <p class="text-sm text-slate-1000">
                   Includes member contribution, share capital levy, and the
                   applicable act fee.
                 </p>
               </div>
-              <div class="text-right text-sm text-slate-500">
+              <div class="text-right text-sm text-slate-1000">
                 <p>
-                  <span class="font-semibold text-slate-800">{{
+                  <span class="font-semibold text-slate-1000">{{
                     members().length
                   }}</span>
                   members
                 </p>
                 <p>
-                  <span class="font-semibold text-slate-800"
+                  <span class="font-semibold text-slate-1000"
                     >₹{{ totalShareCapital() | number : "1.0-2" }}</span
                   >
                   total share capital
@@ -628,39 +628,39 @@
               <div
                 class=" border border-slate-200 bg-white px-4 py-3"
               >
-                <p class="text-xs uppercasetext-slate-500">
+                <p class="text-xs uppercasetext-slate-1000">
                   Member contribution
                 </p>
-                <p class="mt-2 text-xl font-semibold text-slate-900">
+                <p class="mt-2 text-xl font-semibold text-slate-1000">
                   ₹{{ memberContributionFee() | number : "1.2-2" }}
                 </p>
-                <p class="text-xs text-slate-500">
+                <p class="text-xs text-slate-1000">
                   ₹10 × {{ members().length }} promoter members
                 </p>
               </div>
               <div
                 class=" border border-slate-200 bg-white px-4 py-3"
               >
-                <p class="text-xs uppercasetext-slate-500">
+                <p class="text-xs uppercasetext-slate-1000">
                   Share capital levy
                 </p>
-                <p class="mt-2 text-xl font-semibold text-slate-900">
+                <p class="mt-2 text-xl font-semibold text-slate-1000">
                   ₹{{ shareCapitalAssessmentFee() | number : "1.2-2" }}
                 </p>
-                <p class="text-xs text-slate-500">
+                <p class="text-xs text-slate-1000">
                   0.1% of ₹{{ totalShareCapital() | number : "1.0-2" }}
                 </p>
               </div>
               <div
                 class=" border border-slate-200 bg-white px-4 py-3"
               >
-                <p class="text-xs uppercasetext-slate-500">
+                <p class="text-xs uppercasetext-slate-1000">
                   Applicable Act fee
                 </p>
-                <p class="mt-2 text-xl font-semibold text-slate-900">
+                <p class="mt-2 text-xl font-semibold text-slate-1000">
                   ₹{{ applicableActFeeAmount() | number : "1.2-2" }}
                 </p>
-                <p class="text-xs text-slate-500">
+                <p class="text-xs text-slate-1000">
                   {{
                     selectedApplicableAct()
                       ? selectedApplicableAct()?.actName
@@ -678,7 +678,7 @@
             <div
               class="flex flex-wrap items-center justify-between gap-3 text-sm"
             >
-              <p class="text-slate-500">
+              <p class="text-slate-1000">
                 Online payments are processed securely via Razorpay sandbox.
               </p>
               <button
@@ -705,10 +705,10 @@
             </p>
             }
             @if (paymentDetails()) {
-            <div class=" bg-white px-4 py-3 text-sm text-slate-600">
+            <div class=" bg-white px-4 py-3 text-sm text-slate-1000">
               <p>
                 Gateway Reference:
-                <span class="font-semibold text-slate-800">{{
+                <span class="font-semibold text-slate-1000">{{
                   paymentDetails()?.transactionId
                 }}</span>
               </p>
@@ -739,25 +739,25 @@
         </div>
         <div class="mt-4 grid gap-3 text-sm text-emerald-800 md:grid-cols-2">
           <div class=" bg-white px-4 py-3 shadow-sm">
-            <p class="font-semibold text-slate-800">Application ID</p>
-            <p class="font-mono text-sm text-slate-600">
+            <p class="font-semibold text-slate-1000">Application ID</p>
+            <p class="font-mono text-sm text-slate-1000">
               {{ applicationId() || 'Not generated' }}
             </p>
           </div>
           <div class=" bg-white px-4 py-3 shadow-sm">
-            <p class="font-semibold text-slate-800">Members Added</p>
-            <p class="text-slate-700">{{ members().length }}</p>
+            <p class="font-semibold text-slate-1000">Members Added</p>
+            <p class="text-slate-1000">{{ members().length }}</p>
           </div>
           <div class=" bg-white px-4 py-3 shadow-sm">
-            <p class="font-semibold text-slate-800">Documents Uploaded</p>
-            <p class="text-slate-700">
+            <p class="font-semibold text-slate-1000">Documents Uploaded</p>
+            <p class="text-slate-1000">
               {{ uploadedDocumentsCount() }}
               / {{ documentRequirements.length }}
             </p>
           </div>
           <div class=" bg-white px-4 py-3 shadow-sm">
-            <p class="font-semibold text-slate-800">Total Share Capital</p>
-            <p class="text-slate-700">
+            <p class="font-semibold text-slate-1000">Total Share Capital</p>
+            <p class="text-slate-1000">
               ₹{{ totalShareCapital() | number : "1.0-2" }}
             </p>
           </div>
@@ -769,17 +769,17 @@
         class="flex flex-wrap items-center justify-between gap-3  border border-slate-200 bg-white px-6 py-5 shadow-sm"
       >
         <div>
-          <p class="text-sm font-semibold text-slate-800">
+          <p class="text-sm font-semibold text-slate-1000">
             Step {{ currentStepIndex() + 1 }} of {{ steps.length }}
           </p>
-          <p class="text-xs text-slate-500">
+          <p class="text-xs text-slate-1000">
             {{ steps[currentStepIndex()]?.caption }}
           </p>
         </div>
         <div class="flex items-center gap-3">
           <button
             type="button"
-            class=" border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:border-slate-300 disabled:cursor-not-allowed disabled:opacity-50"
+            class=" border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-1000 shadow-sm hover:border-slate-300 disabled:cursor-not-allowed disabled:opacity-50"
             (click)="goToPreviousStep()"
             [disabled]="currentStepIndex() === 0 || isSubmitting()"
           >
@@ -814,7 +814,7 @@
   >
     <button
       type="button"
-      class="absolute right-4 top-4  p-1 text-slate-400 hover:text-slate-600"
+      class="absolute right-4 top-4  p-1 text-slate-1000 hover:text-slate-1000"
       (click)="closeSubmitConfirmation()"
     >
       <span class="ux-icon" aria-hidden="true">close</span>
@@ -825,15 +825,15 @@
     >
       <span class="ux-icon text-3xl" aria-hidden="true">help</span>
     </div>
-    <h3 class="text-xl font-semibold text-slate-900">Submit application?</h3>
-    <p class="mt-2 text-sm text-slate-600">
+    <h3 class="text-xl font-semibold text-slate-1000">Submit application?</h3>
+    <p class="mt-2 text-sm text-slate-1000">
       Once submitted you won't be able to edit your society details, members,
       or documents. Please confirm you are ready to proceed.
     </p>
     <div class="mt-6 flex flex-col gap-3 sm:flex-row">
       <button
         type="button"
-        class=" border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-700 hover:border-slate-300"
+        class=" border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-1000 hover:border-slate-300"
         (click)="closeSubmitConfirmation()"
       >
         Keep Editing
@@ -862,7 +862,7 @@
   >
     <button
       type="button"
-      class="absolute right-4 top-4  p-1 text-slate-400 hover:text-slate-600"
+      class="absolute right-4 top-4  p-1 text-slate-1000 hover:text-slate-1000"
       (click)="closeSubmitSuccess()"
     >
       <span class="ux-icon" aria-hidden="true">close</span>
@@ -873,12 +873,12 @@
     >
       <span class="ux-icon text-4xl" aria-hidden="true">task_alt</span>
     </div>
-    <h3 class="mt-4 text-2xl font-semibold text-slate-900">
+    <h3 class="mt-4 text-2xl font-semibold text-slate-1000">
       Application submitted
     </h3>
-    <p class="mt-2 text-sm text-slate-600">
+    <p class="mt-2 text-sm text-slate-1000">
       Your application
-      <span class="font-semibold text-slate-900"
+      <span class="font-semibold text-slate-1000"
         >{{ submittedApplicationNumber() || '—' }}</span
       >
       has been submitted successfully. We will notify you as it progresses.
@@ -892,7 +892,7 @@
       </a>
       <button
         type="button"
-        class=" border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-700 hover:border-slate-300"
+        class=" border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-1000 hover:border-slate-300"
         (click)="closeSubmitSuccess()"
       >
         Close

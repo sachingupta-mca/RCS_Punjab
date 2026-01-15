@@ -9,18 +9,18 @@
     <section class=" border border-slate-100 bg-white p-6 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p class="text-xs font-semibold uppercase text-slate-500">
+          <p class="text-xs font-semibold uppercase text-slate-1000">
             Workflow
           </p>
-          <h1 class="mt-1 text-2xl font-semibold text-slate-900">
+          <h1 class="mt-1 text-2xl font-semibold text-slate-1000">
             Audit Calendar Workflow
           </h1>
-          <p class="text-sm text-slate-500">
+          <p class="text-sm text-slate-1000">
             Review schedules, approve updates, and handle audit month change requests.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-3  bg-slate-50 px-4 py-2 text-sm">
-          <span class="font-semibold text-slate-600">
+          <span class="font-semibold text-slate-1000">
             Total Items:
             {{
               activeTab() === 'srAuditor'
@@ -32,7 +32,7 @@
           </span>
           <button
             type="button"
-            class=" border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 hover:border-sky-200 hover:text-sky-700"
+            class=" border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-1000 hover:border-sky-200 hover:text-sky-700"
             (click)="applyFilters()"
           >
             Refresh
@@ -49,7 +49,7 @@
           [ngClass]="
             activeTab() === 'srAuditor'
               ? 'bg-slate-900 text-white'
-              : 'bg-white text-slate-600'
+              : 'bg-white text-slate-1000'
           "
           (click)="setTab('srAuditor')"
         >
@@ -61,7 +61,7 @@
           [ngClass]="
             activeTab() === 'auditOfficer'
               ? 'bg-slate-900 text-white'
-              : 'bg-white text-slate-600'
+              : 'bg-white text-slate-1000'
           "
           (click)="setTab('auditOfficer')"
         >
@@ -73,7 +73,7 @@
           [ngClass]="
             activeTab() === 'changeRequests'
               ? 'bg-slate-900 text-white'
-              : 'bg-white text-slate-600'
+              : 'bg-white text-slate-1000'
           "
           (click)="setTab('changeRequests')"
         >
@@ -122,7 +122,7 @@
           (input)="toDate.set($any($event.target).value)"
         />
         <button
-          class="inline-flex items-center justify-center  border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:border-sky-200 hover:text-sky-700"
+          class="inline-flex items-center justify-center  border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-1000 hover:border-sky-200 hover:text-sky-700"
           (click)="applyFilters()"
         >
           Apply Filters
@@ -142,7 +142,7 @@
         *ngIf="activeTab() === 'changeRequests'"
         class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50 px-4 py-3 text-sm"
       >
-        <span class="text-xs font-semibold uppercase text-slate-500">
+        <span class="text-xs font-semibold uppercase text-slate-1000">
           Filters
         </span>
         <select
@@ -158,7 +158,7 @@
       </div>
       <div class="overflow-x-auto">
         <table class="min-w-full table-fixed text-left text-sm">
-          <thead class="text-xs uppercase text-slate-500">
+          <thead class="text-xs uppercase text-slate-1000">
             <tr *ngIf="activeTab() !== 'changeRequests'">
               <th class="px-4 py-3 font-semibold">Calendar ID</th>
               <th class="px-4 py-3 font-semibold">Society</th>
@@ -178,7 +178,7 @@
           </thead>
           <tbody>
             <tr *ngIf="loading()">
-              <td class="px-4 py-8 text-center text-sm text-slate-500" colspan="6">
+              <td class="px-4 py-8 text-center text-sm text-slate-1000" colspan="6">
                 Loading workflow data…
               </td>
             </tr>
@@ -186,21 +186,21 @@
             <tr
               *ngIf="!loading() && activeTab() === 'srAuditor' && srAuditorCalendars().length === 0"
             >
-              <td class="px-4 py-8 text-center text-sm text-slate-500" colspan="6">
+              <td class="px-4 py-8 text-center text-sm text-slate-1000" colspan="6">
                 No calendars in the Sr. Auditor queue.
               </td>
             </tr>
             <tr
               *ngIf="!loading() && activeTab() === 'auditOfficer' && auditOfficerCalendars().length === 0"
             >
-              <td class="px-4 py-8 text-center text-sm text-slate-500" colspan="6">
+              <td class="px-4 py-8 text-center text-sm text-slate-1000" colspan="6">
                 No calendars in the Audit Officer queue.
               </td>
             </tr>
             <tr
               *ngIf="!loading() && activeTab() === 'changeRequests' && changeRequests().length === 0"
             >
-              <td class="px-4 py-8 text-center text-sm text-slate-500" colspan="6">
+              <td class="px-4 py-8 text-center text-sm text-slate-1000" colspan="6">
                 No change requests found.
               </td>
             </tr>
@@ -210,31 +210,31 @@
               class="border-t border-slate-100"
               [class.hidden]="activeTab() !== 'srAuditor'"
             >
-              <td class="px-4 py-3 font-mono text-slate-800">
+              <td class="px-4 py-3 font-mono text-slate-1000">
                 {{ calendar.calendarId }}
               </td>
               <td class="px-4 py-3">
-                <p class="font-semibold text-slate-900">
+                <p class="font-semibold text-slate-1000">
                   {{ calendar.proposedSocietyName || 'Society ' + calendar.societyId }}
                 </p>
-                <p class="text-xs text-slate-500">Circle: {{ calendar.circleName || calendar.circleId }}</p>
+                <p class="text-xs text-slate-1000">Circle: {{ calendar.circleName || calendar.circleId }}</p>
               </td>
-              <td class="px-4 py-3 text-slate-600">{{ calendar.financialYear }}</td>
-              <td class="px-4 py-3 text-slate-600">{{ calendar.scheduledMonth }}</td>
+              <td class="px-4 py-3 text-slate-1000">{{ calendar.financialYear }}</td>
+              <td class="px-4 py-3 text-slate-1000">{{ calendar.scheduledMonth }}</td>
               <td class="px-4 py-3">
-                <span class="inline-flex  bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                <span class="inline-flex  bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-1000">
                   {{ calendar.srAuditorStatus || 'Pending' }}
                 </span>
               </td>
               <td class="px-4 py-3 text-right">
                 <button
-                  class="inline-flex items-center gap-2  border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:border-emerald-200 hover:text-emerald-700"
+                  class="inline-flex items-center gap-2  border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-1000 hover:border-emerald-200 hover:text-emerald-700"
                   (click)="updateCalendarStatus(calendar.calendarId, 'APPROVED', 'srAuditor')"
                 >
                   Approve
                 </button>
                 <button
-                  class="ml-2 inline-flex items-center gap-2  border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:border-rose-200 hover:text-rose-700"
+                  class="ml-2 inline-flex items-center gap-2  border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-1000 hover:border-rose-200 hover:text-rose-700"
                   (click)="updateCalendarStatus(calendar.calendarId, 'REJECTED', 'srAuditor')"
                 >
                   Reject
@@ -247,31 +247,31 @@
               class="border-t border-slate-100"
               [class.hidden]="activeTab() !== 'auditOfficer'"
             >
-              <td class="px-4 py-3 font-mono text-slate-800">
+              <td class="px-4 py-3 font-mono text-slate-1000">
                 {{ calendar.calendarId }}
               </td>
               <td class="px-4 py-3">
-                <p class="font-semibold text-slate-900">
+                <p class="font-semibold text-slate-1000">
                   {{ calendar.proposedSocietyName || 'Society ' + calendar.societyId }}
                 </p>
-                <p class="text-xs text-slate-500">Circle: {{ calendar.circleName || calendar.circleId }}</p>
+                <p class="text-xs text-slate-1000">Circle: {{ calendar.circleName || calendar.circleId }}</p>
               </td>
-              <td class="px-4 py-3 text-slate-600">{{ calendar.financialYear }}</td>
-              <td class="px-4 py-3 text-slate-600">{{ calendar.scheduledMonth }}</td>
+              <td class="px-4 py-3 text-slate-1000">{{ calendar.financialYear }}</td>
+              <td class="px-4 py-3 text-slate-1000">{{ calendar.scheduledMonth }}</td>
               <td class="px-4 py-3">
-                <span class="inline-flex  bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                <span class="inline-flex  bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-1000">
                   {{ calendar.auditOfficerStatus || 'Pending' }}
                 </span>
               </td>
               <td class="px-4 py-3 text-right">
                 <button
-                  class="inline-flex items-center gap-2  border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:border-emerald-200 hover:text-emerald-700"
+                  class="inline-flex items-center gap-2  border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-1000 hover:border-emerald-200 hover:text-emerald-700"
                   (click)="updateCalendarStatus(calendar.calendarId, 'APPROVED', 'auditOfficer')"
                 >
                   Approve
                 </button>
                 <button
-                  class="ml-2 inline-flex items-center gap-2  border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:border-rose-200 hover:text-rose-700"
+                  class="ml-2 inline-flex items-center gap-2  border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-1000 hover:border-rose-200 hover:text-rose-700"
                   (click)="updateCalendarStatus(calendar.calendarId, 'REJECTED', 'auditOfficer')"
                 >
                   Reject
@@ -284,29 +284,29 @@
               class="border-t border-slate-100"
               [class.hidden]="activeTab() !== 'changeRequests'"
             >
-              <td class="px-4 py-3 font-mono text-slate-800">
+              <td class="px-4 py-3 font-mono text-slate-1000">
                 {{ request.changeRequestId || '—' }}
               </td>
-              <td class="px-4 py-3 text-slate-600">{{ request.calendarId }}</td>
-              <td class="px-4 py-3 text-slate-600">{{ request.financialYear || 'N/A' }}</td>
-              <td class="px-4 py-3 text-slate-600">
+              <td class="px-4 py-3 text-slate-1000">{{ request.calendarId }}</td>
+              <td class="px-4 py-3 text-slate-1000">{{ request.financialYear || 'N/A' }}</td>
+              <td class="px-4 py-3 text-slate-1000">
                 {{ request.fromMonth }} → {{ request.toMonth }}
               </td>
               <td class="px-4 py-3">
-                <span class="inline-flex  bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                <span class="inline-flex  bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-1000">
                   {{ request.status || 'Pending' }}
                 </span>
               </td>
               <td class="px-4 py-3 text-right">
                 <button
-                  class="inline-flex items-center gap-2  border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:border-emerald-200 hover:text-emerald-700"
+                  class="inline-flex items-center gap-2  border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-1000 hover:border-emerald-200 hover:text-emerald-700"
                   (click)="updateChangeRequestStatus(request.changeRequestId || 0, 'APPROVED')"
                   [disabled]="!request.changeRequestId"
                 >
                   Approve
                 </button>
                 <button
-                  class="ml-2 inline-flex items-center gap-2  border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:border-rose-200 hover:text-rose-700"
+                  class="ml-2 inline-flex items-center gap-2  border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-1000 hover:border-rose-200 hover:text-rose-700"
                   (click)="updateChangeRequestStatus(request.changeRequestId || 0, 'REJECTED')"
                   [disabled]="!request.changeRequestId"
                 >
@@ -320,8 +320,8 @@
     </section>
 
     <section *ngIf="activeTab() === 'changeRequests'" class=" border border-slate-100 bg-white p-6 shadow-sm">
-      <h2 class="text-base font-semibold text-slate-900">Raise a Change Request</h2>
-      <p class="mt-1 text-sm text-slate-500">
+      <h2 class="text-base font-semibold text-slate-1000">Raise a Change Request</h2>
+      <p class="mt-1 text-sm text-slate-1000">
         Submit a new audit month change request for an existing calendar.
       </p>
       <form
@@ -329,30 +329,30 @@
         (ngSubmit)="submitChangeRequest()"
         class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2"
       >
-        <label class="text-xs font-semibold uppercase text-slate-500">
+        <label class="text-xs font-semibold uppercase text-slate-1000">
           Calendar ID
           <input type="number" class="form-input w-full" formControlName="calendarId" min="1" />
         </label>
-        <label class="text-xs font-semibold uppercase text-slate-500">
+        <label class="text-xs font-semibold uppercase text-slate-1000">
           Financial Year
           <input type="text" class="form-input w-full" formControlName="financialYear" placeholder="2024-25" />
         </label>
-        <label class="text-xs font-semibold uppercase text-slate-500">
+        <label class="text-xs font-semibold uppercase text-slate-1000">
           From Month
           <input type="number" class="form-input w-full" formControlName="fromMonth" min="1" max="12" />
         </label>
-        <label class="text-xs font-semibold uppercase text-slate-500">
+        <label class="text-xs font-semibold uppercase text-slate-1000">
           To Month
           <input type="number" class="form-input w-full" formControlName="toMonth" min="1" max="12" />
         </label>
-        <label class="text-xs font-semibold uppercase text-slate-500 md:col-span-2">
+        <label class="text-xs font-semibold uppercase text-slate-1000 md:col-span-2">
           Reason
           <textarea class="form-input w-full" rows="3" formControlName="reason"></textarea>
         </label>
         <div class="md:col-span-2">
           <button
             type="submit"
-            class="inline-flex items-center gap-2  border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:border-sky-200 hover:text-sky-700"
+            class="inline-flex items-center gap-2  border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-1000 hover:border-sky-200 hover:text-sky-700"
             [disabled]="loading()"
           >
             Submit Request

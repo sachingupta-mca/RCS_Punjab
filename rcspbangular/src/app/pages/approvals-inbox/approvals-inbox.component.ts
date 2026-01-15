@@ -55,7 +55,7 @@ export class ApprovalsInboxComponent implements OnInit {
     {
       label: 'All',
       value: 'ALL',
-      color: 'bg-slate-100 text-slate-700',
+      color: 'bg-slate-100 text-slate-1000',
       requiredPermissions: ['approvals_inbox:view_all'],
     },
     {

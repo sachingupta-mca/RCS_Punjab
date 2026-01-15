@@ -4,17 +4,17 @@
   <div class="flex items-center gap-3">
     <button
       type="button"
-      class=" border border-slate-200 p-2 text-slate-600 transition hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-slate-500 lg:hidden"
+      class=" border border-slate-200 p-2 text-slate-1000 transition hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-slate-500 lg:hidden"
       aria-label="Toggle navigation"
       (click)="toggleSidebar.emit()"
     >
       <span class="ux-icon ux-icon--lg" aria-hidden="true">menu</span>
     </button>
     <div>
-      <p class="text-xs font-semibold uppercase text-slate-500">
+      <p class="text-xs font-semibold uppercase text-slate-1000">
         Cooperation Department – Punjab
       </p>
-      <p class="text-lg font-semibold text-slate-900">Admin Dashboard</p>
+      <p class="text-lg font-semibold text-slate-1000">Admin Dashboard</p>
     </div>
   </div>
 
@@ -24,12 +24,12 @@
       role="search"
       aria-label="Search admin dashboard"
     >
-      <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">
+      <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-1000">
         <span class="ux-icon ux-icon--sm">search</span>
       </span>
       <input
         type="search"
-        class="h-full w-full bg-transparent pl-12 text-sm font-medium text-slate-700 outline-none"
+        class="h-full w-full bg-transparent pl-12 text-sm font-medium text-slate-1000 outline-none"
         placeholder="Search modules, users, reports…"
       />
     </form>
@@ -41,15 +41,15 @@
         class="flex h-11 flex-1 items-center gap-2  border border-slate-200 bg-white px-3"
         role="search"
       >
-        <span class="ux-icon text-slate-500">search</span>
+        <span class="ux-icon text-slate-1000">search</span>
         <input
           type="search"
-          class="flex-1 bg-transparent text-sm font-medium text-slate-700 outline-none"
+          class="flex-1 bg-transparent text-sm font-medium text-slate-1000 outline-none"
           placeholder="Search…"
         />
         <button
           type="button"
-          class=" p-1 text-slate-500 hover:text-slate-800"
+          class=" p-1 text-slate-1000 hover:text-slate-1000"
           aria-label="Close search"
           (click)="toggleSearch()"
         >
@@ -62,7 +62,7 @@
   <div class="flex items-center gap-3">
     <button
       type="button"
-      class="hidden items-center gap-1  border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 lg:flex"
+      class="hidden items-center gap-1  border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-1000 lg:flex"
       (click)="toggleSearch()"
       aria-label="Open search"
     >
@@ -72,7 +72,7 @@
 
     <button
       type="button"
-      class=" border border-slate-200 p-2 text-slate-600 transition hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-emerald-500"
+      class=" border border-slate-200 p-2 text-slate-1000 transition hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-emerald-500"
       aria-label="Notifications"
     >
       <span class="ux-icon ux-icon--sm">notifications</span>
@@ -80,7 +80,7 @@
 
     <button
       type="button"
-      class=" border border-slate-200 p-2 text-slate-600 transition hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-sky-500"
+      class=" border border-slate-200 p-2 text-slate-1000 transition hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-sky-500"
       aria-label="Settings"
     >
       <span class="ux-icon ux-icon--sm">settings</span>
@@ -89,14 +89,14 @@
     <div class="relative">
       <button
         type="button"
-        class="flex items-center gap-2  border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500"
+        class="flex items-center gap-2  border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-1000 transition hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500"
         aria-haspopup="true"
         (click)="toggleUserMenu()"
       >
-        <span class="h-8 w-8  bg-slate-200 text-center text-base font-semibold text-slate-700">
+        <span class="h-8 w-8  bg-slate-200 text-center text-base font-semibold text-slate-1000">
           PB
         </span>
-        <span class="text-xs uppercase text-slate-500">
+        <span class="text-xs uppercase text-slate-1000">
           Admin
         </span>
       </button>
@@ -106,14 +106,14 @@
       >
         <a
           routerLink="/profile"
-          class="block  px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          class="block  px-3 py-2 text-sm font-semibold text-slate-1000 hover:bg-slate-50"
           (click)="closeMenu()"
         >
           Profile
         </a>
         <a
           href="#helpdesk"
-          class="block  px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          class="block  px-3 py-2 text-sm font-semibold text-slate-1000 hover:bg-slate-50"
           (click)="closeMenu()"
         >
           Help

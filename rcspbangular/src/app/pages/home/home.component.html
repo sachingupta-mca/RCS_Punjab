@@ -33,7 +33,7 @@
     </div>
   </div>
 
-  <div class="bg-[#f8a21a] text-slate-900 text-sm font-semibold">
+  <div class="bg-[#f8a21a] text-slate-1000 text-sm font-semibold">
     <div class="max-w-6xl mx-auto px-4 overflow-hidden py-2">
       <div class="marquee-track">
         @for (item of marqueeTrack; track $index) {
@@ -51,10 +51,10 @@
   <section class="bg-[#e9f2ff] py-16" id="statistics">
     <div class="max-w-6xl mx-auto px-4 space-y-8">
       <div class="text-center space-y-2">
-        <p class="text-sm uppercase text-slate-500">
+        <p class="text-sm uppercase text-slate-1000">
           Online Application Statistics
         </p>
-        <h2 class="text-3xl font-semibold text-slate-900">
+        <h2 class="text-3xl font-semibold text-slate-1000">
           As on {{ statsDate }}
         </h2>
       </div>
@@ -66,21 +66,21 @@
           <div
             class="mx-auto flex h-14 w-14 items-center justify-center  bg-slate-100"
           >
-            <span class="ux-icon ux-icon--lg text-slate-700" aria-hidden="true">
+            <span class="ux-icon ux-icon--lg text-slate-1000" aria-hidden="true">
               {{ stat.icon }}
             </span>
           </div>
-          <p class="mt-4 text-3xl font-bold text-slate-900">
+          <p class="mt-4 text-3xl font-bold text-slate-1000">
             {{ stat.value }}
           </p>
-          <p class="mt-1 text-sm font-semibold text-slate-900/90">
+          <p class="mt-1 text-sm font-semibold text-slate-1000/90">
             {{ stat.label }}
           </p>
-          <p class="mt-2 text-sm text-slate-600">{{ stat.description }}</p>
+          <p class="mt-2 text-sm text-slate-1000">{{ stat.description }}</p>
         </article>
         }
       </div>
-      <p class="text-center text-sm text-slate-600">
+      <p class="text-center text-sm text-slate-1000">
         <strong>Time limit as per Public Service Guarantee Act:</strong> 21 days
         | <strong>Time limit after removing objections:</strong> 15 days
       </p>
@@ -92,13 +92,13 @@
       class="max-w-6xl mx-auto grid gap-10 px-4 md:grid-cols-2 md:items-center"
     >
       <div class="space-y-4">
-        <p class="text-xs uppercase text-slate-500">
+        <p class="text-xs uppercase text-slate-1000">
           About the Department
         </p>
-        <h2 class="text-3xl font-semibold text-slate-900">
+        <h2 class="text-3xl font-semibold text-slate-1000">
           Fostering robust, self-reliant cooperative societies across Punjab.
         </h2>
-        <p class="text-slate-600 leading-relaxed">
+        <p class="text-slate-1000 leading-relaxed">
           The Department of Cooperation, Government of Punjab, is committed to
           fostering a robust, self-reliant, and vibrant cooperative movement. We
           provide a legal and administrative framework for the registration,
@@ -106,14 +106,14 @@
           operate democratically and for the economic and social betterment of
           their members.
         </p>
-        <p class="text-slate-600 leading-relaxed">
+        <p class="text-slate-1000 leading-relaxed">
           This portal is a key initiative towards transparency, efficiency, and
           ease of doing business, bringing our services directly to the citizens
           and societies of Punjab.
         </p>
         <a
           href="#"
-          class="inline-flex items-center gap-2  border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-900 transition hover:border-slate-400"
+          class="inline-flex items-center gap-2  border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-1000 transition hover:border-slate-400"
         >
           Learn More
           <span aria-hidden="true">→</span>
@@ -121,7 +121,7 @@
       </div>
       <div class="flex justify-center">
         <div
-          class="flex h-[320px] w-full max-w-md items-center justify-center  border-2 border-dashed border-slate-300 bg-slate-50 text-slate-400"
+          class="flex h-[320px] w-full max-w-md items-center justify-center  border-2 border-dashed border-slate-300 bg-slate-50 text-slate-1000"
         >
           600 × 400
         </div>
@@ -135,10 +135,10 @@
         class=" bg-white p-8 shadow-[0_25px_60px_rgba(15,23,42,0.12)] space-y-6"
       >
         <div>
-          <p class="text-xs uppercasetext-slate-500">
+          <p class="text-xs uppercasetext-slate-1000">
             Key Services
           </p>
-          <h3 class="text-2xl font-semibold text-slate-900">
+          <h3 class="text-2xl font-semibold text-slate-1000">
             A suite of essential services for cooperative societies and
             citizens.
           </h3>
@@ -154,19 +154,19 @@
               <span
                 class="flex h-12 w-12 items-center justify-center  bg-white shadow-inner"
               >
-                <span class="ux-icon text-slate-700" aria-hidden="true">
+                <span class="ux-icon text-slate-1000" aria-hidden="true">
                   {{ service.icon }}
                 </span>
               </span>
               <div class="flex-1">
-                <p class="text-sm font-semibold text-slate-900">
+                <p class="text-sm font-semibold text-slate-1000">
                   {{ service.title }}
                 </p>
-                <p class="text-xs text-slate-500">
+                <p class="text-xs text-slate-1000">
                   {{ service.description }}
                 </p>
               </div>
-              <span class="text-slate-400" aria-hidden="true">→</span>
+              <span class="text-slate-1000" aria-hidden="true">→</span>
             </a>
             } @else {
             <a
@@ -176,19 +176,19 @@
               <span
                 class="flex h-12 w-12 items-center justify-center  bg-white shadow-inner"
               >
-                <span class="ux-icon text-slate-700" aria-hidden="true">
+                <span class="ux-icon text-slate-1000" aria-hidden="true">
                   {{ service.icon }}
                 </span>
               </span>
               <div class="flex-1">
-                <p class="text-sm font-semibold text-slate-900">
+                <p class="text-sm font-semibold text-slate-1000">
                   {{ service.title }}
                 </p>
-                <p class="text-xs text-slate-500">
+                <p class="text-xs text-slate-1000">
                   {{ service.description }}
                 </p>
               </div>
-              <span class="text-slate-400" aria-hidden="true">→</span>
+              <span class="text-slate-1000" aria-hidden="true">→</span>
             </a>
             }
           </li>
@@ -202,10 +202,10 @@
       >
         <div class="flex items-center justify-between gap-4">
           <div>
-            <p class="text-xs uppercasetext-slate-500">
+            <p class="text-xs uppercasetext-slate-1000">
               Notifications
             </p>
-            <h3 class="text-2xl font-semibold text-slate-900">
+            <h3 class="text-2xl font-semibold text-slate-1000">
               Latest circulars, news, and updates.
             </h3>
           </div>
@@ -223,25 +223,25 @@
                 class="inline-flex h-8 w-8 items-center justify-center  bg-slate-100"
                 aria-hidden="true"
               >
-                <span class="ux-icon text-slate-700">
+                <span class="ux-icon text-slate-1000">
                   {{ notificationIcon(notification.type) }}
                 </span>
               </div>
               <div>
                 <a
                   [attr.href]="notification.href"
-                  class="text-sm font-semibold text-slate-900 hover:text-sky-800"
+                  class="text-sm font-semibold text-slate-1000 hover:text-sky-800"
                 >
                   {{ notification.title }}
                 </a>
-                <p class="text-xs text-slate-500 mt-1">
+                <p class="text-xs text-slate-1000 mt-1">
                   {{ notification.date }} at {{ notification.time }}
                 </p>
               </div>
             </div>
             <a
               [attr.href]="notification.href"
-              class="inline-flex h-10 w-10 items-center justify-center  border border-slate-200 text-slate-400 hover:text-sky-700 hover:border-sky-200"
+              class="inline-flex h-10 w-10 items-center justify-center  border border-slate-200 text-slate-1000 hover:text-sky-700 hover:border-sky-200"
               [attr.aria-label]="'Open ' + notification.title"
             >
               →
