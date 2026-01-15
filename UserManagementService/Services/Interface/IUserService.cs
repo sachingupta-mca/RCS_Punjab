@@ -17,6 +17,12 @@ namespace UserManagementService.Services.Interface
         Task UpdateEmailIDAsync(Guid userId, string EmailID);
         Task<UserViewModel?> GetUserByEmailOrMobileAsync(string target);
         Task<IEnumerable<UserViewModel>> GetAllUserAsync();
+        Task<PagedResult<UserViewModel>> GetAllUserPagedAsync(
+            int page,
+            int pageSize,
+            string? search,
+            bool? isActive
+        );
         Task<UserViewModel?> GetUserByIdAsync(Guid userId);
         Task<UserViewModel?> GetUserByMobileNumberAsync(string Mobile);
         Task<UserViewModel?> GetUserByEmailAsync(string EmailID);

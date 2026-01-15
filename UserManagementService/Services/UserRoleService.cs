@@ -41,5 +41,32 @@ namespace UserManagementService.Services
             var users = await _repository.GetUsersUnderScope(actorUserId, scopeLevel);
             return users == null ? Enumerable.Empty<UserViewModel>() : _mapper.Map<IEnumerable<UserViewModel>>(users);
         }
+
+        public async Task<PagedResult<UserViewModel>> GetUsersUnderScopePaged(
+            Guid actorUserId,
+            string scopeLevel,
+            int page,
+            int pageSize,
+            string? search,
+            bool? isActive
+        )
+        {
+            var (items, total) = await _repository.GetUsersUnderScopePaged(
+                actorUserId,
+                scopeLevel,
+                page,
+                pageSize,
+                search,
+                isActive
+            );
+
+            return new PagedResult<UserViewModel>
+            {
+                Items = _mapper.Map<IEnumerable<UserViewModel>>(items ?? Enumerable.Empty<User>()),
+                TotalCount = total,
+                Page = page,
+                PageSize = pageSize
+            };
+        }
     }
 }

@@ -80,6 +80,29 @@ namespace UserManagementService.Services
             return users == null ? Enumerable.Empty<UserViewModel>() : _mapper.Map<IEnumerable<UserViewModel>>(users);
         }
 
+        public async Task<PagedResult<UserViewModel>> GetAllUserPagedAsync(
+            int page,
+            int pageSize,
+            string? search,
+            bool? isActive
+        )
+        {
+            var (items, total) = await _userRepository.GetAllUserPagedAsync(
+                page,
+                pageSize,
+                search,
+                isActive
+            );
+
+            return new PagedResult<UserViewModel>
+            {
+                Items = _mapper.Map<IEnumerable<UserViewModel>>(items ?? Enumerable.Empty<User>()),
+                TotalCount = total,
+                Page = page,
+                PageSize = pageSize
+            };
+        }
+
         public async Task<UserViewModel?> GetUserByIdAsync(Guid userId)
         {
             var users = await _userRepository.GetUserByIdAsync(userId);

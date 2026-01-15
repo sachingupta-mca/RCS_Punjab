@@ -57,3 +57,10 @@ export interface AdminPasswordResetPayload {
   password: string;
   confirmPassword: string;
 }
+
+export interface PagedResult<T> {
+  items: T[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+}

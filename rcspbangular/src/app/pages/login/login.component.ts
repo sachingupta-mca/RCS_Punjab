@@ -50,6 +50,13 @@ export class LoginComponent {
       : 'Mobile Number'
   );
 
+  constructor() {
+    const registered = this.route.snapshot.queryParamMap.get('registered');
+    if (registered === 'true') {
+      this.statusMessage.set('Registration successful. Please log in.');
+    }
+  }
+
   onSubmit(): void {
     this.submitAttempted.set(true);
     this.resetMessages();

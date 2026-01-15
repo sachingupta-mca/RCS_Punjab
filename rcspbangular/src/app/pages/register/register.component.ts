@@ -6,7 +6,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../core/services/auth.service';
 import { OtpChannel } from '../../core/models/auth.models';
@@ -28,6 +28,7 @@ export class RegisterComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly locationService = inject(LocationService);
+  private readonly router = inject(Router);
   readonly OtpChannel = OtpChannel;
 
   readonly registerForm = this.fb.group({
@@ -147,6 +148,7 @@ export class RegisterComponent implements OnInit {
           });
           this.otpSent.set(false);
           this.submitAttempted.set(false);
+          this.router.navigate(['/login'], { queryParams: { registered: 'true' } });
         },
         error: (err) => {
           this.creatingAccount.set(false);

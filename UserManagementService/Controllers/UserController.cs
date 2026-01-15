@@ -20,6 +20,7 @@ namespace UserManagementService.Controllers
         private readonly ILoginSessionService _loginSessionService;
         private readonly ISessionEventService _sessionEventService;
         private readonly IPasswordService _passwordService;
+        private const int MaxPageSize = 100;
         public UserController(IUserService userService, IUserRoleService userRoleService, ILoginSessionService loginSessionService,ISessionEventService sessionEventService , IPasswordService passwordService)
         {
             _userService = userService;
@@ -57,6 +58,32 @@ namespace UserManagementService.Controllers
 
             if (usersResult == null || !usersResult.Any())
                 return NotFound();
+
+            return Ok(usersResult);
+        }
+
+        [Authorize(Policy = AppPermissions.UserViewUnderScope)]
+        [HttpGet("GetAllUsersUnderMePaged")]
+        public async Task<IActionResult> GetAllUsersUnderMePaged(
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 10,
+            [FromQuery] string? search = null,
+            [FromQuery] string? status = null)
+        {
+            page = NormalizePage(page);
+            pageSize = NormalizePageSize(pageSize);
+            var isActive = ParseStatus(status);
+
+            var actorUserId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+            var (_, actorScopeLevel) = await _userRoleService.GetUserHighestRoleInfo(actorUserId);
+            var usersResult = await _userRoleService.GetUsersUnderScopePaged(
+                actorUserId,
+                actorScopeLevel,
+                page,
+                pageSize,
+                search,
+                isActive
+            );
 
             return Ok(usersResult);
         }
@@ -103,6 +130,28 @@ namespace UserManagementService.Controllers
             return Ok(users);
         }
 
+        [Authorize(Policy = AppPermissions.UserViewAll)]
+        [HttpGet("GetAllUsersPaged")]
+        public async Task<IActionResult> GetAllUsersPaged(
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 10,
+            [FromQuery] string? search = null,
+            [FromQuery] string? status = null)
+        {
+            page = NormalizePage(page);
+            pageSize = NormalizePageSize(pageSize);
+            var isActive = ParseStatus(status);
+
+            var users = await _userService.GetAllUserPagedAsync(
+                page,
+                pageSize,
+                search,
+                isActive
+            );
+
+            return Ok(users);
+        }
+
         [Authorize(Policy = AppPermissions.UserViewById)]
         [HttpGet("GetUserById/{userId}")]
         public async Task<IActionResult> GetUserById(Guid userId)
@@ -114,6 +163,27 @@ namespace UserManagementService.Controllers
                 return NotFound();
 
             return Ok(usersResult);
+        }
+
+        private static int NormalizePage(int page)
+            => page < 1 ? 1 : page;
+
+        private static int NormalizePageSize(int pageSize)
+            => Math.Min(Math.Max(pageSize, 1), MaxPageSize);
+
+        private static bool? ParseStatus(string? status)
+        {
+            if (string.IsNullOrWhiteSpace(status))
+                return null;
+
+            var normalized = status.Trim().ToLowerInvariant();
+            return normalized switch
+            {
+                "active" => true,
+                "inactive" => false,
+                "all" => null,
+                _ => null
+            };
         }
 
         [Authorize(Policy = AppPermissions.UserViewByName)]

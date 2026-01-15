@@ -13,6 +13,12 @@ namespace UserManagementService.Repositories.Interface
         Task UpdateMobileAsync(Guid userId, string Mobile);
         Task UpdateEmailIDAsync(Guid userId, string EmailID);
         Task<IEnumerable<User>> GetAllUserAsync();
+        Task<(IEnumerable<User> Items, int TotalCount)> GetAllUserPagedAsync(
+            int page,
+            int pageSize,
+            string? search,
+            bool? isActive
+        );
         Task<User?> GetUserByIdAsync(Guid userId);
         Task<User?> GetUserByMobileNumberAsync(string Mobile);
         Task<User?> GetUserByEmailAsync(string EmailID);

@@ -55,6 +55,8 @@ export class ManagedUsersComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly locationService = inject(LocationService);
+  private searchDebounceId: ReturnType<typeof setTimeout> | null = null;
+  private readonly searchDebounceMs = 300;
 
   readonly currentUser = toSignal(this.authService.currentUser$, {
     initialValue: null,
@@ -72,6 +74,9 @@ export class ManagedUsersComponent implements OnInit {
   readonly actionBusyUserId = signal<string | null>(null);
   readonly actionMenuUserId = signal<string | null>(null);
   readonly statusFilter = signal<StatusFilter>('all');
+  readonly currentPage = signal(1);
+  readonly pageSize = signal(10);
+  readonly totalCount = signal(0);
   readonly editForm = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(256)]],
     district: ['', [Validators.required]],
@@ -98,30 +103,38 @@ export class ManagedUsersComponent implements OnInit {
     this.viewMode() === 'global' ? this.globalUsers() : this.scopeUsers()
   );
 
-  readonly filteredUsers = computed(() => {
-    const list = this.activeUsers();
-    const search = this.searchTerm().trim().toLowerCase();
-    const status = this.statusFilter();
-    return list.filter((user) => {
-      const matchesSearch =
-        !search ||
-        user.name.toLowerCase().includes(search) ||
-        (user.email ?? '').toLowerCase().includes(search) ||
-        (user.mobile ?? '').toLowerCase().includes(search) ||
-        (user.district ?? '').toLowerCase().includes(search);
-      const isActive = user.isActive;
-      console.log(isActive);
-      const matchesStatus =
-        status === 'all' ||
-        (status === 'active' && isActive === true) ||
-        (status === 'inactive' && isActive === false);
-      return matchesSearch && matchesStatus;
-    });
+  readonly filteredUsers = computed(() => this.activeUsers());
+
+  readonly totalPages = computed(() => {
+    const total = this.totalCount();
+    const size = this.pageSize();
+    return Math.max(1, Math.ceil(total / size));
   });
 
-  readonly totalUsers = computed(() => this.activeUsers().length);
-  readonly staffCount = computed(() => this.activeUsers().length);
-  readonly applicantCount = computed(() => this.activeUsers().length);
+  readonly pageStart = computed(() => {
+    const total = this.totalCount();
+    if (!total) {
+      return 0;
+    }
+    return (this.currentPage() - 1) * this.pageSize() + 1;
+  });
+
+  readonly pageEnd = computed(() => {
+    const total = this.totalCount();
+    if (!total) {
+      return 0;
+    }
+    return Math.min(
+      total,
+      (this.currentPage() - 1) * this.pageSize() + this.activeUsers().length
+    );
+  });
+
+  readonly pagedUsers = computed(() => this.activeUsers());
+
+  readonly totalUsers = computed(() => this.totalCount());
+  readonly staffCount = computed(() => this.totalCount());
+  readonly applicantCount = computed(() => this.totalCount());
   readonly coverageCount = computed(
     () =>
       new Set(
@@ -145,24 +158,20 @@ export class ManagedUsersComponent implements OnInit {
     if (mode === 'global' && !this.canViewGlobal()) {
       return;
     }
-    if (
-      this.viewMode() === mode &&
-      (mode === 'global' ? this.globalUsers().length : this.scopeUsers().length)
-    ) {
-      this.viewMode.set(mode);
-      this.error.set('');
-      return;
-    }
+    this.currentPage.set(1);
     this.loadUsers(mode);
   }
 
   refresh(): void {
+    this.currentPage.set(1);
     this.loadUsers(this.viewMode());
   }
 
   handleSearch(event: Event): void {
     const input = event.target as HTMLInputElement | null;
     this.searchTerm.set(input?.value ?? '');
+    this.currentPage.set(1);
+    this.queueSearch();
   }
 
   selectUser(user: ManagedUserSummary): void {
@@ -185,10 +194,38 @@ export class ManagedUsersComponent implements OnInit {
     return user.id;
   }
 
+  previousPage(): void {
+    this.setPage(this.currentPage() - 1);
+  }
+
+  nextPage(): void {
+    this.setPage(this.currentPage() + 1);
+  }
+
+  setPage(page: number): void {
+    const total = this.totalPages();
+    const safePage = Math.min(Math.max(page, 1), total);
+    this.currentPage.set(safePage);
+    this.loadUsers(this.viewMode());
+  }
+
+  private queueSearch(): void {
+    if (this.searchDebounceId) {
+      clearTimeout(this.searchDebounceId);
+    }
+
+    this.searchDebounceId = setTimeout(() => {
+      this.searchDebounceId = null;
+      this.loadUsers(this.viewMode());
+    }, this.searchDebounceMs);
+  }
+
   setStatusFilter(event: Event): void {
     const target = event.target as HTMLSelectElement | null;
     const value = (target?.value as StatusFilter) ?? 'all';
     this.statusFilter.set(value);
+    this.currentPage.set(1);
+    this.loadUsers(this.viewMode());
   }
 
   saveProfile(): void {
@@ -237,19 +274,43 @@ export class ManagedUsersComponent implements OnInit {
     this.error.set('');
     this.selectedUser.set(null);
 
+    const page = this.currentPage();
+    const pageSize = this.pageSize();
+    const search = this.searchTerm().trim();
+    const status = this.statusFilter();
     const source$ =
       mode === 'global'
-        ? this.userService.getAllUsers()
-        : this.userService.getAllUsersUnderMe();
+        ? this.userService.getAllUsersPaged({
+            page,
+            pageSize,
+            search,
+            status,
+          })
+        : this.userService.getAllUsersUnderMePaged({
+            page,
+            pageSize,
+            search,
+            status,
+          });
 
     source$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (users) => {
-        const list = this.normalizeUsers(users ?? []);
+      next: (result) => {
+        const totalCount = result?.totalCount ?? 0;
+        const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+        if (totalCount > 0 && page > totalPages) {
+          this.currentPage.set(totalPages);
+          this.loadUsers(mode);
+          return;
+        }
+
+        const list = this.normalizeUsers(result?.items ?? []);
         if (mode === 'global') {
           this.globalUsers.set(list);
         } else {
           this.scopeUsers.set(list);
         }
+        this.totalCount.set(totalCount);
+        this.currentPage.set(result?.page ?? page);
         this.loading.set(false);
       },
       error: () => {
@@ -264,6 +325,7 @@ export class ManagedUsersComponent implements OnInit {
         } else {
           this.scopeUsers.set([]);
         }
+        this.totalCount.set(0);
       },
     });
   }

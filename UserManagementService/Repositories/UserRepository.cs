@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Dapper;
 using System.Data;
 using UserManagementService.Entities;
@@ -148,6 +149,51 @@ namespace UserManagementService.Repositories
             var sql = $"SELECT * FROM users";
 
             return await _db.QueryAsync<User>(sql);
+        }
+
+        public async Task<(IEnumerable<User> Items, int TotalCount)> GetAllUserPagedAsync(
+            int page,
+            int pageSize,
+            string? search,
+            bool? isActive
+        )
+        {
+            var normalizedSearch = string.IsNullOrWhiteSpace(search)
+                ? null
+                : $"%{search.Trim().ToLowerInvariant()}%";
+
+            var whereClauses = new List<string> { "1=1" };
+            var parameters = new DynamicParameters();
+
+            if (isActive.HasValue)
+            {
+                whereClauses.Add("is_active = @IsActive");
+                parameters.Add("IsActive", isActive.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(normalizedSearch))
+            {
+                whereClauses.Add(
+                    "(LOWER(name) LIKE @Search OR LOWER(email) LIKE @Search OR LOWER(mobile) LIKE @Search OR LOWER(district) LIKE @Search)"
+                );
+                parameters.Add("Search", normalizedSearch);
+            }
+
+            var whereSql = $"WHERE {string.Join(" AND ", whereClauses)}";
+            var countSql = $"SELECT COUNT(*) FROM users {whereSql}";
+            var itemsSql = $@"SELECT * FROM users
+                {whereSql}
+                ORDER BY name ASC
+                LIMIT @PageSize OFFSET @Offset";
+
+            var offset = (page - 1) * pageSize;
+            parameters.Add("PageSize", pageSize);
+            parameters.Add("Offset", offset);
+
+            var total = await _db.ExecuteScalarAsync<int>(countSql, parameters);
+            var items = await _db.QueryAsync<User>(itemsSql, parameters);
+
+            return (items, total);
         }
 
         public async Task<User?> GetUserByIdAsync(Guid userId)

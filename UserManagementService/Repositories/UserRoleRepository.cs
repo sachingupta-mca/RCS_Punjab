@@ -1,4 +1,5 @@
 ﻿using Dapper;
+using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using UserManagementService.Entities;
@@ -73,6 +74,79 @@ namespace UserManagementService.Repositories
 
             var sql = $"SELECT * FROM users WHERE is_active = true AND {column} = @value";
             return await _db.QueryAsync<User>(sql, new { value });
+        }
+
+        public async Task<(IEnumerable<User> Items, int TotalCount)> GetUsersUnderScopePaged(
+            Guid actorUserId,
+            string scopeLevel,
+            int page,
+            int pageSize,
+            string? search,
+            bool? isActive
+        )
+        {
+            if (string.IsNullOrWhiteSpace(scopeLevel))
+                throw new ArgumentException("Scope level is required", nameof(scopeLevel));
+
+            var actor = await _db.QueryFirstOrDefaultAsync<User>(@"
+                SELECT country, state, district, tehsil, circle FROM users WHERE id = @actorUserId",
+                new { actorUserId });
+
+            if (actor == null)
+                return (Enumerable.Empty<User>(), 0);
+
+            var normalizedScope = scopeLevel.Trim().ToLowerInvariant();
+
+            var (column, value) = normalizedScope switch
+            {
+                "country" => ("country", actor.Country),
+                "state" => ("state", actor.State),
+                "district" => ("district", actor.District),
+                "tehsil" => ("tehsil", actor.Tehsil),
+                "circle" => ("circle", actor.Circle),
+                _ => throw new ArgumentException("Invalid scope level", nameof(scopeLevel))
+            };
+
+            if (string.IsNullOrWhiteSpace(value))
+                return (Enumerable.Empty<User>(), 0);
+
+            var normalizedSearch = string.IsNullOrWhiteSpace(search)
+                ? null
+                : $"%{search.Trim().ToLowerInvariant()}%";
+
+            var whereClauses = new List<string> { $"{column} = @ScopeValue" };
+            var parameters = new DynamicParameters();
+            parameters.Add("ScopeValue", value);
+
+            if (isActive.HasValue)
+            {
+                whereClauses.Add("is_active = @IsActive");
+                parameters.Add("IsActive", isActive.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(normalizedSearch))
+            {
+                whereClauses.Add(
+                    "(LOWER(name) LIKE @Search OR LOWER(email) LIKE @Search OR LOWER(mobile) LIKE @Search OR LOWER(district) LIKE @Search)"
+                );
+                parameters.Add("Search", normalizedSearch);
+            }
+
+            var whereSql = $"WHERE {string.Join(" AND ", whereClauses)}";
+            var countSql = $"SELECT COUNT(*) FROM users {whereSql}";
+            var itemsSql = $@"SELECT * FROM users
+                {whereSql}
+                ORDER BY name ASC
+                LIMIT @PageSize OFFSET @Offset";
+
+            var offset = (page - 1) * pageSize;
+            parameters.Add("PageSize", pageSize);
+            parameters.Add("Offset", offset);
+
+            var total = await _db.ExecuteScalarAsync<int>(countSql, parameters);
+            var items = await _db.QueryAsync<User>(itemsSql, parameters);
+
+            return (items, total);
         }
     }
 
