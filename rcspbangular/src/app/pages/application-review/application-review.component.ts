@@ -587,9 +587,7 @@ export class ApplicationReviewComponent implements OnInit {
       );
       return;
     }
-    const attachments = await this.readFilesAsBase64(
-      this.queryAttachments()
-    );
+    const attachments = await this.readFilesAsBase64(this.queryAttachments());
     const payload: WorkflowActionRequest = {
       action: action.key,
       remarks: message,
@@ -642,7 +640,9 @@ export class ApplicationReviewComponent implements OnInit {
     });
   }
 
-  private async readFilesAsBase64(files: File[]): Promise<
+  private async readFilesAsBase64(
+    files: File[]
+  ): Promise<
     { fileName: string; mimeType: string; fileContentBase64: string }[]
   > {
     if (!files.length) {
@@ -917,7 +917,9 @@ export class ApplicationReviewComponent implements OnInit {
     return 'forward';
   }
 
-  private normalizePermissionIds(permissionIds?: string[]): string[] | undefined {
+  private normalizePermissionIds(
+    permissionIds?: string[]
+  ): string[] | undefined {
     const normalized = (permissionIds ?? [])
       .map((permissionId) => permissionId?.toLowerCase().trim())
       .filter((permissionId) => !!permissionId);
@@ -942,7 +944,10 @@ export class ApplicationReviewComponent implements OnInit {
           !status.includes('RETURN')
         );
       case 'raise-query':
-        return status.includes('RETURNED_APPLICANT') || actionKey.includes('RETURN_APPLICANT');
+        return (
+          status.includes('RETURNED_APPLICANT') ||
+          actionKey.includes('RETURN_APPLICANT')
+        );
       case 'send-back':
         return actionKey.includes('RETURN_PREVIOUS');
     }
@@ -994,22 +999,22 @@ export class ApplicationReviewComponent implements OnInit {
     const used = new Set<WorkflowChecklistItem>();
     const merged: WorkflowChecklistItem[] = SCRUTINY_CHECKLIST_DEFAULTS.map(
       (item) => {
-      const match = normalizedExisting.get(
-        this.normalizeChecklistLabel(item.label)
-      );
-      if (match) {
-        used.add(match);
+        const match = normalizedExisting.get(
+          this.normalizeChecklistLabel(item.label)
+        );
+        if (match) {
+          used.add(match);
+          return {
+            ...match,
+            label: item.label,
+          };
+        }
         return {
-          ...match,
+          id: `local-${item.key}`,
           label: item.label,
+          status: 'pending',
         };
       }
-      return {
-        id: `local-${item.key}`,
-        label: item.label,
-        status: 'pending',
-      };
-    }
     );
     existing.forEach((item) => {
       if (!used.has(item)) {

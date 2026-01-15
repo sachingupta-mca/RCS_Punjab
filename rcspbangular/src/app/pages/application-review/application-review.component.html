@@ -5,25 +5,25 @@
 >
   @if (loading()) {
   <div
-    class="rounded-3xl border border-[#dbe6f6] bg-white px-6 py-10 text-center text-slate-500 shadow-sm"
+    class=" border border-[#dbe6f6] bg-white px-6 py-10 text-center text-slate-500 shadow-sm"
   >
     Loading case details…
   </div>
   } @else if (permissionsLoading()) {
   <div
-    class="rounded-3xl border border-[#dbe6f6] bg-white px-6 py-10 text-center text-slate-500 shadow-sm"
+    class=" border border-[#dbe6f6] bg-white px-6 py-10 text-center text-slate-500 shadow-sm"
   >
     Checking approvals permissions…
   </div>
   } @else if (!caseDetail()) {
   <div
-    class="rounded-3xl border border-rose-100 bg-rose-50 px-6 py-6 text-slate-700 shadow-sm"
+    class=" border border-rose-100 bg-rose-50 px-6 py-6 text-slate-700 shadow-sm"
   >
     Unable to load the case detail.
   </div>
   } @else if (!hasCaseAccess()) {
   <div
-    class="rounded-3xl border border-amber-100 bg-amber-50 px-6 py-6 text-slate-700 shadow-sm"
+    class=" border border-amber-100 bg-amber-50 px-6 py-6 text-slate-700 shadow-sm"
   >
     You do not have permission to view approvals case files. Contact an administrator to obtain
     <code class="rounded bg-white/60 px-1 py-0.5 text-xs">approvals_case:view</code>.
@@ -31,12 +31,12 @@
   } @else {
   <div class="space-y-6">
     <div
-      class="rounded-2xl border border-[#dbe6f6] bg-white/95 px-6 py-5 shadow-sm"
+      class=" border border-[#dbe6f6] bg-white/95 px-6 py-5 shadow-sm"
     >
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div class="space-y-3">
           <div
-            class="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.3em] text-[#7a8fac]"
+            class="flex flex-wrap items-center gap-2 text-xs font-semibold uppercasetext-[#7a8fac]"
           >
             <a
               routerLink="/dashboard"
@@ -56,7 +56,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-3">
             <button
-              class="inline-flex items-center gap-2 rounded-full border border-[#cbdaf0] bg-white px-4 py-2 text-sm font-semibold text-[#215fa6] shadow-sm transition hover:border-[#215fa6]"
+              class="inline-flex items-center gap-2  border border-[#cbdaf0] bg-white px-4 py-2 text-sm font-semibold text-[#215fa6] shadow-sm transition hover:border-[#215fa6]"
               routerLink="/dashboard/approvals"
             >
               <span class="ux-icon ux-icon--sm" aria-hidden="true"
@@ -64,7 +64,7 @@
               >
               Back to Queue
             </button>
-            <p class="text-sm text-[#5b6f8a]">
+            <p class="text-sm text-[#205279]">
               Module: {{ caseDetail()?.module || 'Registration' }} · Submitted
               on {{ caseDetail()?.submittedOn | date : "mediumDate" }}
             </p>
@@ -75,11 +75,11 @@
         </div>
         <div class="text-right">
           <span
-            class="inline-flex items-center rounded-full bg-[#ffb020]/15 px-4 py-1.5 text-sm font-semibold text-[#b46900]"
+            class="inline-flex items-center  bg-[#ffb020]/15 px-4 py-1.5 text-sm font-semibold text-[#b46900]"
           >
             {{ formatStatus(caseDetail()?.currentStatus!) }}
           </span>
-          <p class="text-xs text-[#5b6f8a]">
+          <p class="text-xs text-[#205279]">
             Forwarded by {{ caseDetail()?.forwardedBy }}
           </p>
         </div>
@@ -89,7 +89,7 @@
     <div class="grid gap-6 lg:grid-cols-3">
       <div class="space-y-6 lg:col-span-2">
         <div
-          class="rounded-2xl border border-[#dbe6f6] bg-white/95 px-4 pt-4 shadow-sm"
+          class=" border border-[#dbe6f6] bg-white/95 px-4 pt-4 shadow-sm"
         >
           <nav
             class="flex flex-wrap gap-2 border-b border-[#dbe6f6] pb-3 text-sm text-[#4d627f]"
@@ -97,10 +97,10 @@
             @for (tab of primaryTabs; track tab.key) {
             <button
               type="button"
-              class="flex items-center gap-2 rounded-full px-4 py-1.5 font-semibold transition"
+              class="flex items-center gap-2  px-4 py-1.5 font-semibold transition"
               [ngClass]="{
                 'bg-[#2d74c4] text-white shadow-sm': activeTab() === tab.key,
-                'text-[#5b6f8a] hover:bg-[#e9f2ff] hover:text-[#2d74c4]': activeTab() !== tab.key
+                'text-[#205279] hover:bg-[#e9f2ff] hover:text-[#2d74c4]': activeTab() !== tab.key
               }"
               (click)="selectTab(tab.key)"
             >
@@ -118,8 +118,8 @@
             @switch (activeTab()) {
               @case ('details') {
               <div class="space-y-4">
-                <section class="rounded-2xl border border-[#dbe6f6] p-4">
-                  <h3 class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">
+                <section class=" border border-[#dbe6f6] p-4">
+                  <h3 class="text-sm font-semibold uppercasetext-slate-500">
                     Basic Society Information
                   </h3>
                   <div class="mt-3 grid gap-4 md:grid-cols-2">
@@ -149,8 +149,8 @@
                     </div>
                   </div>
                 </section>
-                <section class="rounded-2xl border border-[#dbe6f6] p-4">
-                  <h3 class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">
+                <section class=" border border-[#dbe6f6] p-4">
+                  <h3 class="text-sm font-semibold uppercasetext-slate-500">
                     Membership Details
                   </h3>
                   <div class="mt-3 grid gap-4 md:grid-cols-2">
@@ -171,8 +171,8 @@
                     </div>
                   </div>
                 </section>
-                <section class="rounded-2xl border border-[#dbe6f6] p-4">
-                  <h3 class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">
+                <section class=" border border-[#dbe6f6] p-4">
+                  <h3 class="text-sm font-semibold uppercasetext-slate-500">
                     Contact Details
                   </h3>
                   <p class="text-sm text-slate-600">
@@ -188,12 +188,12 @@
               }
               @case ('proceedings') {
               <div class="space-y-4">
-                <h3 class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">
+                <h3 class="text-sm font-semibold uppercasetext-slate-500">
                   Case Proceedings & Timeline
                 </h3>
                 <ol class="space-y-3">
                   @for (event of timelineSorted(); track event.id) {
-                  <li class="rounded-2xl border border-[#dbe6f6] px-4 py-3">
+                  <li class=" border border-[#dbe6f6] px-4 py-3">
                     <p class="text-sm font-semibold text-slate-900">
                       {{ formatStatus(event.toStatus) }}
                     </p>
@@ -211,7 +211,7 @@
               }
               @case ('docs') {
               <div class="space-y-3">
-                <h3 class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">
+                <h3 class="text-sm font-semibold uppercasetext-slate-500">
                   Uploaded Documents
                 </h3>
                 @if (!documents().length) {
@@ -219,7 +219,7 @@
                   No documents have been uploaded yet.
                 </p>
                 } @else {
-                <div class="overflow-x-auto rounded-2xl border border-[#dbe6f6]">
+                <div class="overflow-x-auto  border border-[#dbe6f6]">
                   <table class="min-w-full text-sm">
                     <thead class="bg-slate-50 text-xs uppercase text-slate-500">
                       <tr>
@@ -244,7 +244,7 @@
                         <td class="px-3 py-2">
                           <button
                             type="button"
-                            class="inline-flex items-center gap-1 rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-slate-300 disabled:cursor-not-allowed disabled:opacity-40"
+                            class="inline-flex items-center gap-1  border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-slate-300 disabled:cursor-not-allowed disabled:opacity-40"
                             (click)="openDocument(doc)"
                             [disabled]="!canOpenDocument(doc)"
                           >
@@ -264,8 +264,8 @@
               }
               @case ('payment') {
               <div class="space-y-4">
-                <section class="rounded-2xl border border-[#dbe6f6] p-4">
-                  <h3 class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">
+                <section class=" border border-[#dbe6f6] p-4">
+                  <h3 class="text-sm font-semibold uppercasetext-slate-500">
                     Payment Summary
                   </h3>
                   <p class="mt-3 text-3xl font-semibold text-slate-900">
@@ -283,12 +283,12 @@
               }
               @default {
               <div class="space-y-4">
-                <h3 class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">
+                <h3 class="text-sm font-semibold uppercasetext-slate-500">
                   Workflow Progress
                 </h3>
                 <!-- <ol class="space-y-3">
                   @for (event of timelineSorted(); track event.id) {
-                  <li class="rounded-2xl border border-[#dbe6f6] px-4 py-3">
+                  <li class=" border border-[#dbe6f6] px-4 py-3">
                     <p class="text-sm font-semibold text-slate-900">
                       {{ formatStatus(event.toStatus) }}
                     </p>
@@ -308,7 +308,7 @@
             >
               <div class="flex flex-col items-center">
                 <span
-                  class="flex h-9 w-9 items-center justify-center rounded-full border text-base"
+                  class="flex h-9 w-9 items-center justify-center  border text-base"
                   [ngClass]="{
                     'border-[#2d74c4] bg-[#2d74c4] text-white shadow': stage.completed,
                     'border-[#cbdaf0] bg-white text-[#1b2940]': !stage.completed
@@ -327,7 +327,7 @@
                   class="text-sm font-semibold"
                   [ngClass]="{
                     'text-[#0e1f3b]': stage.completed,
-                    'text-[#5b6f8a]': !stage.completed
+                    'text-[#205279]': !stage.completed
                   }"
                 >
                   {{ stage.label }}
@@ -345,10 +345,10 @@
           </div>
         </div>
 
-        <div class="rounded-2xl border border-[#dbe6f6] bg-white/95 p-4 shadow-sm">
+        <div class=" border border-[#dbe6f6] bg-white/95 p-4 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h3 class="text-base font-semibold text-[#102540]">Actions</h3>
-            <span class="text-xs uppercase tracking-[0.3em] text-[#7a8fac]">
+            <span class="text-xs uppercasetext-[#7a8fac]">
               {{ enabledActionCount() }} available
             </span>
           </div>
@@ -357,7 +357,7 @@
               @for (button of quickActionButtons(); track button.key) {
               <button
                 type="button"
-                class="flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40"
+                class="[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-4 disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ring font-medium gap-2 h-10 inline-flex items-center justify-center min-h-[40px]text-sm px-4 py-2 ring-offset-background tap-highlight-transparent text-[#166534] text-primary-foreground transition-colors whitespace-nowrap"
                 [ngClass]="button.accentClasses"
                 [disabled]="
                   button.key !== 'send-file' &&
@@ -380,9 +380,10 @@
           } @else {
           <div class="mt-4 flex flex-wrap gap-3">
             @for (action of availableActions(); track action.key) {
+              @if(action.enabled){
             <button
               type="button"
-              class="rounded-2xl border px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
+              class="border px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
               [ngClass]="{
                 'border-[#c7def8] bg-[#e7f1ff] text-[#1a4c86]': action.type === 'forward',
                 'border-rose-200 bg-rose-50 text-rose-700': action.type === 'reject',
@@ -394,19 +395,20 @@
               {{ action.label }}
             </button>
             }
+            }
           </div>
           }
 
           @if (selectedAction() && !isQueryAction(selectedAction())) {
-          <div class="mt-4 rounded-2xl border border-[#cbdaf0] bg-[#f5f8ff] p-4">
+          <div class="mt-4  border border-[#cbdaf0] bg-[#f5f8ff] p-4">
             <p class="text-sm font-semibold text-[#102540]">
               {{ selectedAction()?.label }}
             </p>
-            <p class="text-xs text-[#5b6f8a]">
+            <p class="text-xs text-[#205279]">
               {{ selectedAction()?.description }}
             </p>
             <textarea
-              class="mt-3 w-full rounded-xl border border-[#cbdaf0] bg-white p-3 text-sm"
+              class="mt-3 w-full  border border-[#cbdaf0] bg-white p-3 text-sm"
               rows="3"
               placeholder="Provide remarks for this action"
               [ngModel]="actionRemarks()"
@@ -414,7 +416,7 @@
             ></textarea>
             <div class="mt-3 flex flex-wrap gap-3">
               <button
-                class="rounded-full bg-[#2d74c4] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1f5ea3] disabled:opacity-50"
+                class=" bg-[#2d74c4] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1f5ea3] disabled:opacity-50"
                 type="button"
                 [disabled]="actionProcessing()"
                 (click)="confirmSelectedAction()"
@@ -422,7 +424,7 @@
                 {{ actionProcessing() ? 'Submitting…' : 'Confirm Action' }}
               </button>
               <button
-                class="rounded-full border border-[#cbdaf0] px-4 py-2 text-sm font-semibold text-[#5b6f8a] transition hover:bg-white"
+                class=" border border-[#cbdaf0] px-4 py-2 text-sm font-semibold text-[#205279] transition hover:bg-white"
                 type="button"
                 (click)="cancelAction()"
               >
@@ -441,14 +443,14 @@
       <div class="space-y-6">
        
 
-        <div class="rounded-2xl border border-[#dbe6f6] bg-white/95 p-4 shadow-sm">
+        <div class=" border border-[#dbe6f6] bg-white/95 p-4 shadow-sm">
           <nav class="flex gap-2 text-sm text-[#4d627f]">
             @for (tab of paneTabs; track tab.key) {
             <button
-              class="flex items-center gap-2 rounded-full px-3.5 py-1.5 font-semibold transition"
+              class="flex items-center gap-2  px-3.5 py-1.5 font-semibold transition"
               [ngClass]="{
                 'bg-[#1b2940] text-white shadow-sm': rightPaneTab() === tab.key,
-                'text-[#5b6f8a] hover:bg-[#e9f2ff] hover:text-[#2d74c4]': rightPaneTab() !== tab.key
+                'text-[#205279] hover:bg-[#e9f2ff] hover:text-[#2d74c4]': rightPaneTab() !== tab.key
               }"
               (click)="selectPane(tab.key)"
             >
@@ -465,24 +467,24 @@
             @switch (rightPaneTab()) {
               @case ('scrutiny') {
               <div
-                class="rounded-3xl border border-[#cfe0f6] bg-[#f5f9ff] p-5 text-sm text-[#102540] shadow-sm"
+                class=" border border-[#cfe0f6] bg-[#f5f9ff] p-5 text-sm text-[#102540] shadow-sm"
               >
                 <div class="flex flex-wrap items-start gap-3">
                   <span
-                    class="ux-icon ux-icon--lg rounded-2xl bg-white/80 px-3 py-2 text-[#1b4b86]"
+                    class="ux-icon ux-icon--lg  bg-white/80 px-3 py-2 text-[#1b4b86]"
                     aria-hidden="true"
                     >checklist</span
                   >
                   <div>
                     <p class="text-lg font-semibold text-[#0e1f3b]">AR Scrutiny</p>
-                    <p class="text-sm text-[#5b6f8a]">
+                    <p class="text-sm text-[#205279]">
                       Verify each item before proceeding.
                     </p>
                   </div>
                 </div>
-                <div class="mt-4 overflow-hidden rounded-2xl border border-[#dbe6f6] bg-white">
+                <div class="mt-4 overflow-hidden  border border-[#dbe6f6] bg-white">
                   <div
-                    class="grid grid-cols-[1fr,160px] gap-4 border-b border-[#e4ecfb] bg-[#f5f9ff] px-4 py-3 text-xs font-semibold uppercase tracking-[0.3em] text-[#6c7d98]"
+                    class="grid grid-cols-[1fr,160px] gap-4 border-b border-[#e4ecfb] bg-[#f5f9ff] px-4 py-3 text-xs font-semibold uppercasetext-[#6c7d98]"
                   >
                     <span>Checklist Item</span>
                     <span>Status</span>
@@ -499,7 +501,7 @@
                     </div>
                     <div class="relative">
                       <select
-                        class="w-full appearance-none rounded-xl border border-[#cbdaf0] bg-white px-3 py-2 pr-9 text-sm font-semibold text-[#1b2940] shadow-sm transition focus:border-[#2d74c4] focus:outline-none disabled:opacity-60"
+                        class="w-full appearance-none  border border-[#cbdaf0] bg-white px-3 py-2 pr-9 text-sm font-semibold text-[#1b2940] shadow-sm transition focus:border-[#2d74c4] focus:outline-none disabled:opacity-60"
                         [value]="item.status"
                         (change)="markChecklistItemStatus(item.id, $any($event.target).value)"
                         [disabled]="checklistUpdating() === item.id"
@@ -520,7 +522,7 @@
                 </div>
                 <button
                   type="button"
-                  class="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#2d74c4] px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-[#1f5ea3] disabled:cursor-not-allowed disabled:opacity-60"
+                  class="mt-5 flex w-full items-center justify-center gap-2  bg-[#2d74c4] px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-[#1f5ea3] disabled:cursor-not-allowed disabled:opacity-60"
                   (click)="handleScrutinyPrimaryAction()"
                   [disabled]="!canSubmitScrutiny() || actionProcessing()"
                 >
@@ -534,13 +536,13 @@
               @case ('noting') {
               <div class="space-y-3">
                 <textarea
-                  class="w-full rounded-2xl border border-slate-200 p-3 text-sm"
+                  class="w-full  border border-slate-200 p-3 text-sm"
                   placeholder="Enter internal note..."
                   [ngModel]="newNoteMessage()"
                   (ngModelChange)="newNoteMessage.set($event)"
                 ></textarea>
                 <button
-                  class="rounded-full bg-sky-600 px-4 py-2 text-sm font-semibold text-white"
+                  class=" bg-sky-600 px-4 py-2 text-sm font-semibold text-white"
                   type="button"
                   (click)="addNote()"
                   [disabled]="noteSubmitting()"
@@ -555,7 +557,7 @@
                   <p class="text-sm text-slate-500">No noting entries yet.</p>
                   } @else {
                   @for (note of caseDetail()?.notes ?? []; track note.id) {
-                  <div class="rounded-2xl border border-[#dbe6f6] px-3 py-2 text-sm">
+                  <div class=" border border-[#dbe6f6] px-3 py-2 text-sm">
                     <p class="font-semibold text-slate-800">{{ note.createdBy }}</p>
                     <p class="text-xs text-slate-500">
                       {{ note.createdOn | date : "short" }}
@@ -570,7 +572,7 @@
               @case ('history') {
               <ol class="space-y-3 text-sm">
                 @for (event of timelineSorted(); track event.id) {
-                <li class="rounded-2xl border border-[#dbe6f6] px-3 py-2">
+                <li class=" border border-[#dbe6f6] px-3 py-2">
                   <p class="font-semibold text-slate-800">
                     {{ formatStatus(event.toStatus) }}
                   </p>
@@ -588,7 +590,7 @@
           </div>
         </div>
 
-        <div class="rounded-2xl border border-[#dbe6f6] bg-white/95 p-4 shadow-sm">
+        <div class=" border border-[#dbe6f6] bg-white/95 p-4 shadow-sm">
           <h3 class="text-base font-semibold text-slate-900">
             File Movement History
           </h3>
@@ -597,7 +599,7 @@
           </p>
           <ul class="mt-3 space-y-3 text-sm">
             @for (event of timelineSorted(); track event.id) {
-            <li class="rounded-2xl border border-[#dbe6f6] px-3 py-2">
+            <li class=" border border-[#dbe6f6] px-3 py-2">
               <p class="font-semibold text-slate-800">
                 {{ formatStatus(event.toStatus) }}
               </p>
@@ -622,10 +624,10 @@
     role="dialog"
     aria-modal="true"
   >
-    <div class="w-full max-w-lg rounded-2xl border border-[#dbe6f6] bg-white/95 p-6 shadow-2xl backdrop-blur">
+    <div class="w-full max-w-lg  border border-[#dbe6f6] bg-white/95 p-6 shadow-2xl backdrop-blur">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <p class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">
+          <p class="text-sm font-semibold uppercasetext-slate-500">
             Forward File: {{ caseDetail()?.caseId || 'REG-AR-VERIFY' }}
           </p>
           <h2 class="mt-1 text-xl font-semibold text-slate-900">
@@ -643,9 +645,9 @@
       </div>
       <div class="mt-4 space-y-4 text-sm">
         <label class="block text-[#1b2940]">
-          <span class="text-xs font-semibold uppercase tracking-[0.3em] text-[#7a8fac]">Forward To</span>
+          <span class="text-xs font-semibold uppercasetext-[#7a8fac]">Forward To</span>
           <select
-            class="mt-1 w-full rounded-xl border border-[#cbdaf0] bg-white px-3 py-2"
+            class="mt-1 w-full  border border-[#cbdaf0] bg-white px-3 py-2"
             [ngModel]="sendFileForwardTo()"
             (ngModelChange)="sendFileForwardTo.set($event)"
           >
@@ -655,9 +657,9 @@
           </select>
         </label>
         <label class="block text-[#1b2940]">
-          <span class="text-xs font-semibold uppercase tracking-[0.3em] text-[#7a8fac]">Remarks/Instructions (Optional)</span>
+          <span class="text-xs font-semibold uppercasetext-[#7a8fac]">Remarks/Instructions (Optional)</span>
           <textarea
-            class="mt-1 w-full rounded-xl border border-[#cbdaf0] bg-white p-3 text-sm"
+            class="mt-1 w-full  border border-[#cbdaf0] bg-white p-3 text-sm"
             rows="3"
             placeholder="Add any remarks or specific instructions..."
             [ngModel]="sendFileRemarks()"
@@ -673,7 +675,7 @@
       <div class="mt-6 flex flex-wrap gap-3">
         <button
           type="button"
-          class="rounded-full border border-[#cbdaf0] px-4 py-2 text-sm font-semibold text-[#5b6f8a]"
+          class=" border border-[#cbdaf0] px-4 py-2 text-sm font-semibold text-[#205279]"
           (click)="closeSendFileDialog()"
           [disabled]="sendFileProcessing()"
         >
@@ -681,7 +683,7 @@
         </button>
         <button
           type="button"
-          class="rounded-full bg-[#2d74c4] px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1f5ea3] disabled:opacity-50"
+          class=" bg-[#2d74c4] px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1f5ea3] disabled:opacity-50"
           (click)="submitSendFile()"
           [disabled]="sendFileProcessing()"
         >
@@ -697,11 +699,11 @@
     role="dialog"
     aria-modal="true"
   >
-    <div class="w-full max-w-2xl rounded-2xl border border-[#dbe6f6] bg-[#f0f8ff] p-6 shadow-2xl">
+    <div class="w-full max-w-2xl  border border-[#dbe6f6] bg-[#f0f8ff] p-6 shadow-2xl">
       <div class="flex items-start justify-between gap-4">
         <div class="flex items-start gap-3">
           <span
-            class="ux-icon ux-icon--lg rounded-full bg-white px-2 py-2 text-rose-500 shadow-sm"
+            class="ux-icon ux-icon--lg  bg-white px-2 py-2 text-rose-500 shadow-sm"
             aria-hidden="true"
             >error</span
           >
@@ -728,7 +730,7 @@
         <label class="block text-[#1b2940]">
           <span class="text-sm font-semibold text-[#1b2940]">Query Details</span>
           <textarea
-            class="mt-2 h-44 w-full rounded-xl border border-[#dbe6f6] bg-white p-3 text-sm text-[#1b2940]"
+            class="mt-2 h-44 w-full  border border-[#dbe6f6] bg-white p-3 text-sm text-[#1b2940]"
             placeholder="Specify the query details..."
             [ngModel]="queryDetails()"
             (ngModelChange)="queryDetails.set($event)"
@@ -736,7 +738,7 @@
         </label>
         <label class="block text-[#1b2940]">
           <span class="text-sm font-semibold text-[#1b2940]">Attach Documents (Optional)</span>
-          <div class="mt-2 rounded-xl border border-[#dbe6f6] bg-white px-3 py-2">
+          <div class="mt-2  border border-[#dbe6f6] bg-white px-3 py-2">
             <input
               type="file"
               multiple
@@ -759,7 +761,7 @@
           <span class="text-sm font-semibold text-[#1b2940]">Response Deadline</span>
           <input
             type="date"
-            class="mt-2 w-full rounded-xl border border-[#dbe6f6] bg-white px-3 py-2 text-sm"
+            class="mt-2 w-full  border border-[#dbe6f6] bg-white px-3 py-2 text-sm"
             [ngModel]="queryDeadline()"
             (ngModelChange)="queryDeadline.set($event)"
           />
@@ -771,7 +773,7 @@
       <div class="mt-6 flex flex-wrap justify-end gap-3">
         <button
           type="button"
-          class="rounded-full border border-[#cbdaf0] px-4 py-2 text-sm font-semibold text-[#5b6f8a]"
+          class=" border border-[#cbdaf0] px-4 py-2 text-sm font-semibold text-[#205279]"
           (click)="closeQueryDialog()"
           [disabled]="actionProcessing()"
         >
@@ -779,7 +781,7 @@
         </button>
         <button
           type="button"
-          class="rounded-full bg-[#1b4b86] px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#163a67] disabled:opacity-50"
+          class=" bg-[#1b4b86] px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#163a67] disabled:opacity-50"
           (click)="submitQueryAction()"
           [disabled]="actionProcessing()"
         >

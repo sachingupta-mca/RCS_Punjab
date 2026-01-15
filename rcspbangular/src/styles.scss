@@ -72,8 +72,8 @@
   --ux-radius: 1rem;
   --ux-radius-pill: 999px;
   --ux-spacing: clamp(1rem, 1.5vw, 1.75rem);
-  --ux-font-family: "Inter", "Noto Sans", "Segoe UI", system-ui,
-    -apple-system, BlinkMacSystemFont, sans-serif;
+  --ux-font-family: "Inter", "Noto Sans", "Segoe UI", system-ui, -apple-system,
+    BlinkMacSystemFont, sans-serif;
   --ux-font-size-base: 15px;
   --ux-line-height-base: 1.6;
   --ux-shadow-sm: 0 10px 25px rgba(13, 38, 76, 0.08);
@@ -288,4 +288,10 @@ textarea {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+.shadow-sm {
+  // box-shadow: rgb(168 168 208 / 25%) 0px 4px 8px -2px,
+  //   rgb(174 197 216) 0px 3px 7px -3px;
+  box-shadow: rgba(67, 71, 85, 0.27) 0px 0px 0.25em,
+    rgba(90, 125, 188, 0.05) 0px 0.25em 1em;
 }

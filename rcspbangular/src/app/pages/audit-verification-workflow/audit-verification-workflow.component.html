@@ -6,10 +6,10 @@
   activeNav="Audit Workflow"
 >
   <div class="space-y-6">
-    <section class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">
+    <section class=" border border-slate-100 bg-white p-6 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500">
+          <p class="text-xs font-semibold uppercase text-slate-500">
             Workflow
           </p>
           <h1 class="mt-1 text-2xl font-semibold text-slate-900">
@@ -19,13 +19,13 @@
             Approve audit reports based on your role in the verification chain.
           </p>
         </div>
-        <div class="flex flex-wrap items-center gap-3 rounded-2xl bg-slate-50 px-4 py-2 text-sm">
+        <div class="flex flex-wrap items-center gap-3  bg-slate-50 px-4 py-2 text-sm">
           <span class="font-semibold text-slate-600">
             Total Reports: {{ reports().length }}
           </span>
           <button
             type="button"
-            class="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 hover:border-sky-200 hover:text-sky-700"
+            class=" border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 hover:border-sky-200 hover:text-sky-700"
             (click)="loadQueue()"
           >
             Refresh
@@ -34,11 +34,11 @@
       </div>
 
       <div
-        class="mt-5 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3"
+        class="mt-5 flex flex-wrap items-center gap-3  border border-slate-100 bg-slate-50 px-4 py-3"
       >
         <button
           type="button"
-          class="rounded-full px-3 py-1 text-xs font-semibold transition"
+          class=" px-3 py-1 text-xs font-semibold transition"
           [ngClass]="
             activeTab() === 'srAuditor'
               ? 'bg-slate-900 text-white'
@@ -50,7 +50,7 @@
         </button>
         <button
           type="button"
-          class="rounded-full px-3 py-1 text-xs font-semibold transition"
+          class=" px-3 py-1 text-xs font-semibold transition"
           [ngClass]="
             activeTab() === 'auditOfficer'
               ? 'bg-slate-900 text-white'
@@ -62,7 +62,7 @@
         </button>
         <button
           type="button"
-          class="rounded-full px-3 py-1 text-xs font-semibold transition"
+          class=" px-3 py-1 text-xs font-semibold transition"
           [ngClass]="
             activeTab() === 'chiefAuditor'
               ? 'bg-slate-900 text-white'
@@ -102,7 +102,7 @@
       {{ errorMessage() }}
     </div>
 
-    <section class="rounded-3xl border border-slate-100 bg-white p-0 shadow-sm">
+    <section class=" border border-slate-100 bg-white p-0 shadow-sm">
       <div class="overflow-x-auto">
         <table class="min-w-full table-fixed text-left text-sm">
           <thead class="text-xs uppercase text-slate-500">
@@ -136,13 +136,13 @@
                 {{ report.reportType }}
               </td>
               <td class="px-4 py-3">
-                <span class="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                <span class="inline-flex  bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
                   {{ report.status }}
                 </span>
               </td>
               <td class="px-4 py-3 text-right">
                 <button
-                  class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:border-emerald-200 hover:text-emerald-700"
+                  class="inline-flex items-center gap-2  border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:border-emerald-200 hover:text-emerald-700"
                   (click)="approveReport(report.reportId)"
                 >
                   Approve

@@ -147,28 +147,23 @@ export class AuditCalendarListComponent implements OnInit {
   readonly statusConfig: Record<string, { label: string; classes: string }> = {
     DRAFT: {
       label: 'Draft',
-      classes:
-        'bg-slate-100 text-slate-600 text-xs font-semibold px-3 py-1 rounded-full',
+      classes: 'bg-slate-100 text-slate-600 text-xs font-semibold px-3 py-1 ',
     },
     PENDING_SR_AUDITOR: {
       label: 'Pending Sr. Auditor',
-      classes:
-        'bg-orange-100 text-orange-700 text-xs font-semibold px-3 py-1 rounded-full',
+      classes: 'bg-orange-100 text-orange-700 text-xs font-semibold px-3 py-1 ',
     },
     PENDING_AUDIT_OFFICER: {
       label: 'Pending Audit Officer',
-      classes:
-        'bg-indigo-100 text-indigo-700 text-xs font-semibold px-3 py-1 rounded-full',
+      classes: 'bg-indigo-100 text-indigo-700 text-xs font-semibold px-3 py-1 ',
     },
     APPROVED: {
       label: 'Approved',
-      classes:
-        'bg-green-100 text-green-700 text-xs font-semibold px-3 py-1 rounded-full',
+      classes: 'bg-green-100 text-green-700 text-xs font-semibold px-3 py-1 ',
     },
     REJECTED: {
       label: 'Rejected',
-      classes:
-        'bg-red-100 text-red-700 text-xs font-semibold px-3 py-1 rounded-full',
+      classes: 'bg-red-100 text-red-700 text-xs font-semibold px-3 py-1 ',
     },
   };
 

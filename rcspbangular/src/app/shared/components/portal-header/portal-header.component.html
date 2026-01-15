@@ -2,7 +2,7 @@
   class="flex flex-wrap items-center justify-between gap-4 border-b border-[#d8e3f5] bg-[#f7fbff]/95 px-6 py-4 shadow-sm backdrop-blur"
 >
   <div class="space-y-1">
-    <p class="text-[11px] uppercase tracking-[0.4em] text-[#6f82a3]">
+    <p class="text-[11px] uppercase text-[#6f82a3]">
       {{ strapline }}
     </p>
     <h2 class="text-2xl font-semibold text-[#102540]">
@@ -10,9 +10,9 @@
     </h2>
   </div>
   <div class="flex flex-wrap items-center gap-3 text-[#1b2940]">
-    <div class="hidden items-center gap-3 rounded-2xl border border-[#dbe6f6] bg-white/80 px-3 py-2 text-left sm:flex">
+    <!-- <div class="hidden items-center gap-3  border border-[#dbe6f6] bg-white/80 px-3 py-2 text-left sm:flex">
       <div
-        class="grid h-11 w-11 place-items-center rounded-2xl bg-[#e8f1ff] text-base font-semibold text-[#184a82]"
+        class="grid h-11 w-11 place-items-center  bg-[#e8f1ff] text-base font-semibold text-[#184a82]"
       >
         {{ (user?.name || 'Applicant User') | slice : 0 : 1 }}
       </div>
@@ -24,7 +24,7 @@
           {{ user?.email || user?.mobile || 'No contact info' }}
         </p>
       </div>
-    </div>
+    </div> -->
     <div class="relative hidden md:block">
       <span
         class="pointer-events-none absolute left-3 top-2.5 text-lg text-[#7c90b0]"
@@ -34,33 +34,33 @@
       <input
         type="search"
         placeholder="Search services or applications"
-        class="h-11 w-64 rounded-full border border-[#d8e3f5] bg-white pl-10 pr-4 text-sm text-[#1b2940] outline-none transition focus:border-[#2d74c4] focus:ring focus:ring-[#2d74c4]/20"
+        class="h-11 w-64  border border-[#d8e3f5] bg-white pl-10 pr-4 text-sm text-[#1b2940] outline-none transition focus:border-[#2d74c4] focus:ring focus:ring-[#2d74c4]/20"
       />
     </div>
     <ng-content select="[portal-header-actions]"></ng-content>
     <div class="hidden items-center gap-2 text-[#52719a] lg:flex">
       <button
         type="button"
-        class="flex h-10 w-10 items-center justify-center rounded-full border border-[#d8e3f5] bg-white text-base transition hover:border-[#2d74c4] hover:text-[#2d74c4]"
+        class="flex h-10 w-10 items-center justify-center  border border-[#d8e3f5] bg-white text-base transition hover:border-[#2d74c4] hover:text-[#2d74c4]"
         title="Language settings"
       >
         <span class="ux-icon ux-icon--sm" aria-hidden="true">language</span>
       </button>
       <button
         type="button"
-        class="flex h-10 w-10 items-center justify-center rounded-full border border-[#d8e3f5] bg-white text-base transition hover:border-[#2d74c4] hover:text-[#2d74c4]"
+        class="flex h-10 w-10 items-center justify-center  border border-[#d8e3f5] bg-white text-base transition hover:border-[#2d74c4] hover:text-[#2d74c4]"
         title="Helpdesk"
       >
         <span class="ux-icon ux-icon--sm" aria-hidden="true">help</span>
       </button>
       <button
         type="button"
-        class="relative flex h-10 w-10 items-center justify-center rounded-full border border-[#d8e3f5] bg-white text-base transition hover:border-[#2d74c4] hover:text-[#2d74c4]"
+        class="relative flex h-10 w-10 items-center justify-center  border border-[#d8e3f5] bg-white text-base transition hover:border-[#2d74c4] hover:text-[#2d74c4]"
         title="Notifications"
       >
         <span class="ux-icon ux-icon--sm" aria-hidden="true">notifications</span>
         <span
-          class="absolute -right-1 -top-1 h-4 w-4 rounded-full bg-[#ffb020] text-[10px] font-semibold text-white"
+          class="absolute -right-1 -top-1 h-4 w-4  bg-[#ffb020] text-[10px] font-semibold text-white"
         >
           3
         </span>
@@ -69,14 +69,14 @@
     <div class="relative">
       <button
         type="button"
-        class="flex h-11 w-11 items-center justify-center rounded-full border border-[#d8e3f5] bg-white text-sm font-semibold text-[#1b2940] shadow-sm transition hover:border-[#2d74c4]"
+        class="flex h-11 w-11 items-center justify-center  border border-[#d8e3f5] bg-white text-sm font-semibold text-[#1b2940] shadow-sm transition hover:border-[#2d74c4]"
         (click)="toggleUserMenu.emit($event)"
       >
         <span class="uppercase">{{ getInitials(user?.name) }}</span>
       </button>
       @if (userMenuOpen) {
       <div
-        class="absolute right-0 z-20 mt-3 w-64 rounded-2xl border border-[#d8e3f5] bg-white/95 shadow-xl backdrop-blur"
+        class="absolute right-0 z-20 mt-3 w-64  border border-[#d8e3f5] bg-white/95 shadow-xl backdrop-blur"
         (click)="$event.stopPropagation()"
       >
         <div class="border-b border-[#e7eefc] px-4 py-3">

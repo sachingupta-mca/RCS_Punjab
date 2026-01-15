@@ -5,7 +5,7 @@
   [activeSupport]="'Parofile'"
 >
   @if (showResetPanel()) {
-  <div class="mb-6 rounded-2xl border border-slate-200 bg-white px-6 py-5">
+  <div class="mb-6  border border-slate-200 bg-white px-6 py-5">
     <form
       class="space-y-4"
       [formGroup]="resetPasswordForm"
@@ -14,51 +14,51 @@
       <div class="grid gap-4 md:grid-cols-3">
         <label class="text-sm font-semibold text-slate-700">
           <span
-            class="mb-1 block text-xs uppercase tracking-wide text-slate-500"
+            class="mb-1 block text-xs uppercase text-slate-500"
           >
             Current Password
           </span>
           <input
             type="password"
             formControlName="oldPassword"
-            class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
+            class="w-full  border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
           />
         </label>
         <label class="text-sm font-semibold text-slate-700">
           <span
-            class="mb-1 block text-xs uppercase tracking-wide text-slate-500"
+            class="mb-1 block text-xs uppercase text-slate-500"
           >
             New Password
           </span>
           <input
             type="password"
             formControlName="password"
-            class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
+            class="w-full  border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
           />
         </label>
         <label class="text-sm font-semibold text-slate-700">
           <span
-            class="mb-1 block text-xs uppercase tracking-wide text-slate-500"
+            class="mb-1 block text-xs uppercase text-slate-500"
           >
             Confirm Password
           </span>
           <input
             type="password"
             formControlName="confirmPassword"
-            class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
+            class="w-full  border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
           />
         </label>
       </div>
       <div class="flex flex-wrap items-center gap-3">
         <button
-          class="rounded-full bg-sky-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+          class=" bg-sky-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
           type="submit"
           [disabled]="resetSubmitting()"
         >
           {{ resetSubmitting() ? "Updating..." : "Update Password" }}
         </button>
         <button
-          class="rounded-full border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-600 hover:border-slate-300"
+          class=" border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-600 hover:border-slate-300"
           type="button"
           (click)="toggleResetPanel()"
         >
@@ -80,7 +80,7 @@
 
   <div class="space-y-6">
     <div
-      class="rounded-3xl border border-slate-200 bg-white px-5 py-4 text-sm text-slate-600 shadow-sm"
+      class=" border border-slate-200 bg-white px-5 py-4 text-sm text-slate-600 shadow-sm"
     >
       <div class="flex flex-wrap items-center justify-between gap-4">
         <nav class="flex items-center text-xs font-semibold text-slate-500">
@@ -93,7 +93,7 @@
           <span>User Profile</span>
         </nav>
         <div
-          class="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs text-slate-500 md:flex"
+          class="hidden items-center gap-2  border border-slate-200 bg-slate-50 px-3 py-1 text-xs text-slate-500 md:flex"
         >
           <span class="ux-icon text-slate-400" aria-hidden="true">search</span>
           Quick search
@@ -102,13 +102,13 @@
     </div>
 
     <article
-      class="rounded-[32px] border border-slate-200 bg-white shadow-[0_25px_60px_rgba(15,23,42,0.08)]"
+      class=" border border-slate-200 bg-white shadow-[0_25px_60px_rgba(15,23,42,0.08)]"
     >
       <div
         class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 px-6 py-5"
       >
         <div>
-          <p class="text-xs uppercase tracking-[0.4em] text-slate-500">
+          <p class="text-xs uppercase text-slate-500">
             Manage User Details
           </p>
           <h3 class="text-2xl font-semibold text-slate-900">
@@ -121,7 +121,7 @@
         </div>
         <button
           type="button"
-          class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-sky-200 hover:text-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
+          class=" border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-sky-200 hover:text-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
           (click)="syncProfile()"
           [disabled]="profileLoading() || profileSaving()"
         >
@@ -132,20 +132,20 @@
       <div class="px-6 py-6">
         @if (profileErrorMessage()) {
         <div
-          class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+          class=" border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
         >
           {{ profileErrorMessage() }}
         </div>
         } @if (profileStatusMessage()) {
         <div
-          class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
+          class=" border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
         >
           {{ profileStatusMessage() }}
         </div>
         } @if (profileLoading()) {
         <div class="mt-6 grid gap-4 md:grid-cols-2">
           @for (placeholder of [1, 2, 3, 4, 5, 6]; track placeholder) {
-          <div class="h-16 animate-pulse rounded-2xl bg-slate-100"></div>
+          <div class="h-16 animate-pulse  bg-slate-100"></div>
           }
         </div>
         } @else {
@@ -156,13 +156,13 @@
         >
           <div class="grid gap-6">
             <label class="text-sm font-medium text-slate-700">
-              <span class="mb-1 block text-xs uppercase tracking-wide">
+              <span class="mb-1 block text-xs uppercase">
                 Full Name
               </span>
               <input
                 formControlName="name"
                 type="text"
-                class="w-full rounded-xl border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white"
+                class="w-full  border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white"
                 [ngClass]="{
                   'border-rose-300 focus:border-rose-400 bg-rose-50':
                     hasProfileFieldError('name')
@@ -180,12 +180,12 @@
           <div class="space-y-3">
             <div class="grid gap-6 md:grid-cols-3">
               <label class="text-sm font-medium text-slate-700">
-                <span class="mb-1 block text-xs uppercase tracking-wide">
+                <span class="mb-1 block text-xs uppercase">
                   District
                 </span>
                 <select
                   formControlName="district"
-                  class="w-full rounded-xl border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white disabled:bg-slate-100"
+                  class="w-full  border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white disabled:bg-slate-100"
                   [ngClass]="{
                     'border-rose-300 focus:border-rose-400 bg-rose-50':
                       hasProfileFieldError('district')
@@ -205,12 +205,12 @@
               </label>
 
               <label class="text-sm font-medium text-slate-700">
-                <span class="mb-1 block text-xs uppercase tracking-wide">
+                <span class="mb-1 block text-xs uppercase">
                   Tehsil
                 </span>
                 <select
                   formControlName="tehsil"
-                  class="w-full rounded-xl border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white disabled:bg-slate-100"
+                  class="w-full  border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white disabled:bg-slate-100"
                   [ngClass]="{
                     'border-rose-300 focus:border-rose-400 bg-rose-50':
                       hasProfileFieldError('tehsil')
@@ -234,12 +234,12 @@
               </label>
 
               <label class="text-sm font-medium text-slate-700">
-                <span class="mb-1 block text-xs uppercase tracking-wide">
+                <span class="mb-1 block text-xs uppercase">
                   Circle
                 </span>
                 <select
                   formControlName="circle"
-                  class="w-full rounded-xl border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white disabled:bg-slate-100"
+                  class="w-full  border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white disabled:bg-slate-100"
                   [ngClass]="{
                     'border-rose-300 focus:border-rose-400 bg-rose-50':
                       hasProfileFieldError('circle')
@@ -272,7 +272,7 @@
           <div class="flex flex-wrap items-center justify-end gap-3">
             <button
               type="button"
-              class="rounded-full border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-600 hover:border-slate-300"
+              class=" border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-600 hover:border-slate-300"
               (click)="syncProfile()"
               [disabled]="profileLoading() || profileSaving()"
             >
@@ -280,7 +280,7 @@
             </button>
             <button
               type="submit"
-              class="inline-flex items-center gap-2 rounded-full bg-[#0f62fe] px-6 py-2 text-sm font-semibold text-white shadow hover:bg-[#0c4bd4] disabled:cursor-not-allowed disabled:bg-slate-400"
+              class="inline-flex items-center gap-2  bg-[#0f62fe] px-6 py-2 text-sm font-semibold text-white shadow hover:bg-[#0c4bd4] disabled:cursor-not-allowed disabled:bg-slate-400"
               [disabled]="profileForm.invalid || profileSaving()"
             >
               <span class="ux-icon text-base" aria-hidden="true">save</span>
@@ -290,11 +290,11 @@
         </form>
         <div class="mt-10 space-y-6">
           <section
-            class="rounded-3xl border border-slate-200 bg-white px-6 py-6 shadow-sm"
+            class=" border border-slate-200 bg-white px-6 py-6 shadow-sm"
           >
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p class="text-xs uppercase tracking-[0.4em] text-slate-500">
+                <p class="text-xs uppercase text-slate-500">
                   Security Controls
                 </p>
                 <h4 class="text-xl font-semibold text-slate-900">
@@ -313,26 +313,26 @@
             >
               <div class="grid gap-4 md:grid-cols-2">
                 <label class="text-sm font-medium text-slate-700">
-                  <span class="mb-1 block text-xs uppercase tracking-wide">
+                  <span class="mb-1 block text-xs uppercase">
                     New Mobile Number
                   </span>
                   <input
                     formControlName="newMobileNumber"
                     type="text"
                     inputmode="numeric"
-                    class="w-full rounded-xl border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white"
+                    class="w-full  border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white"
                     [disabled]="numberResetSubmitting()"
                   />
                 </label>
                 <label class="text-sm font-medium text-slate-700">
-                  <span class="mb-1 block text-xs uppercase tracking-wide">
+                  <span class="mb-1 block text-xs uppercase">
                     Confirm Mobile Number
                   </span>
                   <input
                     formControlName="confirmMobileNumber"
                     type="text"
                     inputmode="numeric"
-                    class="w-full rounded-xl border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white"
+                    class="w-full  border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white"
                     [disabled]="numberResetSubmitting()"
                   />
                   @if ( numberResetForm .get('confirmMobileNumber')
@@ -347,7 +347,7 @@
               <div class="grid gap-4 md:grid-cols-2">
                 @if (mobileOtpVisible()) {
                 <label class="text-sm font-medium text-slate-700">
-                  <span class="mb-1 block text-xs uppercase tracking-wide"
+                  <span class="mb-1 block text-xs uppercase"
                     >OTP</span
                   >
                   <input
@@ -355,7 +355,7 @@
                     type="tel"
                     maxlength="6"
                     inputmode="numeric"
-                    class="w-full rounded-xl border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white"
+                    class="w-full  border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white"
                     [disabled]="numberResetSubmitting()"
                   />
                 </label>
@@ -363,7 +363,7 @@
                 <div class="flex flex-col items-start gap-2">
                   <button
                     type="button"
-                    class="rounded-full bg-slate-100 px-5 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-60"
+                    class=" bg-slate-100 px-5 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-60"
                     (click)="sendMobileOtp()"
                     [disabled]="numberOtpSending()"
                   >
@@ -383,7 +383,7 @@
               <div class="flex flex-wrap items-center gap-3">
                 <button
                   type="submit"
-                  class="rounded-full bg-sky-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+                  class=" bg-sky-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
                   [disabled]="numberResetSubmitting()"
                 >
                   {{
@@ -404,11 +404,11 @@
           </section>
 
           <section
-            class="rounded-3xl border border-slate-200 bg-white px-6 py-6 shadow-sm"
+            class=" border border-slate-200 bg-white px-6 py-6 shadow-sm"
           >
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p class="text-xs uppercase tracking-[0.4em] text-slate-500">
+                <p class="text-xs uppercase text-slate-500">
                   Security Controls
                 </p>
                 <h4 class="text-xl font-semibold text-slate-900">
@@ -426,24 +426,24 @@
             >
               <div class="grid gap-4 md:grid-cols-2">
                 <label class="text-sm font-medium text-slate-700">
-                  <span class="mb-1 block text-xs uppercase tracking-wide">
+                  <span class="mb-1 block text-xs uppercase">
                     New Email Address
                   </span>
                   <input
                     formControlName="newEmail"
                     type="email"
-                    class="w-full rounded-xl border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white"
+                    class="w-full  border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white"
                     [disabled]="emailResetSubmitting()"
                   />
                 </label>
                 <label class="text-sm font-medium text-slate-700">
-                  <span class="mb-1 block text-xs uppercase tracking-wide">
+                  <span class="mb-1 block text-xs uppercase">
                     Confirm Email Address
                   </span>
                   <input
                     formControlName="confirmEmail"
                     type="email"
-                    class="w-full rounded-xl border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white"
+                    class="w-full  border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white"
                     [disabled]="emailResetSubmitting()"
                   />
                   @if (
@@ -458,7 +458,7 @@
               <div class="grid gap-4 md:grid-cols-2">
                 @if (emailOtpVisible()) {
                 <label class="text-sm font-medium text-slate-700">
-                  <span class="mb-1 block text-xs uppercase tracking-wide"
+                  <span class="mb-1 block text-xs uppercase"
                     >OTP</span
                   >
                   <input
@@ -466,7 +466,7 @@
                     type="tel"
                     maxlength="6"
                     inputmode="numeric"
-                    class="w-full rounded-xl border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white"
+                    class="w-full  border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:bg-white"
                     [disabled]="emailResetSubmitting()"
                   />
                 </label>
@@ -474,7 +474,7 @@
                 <div class="flex flex-col items-start gap-2">
                   <button
                     type="button"
-                    class="rounded-full bg-slate-100 px-5 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-60"
+                    class=" bg-slate-100 px-5 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-60"
                     (click)="sendEmailOtp()"
                     [disabled]="emailOtpSending()"
                   >
@@ -494,7 +494,7 @@
               <div class="flex flex-wrap items-center gap-3">
                 <button
                   type="submit"
-                  class="rounded-full bg-sky-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+                  class=" bg-sky-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
                   [disabled]="emailResetSubmitting()"
                 >
                   {{ emailResetSubmitting() ? "Updating..." : "Change Email" }}

@@ -7,14 +7,14 @@
 >
   <div class="flex items-center justify-between">
     <div>
-      <p class="text-xs font-semibold uppercase tracking-[0.4em] text-slate-400">
+      <p class="text-xs font-semibold uppercase text-slate-400">
         Punjab e-RCS Portal
       </p>
       <h1 class="text-xl font-semibold">Government of Punjab</h1>
     </div>
     <button
       type="button"
-      class="rounded-full border border-white/30 p-1 text-white lg:hidden"
+      class=" border border-white/30 p-1 text-white lg:hidden"
       aria-label="Close navigation menu"
       (click)="closeSidebar()"
     >
@@ -28,12 +28,12 @@
       class="space-y-3"
     >
       <header class="flex items-center justify-between">
-        <p class="text-xs font-semibold uppercase tracking-[0.3em] text-slate-400">
+        <p class="text-xs font-semibold uppercasetext-slate-400">
           {{ section.label }}
         </p>
         <button
           type="button"
-          class="rounded-full p-1 text-slate-300 transition hover:text-white"
+          class=" p-1 text-slate-300 transition hover:text-white"
           (click)="toggleSection(section.label)"
           [attr.aria-label]="
             isSectionExpanded(section.label)
@@ -57,13 +57,13 @@
           <ng-container *ngIf="canDisplay(item)">
             <a
               [routerLink]="item.href"
-              class="flex flex-col gap-1 rounded-2xl px-3 py-2 text-sm font-semibold text-white transition hover:bg-white/10"
+              class="flex flex-col gap-1  px-3 py-2 text-sm font-semibold text-white transition hover:bg-white/10"
               [ngClass]="{ 'bg-white/10': isActive(item.href) }"
               [attr.aria-current]="isActive(item.href) ? 'page' : null"
             >
               <div class="flex items-center gap-3">
                 <span
-                  class="grid h-8 w-8 place-items-center rounded-xl bg-white/10 text-base text-white"
+                  class="grid h-8 w-8 place-items-center  bg-white/10 text-base text-white"
                   aria-hidden="true"
                 >
                   <span class="ux-icon ux-icon--sm">{{ item.icon }}</span>
@@ -81,7 +81,7 @@
   </div>
 
   <div class="mt-auto border-t border-white/10 pt-6">
-    <p class="text-xs font-semibold uppercase tracking-[0.3em] text-slate-400">
+    <p class="text-xs font-semibold uppercasetext-slate-400">
       Support
     </p>
     <div class="mt-3 space-y-2">
@@ -89,10 +89,10 @@
         <ng-container *ngIf="canDisplay(item)">
           <a
             [routerLink]="item.href"
-            class="flex items-center gap-3 rounded-2xl px-3 py-2 text-sm font-semibold text-white/90 transition hover:bg-white/10"
+            class="flex items-center gap-3  px-3 py-2 text-sm font-semibold text-white/90 transition hover:bg-white/10"
           >
             <span
-              class="grid h-8 w-8 place-items-center rounded-xl bg-white/10 text-base text-white"
+              class="grid h-8 w-8 place-items-center  bg-white/10 text-base text-white"
               aria-hidden="true"
             >
               <span class="ux-icon ux-icon--sm">{{ item.icon }}</span>

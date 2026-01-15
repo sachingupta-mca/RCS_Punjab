@@ -88,23 +88,19 @@ export class MyApplicationsComponent implements OnInit {
   > = {
     DRAFT: {
       label: 'Draft',
-      classes:
-        'bg-slate-100 text-slate-600 text-xs font-semibold px-3 py-1 rounded-full',
+      classes: 'bg-slate-100 text-slate-600 text-xs font-semibold px-3 py-1 ',
     },
     SUBMITTED: {
       label: 'Submitted',
-      classes:
-        'bg-orange-100 text-orange-700 text-xs font-semibold px-3 py-1 rounded-full',
+      classes: 'bg-orange-100 text-orange-700 text-xs font-semibold px-3 py-1 ',
     },
     QUERY_RAISED: {
       label: 'Query Raised',
-      classes:
-        'bg-red-100 text-red-700 text-xs font-semibold px-3 py-1 rounded-full',
+      classes: 'bg-red-100 text-red-700 text-xs font-semibold px-3 py-1 ',
     },
     APPROVED: {
       label: 'Approved',
-      classes:
-        'bg-blue-100 text-blue-700 text-xs font-semibold px-3 py-1 rounded-full',
+      classes: 'bg-blue-100 text-blue-700 text-xs font-semibold px-3 py-1 ',
     },
   };
 
