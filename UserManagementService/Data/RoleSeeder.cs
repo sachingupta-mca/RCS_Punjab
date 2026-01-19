@@ -38,8 +38,8 @@ public class RoleSeeder
             new Role { RoleName = "Dealing Hand", RoleKey = "dealinghand",Category="Internal",            HierarchyLevel = 14, ScopeLevel = "district", Description = "User Category: Internal RCS Staff Roles. Case processing and clerical work." },
             new Role { RoleName = "Returning Officer", RoleKey = "returningofficer",Category="Functional",          HierarchyLevel = 15, ScopeLevel = "district", Description = "User Category: Internal (Functional). Manages a single election." },
             new Role { RoleName = "Liquidator", RoleKey = "liquidator",Category="Functional",                      HierarchyLevel = 16, ScopeLevel = "district", Description = "User Category: Internal (Functional). Manages a single liquidation." },
-            new Role { RoleName = "Society User", RoleKey = "societyuser",Category="Society",            HierarchyLevel = 17, ScopeLevel = "circle",      Description = "User Category: Society. Official representative; scope limited to own society." },
-            new Role { RoleName = "Applicant", RoleKey = "applicant",Category="Public",       HierarchyLevel = 18, ScopeLevel = "circle",         Description = "User Category: Public. Apply to register a new society." },
+            new Role { RoleName = "Society User", RoleKey = "societyuser",Category="Society",            HierarchyLevel = 17, ScopeLevel = "Block",      Description = "User Category: Society. Official representative; scope limited to own society." },
+            new Role { RoleName = "Applicant", RoleKey = "applicant",Category="Public",       HierarchyLevel = 18, ScopeLevel = "Block",         Description = "User Category: Public. Apply to register a new society." },
             
         };
 

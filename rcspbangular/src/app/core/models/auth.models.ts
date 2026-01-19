@@ -17,8 +17,7 @@ export interface RegisterOtpRequest {
   mobileOtp?: string;
   emailOtp?: string;
   district: string;
-  tehsil: string;
-  circle: string;
+  block: string;
   password: string;
   confirmPassword: string;
 }

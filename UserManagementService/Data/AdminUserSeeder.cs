@@ -57,8 +57,8 @@ public class AdminUserSeeder
         var hashedPassword = _passwordService.Hash(AdminPassword);
 
         const string insertUserSql = @"
-            INSERT INTO users (id, name, password, email, mobile, aadhaar_number, country, state, district, tehsil, circle, is_active, created_at)
-            VALUES (@Id, @Name, @Password, @Email, @Mobile, @AadhaarNumber, @Country, @State, @District, @Tehsil, @Circle, @IsActive, NOW())";
+            INSERT INTO users (id, name, password, email, mobile, aadhaar_number, country, state, district, block, is_active, created_at)
+            VALUES (@Id, @Name, @Password, @Email, @Mobile, @AadhaarNumber, @Country, @State, @District, @Block, @IsActive, NOW())";
 
         await _db.ExecuteAsync(insertUserSql, new
         {
@@ -71,8 +71,7 @@ public class AdminUserSeeder
             country = "India",
             state = "Punjab",
             district = "Ludhiana",
-            tehsil = "Doraha",
-            circle = "Central",
+            block = "Doraha",
             IsActive = true
         });
 

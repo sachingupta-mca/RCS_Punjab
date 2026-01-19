@@ -21,11 +21,7 @@ import {
   AdminUserUpdatePayload,
   ManagedUserSummary,
 } from '../../core/models/user.models';
-import {
-  CircleOption,
-  DistrictOption,
-  TehsilOption,
-} from '../../core/models/location.models';
+import { DistrictOption, BlockOption } from '../../core/models/location.models';
 import { AuthService } from '../../core/services/auth.service';
 import { hasSystemWideAccess } from '../../core/utils/user-access';
 import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
@@ -80,8 +76,7 @@ export class ManagedUsersComponent implements OnInit {
   readonly editForm = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(256)]],
     district: ['', [Validators.required]],
-    tehsil: ['', [Validators.required]],
-    circle: ['', [Validators.required]],
+    block: ['', [Validators.required]],
   });
   readonly passwordForm = this.fb.group({
     password: ['', [Validators.required, Validators.minLength(8)]],
@@ -89,18 +84,18 @@ export class ManagedUsersComponent implements OnInit {
   });
 
   readonly districtOptions = signal<DistrictOption[]>([]);
-  readonly tehsilOptions = signal<TehsilOption[]>([]);
-  readonly circleOptions = signal<CircleOption[]>([]);
+  readonly blockOptions = signal<BlockOption[]>([]);
+
   readonly locationLoading = signal(false);
   readonly locationError = signal('');
   private locationReady = false;
 
   readonly canViewGlobal = computed(() =>
-    hasSystemWideAccess(this.currentUser())
+    hasSystemWideAccess(this.currentUser()),
   );
 
   readonly activeUsers = computed(() =>
-    this.viewMode() === 'global' ? this.globalUsers() : this.scopeUsers()
+    this.viewMode() === 'global' ? this.globalUsers() : this.scopeUsers(),
   );
 
   readonly filteredUsers = computed(() => this.activeUsers());
@@ -126,7 +121,7 @@ export class ManagedUsersComponent implements OnInit {
     }
     return Math.min(
       total,
-      (this.currentPage() - 1) * this.pageSize() + this.activeUsers().length
+      (this.currentPage() - 1) * this.pageSize() + this.activeUsers().length,
     );
   });
 
@@ -140,8 +135,8 @@ export class ManagedUsersComponent implements OnInit {
       new Set(
         this.activeUsers()
           .map((user) => user.district?.toLowerCase())
-          .filter((value): value is string => Boolean(value))
-      ).size
+          .filter((value): value is string => Boolean(value)),
+      ).size,
   );
 
   ngOnInit(): void {
@@ -180,8 +175,7 @@ export class ManagedUsersComponent implements OnInit {
     this.editForm.patchValue({
       name: user.name || '',
       district: user.district || '',
-      tehsil: user.tehsil || '',
-      circle: user.circle || '',
+      block: user.block || '',
     });
     this.syncLocationSelections();
     this.passwordForm.reset({
@@ -240,7 +234,7 @@ export class ManagedUsersComponent implements OnInit {
       ...raw,
     };
     this.performAction(user.id, () =>
-      this.userService.updateUserByAdmin(user.id, payload)
+      this.userService.updateUserByAdmin(user.id, payload),
     );
     console.log(payload);
   }
@@ -261,7 +255,7 @@ export class ManagedUsersComponent implements OnInit {
       return;
     }
     this.performAction(user.id, () =>
-      this.userService.resetPasswordByAdmin(user.id, payload)
+      this.userService.resetPasswordByAdmin(user.id, payload),
     );
   }
 
@@ -318,7 +312,7 @@ export class ManagedUsersComponent implements OnInit {
         this.error.set(
           mode === 'global'
             ? 'Unable to load all users right now.'
-            : 'Unable to fetch workspace users.'
+            : 'Unable to fetch workspace users.',
         );
         if (mode === 'global') {
           this.globalUsers.set([]);
@@ -332,7 +326,7 @@ export class ManagedUsersComponent implements OnInit {
 
   toggleActionMenu(userId: string): void {
     this.actionMenuUserId.update((current) =>
-      current === userId ? null : userId
+      current === userId ? null : userId,
     );
   }
 
@@ -356,7 +350,7 @@ export class ManagedUsersComponent implements OnInit {
       confirmPassword,
     };
     this.performAction(user.id, () =>
-      this.userService.resetPasswordByAdmin(user.id, payload)
+      this.userService.resetPasswordByAdmin(user.id, payload),
     );
   }
 
@@ -377,7 +371,7 @@ export class ManagedUsersComponent implements OnInit {
   deleteUser(user: ManagedUserSummary): void {
     if (
       !confirm(
-        'Delete this user? This action cannot be undone and will revoke access.'
+        'Delete this user? This action cannot be undone and will revoke access.',
       )
     ) {
       return;
@@ -387,7 +381,7 @@ export class ManagedUsersComponent implements OnInit {
 
   private performAction(
     userId: string,
-    action: () => ReturnType<UserService['deactivateUser']>
+    action: () => ReturnType<UserService['deactivateUser']>,
   ): void {
     this.actionMessage.set('');
     this.actionError.set('');
@@ -403,7 +397,7 @@ export class ManagedUsersComponent implements OnInit {
         },
         error: (err) => {
           this.actionError.set(
-            err?.error || 'Unable to complete the action right now.'
+            err?.error || 'Unable to complete the action right now.',
           );
         },
       })
@@ -468,8 +462,8 @@ export class ManagedUsersComponent implements OnInit {
           this.locationLoading.set(false);
           this.locationError.set('Unable to load locations right now.');
           this.districtOptions.set([]);
-          this.tehsilOptions.set([]);
-          this.circleOptions.set([]);
+          this.blockOptions.set([]);
+          this.blockOptions.set([]);
         },
       });
   }
@@ -479,9 +473,9 @@ export class ManagedUsersComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((value) => this.handleDistrictSelection(value));
 
-    this.editForm.controls.tehsil.valueChanges
+    this.editForm.controls.block.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((value) => this.handleTehsilSelection(value));
+      .subscribe((value) => this.handleBlockSelection(value));
   }
 
   private handleDistrictSelection(districtId: string | null): void {
@@ -489,36 +483,24 @@ export class ManagedUsersComponent implements OnInit {
       return;
     }
     const district = this.districtOptions().find(
-      (entry) => entry.id === districtId
+      (entry) => entry.id === districtId,
     );
-    const tehsils = district?.tehsils ?? [];
-    this.tehsilOptions.set(tehsils);
+    const blocks = district?.blocks ?? [];
+    this.blockOptions.set(blocks);
 
-    const tehsilControl = this.editForm.controls.tehsil;
-    const tehsilMatch = tehsils.find(
-      (option: TehsilOption) => option.id === tehsilControl.value
+    const blockControl = this.editForm.controls.block;
+    const blockMatch = blocks.find(
+      (option: BlockOption) => option.id === blockControl.value,
     );
-    if (!tehsilMatch) {
-      tehsilControl.setValue(tehsils[0]?.id ?? '', { emitEvent: false });
+    if (!blockMatch) {
+      blockControl.setValue(blocks[0]?.id ?? '', { emitEvent: false });
     }
-    this.handleTehsilSelection(tehsilControl.value);
+    this.handleBlockSelection(blockControl.value);
   }
 
-  private handleTehsilSelection(tehsilId: string | null): void {
+  private handleBlockSelection(blockId: string | null): void {
     if (!this.locationReady) {
       return;
-    }
-    const tehsils = this.tehsilOptions();
-    const tehsil = tehsils.find((entry) => entry.id === tehsilId);
-    const circles = tehsil?.circles ?? [];
-    this.circleOptions.set(circles);
-
-    const circleControl = this.editForm.controls.circle;
-    const circleMatch = circles.find(
-      (option: CircleOption) => option.id === circleControl.value
-    );
-    if (!circleMatch) {
-      circleControl.setValue(circles[0]?.id ?? '', { emitEvent: false });
     }
   }
 
@@ -528,7 +510,7 @@ export class ManagedUsersComponent implements OnInit {
     }
     const districtValue = this.editForm.controls.district.value;
     this.handleDistrictSelection(districtValue);
-    const tehsilValue = this.editForm.controls.tehsil.value;
-    this.handleTehsilSelection(tehsilValue);
+    const blockValue = this.editForm.controls.block.value;
+    this.handleBlockSelection(blockValue);
   }
 }

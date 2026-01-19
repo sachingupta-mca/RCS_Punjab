@@ -100,22 +100,22 @@
             }
           </div>
 
-          <!-- Circle ID -->
+          <!-- block ID -->
           <div class="space-y-2">
-            <label for="circleId" class="block text-sm font-medium text-slate-1000">
-              Circle ID
+            <label for="blockId" class="block text-sm font-medium text-slate-1000">
+              Block ID
               <span class="text-red-500">*</span>
             </label>
             <input
-              id="circleId"
+              id="blockId"
               type="number"
-              formControlName="circleId"
+              formControlName="blockId"
               min="1"
               class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-1000 placeholder:text-slate-1000 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
-              placeholder="Enter circle ID"
+              placeholder="Enter Block ID"
             />
-            @if (calendarForm.get('circleId')?.invalid && calendarForm.get('circleId')?.touched) {
-              <p class="text-xs text-red-600">Circle ID is required and must be greater than 0.</p>
+            @if (calendarForm.get('blockId')?.invalid && calendarForm.get('blockId')?.touched) {
+              <p class="text-xs text-red-600">Block ID is required and must be greater than 0.</p>
             }
           </div>
 

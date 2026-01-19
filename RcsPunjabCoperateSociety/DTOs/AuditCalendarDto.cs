@@ -4,7 +4,7 @@
     {
         public Guid UserId { get; set; }
         public Guid SocietyId { get; set; }
-        public long CircleId { get; set; }
+        public long BlockId { get; set; }
         public string? FinancialYear { get; set; }
         public int? FromScheduledMonth { get; set; }
         public int? ToScheduledMonth { get; set; }

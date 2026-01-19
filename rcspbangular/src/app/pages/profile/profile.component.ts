@@ -22,11 +22,7 @@ import { UserService } from '../../core/services/user.service';
 import { OtpChannel } from '../../core/models/auth.models';
 import { UserProfile, UserUpdatePayload } from '../../core/models/user.models';
 import { LocationService } from '../../core/services/location.service';
-import {
-  CircleOption,
-  DistrictOption,
-  TehsilOption,
-} from '../../core/models/location.models';
+import { DistrictOption, BlockOption } from '../../core/models/location.models';
 import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
 
 @Component({
@@ -62,8 +58,7 @@ export class ProfileComponent implements OnInit {
     email: ['', [Validators.email]],
     mobileNumber: ['', [Validators.required]],
     district: ['', [Validators.required]],
-    tehsil: ['', [Validators.required]],
-    circle: ['', [Validators.required]],
+    block: ['', [Validators.required]],
   });
 
   readonly showResetPanel = signal(false);
@@ -120,8 +115,8 @@ export class ProfileComponent implements OnInit {
   readonly profileStatusMessage = signal('');
   readonly profileErrorMessage = signal('');
   readonly districtOptions = signal<DistrictOption[]>([]);
-  readonly tehsilOptions = signal<TehsilOption[]>([]);
-  readonly circleOptions = signal<CircleOption[]>([]);
+  readonly blockOptions = signal<BlockOption[]>([]);
+
   readonly locationLoading = signal(true);
   readonly locationError = signal('');
   readonly stateLabel = 'Punjab';
@@ -183,14 +178,14 @@ export class ProfileComponent implements OnInit {
         next: (res) => {
           this.resetSubmitting.set(false);
           this.resetStatusMessage.set(
-            res?.message ?? 'Password updated successfully.'
+            res?.message ?? 'Password updated successfully.',
           );
           this.toggleResetPanel();
         },
         error: (error) => {
           this.resetSubmitting.set(false);
           this.resetErrorMessage.set(
-            error?.error ?? 'Unable to reset password. Please try again.'
+            error?.error ?? 'Unable to reset password. Please try again.',
           );
         },
       });
@@ -204,14 +199,14 @@ export class ProfileComponent implements OnInit {
       this.numberResetForm.get('newMobileNumber')?.value?.trim() ?? '';
     if (!mobile || this.numberResetForm.get('newMobileNumber')?.invalid) {
       this.numberOtpErrorMessage.set(
-        'Please enter a valid mobile number first.'
+        'Please enter a valid mobile number first.',
       );
       this.numberResetForm.get('newMobileNumber')?.markAsTouched();
       return;
     }
     if (this.numberResetMismatch) {
       this.numberOtpErrorMessage.set(
-        'Mobile numbers must match before requesting OTP.'
+        'Mobile numbers must match before requesting OTP.',
       );
       this.numberResetForm.get('confirmMobileNumber')?.markAsTouched();
       return;
@@ -225,7 +220,7 @@ export class ProfileComponent implements OnInit {
         next: (response) => {
           this.numberOtpSending.set(false);
           this.numberOtpStatusMessage.set(
-            response?.message ?? 'OTP sent to the provided number.'
+            response?.message ?? 'OTP sent to the provided number.',
           );
           this.mobileOtpVisible.set(true);
           this.numberResetForm.controls.mobileOtp.reset('');
@@ -233,7 +228,7 @@ export class ProfileComponent implements OnInit {
         error: (error) => {
           this.numberOtpSending.set(false);
           this.numberOtpErrorMessage.set(
-            error?.error ?? 'Unable to send OTP right now.'
+            error?.error ?? 'Unable to send OTP right now.',
           );
         },
       });
@@ -246,14 +241,14 @@ export class ProfileComponent implements OnInit {
     const email = this.emailResetForm.get('newEmail')?.value?.trim() ?? '';
     if (!email || this.emailResetForm.get('newEmail')?.invalid) {
       this.emailOtpErrorMessage.set(
-        'Please enter a valid email address first.'
+        'Please enter a valid email address first.',
       );
       this.emailResetForm.get('newEmail')?.markAsTouched();
       return;
     }
     if (this.emailResetMismatch) {
       this.emailOtpErrorMessage.set(
-        'Email addresses must match before requesting OTP.'
+        'Email addresses must match before requesting OTP.',
       );
       this.emailResetForm.get('confirmEmail')?.markAsTouched();
       return;
@@ -267,7 +262,7 @@ export class ProfileComponent implements OnInit {
         next: (response) => {
           this.emailOtpSending.set(false);
           this.emailOtpStatusMessage.set(
-            response?.message ?? 'OTP sent to the provided email.'
+            response?.message ?? 'OTP sent to the provided email.',
           );
           this.emailOtpVisible.set(true);
           this.emailResetForm.controls.emailOtp.reset('');
@@ -275,7 +270,7 @@ export class ProfileComponent implements OnInit {
         error: (error) => {
           this.emailOtpSending.set(false);
           this.emailOtpErrorMessage.set(
-            error?.error ?? 'Unable to send OTP right now.'
+            error?.error ?? 'Unable to send OTP right now.',
           );
         },
       });
@@ -317,7 +312,7 @@ export class ProfileComponent implements OnInit {
         next: (response) => {
           this.profileSaving.set(false);
           this.profileStatusMessage.set(
-            response?.message ?? 'Profile updated successfully.'
+            response?.message ?? 'Profile updated successfully.',
           );
           this.populateProfileForm(response.usersResult);
           this.authService
@@ -328,7 +323,7 @@ export class ProfileComponent implements OnInit {
         error: (error) => {
           this.profileSaving.set(false);
           this.profileErrorMessage.set(
-            error?.error ?? 'Unable to update profile at the moment.'
+            error?.error ?? 'Unable to update profile at the moment.',
           );
         },
       });
@@ -339,8 +334,7 @@ export class ProfileComponent implements OnInit {
     return {
       name: raw.name.trim(),
       district: raw.district?.trim() ?? '',
-      tehsil: raw.tehsil?.trim() ?? '',
-      circle: raw.circle?.trim() ?? '',
+      block: raw.block?.trim() ?? '',
     };
   }
 
@@ -358,7 +352,9 @@ export class ProfileComponent implements OnInit {
       next: (profile) => {
         if (profile) {
           this.populateProfileForm(profile as UserProfile);
-          this.profileStatusMessage.set('Profile synced with latest information.');
+          this.profileStatusMessage.set(
+            'Profile synced with latest information.',
+          );
         } else {
           this.profileErrorMessage.set('Unable to load profile information.');
         }
@@ -367,7 +363,7 @@ export class ProfileComponent implements OnInit {
       error: (error) => {
         this.profileLoading.set(false);
         this.profileErrorMessage.set(
-          error?.error ?? 'Unable to load profile information.'
+          error?.error ?? 'Unable to load profile information.',
         );
       },
     });
@@ -379,8 +375,7 @@ export class ProfileComponent implements OnInit {
       email: profile.email ?? '',
       mobileNumber: profile.mobile ?? '',
       district: profile.district ?? profile.city ?? '',
-      tehsil: profile.tehsil ?? '',
-      circle: profile.circle ?? '',
+      block: profile.block ?? '',
     });
     this.syncLocationSelections();
   }
@@ -390,9 +385,9 @@ export class ProfileComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((districtId) => this.handleDistrictSelection(districtId));
 
-    this.profileForm.controls.tehsil.valueChanges
+    this.profileForm.controls.block.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((tehsilId) => this.handleTehsilSelection(tehsilId));
+      .subscribe((blockId) => this.handleBlockSelection(blockId));
   }
 
   private registerOtpListeners(): void {
@@ -404,7 +399,7 @@ export class ProfileComponent implements OnInit {
         this.numberResetForm.controls.confirmMobileNumber.updateValueAndValidity(
           {
             onlySelf: true,
-          }
+          },
         );
       });
 
@@ -435,11 +430,11 @@ export class ProfileComponent implements OnInit {
         error: () => {
           this.locationLoading.set(false);
           this.locationError.set(
-            'Unable to load Punjab location options right now.'
+            'Unable to load Punjab location options right now.',
           );
           this.districtOptions.set([]);
-          this.tehsilOptions.set([]);
-          this.circleOptions.set([]);
+          this.blockOptions.set([]);
+          this.blockOptions.set([]);
         },
       });
   }
@@ -455,46 +450,33 @@ export class ProfileComponent implements OnInit {
       });
       districtValue = district.id;
     }
-    const tehsils = district?.tehsils ?? [];
-    this.tehsilOptions.set(tehsils);
-    const tehsilControl = this.profileForm.controls.tehsil;
-    const tehsilMatch = tehsils.find((option) =>
-      this.matchesOption(tehsilControl.value, option)
+    const blocks = district?.blocks ?? [];
+    this.blockOptions.set(blocks);
+    const blockControl = this.profileForm.controls.block;
+    const blockMatch = blocks.find((option) =>
+      this.matchesOption(blockControl.value, option),
     );
-    if (tehsilMatch) {
-      if (tehsilControl.value !== tehsilMatch.id) {
-        tehsilControl.setValue(tehsilMatch.id, { emitEvent: false });
+    if (blockMatch) {
+      if (blockControl.value !== blockMatch.id) {
+        blockControl.setValue(blockMatch.id, { emitEvent: false });
       }
-      this.handleTehsilSelection(tehsilMatch.id);
+      this.handleBlockSelection(blockMatch.id);
     } else {
-      tehsilControl.setValue('', { emitEvent: false });
-      this.handleTehsilSelection('');
+      blockControl.setValue('', { emitEvent: false });
+      this.handleBlockSelection('');
     }
   }
 
-  private handleTehsilSelection(tehsilValue: string | null): void {
+  private handleBlockSelection(blockValue: string | null): void {
     if (!this.locationOptionsReady) {
       return;
     }
-    const tehsil = this.findTehsilOption(tehsilValue);
-    if (tehsil && tehsilValue !== tehsil.id) {
-      this.profileForm.controls.tehsil.setValue(tehsil.id, {
+    const block = this.findBlockOption(blockValue);
+    if (block && blockValue !== block.id) {
+      this.profileForm.controls.block.setValue(block.id, {
         emitEvent: false,
       });
-      tehsilValue = tehsil.id;
-    }
-    const circles = tehsil?.circles ?? [];
-    this.circleOptions.set(circles);
-    const circleControl = this.profileForm.controls.circle;
-    const circleMatch = circles.find((option) =>
-      this.matchesOption(circleControl.value, option)
-    );
-    if (circleMatch) {
-      if (circleControl.value !== circleMatch.id) {
-        circleControl.setValue(circleMatch.id, { emitEvent: false });
-      }
-    } else {
-      circleControl.setValue('', { emitEvent: false });
+      blockValue = block.id;
     }
   }
 
@@ -508,23 +490,23 @@ export class ProfileComponent implements OnInit {
       return undefined;
     }
     return this.districtOptions().find((option) =>
-      this.matchesOption(normalized, option)
+      this.matchesOption(normalized, option),
     );
   }
 
-  private findTehsilOption(value: string | null): TehsilOption | undefined {
+  private findBlockOption(value: string | null): BlockOption | undefined {
     const normalized = this.normalizeValue(value);
     if (!normalized) {
       return undefined;
     }
-    return this.tehsilOptions().find((option) =>
-      this.matchesOption(normalized, option)
+    return this.blockOptions().find((option) =>
+      this.matchesOption(normalized, option),
     );
   }
 
   private matchesOption(
     value: string | null | undefined,
-    option: { id: string; name: string }
+    option: { id: string; name: string },
   ): boolean {
     const normalized = this.normalizeValue(value);
     if (!normalized) {
@@ -555,7 +537,7 @@ export class ProfileComponent implements OnInit {
     const userId = this.authService.userId;
     if (!userId) {
       this.numberResetErrorMessage.set(
-        'Missing user identifier. Please login.'
+        'Missing user identifier. Please login.',
       );
       return;
     }
@@ -578,7 +560,7 @@ export class ProfileComponent implements OnInit {
         next: (response) => {
           this.numberResetSubmitting.set(false);
           this.numberResetStatusMessage.set(
-            response?.message ?? 'Mobile number updated successfully.'
+            response?.message ?? 'Mobile number updated successfully.',
           );
           this.numberResetForm.reset({
             newMobileNumber: '',
@@ -594,7 +576,7 @@ export class ProfileComponent implements OnInit {
         error: (error) => {
           this.numberResetSubmitting.set(false);
           this.numberResetErrorMessage.set(
-            error?.error ?? 'Unable to update number. Please try again.'
+            error?.error ?? 'Unable to update number. Please try again.',
           );
         },
       });
@@ -634,7 +616,7 @@ export class ProfileComponent implements OnInit {
         next: (response) => {
           this.emailResetSubmitting.set(false);
           this.emailResetStatusMessage.set(
-            response?.message ?? 'Email updated successfully.'
+            response?.message ?? 'Email updated successfully.',
           );
           this.emailResetForm.reset({
             newEmail: '',
@@ -650,7 +632,7 @@ export class ProfileComponent implements OnInit {
         error: (error) => {
           this.emailResetSubmitting.set(false);
           this.emailResetErrorMessage.set(
-            error?.error ?? 'Unable to update email. Please try again.'
+            error?.error ?? 'Unable to update email. Please try again.',
           );
         },
       });
@@ -673,7 +655,7 @@ export class ProfileComponent implements OnInit {
 
   private matchOtherControlValidator(
     matchTo: string,
-    errorKey: string
+    errorKey: string,
   ): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       if (!control.parent) {

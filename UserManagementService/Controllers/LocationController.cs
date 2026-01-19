@@ -142,14 +142,14 @@ namespace UserManagementService.Controllers
             return NoContent();
         }
 
-        // [Authorize(Policy = AppPermissions.LocationViewTehsils)]
-        [HttpGet("districts/{districtId:long}/tehsils")]
-        public async Task<IActionResult> GetTehsils(long districtId)
+        // [Authorize(Policy = AppPermissions.LocationViewBlocks)]
+        [HttpGet("districts/{districtId:long}/blocks")]
+        public async Task<IActionResult> GetBlocks(long districtId)
         {
             try
             {
-                var tehsils = await _locationService.GetTehsilsByDistrictAsync(districtId);
-                return Ok(tehsils);
+                var blocks = await _locationService.GetBlocksByDistrictAsync(districtId);
+                return Ok(blocks);
             }
             catch (KeyNotFoundException ex)
             {
@@ -157,14 +157,14 @@ namespace UserManagementService.Controllers
             }
         }
 
-        [Authorize(Policy = AppPermissions.LocationCreateTehsil)]
-        [HttpPost("districts/{districtId:long}/tehsils")]
-        public async Task<IActionResult> CreateTehsil(long districtId, [FromBody] TehsilUpsertRequest request)
+        [Authorize(Policy = AppPermissions.LocationCreateBlock)]
+        [HttpPost("districts/{districtId:long}/blocks")]
+        public async Task<IActionResult> CreateBlock(long districtId, [FromBody] BlockUpsertRequest request)
         {
             try
             {
-                var tehsil = await _locationService.CreateTehsilAsync(districtId, request);
-                return CreatedAtAction(nameof(GetTehsils), new { districtId }, tehsil);
+                var block = await _locationService.CreateBlockAsync(districtId, request);
+                return CreatedAtAction(nameof(GetBlocks), new { districtId }, block);
             }
             catch (KeyNotFoundException ex)
             {
@@ -172,86 +172,32 @@ namespace UserManagementService.Controllers
             }
         }
 
-        [Authorize(Policy = AppPermissions.LocationUpdateTehsil)]
-        [HttpPut("tehsils/{tehsilId:long}")]
-        public async Task<IActionResult> UpdateTehsil(long tehsilId, [FromBody] TehsilUpsertRequest request)
+        [Authorize(Policy = AppPermissions.LocationUpdateBlock)]
+        [HttpPut("blocks/{blockId:long}")]
+        public async Task<IActionResult> UpdateBlock(long blockId, [FromBody] BlockUpsertRequest request)
         {
-            var tehsil = await _locationService.UpdateTehsilAsync(tehsilId, request);
-            if (tehsil == null)
+            var block = await _locationService.UpdateBlockAsync(blockId, request);
+            if (block == null)
             {
-                return NotFound($"Tehsil with id '{tehsilId}' was not found.");
+                return NotFound($"Block with id '{blockId}' was not found.");
             }
 
-            return Ok(tehsil);
+            return Ok(block);
         }
 
-        [Authorize(Policy = AppPermissions.LocationDeleteTehsil)]
-        [HttpDelete("tehsils/{tehsilId:long}")]
-        public async Task<IActionResult> DeleteTehsil(long tehsilId)
+        [Authorize(Policy = AppPermissions.LocationDeleteBlock)]
+        [HttpDelete("blocks/{blockId:long}")]
+        public async Task<IActionResult> DeleteBlock(long blockId)
         {
-            var deleted = await _locationService.DeleteTehsilAsync(tehsilId);
+            var deleted = await _locationService.DeleteBlockAsync(blockId);
             if (!deleted)
             {
-                return NotFound($"Tehsil with id '{tehsilId}' was not found.");
+                return NotFound($"Block with id '{blockId}' was not found.");
             }
 
             return NoContent();
         }
 
-        // [Authorize(Policy = AppPermissions.LocationViewCircles)]
-        [HttpGet("tehsils/{tehsilId:long}/circles")]
-        public async Task<IActionResult> GetCircles(long tehsilId)
-        {
-            try
-            {
-                var circles = await _locationService.GetCirclesByTehsilAsync(tehsilId);
-                return Ok(circles);
-            }
-            catch (KeyNotFoundException ex)
-            {
-                return NotFound(ex.Message);
-            }
-        }
 
-        [Authorize(Policy = AppPermissions.LocationCreateCircle)]
-        [HttpPost("tehsils/{tehsilId:long}/circles")]
-        public async Task<IActionResult> CreateCircle(long tehsilId, [FromBody] CircleUpsertRequest request)
-        {
-            try
-            {
-                var circle = await _locationService.CreateCircleAsync(tehsilId, request);
-                return CreatedAtAction(nameof(GetCircles), new { tehsilId }, circle);
-            }
-            catch (KeyNotFoundException ex)
-            {
-                return NotFound(ex.Message);
-            }
-        }
-
-        [Authorize(Policy = AppPermissions.LocationUpdateCircle)]
-        [HttpPut("circles/{circleId:long}")]
-        public async Task<IActionResult> UpdateCircle(long circleId, [FromBody] CircleUpsertRequest request)
-        {
-            var circle = await _locationService.UpdateCircleAsync(circleId, request);
-            if (circle == null)
-            {
-                return NotFound($"Circle with id '{circleId}' was not found.");
-            }
-
-            return Ok(circle);
-        }
-
-        [Authorize(Policy = AppPermissions.LocationDeleteCircle)]
-        [HttpDelete("circles/{circleId:long}")]
-        public async Task<IActionResult> DeleteCircle(long circleId)
-        {
-            var deleted = await _locationService.DeleteCircleAsync(circleId);
-            if (!deleted)
-            {
-                return NotFound($"Circle with id '{circleId}' was not found.");
-            }
-
-            return NoContent();
-        }
     }
 }

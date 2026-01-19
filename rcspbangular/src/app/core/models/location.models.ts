@@ -1,16 +1,8 @@
-export interface CircleOption {
+export interface BlockOption {
   id: string;
   name: string;
-  circleCode?: string;
+  blockCode?: number;
   isActive?: boolean;
-}
-
-export interface TehsilOption {
-  id: string;
-  name: string;
-  tehsilCode?: number;
-  isActive?: boolean;
-  circles: CircleOption[];
 }
 
 export interface DistrictOption {
@@ -18,7 +10,7 @@ export interface DistrictOption {
   name: string;
   districtCode?: number;
   isActive?: boolean;
-  tehsils: TehsilOption[];
+  blocks: BlockOption[];
 }
 
 export interface LocationHierarchy {
@@ -35,14 +27,8 @@ export interface DistrictPayload {
   isActive: boolean;
 }
 
-export interface TehsilPayload {
-  tehsilCode: number;
-  tehsilName: string;
-  isActive: boolean;
-}
-
-export interface CirclePayload {
-  circleCode: string;
-  circleName: string;
+export interface BlockPayload {
+  blockCode: number;
+  blockName: string;
   isActive: boolean;
 }

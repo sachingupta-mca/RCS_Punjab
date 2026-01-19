@@ -227,8 +227,8 @@ namespace UserManagementService.Controllers
                         Country = "India",
                         State = "Punjab",
                         District = model.District,
-                        Tehsil = model.Tehsil,
-                        Circle = model.Circle,
+                        Block = model.Block,
+
                         Password = _passwordService.Hash(model.Password),
                         ConfirmPassword = model.ConfirmPassword,
                     };
@@ -259,8 +259,8 @@ namespace UserManagementService.Controllers
                         Country = "India",
                         State = "Punjab",
                         District = model.District,
-                        Tehsil = model.Tehsil,
-                        Circle = model.Circle,
+                        Block = model.Block,
+
                         Password = _passwordService.Hash(model.Password),
                         ConfirmPassword = model.ConfirmPassword,
                     };
@@ -334,8 +334,8 @@ namespace UserManagementService.Controllers
                     Country = "India",
                     State = "Punjab",
                     District = model.District,
-                    Tehsil = model.Tehsil,
-                    Circle = model.Circle,
+                    Block = model.Block,
+
                 };
                 newUser.ConfirmPassword = string.Empty;
 

@@ -96,15 +96,18 @@ namespace UserManagementService.Controllers
                         Country = "India",
                         State = "Punjab",
                         District = model.District,
-                        Tehsil = model.Tehsil,
-                        Circle = model.Circle,
+                        Block = model.Block,
+
                         Password = _passwordService.Hash(model.Password),
                         ConfirmPassword = model.ConfirmPassword,
                     };
                     newUser.ConfirmPassword = string.Empty;
                     mobileUser = await _userService.RegisterAsync(newUser);
                     var UserData = await _userService.GetUserByMobileNumberAsync(normalizedMobileNumber);
-                    await _userRoleService.AssignRoleAsync(UserData.Id, 17);
+                    if (UserData != null)
+                    {
+                        await _userRoleService.AssignRoleAsync(UserData.Id, 17);
+                    }
                     //await _userRoleService.AssignRoleAsync(UserData.Id, model.RoleID);
                     return Ok(new { message = "User Registered Successfully", mobileUser });
                 }else
@@ -130,15 +133,18 @@ namespace UserManagementService.Controllers
                         Country = "India",
                         State = "Punjab",
                         District = model.District,
-                        Tehsil = model.Tehsil,
-                        Circle = model.Circle,
+                        Block = model.Block,
+
                         Password = _passwordService.Hash(model.Password),
                         ConfirmPassword = model.ConfirmPassword,
                     };
                     newUser.ConfirmPassword = string.Empty;
                     emailUser = await _userService.RegisterAsync(newUser);
                     var UserData = await _userService.GetUserByEmailAsync(normalizedEmail);
-                    await _userRoleService.AssignRoleAsync(UserData.Id, 17);
+                    if (UserData != null)
+                    {
+                        await _userRoleService.AssignRoleAsync(UserData.Id, 17);
+                    }
                     return Ok(new { message = "User Registered Successfully",emailUser });
                     
 
@@ -250,8 +256,8 @@ namespace UserManagementService.Controllers
                     Country = "India",
                     State = "Punjab",
                     District = model.District,
-                    Tehsil = model.Tehsil,
-                    Circle = model.Circle,
+                    Block = model.Block,
+
                 };
                 newUser.ConfirmPassword = string.Empty;
 

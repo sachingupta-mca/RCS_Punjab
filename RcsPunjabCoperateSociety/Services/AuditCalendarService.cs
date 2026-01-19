@@ -15,9 +15,9 @@ namespace RcsPunjabCoperateSociety.Services
         }
 
         // Implemented method required by IAuditCalendarService
-        public async Task<PagedResult<InspectorAuditCalendar>> GetList(int pageNumber, int pageSize, string? search, Guid? societyId, long circleId, string? SrAuditorstatus, string? AuditOfficerStatus, DateTime? fromDate, DateTime? toDate)
+        public async Task<PagedResult<InspectorAuditCalendar>> GetList(int pageNumber, int pageSize, string? search, Guid? societyId, long blockId, string? SrAuditorstatus, string? AuditOfficerStatus, DateTime? fromDate, DateTime? toDate)
         {
-            var items = (await _repo.GetCalendarList(societyId, circleId, SrAuditorstatus, AuditOfficerStatus, fromDate, toDate, pageNumber, pageSize)) ?.ToList() ?? new List<InspectorAuditCalendar>();
+            var items = (await _repo.GetCalendarList(societyId, blockId, SrAuditorstatus, AuditOfficerStatus, fromDate, toDate, pageNumber, pageSize)) ?.ToList() ?? new List<InspectorAuditCalendar>();
 
             var totalCount = items.Count;
 

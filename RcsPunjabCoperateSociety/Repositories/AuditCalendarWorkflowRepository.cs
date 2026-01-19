@@ -13,7 +13,7 @@ namespace RcsPunjabCoperateSociety.Repositories
         {
             _db = db;
         }
-        public async Task<IEnumerable<SrAuditorAuditCalendar>> GetSrAuditorCalendarList(Guid? societyId, long circleIds, string status, DateOnly? fromDate, DateOnly? toDate, int page, int size)
+        public async Task<IEnumerable<SrAuditorAuditCalendar>> GetSrAuditorCalendarList(Guid? societyId, long blockIds, string status, DateOnly? fromDate, DateOnly? toDate, int page, int size)
         {
             try
             {
@@ -29,24 +29,24 @@ namespace RcsPunjabCoperateSociety.Repositories
                 sm.society_name AS ProposedSocietyName,
                 sm.type_of_society_id,
                 t.type_name AS SocietyTypeName,
-                c.circle_id,
-                c.circle_name AS CircleName
+                c.block_id,
+                c.block_name AS BlockName
                 FROM audit_calendar a
                 LEFT JOIN society_master sm ON a.society_id = sm.society_id
                 LEFT JOIN type_of_society t ON sm.type_of_society_id = t.type_id
-                LEFT JOIN circles_master c ON a.circle_id = c.circle_id
+                LEFT JOIN blocks_master c ON a.block_id = c.block_id
                 WHERE
                 (@status IS NULL OR a.status = @status)
                 AND
                 (@societyId IS NULL OR a.society_id = @societyId)
-                AND (@circleIds = -1 OR a.circle_id = @circleIds)
+                AND (@blockIds = -1 OR a.block_id = @blockIds)
               
                 ORDER BY a.actual_audit_date;
                         ";
                 return await _db.QueryAsync<SrAuditorAuditCalendar>(sql, new
                 {
                     societyId,
-                    circleIds,
+                    blockIds,
                     status,
                     fromDate,
                     toDate,
@@ -61,7 +61,7 @@ namespace RcsPunjabCoperateSociety.Repositories
             
         }
 
-        public async Task<IEnumerable<AuditOfficerAuditCalendar>> GetAuditOfficerCalendarList(Guid? societyId, long circleIds, string statusbyauditofficer, DateTime? fromDate, DateTime? toDate, int page, int size)
+        public async Task<IEnumerable<AuditOfficerAuditCalendar>> GetAuditOfficerCalendarList(Guid? societyId, long blockIds, string statusbyauditofficer, DateTime? fromDate, DateTime? toDate, int page, int size)
         {
             try
             {
@@ -78,26 +78,26 @@ namespace RcsPunjabCoperateSociety.Repositories
                     sm.society_name AS ProposedSocietyName,
                     sm.type_of_society_id,
                     t.type_name AS SocietyTypeName,
-                    c.circle_id,
-                    c.circle_name AS CircleName
+                    c.block_id,
+                    c.block_name AS BlockName
                     FROM audit_calendar a
                     LEFT JOIN society_master sm ON a.society_id = sm.society_id
                     LEFT JOIN type_of_society t ON sm.type_of_society_id = t.type_id
-                    LEFT JOIN circles_master c ON a.circle_id = c.circle_id
+                    LEFT JOIN blocks_master c ON a.block_id = c.block_id
                     WHERE
                     (a.status != 'DRAFT' AND a.status != 'REJECT')
                     AND
                     (@statusbyauditofficer is null or a.statusbyauditofficer = @statusbyauditofficer)
                     AND
                     (@societyId IS NULL OR a.society_id = @societyId)
-                    AND (@circleIds = -1 OR a.circle_id = @circleIds)
+                    AND (@blockIds = -1 OR a.block_id = @blockIds)
                     
                     ORDER BY a.actual_audit_date;
                 ";
                 return await _db.QueryAsync<AuditOfficerAuditCalendar>(sql, new
                 {
                     societyId,
-                    circleIds,
+                    blockIds,
                     statusbyauditofficer,
                     fromDate,
                     toDate,

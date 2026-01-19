@@ -106,15 +106,7 @@
           />
         </label>
 
-        <label class="text-xs font-semibold uppercase text-slate-1000">
-          Circle ID
-          <input
-            type="number"
-            class="mt-2 w-full  border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-1000 focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100"
-            [value]="circleIdFilter()"
-            (input)="circleIdFilter.set($any($event.target).value)"
-          />
-        </label>
+
 
         <label class="text-xs font-semibold uppercase text-slate-1000">
           Sr. Auditor Status
@@ -233,9 +225,7 @@
                <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">
                 Scheduled
               </th>
-              <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">
-                Circle
-              </th>
+
                <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">
                 Type
               </th>
@@ -261,9 +251,7 @@
               <td class="whitespace-nowrap px-4 py-4 text-sm text-slate-1000">
                 {{ calendar.scheduledMonth }}
               </td>
-               <td class="whitespace-nowrap px-4 py-4 text-sm text-slate-1000">
-                {{ calendar.circleName || calendar.circleId }}
-              </td>
+
                <td class="whitespace-nowrap px-4 py-4 text-sm text-slate-1000">
                 {{ calendar.societyTypeName || 'N/A' }}
               </td>

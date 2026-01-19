@@ -15,19 +15,15 @@ namespace UserManagementService.DTOs.Location
     {
         public int? Id { get; set; }
         public string Name { get; set; } = string.Empty;
-        public IList<LocationTehsilDto> Tehsils { get; set; } = new List<LocationTehsilDto>();
+        public IList<LocationBlockDto> Blocks { get; set; } = new List<LocationBlockDto>();
     }
 
-    public class LocationTehsilDto
+    public class LocationBlockDto
     {
         public string Id { get; set; } = string.Empty;
         public string Name { get; set; } = string.Empty;
-        public IList<LocationCircleDto> Circles { get; set; } = new List<LocationCircleDto>();
+
     }
 
-    public class LocationCircleDto
-    {
-        public string Id { get; set; } = string.Empty;
-        public string Name { get; set; } = string.Empty;
-    }
+
 }

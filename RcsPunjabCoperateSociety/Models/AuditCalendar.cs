@@ -6,7 +6,7 @@ namespace RcsPunjabCoperateSociety.Models
     {
         public long CalendarId { get; set; }
         public Guid SocietyId { get; set; }
-        public long CircleId { get; set; }
+        public long BlockId { get; set; }
         public string FinancialYear { get; set; }
         public int ScheduledMonth { get; set; }
         public DateTime? ActualAuditDate { get; set; }
@@ -14,7 +14,7 @@ namespace RcsPunjabCoperateSociety.Models
         public string SrAuditorStatus { get; set; }
         public DateTime? AuditOfficerAuditDate { get; set; }
         public string AuditOfficerStatus { get; set; }
-        public string CircleName { get; set; }
+        public string BlockName { get; set; }
         public string SocietyTypeName { get; set; }
         public string ProposedSocietyName { get; set; }
     }
@@ -22,13 +22,13 @@ namespace RcsPunjabCoperateSociety.Models
     {
         public long CalendarId { get; set; }
         public Guid SocietyId { get; set; }
-        public long CircleId { get; set; }
+        public long BlockId { get; set; }
         public string FinancialYear { get; set; }
         public int ScheduledMonth { get; set; }
         public DateTime? ActualAuditDate { get; set; }
         public DateTime? SrAuditorAuditDate { get; set; }
         public string Status { get; set; }
-        public string CircleName { get; set; }
+        public string BlockName { get; set; }
         public string SocietyTypeName { get; set; }
         public string ProposedSocietyName { get; set; }
     }
@@ -36,14 +36,14 @@ namespace RcsPunjabCoperateSociety.Models
     {
         public long CalendarId { get; set; }
         public Guid SocietyId { get; set; }
-        public long CircleId { get; set; }
+        public long BlockId { get; set; }
         public string FinancialYear { get; set; }
         public int ScheduledMonth { get; set; }
         public DateTime? ActualAuditDate { get; set; }
         public DateTime? AuditOfficerDate { get; set; }
         public string StatusBySrAuditor { get; set; }
         public string StatusByAuditOfficer { get; set; }
-        public string CircleName { get; set; }
+        public string BlockName { get; set; }
         public string SocietyTypeName { get; set; }
         public string ProposedSocietyName { get; set; }
     }
@@ -51,7 +51,7 @@ namespace RcsPunjabCoperateSociety.Models
     //{
     //    public long CalendarId { get; set; }
     //    public int SocietyId { get; set; }
-    //    public long CircleId { get; set; }
+    //    public long blockId { get; set; }
     //    public string FinancialYear { get; set; } = default!;
     //    public int ScheduledMonth { get; set; } // 1..12
     //    public DateTime? ActualAuditDate { get; set; }

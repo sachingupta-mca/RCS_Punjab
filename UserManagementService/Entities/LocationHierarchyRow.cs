@@ -10,12 +10,8 @@ namespace UserManagementService.Entities
         public int? DistrictCode { get; set; }
         public string? DistrictName { get; set; }
 
-        public long? TehsilId { get; set; }
-        public int? TehsilCode { get; set; }
-        public string? TehsilName { get; set; }
-
-        public long? CircleId { get; set; }
-        public string? CircleCode { get; set; }
-        public string? CircleName { get; set; }
+        public long? BlockId { get; set; }
+        public int? BlockCode { get; set; }
+        public string? BlockName { get; set; }
     }
 }

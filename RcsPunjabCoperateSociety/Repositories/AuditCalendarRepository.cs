@@ -15,7 +15,7 @@ namespace RcsPunjabCoperateSociety.Repositories
             _db = db;
         }
 
-        public async Task<IEnumerable<InspectorAuditCalendar>> GetCalendarList(Guid? societyId, long circleIds, string SrAuditorstatus, string AuditOfficerStatus, DateTime? fromDate, DateTime? toDate, int page, int size)
+        public async Task<IEnumerable<InspectorAuditCalendar>> GetCalendarList(Guid? societyId, long blockIds, string SrAuditorstatus, string AuditOfficerStatus, DateTime? fromDate, DateTime? toDate, int page, int size)
         {
             try
             {
@@ -33,26 +33,26 @@ namespace RcsPunjabCoperateSociety.Repositories
                 sm.society_name AS ProposedSocietyName,
                 sm.type_of_society_id,
                 t.type_name AS SocietyTypeName,
-                c.circle_id,
-                c.circle_name AS CircleName
+                c.block_id,
+                c.block_name AS BlockName
                 FROM audit_calendar a
                 LEFT JOIN society_master sm ON a.society_id = sm.society_id
                 LEFT JOIN type_of_society t ON sm.type_of_society_id = t.type_id
-                LEFT JOIN circles_master c ON a.circle_id = c.circle_id
+                LEFT JOIN blocks_master c ON a.block_id = c.block_id
                 WHERE
                 (@SrAuditorstatus IS NULL OR a.status = @SrAuditorstatus)
                 AND
                 (@AuditOfficerStatus IS NULL OR a.statusbyauditofficer = @AuditOfficerStatus)
                 AND
                 (@societyId IS NULL OR a.society_id = @societyId)
-                AND (@circleIds = -1 OR a.circle_id = @circleIds)
+                AND (@blockIds = -1 OR a.block_id = @blockIds)
                
                 ORDER BY a.actual_audit_date;
                         ";
                 return await _db.QueryAsync<InspectorAuditCalendar>(sql, new
                 {
                     societyId,
-                    circleIds,
+                    blockIds,
                     SrAuditorstatus,
                     AuditOfficerStatus,
                     fromDate,
@@ -74,15 +74,15 @@ namespace RcsPunjabCoperateSociety.Repositories
             {
                 string sql = @"
             INSERT INTO audit_calendar 
-            (society_id, circle_id, financial_year, scheduled_month, inspector_id, To_scheduled_month)
+            (society_id, block_id, financial_year, scheduled_month, inspector_id, To_scheduled_month)
             VALUES 
-            (@SocietyId, @CircleId, @FinancialYear, @FromScheduledMonth, @UserId, @ToScheduledMonth);
+            (@SocietyId, @BlockId, @FinancialYear, @FromScheduledMonth, @UserId, @ToScheduledMonth);
             ";
 
                 await _db.ExecuteAsync(sql, new
                 {
                     dto.SocietyId,
-                    dto.CircleId,
+                    dto.BlockId,
                     dto.FinancialYear,
                     dto.FromScheduledMonth,
                     dto.UserId,
@@ -104,7 +104,7 @@ namespace RcsPunjabCoperateSociety.Repositories
                 UPDATE audit_calendar
                 SET
                 society_id      = COALESCE(@SocietyId, society_id),
-                circle_id       = COALESCE(@CircleId, circle_id),
+                block_id       = COALESCE(@BlockId, block_id),
                 financial_year  = COALESCE(@FinancialYear, financial_year),
                 scheduled_month = COALESCE(@FromScheduledMonth, scheduled_month),
                 inspector_id    = COALESCE(@UserId, inspector_id),
@@ -114,7 +114,7 @@ namespace RcsPunjabCoperateSociety.Repositories
                 await _db.ExecuteAsync(sql, new
                 {
                     dto.SocietyId,
-                    dto.CircleId,
+                    dto.BlockId,
                     dto.FinancialYear,
                     dto.FromScheduledMonth,
                     dto.UserId,

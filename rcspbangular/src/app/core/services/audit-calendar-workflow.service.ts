@@ -20,7 +20,7 @@ export class AuditCalendarWorkflowService {
     pageSize?: number;
     search?: string;
     societyId?: string;
-    circleId?: number;
+    blockId?: number;
     status?: string;
     fromDate?: string;
     toDate?: string;
@@ -40,8 +40,8 @@ export class AuditCalendarWorkflowService {
       if (filters.search) params = params.set('search', filters.search);
       if (filters.societyId)
         params = params.set('societyId', filters.societyId);
-      if (filters.circleId)
-        params = params.set('circleId', filters.circleId.toString());
+      if (filters.blockId)
+        params = params.set('blockId', filters.blockId.toString());
       if (filters.status) params = params.set('status', filters.status);
       if (filters.fromDate) params = params.set('fromDate', filters.fromDate);
       if (filters.toDate) params = params.set('toDate', filters.toDate);
@@ -60,7 +60,7 @@ export class AuditCalendarWorkflowService {
     pageSize?: number;
     search?: string;
     societyId?: string;
-    circleId?: number;
+    blockId?: number;
     status?: string;
     fromDate?: string;
     toDate?: string;
@@ -80,8 +80,8 @@ export class AuditCalendarWorkflowService {
       if (filters.search) params = params.set('search', filters.search);
       if (filters.societyId)
         params = params.set('societyId', filters.societyId);
-      if (filters.circleId)
-        params = params.set('circleId', filters.circleId.toString());
+      if (filters.blockId)
+        params = params.set('blockId', filters.blockId.toString());
       if (filters.status) params = params.set('status', filters.status);
       if (filters.fromDate) params = params.set('fromDate', filters.fromDate);
       if (filters.toDate) params = params.set('toDate', filters.toDate);
@@ -98,16 +98,16 @@ export class AuditCalendarWorkflowService {
   createChangeRequest(payload: AuditCalendarChangeRequest): Observable<void> {
     return this.http.post<void>(
       `${this.baseUrl}/rows/CreateCalendarChangeRequest`,
-      payload
+      payload,
     );
   }
 
   updateChangeRequestStatus(
-    payload: AuditCalendarChangeRequestStatusUpdate
+    payload: AuditCalendarChangeRequestStatusUpdate,
   ): Observable<void> {
     return this.http.post<void>(
       `${this.baseUrl}/rows/ChangeRequestStatusUpdate`,
-      payload
+      payload,
     );
   }
 

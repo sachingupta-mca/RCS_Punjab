@@ -55,13 +55,10 @@ public static class AppPermissions
     public const string LocationCreateDistrict                 = "location:create_district";
     public const string LocationUpdateDistrict                 = "location:update_district";
     public const string LocationDeleteDistrict                 = "location:delete_district";
-    public const string LocationViewTehsils                    = "location:view_tehsils";
-    public const string LocationCreateTehsil                   = "location:create_tehsil";
-    public const string LocationUpdateTehsil                   = "location:update_tehsil";
-    public const string LocationDeleteTehsil                   = "location:delete_tehsil";
-    public const string LocationCreateCircle                   = "location:create_circle";
-    public const string LocationUpdateCircle                   = "location:update_circle";
-    public const string LocationDeleteCircle                   = "location:delete_circle";
+    public const string LocationViewBlocks                     = "location:view_blocks";
+    public const string LocationCreateBlock                    = "location:create_block";
+    public const string LocationUpdateBlock                    = "location:update_block";
+    public const string LocationDeleteBlock                    = "location:delete_block";
     
     // User permissions
     public const string UserViewByMobile                       = "user:view_by_mobile";
