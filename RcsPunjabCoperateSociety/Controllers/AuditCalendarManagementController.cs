@@ -27,7 +27,6 @@ namespace RcsPunjabCoperateSociety.Controllers
 
             if (dto.UserId == null)
                 return Unauthorized("User ID missing.");
-
             try
             {
                 await _service.SubmitDraft(dto);

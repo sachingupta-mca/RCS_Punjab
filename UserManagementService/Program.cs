@@ -129,7 +129,7 @@ namespace UserManagementService
             {
                 options.SwaggerDoc("v1", new OpenApiInfo
                 {
-                    Title = "Online Petetion System API",
+                    Title = "RCS User Management Service",
                     Version = "v1",
                     Description = "API surface powering the Online Petetion System and admin experiences."
                 });

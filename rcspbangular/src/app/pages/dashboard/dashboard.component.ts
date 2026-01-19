@@ -348,6 +348,9 @@ export class DashboardComponent implements OnInit {
     }
 
     const statusHints = this.extractStatusLabels(application);
+    if (this.hasQueryStatus(application.statusName, ...statusHints)) {
+      return 'Query Raised';
+    }
     if (isDraftLikeStatus(application.statusId, ...statusHints)) {
       return 'Draft';
     }
@@ -516,9 +519,25 @@ export class DashboardComponent implements OnInit {
     );
   }
 
-  isQueryStatus(statusName: string): boolean {
-    const normalized = statusName?.toLowerCase() ?? '';
-    return normalized.includes('query') || normalized.includes('clarification');
+  isQueryStatus(statusName?: string | null): boolean {
+    const normalized = statusName?.toLowerCase().trim() ?? '';
+    if (!normalized) {
+      return false;
+    }
+    if (normalized.includes('query') || normalized.includes('clarification')) {
+      return true;
+    }
+    const normalizedCode = normalized.replace(/[\s-]+/g, '_');
+    return normalizedCode === 'returned_applicant';
+  }
+
+  private hasQueryStatus(
+    statusName: string | null | undefined,
+    ...statusHints: (string | null | undefined)[]
+  ): boolean {
+    return [statusName, ...statusHints].some((label) =>
+      label ? this.isQueryStatus(label) : false
+    );
   }
 
   statusAccentClasses(statusId: number, statusName: string): string {
