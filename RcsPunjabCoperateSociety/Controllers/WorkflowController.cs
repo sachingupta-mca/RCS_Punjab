@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using RcsPunjabCoperateSociety.DTOs;
@@ -98,6 +99,7 @@ public class WorkflowController : ControllerBase
         return Ok(note);
     }
 
+    [Authorize]
     [HttpPost("cases/{caseId:guid}/actions")]
     public async Task<ActionResult<WorkflowActionResponseDto>> PerformActionAsync(
         Guid caseId,

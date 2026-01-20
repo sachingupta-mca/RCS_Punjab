@@ -138,7 +138,17 @@ public static class AppPermissions
     public const string RegistrationSubmitApplication = "registration:submit_application";
     public const string RegistrationViewById = "registration:view_by_id";
     public const string RegistrationViewByApplicant = "registration:view_by_applicant";
-    public const string RegistrationDeleteDraft = "registration:delete_draft";
+    public const string RegistrationDeleteDraft = "actions:delete_draft";
+
+    // Amendment Permissions - Society
+    public const string AmendmentSocietySave = "amendment:society:save";
+    public const string AmendmentSocietyView = "amendment:society:view";
+
+    // Amendment Permissions - AR
+    public const string AmendmentArView = "amendment:ar:view";
+    public const string AmendmentArApprove = "amendment:ar:approve";
+    public const string AmendmentArReject = "amendment:ar:reject";
+    public const string AmendmentArReturn = "amendment:ar:return";
     public const string RegistrationIssueCertificate = "registration:issue_certificate";
 
     // Module 2 : Audit
@@ -161,6 +171,17 @@ public static class AppPermissions
     // Module 8 : Annual Return Filing
 
     // Module 9 : Amendments of Bye-Laws
+
+    // Module 9 : Amendments of Bye-Laws
+    public const string AmendmentSubmit   = "amendment:submit";
+    public const string AmendmentResubmit = "amendment:resubmit";
+    public const string AmendmentReturn   = "amendment:return";
+    public const string AmendmentApprove  = "amendment:approve";
+    public const string AmendmentReject   = "amendment:reject";
+
+    // Amendments of Bye-Laws (Registrar Initiated / Model Amendments)
+public const string ModelAmendmentCreate = "model_amendment:create";
+public const string ModelAmendmentView   = "model_amendment:view";
 
     // Module 10 : Liquidation
 

@@ -13,6 +13,15 @@ using RcsPunjabCoperateSociety.Repositories.Interfaces;
 using RcsPunjabCoperateSociety.Services;
 using RcsPunjabCoperateSociety.Services.Interfaces;
 
+using RcsPunjabCoperateSociety.Repositories.SocietyAmendment;
+using RcsPunjabCoperateSociety.Services.SocietyAmendment;
+using RcsPunjabCoperateSociety.Repositories.SocietyAmendment;
+using RcsPunjabCoperateSociety.Services.SocietyAmendment;
+using Repositories.Interfaces;
+using Repositories;
+using Services.ModelAmendment;
+
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -132,6 +141,22 @@ builder.Services.AddScoped<IDbConnection>(sp =>
 builder.Services.AddScoped<IAuditCalendarRepository, AuditCalendarRepository>();
 builder.Services.AddScoped<IAuditCalendarService, AuditCalendarService>();
 builder.Services.AddCooperativeSocietyModule(builder.Configuration);
+
+builder.Services.AddScoped<AmendmentWorkflowService>();
+
+builder.Services.AddScoped<ISocietyAmendmentRepository, SocietyAmendmentRepository>();
+builder.Services.AddScoped<ISocietyAmendmentHistoryRepository, SocietyAmendmentHistoryRepository>();
+builder.Services.AddScoped<ISocietyAmendmentService, SocietyAmendmentService>();
+builder.Services.AddScoped<ISocietyAmendmentDocumentRepository, SocietyAmendmentDocumentRepository>();
+
+builder.Services.AddScoped<IModelAmendmentRepository, ModelAmendmentRepository>();
+builder.Services.AddScoped<IModelAmendmentTargetRepository, ModelAmendmentTargetRepository>();
+builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+builder.Services.AddScoped<IDashboardTaskRepository, DashboardTaskRepository>();
+
+// Services
+builder.Services.AddScoped<IModelAmendmentService, ModelAmendmentService>();
+
 
 var app = builder.Build();
 

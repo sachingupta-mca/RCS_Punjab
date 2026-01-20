@@ -18,6 +18,8 @@ using RcsPunjabCoperateSociety.Models;
 using RcsPunjabCoperateSociety.Models.Workflow;
 using RcsPunjabCoperateSociety.Repositories.Interfaces;
 using RcsPunjabCoperateSociety.Services.Interfaces;
+using RcsPunjabCoperateSociety.Repositories.SocietyAmendment;
+
 
 namespace RcsPunjabCoperateSociety.Services;
 
@@ -33,6 +35,8 @@ public class WorkflowCasesService : IWorkflowCasesService
     private readonly ConcurrentDictionary<string, int> _workflowStatusIdCache = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<(string ActionCode, int FromStatusId), int> _workflowActionIdCache = new();
     private bool _initialized;
+    private readonly ISocietyAmendmentRepository _societyAmendmentRepository;
+
     private static readonly HashSet<string> AllowedChecklistStatuses = new(StringComparer.OrdinalIgnoreCase)
     {
         "pending",
@@ -51,19 +55,22 @@ public class WorkflowCasesService : IWorkflowCasesService
     };
 
     public WorkflowCasesService(
-        IWorkflowCasesRepository workflowRepository,
-        IServiceProvider serviceProvider,
-        ILogger<WorkflowCasesService> logger,
-        IHttpContextAccessor httpContextAccessor,
-        IOptions<FileStorageOptions>? fileStorageOptions = null)
-    {
-        _workflowRepository = workflowRepository;
-        _serviceProvider = serviceProvider;
-        _logger = logger;
-        _httpContextAccessor = httpContextAccessor;
-        _forwardFilesRoot = ResolveForwardFilesRoot(fileStorageOptions?.Value);
-        Directory.CreateDirectory(_forwardFilesRoot);
-    }
+    IWorkflowCasesRepository workflowRepository,
+    IServiceProvider serviceProvider,
+    ILogger<WorkflowCasesService> logger,
+    IHttpContextAccessor httpContextAccessor,
+    ISocietyAmendmentRepository societyAmendmentRepository,
+    IOptions<FileStorageOptions>? fileStorageOptions = null)
+{
+    _workflowRepository = workflowRepository;
+    _serviceProvider = serviceProvider;
+    _logger = logger;
+    _httpContextAccessor = httpContextAccessor;
+    _societyAmendmentRepository = societyAmendmentRepository;
+
+    _forwardFilesRoot = ResolveForwardFilesRoot(fileStorageOptions?.Value);
+    Directory.CreateDirectory(_forwardFilesRoot);
+}
 
     public async Task<IReadOnlyCollection<WorkflowCaseSummaryDto>> GetInboxAsync(string? status, string? role, string? module, CancellationToken cancellationToken)
     {
@@ -332,67 +339,63 @@ public class WorkflowCasesService : IWorkflowCasesService
         return dto;
     }
 
-    public async Task<WorkflowActionResponseDto> PerformActionAsync(Guid caseId, WorkflowActionRequestDto request, CancellationToken cancellationToken)
+    public async Task<WorkflowActionResponseDto> PerformActionAsync(
+    Guid caseId,
+    WorkflowActionRequestDto request,
+    CancellationToken cancellationToken)
+{
+    cancellationToken.ThrowIfCancellationRequested();
+    await EnsureInitializedAsync(cancellationToken);
+
+    if (request is null)
+        throw new WorkflowActionValidationException("Workflow action payload is required.");
+
+    /*
+     *  Amendment-only enforcement
+     * Other modules must NOT be affected.
+     */
+    
+
+    return await ExecuteAmendmentWorkflowAsync(caseId, request, cancellationToken);
+}
+
+   private async Task<WorkflowActionResponseDto> ExecuteAmendmentWorkflowAsync(
+    Guid caseId,
+    WorkflowActionRequestDto request,
+    CancellationToken cancellationToken)
+{
+    var state = await LoadAmendmentCaseAsync(caseId, cancellationToken);
+
+    
+    // First entry into amendment workflow:
+    // DRAFT is a business state, not a workflow state
+    if (request.Action.Equals("AMEND_SUBMIT", StringComparison.OrdinalIgnoreCase)
+        && string.Equals(state.Detail.CurrentStatus, "DRAFT", StringComparison.OrdinalIgnoreCase))
     {
-        cancellationToken.ThrowIfCancellationRequested();
-        await EnsureInitializedAsync(cancellationToken);
-
-        if (!_cases.TryGetValue(caseId, out var state))
-        {
-            throw new WorkflowCaseNotFoundException(caseId);
-        }
-
-        if (!WorkflowMasterDefinitions.Actions.TryGetValue(request.Action, out var actionDefinition))
-        {
-            throw new WorkflowActionValidationException($"Unknown workflow action '{request.Action}'.");
-        }
-
-        var transitionPlan = BuildTransitionPlan(state, request, actionDefinition);
-        await PersistWorkflowTransitionAsync(caseId, transitionPlan, cancellationToken);
-        
-        // Log action for debugging
-        _logger.LogInformation("Workflow action performed: {Action} for case {CaseId}", request.Action, caseId);
-        
-        // Automatically create society master record when DR approves
-        if (request.Action.Equals(WorkflowActionKeys.DrFinalApproval, StringComparison.OrdinalIgnoreCase))
-        {
-            try
-            {
-                _logger.LogInformation("DR_FINAL_APPROVAL action detected! Auto-creating society for application {CaseId}", caseId);
-                
-                var certificateNumber = $"RCS/{DateTime.UtcNow.Year}/{caseId.ToString().Substring(0, 8).ToUpper()}";
-                var actorUserId = GetCurrentUserId();
-                
-                _logger.LogInformation("Certificate number: {CertificateNumber}, Actor user: {ActorUserId}", certificateNumber, actorUserId);
-                
-                // Use service scope to resolve scoped repository
-                using var scope = _serviceProvider.CreateScope();
-                var appRegRepository = scope.ServiceProvider.GetRequiredService<IApplicationRegistrationRepository>();
-                
-                await appRegRepository.CreateSocietyFromApplicationAsync(
-                    caseId,
-                    DateTime.UtcNow,
-                    certificateNumber,
-                    null,  // Certificate path can be updated later
-                    DateTime.UtcNow,
-                    actorUserId,
-                    cancellationToken);
-                
-                _logger.LogInformation("✅ Successfully auto-created society for application {CaseId}", caseId);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "❌ Failed to auto-create society for application {CaseId}. Error: {ErrorMessage}", caseId, ex.Message);
-                // Don't fail the workflow action if society creation fails
-            }
-        }
-        else
-        {
-            _logger.LogInformation("Action '{Action}' does not match DR_FINAL_APPROVAL, skipping society creation", request.Action);
-        }
-        
-        return ApplyTransition(state, transitionPlan);
+        // Treat as no previous workflow status
+        state.Detail.CurrentStatus = null;
     }
+    // ---------------------------------
+
+    if (!WorkflowMasterDefinitions.Actions.TryGetValue(request.Action, out var actionDefinition))
+        throw new WorkflowActionValidationException(
+            $"Unknown amendment workflow action '{request.Action}'.");
+
+    // 1 Build transition
+    var transitionPlan = BuildTransitionPlan(state, request, actionDefinition);
+
+    // 2 Persist workflow transition
+    await PersistWorkflowTransitionAsync(caseId, transitionPlan, cancellationToken);
+
+    _logger.LogInformation(
+        "Amendment workflow action '{Action}' executed for case {CaseId}",
+        request.Action, caseId);
+
+    // 3 Apply in-memory transition
+    return ApplyTransition(state, transitionPlan);
+}
+
+
 
     public async Task<(string FileName, byte[] Content, string ContentType)?> GetDocumentAsync(string documentId, CancellationToken cancellationToken)
     {
@@ -1363,6 +1366,61 @@ public class WorkflowCasesService : IWorkflowCasesService
             _ => (WorkflowStatusCodes.SubmittedNew, WorkflowActorRoles.DealingHand)
         };
     }
+
+  private async Task<WorkflowCaseState> LoadAmendmentCaseAsync(
+    Guid amendmentId,
+    CancellationToken cancellationToken)
+{
+    var amendment = await _societyAmendmentRepository
+        .GetByIdAsync(amendmentId);
+
+    if (amendment == null)
+        throw new WorkflowCaseNotFoundException(amendmentId);
+
+    // Workflow must NOT start from draft
+    if (string.Equals(amendment.Status, "DRAFT", StringComparison.OrdinalIgnoreCase))
+        throw new WorkflowActionValidationException(
+            "Workflow actions are not allowed while amendment is in draft state.");
+
+    //  Business → Workflow status mapping
+    var workflowStatus = amendment.Status switch
+    {
+        "SUBMITTED" => "AMEND_AR_PENDING",
+        "RETURNED"  => "AMEND_RETURNED_SOCIETY",
+        "APPROVED"  => "AMEND_APPROVED",
+        "REJECTED"  => "AMEND_REJECTED",
+        _ => throw new WorkflowActionValidationException(
+                $"Unsupported amendment status '{amendment.Status}'.")
+    };
+
+    var statusDef = WorkflowMasterDefinitions.GetStatus(workflowStatus);
+
+    var detail = new WorkflowCaseDetailDto
+    {
+        CaseId = amendment.AmendmentId,
+        Module = "AMENDMENT",
+        CurrentStatus = workflowStatus,
+        AssignedRole = statusDef.AssignedRole,
+        // Fallback to updated_at or created_at for legacy amendments
+        SubmittedOn = amendment.SubmittedAt 
+            ?? amendment.UpdatedAt 
+            ?? amendment.CreatedAt,
+        Timeline = new List<WorkflowHistoryEventDto>(),
+        Documents = new List<WorkflowDocumentDto>(),
+        Checklist = new List<WorkflowChecklistItemDto>(),
+        Notes = new List<WorkflowNoteDto>()
+    };
+
+    return new WorkflowCaseState(
+        detail,
+        new Dictionary<string, WorkflowDocumentDownload>(StringComparer.OrdinalIgnoreCase)
+    );
+}
+
+
+
+
+
 
     private sealed record WorkflowDocumentDownload(string DocumentId, string FileName, string ContentType, byte[] Content);
 
