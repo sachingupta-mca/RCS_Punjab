@@ -7,7 +7,8 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
     {
         Task<Guid> SaveAndExecuteAsync(
             SaveDraftAmendmentRequestDto dto,
-            Guid userId);
+            Guid userId,
+            Guid societyId);
 
         Task<AmendmentDetailResponseDto> GetByIdAsync(Guid amendmentId);
 

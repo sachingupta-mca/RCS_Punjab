@@ -6,11 +6,8 @@ namespace RcsPunjabCoperateSociety.DTOs.SocietyAmendment.Requests
     public class SaveDraftAmendmentRequestDto
     {
         public Guid? AmendmentId { get; set; }
-        public Guid SocietyId { get; set; }
 
         public string ActionCode { get; set; } = "SAVE"; // SAVE | AMEND_SUBMIT | AMEND_RETURN ...
-
-        public string? Remarks { get; set; }
 
         // files
         [Required]

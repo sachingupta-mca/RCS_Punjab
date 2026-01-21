@@ -41,10 +41,28 @@ SELECT ar.application_id          AS ApplicationId,
        scd.primary_contact_person_name AS PrimaryContactPersonName,
          scd.contact_mobile        AS ContactMobile,
          scd.society_email         AS SocietyEmail,
-         scd.proposed_registered_address AS ProposedRegisteredAddress
+         scd.proposed_registered_address AS ProposedRegisteredAddress,
+         'Registration'            AS Module
   FROM application_registration ar
        LEFT JOIN society_contact_details scd ON scd.application_id = ar.application_id
- ORDER BY ar.created_on DESC
+ UNION ALL
+SELECT sa.amendment_id            AS ApplicationId,
+       CAST(sa.amendment_id AS VARCHAR) AS ApplicationNumber,
+       0                          AS StatusId,
+       sa.status                  AS CurrentStatusCode,
+       NULL                       AS AssignedRole,
+       sa.created_at              AS CreatedOn,
+       sa.submitted_at            AS SubmittedOn,
+       sm.society_name            AS ProposedSocietyName,
+       NULL                       AS AreaOfOperations,
+       NULL                       AS PrimaryContactPersonName,
+       NULL                       AS ContactMobile,
+       NULL                       AS SocietyEmail,
+       NULL                       AS ProposedRegisteredAddress,
+       'Amendment'                AS Module
+  FROM society_amendments sa
+       LEFT JOIN society_master sm ON sm.society_id = sa.society_id
+ ORDER BY CreatedOn DESC
  LIMIT @Limit;";
 
         var rows = await connection.QueryAsync<WorkflowApplicationRow>(new CommandDefinition(
@@ -61,22 +79,42 @@ SELECT ar.application_id          AS ApplicationId,
         await OpenConnectionAsync(connection, cancellationToken);
 
         const string sql = @"
-SELECT ar.application_id          AS ApplicationId,
-       ar.application_number       AS ApplicationNumber,
-       ar.status_id                AS StatusId,
-       ar.current_status_code      AS CurrentStatusCode,
-       ar.assigned_role            AS AssignedRole,
-       ar.created_on               AS CreatedOn,
-       ar.submitted_on             AS SubmittedOn,
-       COALESCE(scd.proposed_society_name, 'Society Application') AS ProposedSocietyName,
-       scd.area_of_operations      AS AreaOfOperations,
-       scd.primary_contact_person_name AS PrimaryContactPersonName,
-       scd.contact_mobile          AS ContactMobile,
-       scd.society_email           AS SocietyEmail,
-       scd.proposed_registered_address AS ProposedRegisteredAddress
-  FROM application_registration ar
-       LEFT JOIN society_contact_details scd ON scd.application_id = ar.application_id
- WHERE ar.application_id = @ApplicationId
+SELECT * FROM (
+    SELECT ar.application_id          AS ApplicationId,
+           ar.application_number       AS ApplicationNumber,
+           ar.status_id                AS StatusId,
+           ar.current_status_code      AS CurrentStatusCode,
+           ar.assigned_role            AS AssignedRole,
+           ar.created_on               AS CreatedOn,
+           ar.submitted_on             AS SubmittedOn,
+           COALESCE(scd.proposed_society_name, 'Society Application') AS ProposedSocietyName,
+           scd.area_of_operations      AS AreaOfOperations,
+           scd.primary_contact_person_name AS PrimaryContactPersonName,
+           scd.contact_mobile          AS ContactMobile,
+           scd.society_email           AS SocietyEmail,
+           scd.proposed_registered_address AS ProposedRegisteredAddress,
+           'Registration'              AS Module
+      FROM application_registration ar
+           LEFT JOIN society_contact_details scd ON scd.application_id = ar.application_id
+     UNION ALL
+    SELECT sa.amendment_id            AS ApplicationId,
+           CAST(sa.amendment_id AS VARCHAR) AS ApplicationNumber,
+           0                          AS StatusId,
+           sa.status                  AS CurrentStatusCode,
+           NULL                       AS AssignedRole,
+           sa.created_at              AS CreatedOn,
+           sa.submitted_at            AS SubmittedOn,
+           sm.society_name            AS ProposedSocietyName,
+           NULL                       AS AreaOfOperations,
+           NULL                       AS PrimaryContactPersonName,
+           NULL                       AS ContactMobile,
+           NULL                       AS SocietyEmail,
+           NULL                       AS ProposedRegisteredAddress,
+           'Amendment'                AS Module
+      FROM society_amendments sa
+           LEFT JOIN society_master sm ON sm.society_id = sa.society_id
+) AS CombinedCases
+ WHERE ApplicationId = @ApplicationId
  LIMIT 1;";
 
         return await connection.QueryFirstOrDefaultAsync<WorkflowApplicationRow>(new CommandDefinition(

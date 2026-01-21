@@ -193,7 +193,7 @@ public class WorkflowCasesService : IWorkflowCasesService
             }
         }
 
-        await EnsureRegistrationDocumentsAsync(state, cancellationToken);
+        await EnsureCaseDocumentsAsync(state, cancellationToken);
         return CloneCase(state.Detail);
     }
 
@@ -1071,31 +1071,56 @@ public class WorkflowCasesService : IWorkflowCasesService
         }
     }
 
-    private async Task EnsureRegistrationDocumentsAsync(WorkflowCaseState state, CancellationToken cancellationToken)
+    private async Task EnsureCaseDocumentsAsync(WorkflowCaseState state, CancellationToken cancellationToken)
     {
         if (state.Detail.Documents.Count > 0)
         {
             return;
         }
 
-        using var scope = _serviceProvider.CreateScope();
-        var registrationRepository = scope.ServiceProvider.GetRequiredService<IApplicationRegistrationRepository>();
-        var application = await registrationRepository.GetAsync(state.Detail.CaseId, cancellationToken);
-        if (application?.Documents is null || application.Documents.Count == 0)
-        {
-            return;
-        }
+        List<WorkflowDocumentDto> documents = new();
 
-        var documents = application.Documents.Select(doc => new WorkflowDocumentDto
+        if (string.Equals(state.Detail.Module, "Amendment", StringComparison.OrdinalIgnoreCase))
         {
-            Id = doc.DocumentId.ToString(),
-            Name = doc.OriginalFileName,
-            Category = string.IsNullOrWhiteSpace(doc.DocumentTypeName) ? "Supporting Document" : doc.DocumentTypeName,
-            Status = "Uploaded",
-            UploadedOn = doc.UploadedOn,
-            UploadedBy = "Applicant",
-            DownloadUrl = BuildRegistrationDownloadPath(state.Detail.CaseId, doc.DocumentId)
-        }).ToList();
+            using var scope = _serviceProvider.CreateScope();
+            var docRepo = scope.ServiceProvider.GetRequiredService<ISocietyAmendmentDocumentRepository>();
+            var amendmentDocs = await docRepo.GetByAmendmentIdAsync(state.Detail.CaseId);
+            
+            if (amendmentDocs != null)
+            {
+                documents = amendmentDocs.Select(doc => new WorkflowDocumentDto
+                {
+                    Id = doc.DocumentType, // Using type as ID since it's unique per amendment
+                    Name = doc.OriginalFileName,
+                    Category = doc.DocumentType,
+                    Status = "Uploaded",
+                    UploadedOn = doc.UploadedAt,
+                    UploadedBy = "Society", // or doc.UploadedBy which is a Guid
+                    DownloadUrl = $"/api/society-amendments/{state.Detail.CaseId}/documents/download?type={Uri.EscapeDataString(doc.DocumentType)}"
+                }).ToList();
+            }
+        }
+        else
+        {
+            using var scope = _serviceProvider.CreateScope();
+            var registrationRepository = scope.ServiceProvider.GetRequiredService<IApplicationRegistrationRepository>();
+            var application = await registrationRepository.GetAsync(state.Detail.CaseId, cancellationToken);
+            if (application?.Documents is null || application.Documents.Count == 0)
+            {
+                return;
+            }
+
+            documents = application.Documents.Select(doc => new WorkflowDocumentDto
+            {
+                Id = doc.DocumentId.ToString(),
+                Name = doc.OriginalFileName,
+                Category = string.IsNullOrWhiteSpace(doc.DocumentTypeName) ? "Supporting Document" : doc.DocumentTypeName,
+                Status = "Uploaded",
+                UploadedOn = doc.UploadedOn,
+                UploadedBy = "Applicant",
+                DownloadUrl = BuildRegistrationDownloadPath(state.Detail.CaseId, doc.DocumentId)
+            }).ToList();
+        }
 
         lock (state.SyncLock)
         {
@@ -1260,16 +1285,40 @@ public class WorkflowCasesService : IWorkflowCasesService
         IReadOnlyList<WorkflowHistoryRow>? historyRows,
         IReadOnlyList<WorkflowNoteRecord>? noteRows)
     {
-        var (fallbackStatusCode, fallbackRole) = MapStatusFromRegistration(row.StatusId);
-        var statusCode = string.IsNullOrWhiteSpace(row.CurrentStatusCode) ? fallbackStatusCode : row.CurrentStatusCode;
-        var assignedRole = ResolveActorRole(string.IsNullOrWhiteSpace(row.AssignedRole) ? fallbackRole : row.AssignedRole);
+        string statusCode;
+        string assignedRole;
+
+        if (string.Equals(row.Module, "Amendment", StringComparison.OrdinalIgnoreCase))
+        {
+            // Map business status to workflow status for Amendment
+            statusCode = row.CurrentStatusCode switch
+            {
+                "SUBMITTED" => "AMEND_AR_PENDING",
+                "RETURNED" => "AMEND_RETURNED_SOCIETY",
+                "APPROVED" => "AMEND_APPROVED",
+                "REJECTED" => "AMEND_REJECTED",
+                _ => row.CurrentStatusCode ?? "DRAFT"
+            };
+
+            // Get assigned role from master definition or row
+            var statusDef = WorkflowMasterDefinitions.GetStatus(statusCode);
+            assignedRole = statusDef?.AssignedRole ?? row.AssignedRole ?? "Unknown";
+        }
+        else
+        {
+            // Registration Logic
+            var (fallbackStatusCode, fallbackRole) = MapStatusFromRegistration(row.StatusId);
+            statusCode = string.IsNullOrWhiteSpace(row.CurrentStatusCode) ? fallbackStatusCode : row.CurrentStatusCode;
+            assignedRole = ResolveActorRole(string.IsNullOrWhiteSpace(row.AssignedRole) ? fallbackRole : row.AssignedRole);
+        }
+
         var contactName = string.IsNullOrWhiteSpace(row.PrimaryContactPersonName) ? "Applicant" : row.PrimaryContactPersonName;
         var timeline = BuildTimelineEvents(row, historyRows, statusCode, assignedRole, contactName);
 
         return new WorkflowCaseDetailDto
         {
             CaseId = row.ApplicationId,
-            Module = "Registration",
+            Module = row.Module, // Use dynamic module
             SocietyName = row.ProposedSocietyName ?? "Society Application",
             ProposedSocietyName = row.ProposedSocietyName ?? "Society Application",
             TypeOfSociety = "Not Specified",
@@ -1295,6 +1344,7 @@ public class WorkflowCasesService : IWorkflowCasesService
 
     private static string BuildRegistrationDownloadPath(Guid applicationId, Guid documentId)
     {
+        // TODO: Handle Amendment downloads or make this generic
         return $"/registrations/{applicationId}/documents/{documentId}/download";
     }
 

@@ -13,10 +13,14 @@ namespace RcsPunjabCoperateSociety.Controllers.SocietyAmendment
     public class SocietyAmendmentController : ControllerBase
     {
         private readonly ISocietyAmendmentService _service;
+        private readonly RcsPunjabCoperateSociety.Repositories.Interfaces.ISocietyMasterRepository _societyMasterRepository;
 
-        public SocietyAmendmentController(ISocietyAmendmentService service)
+        public SocietyAmendmentController(
+            ISocietyAmendmentService service,
+            RcsPunjabCoperateSociety.Repositories.Interfaces.ISocietyMasterRepository societyMasterRepository)
         {
             _service = service;
+            _societyMasterRepository = societyMasterRepository;
         }
 
         /// 
@@ -33,7 +37,25 @@ namespace RcsPunjabCoperateSociety.Controllers.SocietyAmendment
                 return Unauthorized();
             }
 
-            var amendmentId = await _service.SaveAndExecuteAsync(dto, userId);
+            var societyIdClaim = User.FindFirst("society_id");
+            Guid societyId;
+            if (societyIdClaim != null && Guid.TryParse(societyIdClaim.Value, out var sid))
+            {
+                societyId = sid;
+            }
+            else
+            {
+                // Fallback: fetch from DB
+                var societies = await _societyMasterRepository.GetSocietiesForUserAsync(userId, default);
+                var society = societies.FirstOrDefault();
+                if (society == null)
+                {
+                    return Unauthorized("User is not linked to any society.");
+                }
+                societyId = society.SocietyId;
+            }
+
+            var amendmentId = await _service.SaveAndExecuteAsync(dto, userId, societyId);
 
             return Ok(new
             {

@@ -38,7 +38,8 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
         
         public async Task<Guid> SaveAndExecuteAsync(
             SaveDraftAmendmentRequestDto dto,
-            Guid userId)
+            Guid userId,
+            Guid societyId)
         {
             if (_connection.State != ConnectionState.Open)
                 _connection.Open();
@@ -57,7 +58,7 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
 
                 if (requiresDraftSave)
                 {
-                    amendmentId = await SaveDraftInternalAsync(dto, userId);
+                    amendmentId = await SaveDraftInternalAsync(dto, userId, societyId);
                 }
                 else
                 {
@@ -72,7 +73,7 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
                         amendmentId,
                         dto.ActionCode,
                         userId,
-                        dto.Remarks,
+                        null,
                         tx);
                 }
 
@@ -109,7 +110,8 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
         
         private async Task<Guid> SaveDraftInternalAsync(
             SaveDraftAmendmentRequestDto dto,
-            Guid userId)
+            Guid userId,
+            Guid societyId)
         {
             _logger.LogInformation("[SaveDraftInternal] Starting for amendment {AmendmentId}", dto.AmendmentId);
             SocietyAmendmentModel? existing = null;
@@ -153,7 +155,7 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
                 var newAmendment = new SocietyAmendmentModel
                 {
                     AmendmentId = Guid.NewGuid(),
-                    SocietyId = dto.SocietyId,
+                    SocietyId = societyId,
                     ExistingClauseText = dto.ExistingClauseText,
                     ProposedClauseText = dto.ProposedClauseText,
                     JustificationText = dto.JustificationText,
