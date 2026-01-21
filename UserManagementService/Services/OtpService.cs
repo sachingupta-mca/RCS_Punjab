@@ -57,14 +57,15 @@ namespace UserManagementService.Services
         public async Task<bool> CanSendOtpAsync(OtpEntryDto request)
         {
             var channel = request.Channel.ToString().ToLowerInvariant();
-            var recentOtps = (await _otpRepository.GetOtpsInLast24HoursAsync(request.Target, channel)).ToList();
+            var recentOtps = 
+            (await _otpRepository.GetOtpsInLast24HoursAsync(request.Target, channel)).ToList();
 
             if (recentOtps.Count == 0)
             {
                 return true;
             }
 
-            var maxConsecutiveUnverified = _config.GetValue<int?>("OtpSettings:MaxConsecutiveUnverifiedOtps") ?? 5;
+            var maxConsecutiveUnverified = _config.GetValue<int?>("OtpSettings:MaxConsecutiveUnverifiedOtps") ?? 10;
             var maxUnverifiedIn24Hours = _config.GetValue<int?>("OtpSettings:MaxUnverifiedOtpsIn24Hours") ?? 100;
 
             var consecutiveUnverified = 0;

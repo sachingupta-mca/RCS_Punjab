@@ -4,6 +4,7 @@ using RcsPunjabCoperateSociety.DTOs.SocietyAmendment.Responses;
 using RcsPunjabCoperateSociety.Repositories.SocietyAmendment;
 using RcsPunjabCoperateSociety.Models.SocietyAmendment;
 using Microsoft.Extensions.Logging;
+using Microsoft.AspNetCore.Http;
 
 using SocietyAmendmentModel =
     RcsPunjabCoperateSociety.Models.SocietyAmendment.SocietyAmendment;
@@ -32,7 +33,7 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
             _logger = logger;
         }
 
-        // =========================================================
+       
         // SINGLE ENTRY POINT (DRAFT + WORKFLOW)
         
         public async Task<Guid> SaveAndExecuteAsync(
@@ -103,7 +104,7 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
             }
         }
 
-        // =========================================================
+        
         // DRAFT SAVE (INSERT / UPDATE)
         
         private async Task<Guid> SaveDraftInternalAsync(
@@ -119,6 +120,8 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
                 _logger.LogInformation("[SaveDraftInternal] Found existing amendment {AmendmentId}, Status={Status}, IsLocked={IsLocked}", 
                     existing?.AmendmentId, existing?.Status, existing?.IsLocked);
             }
+
+            Guid amendmentId;
 
             if (existing != null)
             {
@@ -143,7 +146,7 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
                 existing.UpdatedAt = DateTime.UtcNow;
 
                 await _repository.UpdateAmendmentAsync(existing, userId);
-                return existing.AmendmentId;
+                amendmentId = existing.AmendmentId;
             }
             else
             {
@@ -161,9 +164,82 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
                     CreatedAt = DateTime.UtcNow
                 };
 
-                return await _repository.InsertAmendmentAsync(newAmendment);
+                amendmentId = await _repository.InsertAmendmentAsync(newAmendment);
+            }
+
+            // Process and save document files
+            await ProcessDocumentsAsync(amendmentId, dto, userId);
+
+            return amendmentId;
+        }
+
+        private async Task ProcessDocumentsAsync(
+            Guid amendmentId,
+            SaveDraftAmendmentRequestDto dto,
+            Guid userId)
+        {
+            var uploadDirectory = Path.Combine("uploads", "amendments", amendmentId.ToString());
+            Directory.CreateDirectory(uploadDirectory);
+
+            // Process each document type
+            if (dto.ResolutionPdf != null)
+            {
+                await SaveDocumentAsync(amendmentId, "RESOLUTION", dto.ResolutionPdf, uploadDirectory, userId);
+            }
+
+            if (dto.NoticePdf != null)
+            {
+                await SaveDocumentAsync(amendmentId, "NOTICE", dto.NoticePdf, uploadDirectory, userId);
+            }
+
+            if (dto.AmendmentPdf != null)
+            {
+                await SaveDocumentAsync(amendmentId, "AMENDMENT", dto.AmendmentPdf, uploadDirectory, userId);
+            }
+
+            if (dto.Rule10Certificate != null)
+            {
+                await SaveDocumentAsync(amendmentId, "RULE10_CERT", dto.Rule10Certificate, uploadDirectory, userId);
             }
         }
+
+        private async Task SaveDocumentAsync(
+            Guid amendmentId,
+            string documentType,
+            IFormFile file,
+            string uploadDirectory,
+            Guid userId)
+        {
+            // Deactivate existing documents of this type
+            await _documentRepository.DeactivateAsync(amendmentId, documentType);
+
+            // Generate unique filename
+            var fileExtension = Path.GetExtension(file.FileName);
+            var storedFileName = $"{documentType}_{Guid.NewGuid()}{fileExtension}";
+            var filePath = Path.Combine(uploadDirectory, storedFileName);
+
+            // Save file to disk
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            // Save to database
+            var document = new SocietyAmendmentDocument
+            {
+                AmendmentId = amendmentId,
+                DocumentType = documentType,
+                OriginalFileName = file.FileName,
+                StoredFileName = storedFileName,
+                FilePath = filePath,
+                MimeType = file.ContentType,
+                FileSize = file.Length,
+                UploadedBy = userId
+            };
+
+            await _documentRepository.InsertAsync(document);
+        }
+
         // =========================================================
         // WORKFLOW EXECUTION
         
@@ -188,19 +264,17 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
             int? fromStatusId = null;
             if (currentStatus != AmendmentStatus.Draft.ToDbString())
             {
-                 // Map business status to workflow status code
+                 
                  var lookupStatus = currentStatus switch
                  {
                      "RETURNED" => "AMEND_RETURNED_SOCIETY",
-                     "SUBMITTED" => "AMEND_AR_PENDING", // Map business status to workflow status
-                     _ => currentStatus // Use as-is if already a workflow status
+                     "SUBMITTED" => "AMEND_AR_PENDING", 
+                     _ => currentStatus 
                  };
 
                  _logger.LogInformation("[ExecuteWorkflow] Mapping status '{CurrentStatus}' to workflow status '{LookupStatus}'", 
                      currentStatus, lookupStatus);
 
-                 // We need to find the ID for this status code.
-                 // Assuming AmendmentStatus.* values map to status_code in DB.
                  fromStatusId = await _repository.GetWorkflowStatusIdByCodeAsync(lookupStatus, tx);
             }
 
@@ -297,6 +371,9 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
             var a = await _repository.GetByIdAsync(amendmentId)
                 ?? throw new InvalidOperationException("Amendment not found.");
 
+            // Get latest remarks from workflow history
+            var remarks = await _repository.GetLatestRemarksAsync(amendmentId);
+
             return new AmendmentDetailResponseDto
             {
                 AmendmentId = a.AmendmentId,
@@ -307,6 +384,7 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
                 GeneralMeetingDate = a.GeneralMeetingDate,
                 Status = a.Status,
                 IsLocked = a.IsLocked,
+                Remarks = remarks,
                 CreatedAt = a.CreatedAt,
                 SubmittedAt = a.SubmittedAt
             };

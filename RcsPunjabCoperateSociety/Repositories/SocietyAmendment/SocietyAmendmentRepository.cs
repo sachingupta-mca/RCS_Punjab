@@ -92,8 +92,8 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
             DateTime? submittedAt,
             IDbTransaction tx)
         {
-            _logger.LogInformation("[UpdateStatusAsync] Updating amendment {AmendmentId}: Status={Status}, IsLocked={IsLocked}", 
-                amendmentId, status, isLocked);
+            // _logger.LogInformation("[UpdateStatusAsync] Updating amendment {AmendmentId}: Status={Status}, IsLocked={IsLocked}", 
+                // amendmentId, status, isLocked);
             
             const string sql = @"
                 UPDATE society_amendments
@@ -115,7 +115,7 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
                 UserId = userId
             }, tx);
             
-            _logger.LogInformation("[UpdateStatusAsync] SQL Update completed. Rows affected: {RowsAffected}", rowsAffected);
+            // _logger.LogInformation("[UpdateStatusAsync] SQL Update completed. Rows affected: {RowsAffected}", rowsAffected);
         }
 
         public async Task<SocietyAmendmentModel?> GetByIdAsync(Guid amendmentId)
@@ -200,7 +200,10 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
             int? fromStatusId,
             IDbTransaction tx)
         {
-            var action = await tx.Connection.QueryFirstOrDefaultAsync<WorkflowActionRecord>(
+            // Use transaction's connection if available, otherwise use repository's connection
+            var connection = tx?.Connection ?? _connection;
+            
+            var action = await connection.QueryFirstOrDefaultAsync<WorkflowActionRecord>(
                 @"SELECT a.action_id AS ActionId,
                          a.from_status_id AS FromStatusId,
                          a.to_status_id AS ToStatusId,
@@ -261,6 +264,21 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
                     Remarks = remarks
                 },
                 tx);
+        }
+
+        public async Task<string?> GetLatestRemarksAsync(Guid amendmentId)
+        {
+            const string sql = @"
+                SELECT action_comments
+                FROM application_workflow_history
+                WHERE application_id = @AmendmentId
+                  AND action_comments IS NOT NULL
+                  AND action_comments != ''
+                ORDER BY created_on DESC
+                LIMIT 1;
+            ";
+
+            return await _connection.QueryFirstOrDefaultAsync<string?>(sql, new { AmendmentId = amendmentId });
         }
     }
 

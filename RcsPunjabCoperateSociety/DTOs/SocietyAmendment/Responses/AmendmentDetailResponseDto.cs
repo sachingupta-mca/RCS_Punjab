@@ -13,7 +13,9 @@ namespace RcsPunjabCoperateSociety.DTOs.SocietyAmendment.Responses
 
         public string Status { get; set; } = string.Empty;
         public bool IsLocked { get; set; }
-        public string? PendingWithRole { get; set; }
+        // public string? PendingWithRole { get; set; }
+
+        public string? Remarks { get; set; }
 
         public DateTime CreatedAt { get; set; }
         public DateTime? SubmittedAt { get; set; }

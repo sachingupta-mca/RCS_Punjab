@@ -36,6 +36,7 @@ public class WorkflowCasesService : IWorkflowCasesService
     private readonly ConcurrentDictionary<(string ActionCode, int FromStatusId), int> _workflowActionIdCache = new();
     private bool _initialized;
     private readonly ISocietyAmendmentRepository _societyAmendmentRepository;
+    private readonly Authorization.Common.Authorization.IPermissionApiClient _permissionClient;
 
     private static readonly HashSet<string> AllowedChecklistStatuses = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -60,6 +61,7 @@ public class WorkflowCasesService : IWorkflowCasesService
     ILogger<WorkflowCasesService> logger,
     IHttpContextAccessor httpContextAccessor,
     ISocietyAmendmentRepository societyAmendmentRepository,
+    Authorization.Common.Authorization.IPermissionApiClient permissionClient,
     IOptions<FileStorageOptions>? fileStorageOptions = null)
 {
     _workflowRepository = workflowRepository;
@@ -67,6 +69,7 @@ public class WorkflowCasesService : IWorkflowCasesService
     _logger = logger;
     _httpContextAccessor = httpContextAccessor;
     _societyAmendmentRepository = societyAmendmentRepository;
+    _permissionClient = permissionClient;
 
     _forwardFilesRoot = ResolveForwardFilesRoot(fileStorageOptions?.Value);
     Directory.CreateDirectory(_forwardFilesRoot);
@@ -380,6 +383,51 @@ public class WorkflowCasesService : IWorkflowCasesService
     if (!WorkflowMasterDefinitions.Actions.TryGetValue(request.Action, out var actionDefinition))
         throw new WorkflowActionValidationException(
             $"Unknown amendment workflow action '{request.Action}'.");
+
+    // PERMISSION CHECK: Get permission from database and validate
+    var userId = GetCurrentUserId();
+    if (userId == Guid.Empty)
+    {
+        throw new UnauthorizedAccessException("User authentication required.");
+    }
+
+    // Get workflow action details including permission from database
+    var currentStatus = state.Detail.CurrentStatus;
+    int? fromStatusId = null;
+    if (!string.IsNullOrWhiteSpace(currentStatus))
+    {
+        // Map business status to workflow status
+        var lookupStatus = currentStatus switch
+        {
+            "DRAFT" => null,
+            "RETURNED" => "AMEND_RETURNED_SOCIETY",
+            "SUBMITTED" => "AMEND_AR_PENDING",
+            _ => currentStatus
+        };
+
+        if (lookupStatus != null)
+        {
+            fromStatusId = await GetWorkflowStatusIdAsync(lookupStatus, cancellationToken);
+        }
+    }
+
+    // Get action from database to retrieve permission
+    var actionFromDb = await GetWorkflowActionWithPermissionAsync(request.Action, fromStatusId, cancellationToken);
+    
+    if (string.IsNullOrEmpty(actionFromDb.PermissionKey))
+    {
+        throw new InvalidOperationException($"Security Configuration Error: Action '{request.Action}' has no assigned permission.");
+    }
+
+    var hasPermission = await _permissionClient.HasPermissionAsync(userId, actionFromDb.PermissionKey);
+    if (!hasPermission)
+    {
+        throw new UnauthorizedAccessException($"User does not have permission to execute action: {request.Action}");
+    }
+
+    _logger.LogInformation(
+        "Permission check passed for user {UserId}, action {Action}, permission {Permission}",
+        userId, request.Action, actionFromDb.PermissionKey);
 
     // 1 Build transition
     var transitionPlan = BuildTransitionPlan(state, request, actionDefinition);
@@ -781,6 +829,37 @@ public class WorkflowCasesService : IWorkflowCasesService
         var actionId = await _workflowRepository.GetWorkflowActionIdAsync(normalizedActionCode, fromStatusId, cancellationToken);
         _workflowActionIdCache[cacheKey] = actionId;
         return actionId;
+    }
+
+    private async Task<WorkflowActionWithPermission> GetWorkflowActionWithPermissionAsync(
+        string actionCode,
+        int? fromStatusId,
+        CancellationToken cancellationToken)
+    {
+        // Use the SocietyAmendmentRepository's GetWorkflowActionAsync method
+        // which already has the proper database connection logic
+        var action = await _societyAmendmentRepository.GetWorkflowActionAsync(
+            actionCode,
+            fromStatusId,
+            null); // No transaction needed for read-only query
+
+        return new WorkflowActionWithPermission
+        {
+            ActionId = action.ActionId,
+            FromStatusId = action.FromStatusId,
+            ToStatusId = action.ToStatusId,
+            RemarksRequired = action.RemarksRequired,
+            PermissionKey = action.PermissionKey
+        };
+    }
+
+    private record WorkflowActionWithPermission
+    {
+        public int ActionId { get; init; }
+        public int? FromStatusId { get; init; }
+        public int ToStatusId { get; init; }
+        public bool RemarksRequired { get; init; }
+        public string? PermissionKey { get; init; }
     }
 
     private Guid GetCurrentUserId()

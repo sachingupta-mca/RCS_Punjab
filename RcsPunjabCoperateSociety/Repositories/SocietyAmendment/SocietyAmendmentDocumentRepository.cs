@@ -74,9 +74,19 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
         public async Task<IEnumerable<SocietyAmendmentDocument>> GetByAmendmentIdAsync(Guid amendmentId)
         {
             return await _connection.QueryAsync<SocietyAmendmentDocument>(
-                @"SELECT document_type, original_file_name, is_active, uploaded_at
-          FROM society_amendment_documents
-          WHERE amendment_id = @amendmentId",
+                @"SELECT 
+                    document_type AS DocumentType,
+                    original_file_name AS OriginalFileName,
+                    stored_file_name AS StoredFileName,
+                    file_path AS FilePath,
+                    mime_type AS MimeType,
+                    file_size AS FileSize,
+                    is_active AS IsActive,
+                    uploaded_at AS UploadedAt,
+                    uploaded_by AS UploadedBy
+                  FROM society_amendment_documents
+                  WHERE amendment_id = @amendmentId
+                    AND is_active = TRUE",
                 new { amendmentId }
             );
         }

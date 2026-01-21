@@ -19,10 +19,10 @@ namespace RcsPunjabCoperateSociety.Controllers.SocietyAmendment
             _service = service;
         }
 
-        /// <summary>
+        /// 
         /// Saves amendment draft or executes workflow action (submit, resubmit, etc.).
         /// Authentication required. Permissions are enforced at service layer based on ActionCode.
-        /// </summary>
+        /// 
         [HttpPost("save")]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> Save([FromForm] SaveDraftAmendmentRequestDto dto)
