@@ -29,6 +29,7 @@ public class SocietyContactDetailsDto
     public string ApplicableActName { get; set; } = string.Empty;
     public string AreaOfOperations { get; set; } = string.Empty;
     public int DistrictId { get; set; }
+    public int BlockId { get; set; }
     public string DistrictName { get; set; } = string.Empty;
     public string PrimaryContactPersonName { get; set; } = string.Empty;
     public string ContactMobile { get; set; } = string.Empty;

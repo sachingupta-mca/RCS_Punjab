@@ -33,7 +33,7 @@ import {
 import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
 import { AuthService } from '../../core/services/auth.service';
 import { LocationService } from '../../core/services/location.service';
-import { DistrictOption } from '../../core/models/location.models';
+import { BlockOption, DistrictOption } from '../../core/models/location.models';
 import { TypeOfSociety } from '../../core/models/type-of-society.models';
 import { TypeOfSocietyService } from '../../core/services/type-of-society.service';
 import { PaymentGatewayService } from '../../core/services/payment-gateway.service';
@@ -110,16 +110,16 @@ export class RegistrationFormComponent implements OnInit {
     return this.applicableActs().find((act) => act.actId === actId) ?? null;
   });
   readonly selectedApplicableActFee = computed(
-    () => this.selectedApplicableAct()?.registrationFee ?? 0
+    () => this.selectedApplicableAct()?.registrationFee ?? 0,
   );
   readonly memberContributionFee = computed(() =>
-    Number((this.members().length * 10).toFixed(2))
+    Number((this.members().length * 10).toFixed(2)),
   );
   readonly shareCapitalAssessmentFee = computed(() =>
-    Number((this.totalShareCapital() * 0.001).toFixed(2))
+    Number((this.totalShareCapital() * 0.001).toFixed(2)),
   );
   readonly applicableActFeeAmount = computed(() =>
-    Number(this.selectedApplicableActFee().toFixed(2))
+    Number(this.selectedApplicableActFee().toFixed(2)),
   );
 
   readonly documentRequirements: DocumentRequirement[] = [
@@ -195,6 +195,7 @@ export class RegistrationFormComponent implements OnInit {
     sector: ['', [Validators.required]],
     applicableActId: ['', [Validators.required]],
     districtId: ['', [Validators.required]],
+    blockId: ['', [Validators.required]],
     areaOfOperations: ['', [Validators.required]],
     officeAddress: ['', [Validators.required]],
     pinCode: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
@@ -216,7 +217,7 @@ export class RegistrationFormComponent implements OnInit {
 
   readonly members = signal<RegistrationMemberInput[]>([]);
   readonly documents = signal<Record<string, RegistrationDocumentInput | null>>(
-    this.createEmptyDocumentMap()
+    this.createEmptyDocumentMap(),
   );
   readonly memberCsvFile = signal<File | null>(null);
   readonly paymentDetails = signal<CreatePaymentResponse | null>(null);
@@ -228,7 +229,7 @@ export class RegistrationFormComponent implements OnInit {
   readonly isSubmitting = signal(false);
   readonly currentStepIndex = signal(0);
   readonly currentStep = computed<StepKey>(
-    () => this.steps[this.currentStepIndex()]?.key ?? 'details'
+    () => this.steps[this.currentStepIndex()]?.key ?? 'details',
   );
   readonly applicationId = signal<string | null>(null);
   readonly isEditMode = signal(false);
@@ -239,42 +240,56 @@ export class RegistrationFormComponent implements OnInit {
   readonly submittedApplicationNumber = signal<string | null>(null);
 
   readonly totalShareCapital = computed(() =>
-    this.members().reduce((sum, member) => sum + (member.shareCapital || 0), 0)
+    this.members().reduce((sum, member) => sum + (member.shareCapital || 0), 0),
   );
   readonly estimatedRegistrationFee = computed(() =>
-    this.calculateRegistrationFee()
+    this.calculateRegistrationFee(),
   );
 
   readonly documentStates = computed(() =>
     this.documentRequirements.map((req) => ({
       ...req,
       value: this.documents()[req.key],
-    }))
+    })),
   );
   readonly uploadedDocumentsCount = computed(
     () =>
       this.documentRequirements.filter((req) => !!this.documents()[req.key])
-        .length
+        .length,
   );
   readonly pendingDocumentsCount = computed(
     () =>
       this.documentRequirements.filter(
-        (req) => req.required && !this.documents()[req.key]
-      ).length
+        (req) => req.required && !this.documents()[req.key],
+      ).length,
   );
   readonly canInitiatePayment = computed(
     () =>
       !!this.applicationId() &&
       this.pendingDocumentsCount() === 0 &&
-      !this.paymentProcessing()
+      !this.paymentProcessing(),
   );
   readonly districtOptions = signal<DistrictOption[]>([]);
-
   readonly districtsLoading = signal(true);
   readonly districtsError = signal('');
 
+  readonly blockOptions = signal<BlockOption[]>([]);
+
+  readonly blocksLoading = signal(true);
+  readonly blocksError = signal('');
+
   ngOnInit(): void {
     this.loadDistricts();
+    this.loadBlocks();
+    const districtControl = this.societyForm.get('districtId');
+    if (districtControl) {
+      districtControl.valueChanges
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => {
+          this.loadBlocks();
+          this.societyForm.patchValue({ blockId: '' });
+        });
+    }
     this.loadSocietyTypes();
     this.loadApplicableActs();
     const applicableActControl = this.societyForm.get('applicableActId');
@@ -318,14 +333,14 @@ export class RegistrationFormComponent implements OnInit {
     if (this.newMemberForm.invalid) {
       this.newMemberForm.markAllAsTouched();
       this.errorMessage.set(
-        'Please fill all required member fields before adding.'
+        'Please fill all required member fields before adding.',
       );
       return;
     }
     const value = this.newMemberForm.getRawValue();
     const designationId = Number(value.designationId);
     const designation = this.memberDesignations.find(
-      (option) => option.id === designationId
+      (option) => option.id === designationId,
     );
     if (!designation) {
       this.errorMessage.set('Select a valid member designation to continue.');
@@ -362,7 +377,7 @@ export class RegistrationFormComponent implements OnInit {
       .catch((error) => {
         console.error('Failed to load society types', error);
         this.sectorsError.set(
-          'Unable to load society types. Please try again.'
+          'Unable to load society types. Please try again.',
         );
         this.sectors.set([]);
       })
@@ -380,7 +395,7 @@ export class RegistrationFormComponent implements OnInit {
       .catch((error) => {
         console.error('Failed to load applicable acts', error);
         this.applicableActsError.set(
-          'Unable to load applicable acts. Please try again.'
+          'Unable to load applicable acts. Please try again.',
         );
         this.applicableActs.set([]);
       })
@@ -403,10 +418,30 @@ export class RegistrationFormComponent implements OnInit {
       })
       .finally(() => this.districtsLoading.set(false));
   }
+  private loadBlocks(): void {
+    const districtId = this.societyForm.get('districtId')?.value;
+    if (!districtId) {
+      this.blockOptions.set([]);
+      return;
+    }
+
+    this.blocksLoading.set(true);
+    this.blocksError.set('');
+    firstValueFrom(this.locationService.getBlocks(districtId))
+      .then((blocks) => {
+        this.blockOptions.set(blocks ?? []);
+      })
+      .catch((error) => {
+        console.error('Failed to load blocks', error);
+        this.blocksError.set('Unable to load blocks. Please try again.');
+        this.blockOptions.set([]);
+      })
+      .finally(() => this.blocksLoading.set(false));
+  }
 
   removeMember(memberId: string): void {
     this.members.update((current) =>
-      current.filter((member) => member.id !== memberId)
+      current.filter((member) => member.id !== memberId),
     );
   }
 
@@ -463,7 +498,7 @@ export class RegistrationFormComponent implements OnInit {
       .then((detail) => {
         if (!detail) {
           this.draftLoadError.set(
-            'Unable to load the requested application draft.'
+            'Unable to load the requested application draft.',
           );
           return;
         }
@@ -524,6 +559,7 @@ export class RegistrationFormComponent implements OnInit {
         ? String(contact.applicableActId)
         : '',
       districtId: contact.districtId ? String(contact.districtId) : '',
+      blockId: contact.blockId ? String(contact.blockId) : '',
       areaOfOperations: contact.areaOfOperations || '',
       officeAddress: contact.proposedRegisteredAddress || '',
       pinCode: contact.pinCode || '',
@@ -538,7 +574,7 @@ export class RegistrationFormComponent implements OnInit {
   }
 
   private mapMembersFromDetail(
-    detail: ApplicationRegistrationDetail
+    detail: ApplicationRegistrationDetail,
   ): RegistrationMemberInput[] {
     if (!detail.members?.length) {
       return [];
@@ -556,7 +592,7 @@ export class RegistrationFormComponent implements OnInit {
   }
 
   private mapDocumentsFromDetail(
-    documents: DocumentUpload[] | undefined
+    documents: DocumentUpload[] | undefined,
   ): Record<string, RegistrationDocumentInput | null> {
     const docMap = this.createEmptyDocumentMap();
     if (!documents?.length) {
@@ -568,7 +604,7 @@ export class RegistrationFormComponent implements OnInit {
       const match = documents.find(
         (doc) =>
           doc.documentTypeId === requirement.documentTypeId &&
-          !assignedDocuments.has(doc.documentId)
+          !assignedDocuments.has(doc.documentId),
       );
       if (!match) {
         continue;
@@ -604,9 +640,7 @@ export class RegistrationFormComponent implements OnInit {
     return 3;
   }
 
-  private getDocumentRequirement(
-    key: string
-  ): DocumentRequirement | undefined {
+  private getDocumentRequirement(key: string): DocumentRequirement | undefined {
     return this.documentRequirements.find((doc) => doc.key === key);
   }
 
@@ -629,7 +663,7 @@ export class RegistrationFormComponent implements OnInit {
     const applicationId = this.applicationId();
     if (!applicationId) {
       this.paymentError.set(
-        'Generate an application ID before initiating payment.'
+        'Generate an application ID before initiating payment.',
       );
       this.currentStepIndex.set(0);
       return;
@@ -637,7 +671,7 @@ export class RegistrationFormComponent implements OnInit {
 
     if (this.pendingDocumentsCount() > 0) {
       this.paymentError.set(
-        'Upload all mandatory documents before continuing to payment.'
+        'Upload all mandatory documents before continuing to payment.',
       );
       return;
     }
@@ -646,7 +680,7 @@ export class RegistrationFormComponent implements OnInit {
       this.authService.currentUser?.id ?? this.authService.userId;
     if (!currentUserId) {
       this.paymentError.set(
-        'Unable to identify the logged-in user. Please sign in again.'
+        'Unable to identify the logged-in user. Please sign in again.',
       );
       return;
     }
@@ -654,7 +688,7 @@ export class RegistrationFormComponent implements OnInit {
     const amount = this.estimatedRegistrationFee();
     if (amount <= 0) {
       this.paymentError.set(
-        'Registration fee could not be calculated. Verify member data.'
+        'Registration fee could not be calculated. Verify member data.',
       );
       return;
     }
@@ -670,11 +704,11 @@ export class RegistrationFormComponent implements OnInit {
     this.paymentProcessing.set(true);
     try {
       const response = await firstValueFrom(
-        this.paymentGatewayService.createPayment(paymentPayload)
+        this.paymentGatewayService.createPayment(paymentPayload),
       );
       this.paymentDetails.set(response);
       this.paymentMessage.set(
-        `Payment initiated via ${response.gateway}. Transaction reference ${response.transactionId}. Complete the payment in the gateway popup.`
+        `Payment initiated via ${response.gateway}. Transaction reference ${response.transactionId}. Complete the payment in the gateway popup.`,
       );
     } catch (error: any) {
       const invalidResponse =
@@ -721,7 +755,7 @@ export class RegistrationFormComponent implements OnInit {
 
     if (!this.applicationId()) {
       this.errorMessage.set(
-        'Save society details first to generate an application ID.'
+        'Save society details first to generate an application ID.',
       );
       this.currentStepIndex.set(0);
       return;
@@ -731,7 +765,7 @@ export class RegistrationFormComponent implements OnInit {
       this.authService.currentUser?.id ?? this.authService.userId;
     if (!currentUserId) {
       this.errorMessage.set(
-        'Unable to identify the logged-in user. Please sign in again.'
+        'Unable to identify the logged-in user. Please sign in again.',
       );
       return;
     }
@@ -772,7 +806,7 @@ export class RegistrationFormComponent implements OnInit {
     if (this.societyForm.invalid) {
       this.societyForm.markAllAsTouched();
       this.errorMessage.set(
-        'Please fill in the highlighted fields to continue.'
+        'Please fill in the highlighted fields to continue.',
       );
       return;
     }
@@ -781,7 +815,7 @@ export class RegistrationFormComponent implements OnInit {
       this.authService.currentUser?.id ?? this.authService.userId;
     if (!currentUserId) {
       this.errorMessage.set(
-        'Unable to identify the logged-in user. Please sign in again.'
+        'Unable to identify the logged-in user. Please sign in again.',
       );
       return;
     }
@@ -789,13 +823,14 @@ export class RegistrationFormComponent implements OnInit {
     const formValue = this.societyForm.getRawValue();
     const typeOfSocietyId = Number(formValue.sector);
     const selectedSector = this.sectors().find(
-      (sector) => sector.typeId === typeOfSocietyId
+      (sector) => sector.typeId === typeOfSocietyId,
     );
     const applicableActId = Number(formValue.applicableActId);
     const selectedAct = this.applicableActs().find(
-      (act) => act.actId === applicableActId
+      (act) => act.actId === applicableActId,
     );
     const districtId = Number(formValue.districtId);
+    const blockId = Number(formValue.blockId);
     if (
       !selectedSector ||
       !selectedAct ||
@@ -803,10 +838,20 @@ export class RegistrationFormComponent implements OnInit {
       applicableActId <= 0 ||
       Number.isNaN(typeOfSocietyId) ||
       Number.isNaN(applicableActId) ||
-      Number.isNaN(districtId)
+      Number.isNaN(districtId) ||
+      Number.isNaN(blockId)
     ) {
+      console.error('Society Details Validation Failed', {
+        typeOfSocietyId,
+        selectedSector,
+        applicableActId,
+        selectedAct,
+        districtId,
+        blockId,
+        formValue,
+      });
       this.errorMessage.set(
-        'Select a valid society type, applicable act, and district before continuing.'
+        'Select a valid society type, applicable act, district, and block before continuing.',
       );
       return;
     }
@@ -820,6 +865,7 @@ export class RegistrationFormComponent implements OnInit {
       applicableActId,
       areaOfOperations: formValue.areaOfOperations.trim(),
       districtId,
+      blockId,
       primaryContactPersonName: formValue.primaryContactPerson.trim(),
       contactMobile: formValue.contactMobile.trim(),
       societyEmail: formValue.contactEmail.trim(),
@@ -832,11 +878,11 @@ export class RegistrationFormComponent implements OnInit {
 
     try {
       const contactResponse = await firstValueFrom(
-        this.registrationService.saveSocietyContactDetails(societyPayload)
+        this.registrationService.saveSocietyContactDetails(societyPayload),
       );
       this.applicationId.set(contactResponse.applicationId);
       this.statusMessage.set(
-        'Society & contact details saved. Continue to add promoter members.'
+        'Society & contact details saved. Continue to add promoter members.',
       );
       this.currentStepIndex.set(1);
       this.errorMessage.set('');
@@ -857,7 +903,7 @@ export class RegistrationFormComponent implements OnInit {
 
     if (!this.applicationId()) {
       this.errorMessage.set(
-        'Save society details first to generate an application ID.'
+        'Save society details first to generate an application ID.',
       );
       this.currentStepIndex.set(0);
       return;
@@ -865,7 +911,7 @@ export class RegistrationFormComponent implements OnInit {
 
     if (!this.members().length) {
       this.errorMessage.set(
-        'Add at least one promoter member before continuing.'
+        'Add at least one promoter member before continuing.',
       );
       return;
     }
@@ -874,7 +920,7 @@ export class RegistrationFormComponent implements OnInit {
       this.authService.currentUser?.id ?? this.authService.userId;
     if (!currentUserId) {
       this.errorMessage.set(
-        'Unable to identify the logged-in user. Please sign in again.'
+        'Unable to identify the logged-in user. Please sign in again.',
       );
       return;
     }
@@ -884,7 +930,7 @@ export class RegistrationFormComponent implements OnInit {
         const derivedDesignationId =
           member.designationId ??
           this.memberDesignations.find(
-            (option) => option.label === member.designation
+            (option) => option.label === member.designation,
           )?.id ??
           this.memberDesignations[0].id;
         return {
@@ -896,7 +942,7 @@ export class RegistrationFormComponent implements OnInit {
           shareCapital: member.shareCapital,
           designationId: derivedDesignationId,
         };
-      }
+      },
     );
 
     const memberCsv = this.memberCsvFile();
@@ -910,10 +956,10 @@ export class RegistrationFormComponent implements OnInit {
     this.isSubmitting.set(true);
     try {
       await firstValueFrom(
-        this.registrationService.saveMembers(membersRequest)
+        this.registrationService.saveMembers(membersRequest),
       );
       this.statusMessage.set(
-        'Members saved successfully. Continue to upload documents.'
+        'Members saved successfully. Continue to upload documents.',
       );
       this.currentStepIndex.set(2);
       this.errorMessage.set('');
@@ -934,18 +980,18 @@ export class RegistrationFormComponent implements OnInit {
 
     if (!this.applicationId()) {
       this.errorMessage.set(
-        'Save society details first to generate an application ID.'
+        'Save society details first to generate an application ID.',
       );
       this.currentStepIndex.set(0);
       return;
     }
 
     const missingDocuments = this.documentRequirements.filter(
-      (doc) => doc.required && !this.documents()[doc.key]
+      (doc) => doc.required && !this.documents()[doc.key],
     );
     if (missingDocuments.length) {
       this.errorMessage.set(
-        'Upload all mandatory documents before continuing.'
+        'Upload all mandatory documents before continuing.',
       );
       return;
     }
@@ -954,7 +1000,7 @@ export class RegistrationFormComponent implements OnInit {
       this.authService.currentUser?.id ?? this.authService.userId;
     if (!currentUserId) {
       this.errorMessage.set(
-        'Unable to identify the logged-in user. Please sign in again.'
+        'Unable to identify the logged-in user. Please sign in again.',
       );
       return;
     }
@@ -992,10 +1038,10 @@ export class RegistrationFormComponent implements OnInit {
     this.isSubmitting.set(true);
     try {
       await firstValueFrom(
-        this.registrationService.saveDocumentsAndFees(documentsAndFeesPayload)
+        this.registrationService.saveDocumentsAndFees(documentsAndFeesPayload),
       );
       this.statusMessage.set(
-        'Documents saved. Review and submit your application.'
+        'Documents saved. Review and submit your application.',
       );
       this.currentStepIndex.set(3);
       this.errorMessage.set('');
@@ -1024,7 +1070,7 @@ export class RegistrationFormComponent implements OnInit {
 
     if (!this.applicationId()) {
       this.errorMessage.set(
-        'Save society details first to generate an application ID.'
+        'Save society details first to generate an application ID.',
       );
       this.currentStepIndex.set(0);
       return;
@@ -1034,7 +1080,7 @@ export class RegistrationFormComponent implements OnInit {
       this.authService.currentUser?.id ?? this.authService.userId;
     if (!currentUserId) {
       this.errorMessage.set(
-        'Unable to identify the logged-in user. Please sign in again.'
+        'Unable to identify the logged-in user. Please sign in again.',
       );
       return;
     }
@@ -1048,13 +1094,13 @@ export class RegistrationFormComponent implements OnInit {
     this.isSubmitting.set(true);
     try {
       const submissionResult = await firstValueFrom(
-        this.registrationService.submitApplication(submissionPayload)
+        this.registrationService.submitApplication(submissionPayload),
       );
       this.statusMessage.set(
-        `Application ${submissionResult.applicationNumber} submitted successfully.`
+        `Application ${submissionResult.applicationNumber} submitted successfully.`,
       );
       this.submittedApplicationNumber.set(
-        submissionResult.applicationNumber || null
+        submissionResult.applicationNumber || null,
       );
       this.submitSuccessOpen.set(true);
       this.resetForms();
@@ -1075,6 +1121,7 @@ export class RegistrationFormComponent implements OnInit {
       sector: '',
       applicableActId: '',
       districtId: '',
+      blockId: '',
       areaOfOperations: '',
       officeAddress: '',
       pinCode: '',
@@ -1105,7 +1152,7 @@ export class RegistrationFormComponent implements OnInit {
   }
 
   private extractStatusLabels(
-    detail: ApplicationRegistrationDetail
+    detail: ApplicationRegistrationDetail,
   ): (string | null | undefined)[] {
     const anyDetail = detail as any;
     return [
@@ -1119,22 +1166,20 @@ export class RegistrationFormComponent implements OnInit {
   }
 
   private findReturnedLabel(
-    labels: (string | null | undefined)[]
+    labels: (string | null | undefined)[],
   ): string | null {
-    return (
-      labels.find((label) => isReturnedToApplicantStatus(label)) ?? null
-    );
+    return labels.find((label) => isReturnedToApplicantStatus(label)) ?? null;
   }
 
   hasSocietyError(
-    controlName: keyof typeof this.societyForm.controls
+    controlName: keyof typeof this.societyForm.controls,
   ): boolean {
     const control = this.societyForm.get(controlName);
     return !!control && control.invalid && (control.dirty || control.touched);
   }
 
   hasMemberError(
-    controlName: keyof typeof this.newMemberForm.controls
+    controlName: keyof typeof this.newMemberForm.controls,
   ): boolean {
     const control = this.newMemberForm.get(controlName);
     return !!control && control.invalid && (control.dirty || control.touched);
@@ -1165,7 +1210,7 @@ export class RegistrationFormComponent implements OnInit {
   private isGuid(value: string | null | undefined): boolean {
     if (!value) return false;
     return /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(
-      value
+      value,
     );
   }
 

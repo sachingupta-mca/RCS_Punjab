@@ -14,10 +14,9 @@ import { environment } from '../../../environments/environment';
 export class LocationAdminService {
   private readonly http = inject(HttpClient);
   private readonly apiBase = environment.apiBaseUrl.replace(/\/$/, '');
-
   getHierarchy(): Observable<LocationHierarchy> {
     return this.http.get<LocationHierarchy>(
-      `${this.apiBase}/locations/hierarchy/PB`,
+      `${this.apiBase}/locations/hierarchy/3`,
     );
   }
 

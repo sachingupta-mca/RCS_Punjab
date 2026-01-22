@@ -89,12 +89,12 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
 
             const string upsertContactSql = @"
                 INSERT INTO society_contact_details (
-                    application_id, proposed_society_name, type_of_society_id, applicable_act_id, area_of_operations, district_id, primary_contact_person_name, contact_mobile, society_email, proposed_registered_address, pin_code, updated_on, updated_by)
+                    application_id, proposed_society_name, type_of_society_id, applicable_act_id, area_of_operations, district_id, block_id, primary_contact_person_name, contact_mobile, society_email, proposed_registered_address, pin_code, updated_on, updated_by)
                 VALUES (
-                    @ApplicationId, @ProposedSocietyName, @TypeOfSocietyId, @ApplicableActId, @AreaOfOperations, @DistrictId, @PrimaryContactPersonName, @ContactMobile, @SocietyEmail, @ProposedRegisteredAddress, @PinCode, NOW(), @UpdatedBy)
+                    @ApplicationId, @ProposedSocietyName, @TypeOfSocietyId, @ApplicableActId, @AreaOfOperations, @DistrictId, @BlockId, @PrimaryContactPersonName, @ContactMobile, @SocietyEmail, @ProposedRegisteredAddress, @PinCode, NOW(), @UpdatedBy)
                 ON CONFLICT (application_id)
                 DO UPDATE SET
-                    proposed_society_name = EXCLUDED.proposed_society_name, type_of_society_id = EXCLUDED.type_of_society_id, applicable_act_id = EXCLUDED.applicable_act_id, area_of_operations = EXCLUDED.area_of_operations, district_id = EXCLUDED.district_id, primary_contact_person_name = EXCLUDED.primary_contact_person_name, contact_mobile = EXCLUDED.contact_mobile, society_email = EXCLUDED.society_email, proposed_registered_address = EXCLUDED.proposed_registered_address, pin_code = EXCLUDED.pin_code, updated_on = NOW(), updated_by = EXCLUDED.updated_by;";
+                    proposed_society_name = EXCLUDED.proposed_society_name, type_of_society_id = EXCLUDED.type_of_society_id, applicable_act_id = EXCLUDED.applicable_act_id, area_of_operations = EXCLUDED.area_of_operations, district_id = EXCLUDED.district_id, block_id = EXCLUDED.block_id, primary_contact_person_name = EXCLUDED.primary_contact_person_name, contact_mobile = EXCLUDED.contact_mobile, society_email = EXCLUDED.society_email, proposed_registered_address = EXCLUDED.proposed_registered_address, pin_code = EXCLUDED.pin_code, updated_on = NOW(), updated_by = EXCLUDED.updated_by;";
 
             await connection.ExecuteAsync(upsertContactSql, new
             {
@@ -104,6 +104,7 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
                 contactDetails.ApplicableActId,
                 contactDetails.AreaOfOperations,
                 contactDetails.DistrictId,
+                contactDetails.BlockId,
                 contactDetails.PrimaryContactPersonName,
                 contactDetails.ContactMobile,
                 contactDetails.SocietyEmail,
@@ -781,7 +782,7 @@ WHERE ur.user_id = au.user_id
                 COALESCE(aact.act_name, '') AS ApplicableActName,
                 scd.area_of_operations AS AreaOfOperations,
                 scd.district_id AS DistrictId,
-                COALESCE(dst.district_name, '') AS DistrictName,
+                COALESCE(dst.name, '') AS DistrictName,
                 scd.primary_contact_person_name AS PrimaryContactPersonName,
                 scd.contact_mobile AS ContactMobile,
                 scd.society_email AS SocietyEmail,

@@ -20,45 +20,46 @@ namespace UserManagementService.Repositories
         {
             const string sql = @"
                 SELECT 
-                    s.state_id AS StateId,
+                    s.id AS StateId,
                     s.state_code AS StateCode,
-                    s.state_name AS StateName,
-                    d.district_id AS DistrictId,
+                    s.name AS StateName,
+                    d.id AS DistrictId,
                     d.district_code AS DistrictCode,
-                    d.district_name AS DistrictName,
-                    b.block_id AS BlockId,
+                    d.name AS DistrictName,
+                    b.id AS BlockId,
                     b.block_code AS BlockCode,
-                    b.block_name AS BlockName
+                    b.name AS BlockName
                 FROM states_master s
-                LEFT JOIN districts_master d ON d.state_id = s.state_id AND d.is_active = TRUE
-                LEFT JOIN block_master b ON b.district_id = d.district_id AND b.is_active = TRUE
+                LEFT JOIN districts_master d ON d.state_code = s.id AND d.is_active = TRUE
+                LEFT JOIN block_master b ON b.district_code = d.id AND b.is_active = TRUE
                 WHERE s.is_active = TRUE
-                  AND LOWER(s.state_code) = LOWER(@StateCode)
-                ORDER BY d.district_name, b.block_name";
+                  -- AND s.state_code = @StateCode
+                  AND s.state_code = 3
+                ORDER BY d.name, b.name";
 
             return await _db.QueryAsync<LocationHierarchyRow>(sql, new { StateCode = stateCode });
         }
 
         public Task<IEnumerable<StateMaster>> GetStatesAsync()
         {
-            const string sql = @"SELECT state_id AS StateId, state_code AS StateCode, state_name AS StateName, is_active AS IsActive
+            const string sql = @"SELECT id AS StateId, state_code AS StateCode, name AS StateName, is_active AS IsActive
                                  FROM states_master
-                                 ORDER BY state_name";
+                                 ORDER BY name";
             return _db.QueryAsync<StateMaster>(sql);
         }
 
         public Task<StateMaster?> GetStateByIdAsync(long stateId)
         {
-            const string sql = @"SELECT state_id AS StateId, state_code AS StateCode, state_name AS StateName, is_active AS IsActive
-                                 FROM states_master WHERE state_id = @StateId";
+            const string sql = @"SELECT id AS StateId, state_code AS StateCode, name AS StateName, is_active AS IsActive
+                                 FROM states_master WHERE id = @StateId";
             return _db.QueryFirstOrDefaultAsync<StateMaster>(sql, new { StateId = stateId });
         }
 
         public async Task<long> CreateStateAsync(StateMaster state)
         {
-            const string sql = @"INSERT INTO states_master (state_code, state_name, is_active)
+            const string sql = @"INSERT INTO states_master (state_code, name, is_active)
                                  VALUES (@StateCode, @StateName, @IsActive)
-                                 RETURNING state_id";
+                                 RETURNING id";
             return await _db.ExecuteScalarAsync<long>(sql, state);
         }
 
@@ -66,31 +67,31 @@ namespace UserManagementService.Repositories
         {
             const string sql = @"UPDATE states_master
                                  SET state_code = @StateCode,
-                                     state_name = @StateName,
+                                     name = @StateName,
                                      is_active = @IsActive
-                                 WHERE state_id = @StateId";
+                                 WHERE id = @StateId";
             return _db.ExecuteAsync(sql, state);
         }
 
         public Task<int> DeleteStateAsync(long stateId)
         {
-            const string sql = @"DELETE FROM states_master WHERE state_id = @StateId";
+            const string sql = @"DELETE FROM states_master WHERE id = @StateId";
             return _db.ExecuteAsync(sql, new { StateId = stateId });
         }
 
         public Task<IEnumerable<DistrictMaster>> GetDistrictsByStateAsync(long stateId)
         {
-            const string sql = @"SELECT district_id AS DistrictId, state_id AS StateId, district_code AS DistrictCode,
+            const string sql = @"SELECT district_id AS DistrictId, id AS StateId, district_code AS DistrictCode,
                                         district_name AS DistrictName, is_active AS IsActive
                                  FROM districts_master
-                                 WHERE state_id = @StateId
+                                 WHERE id = @StateId
                                  ORDER BY district_name";
             return _db.QueryAsync<DistrictMaster>(sql, new { StateId = stateId });
         }
 
         public Task<DistrictMaster?> GetDistrictByIdAsync(long districtId)
         {
-            const string sql = @"SELECT district_id AS DistrictId, state_id AS StateId, district_code AS DistrictCode,
+            const string sql = @"SELECT district_id AS DistrictId, id AS StateId, district_code AS DistrictCode,
                                         district_name AS DistrictName, is_active AS IsActive
                                  FROM districts_master
                                  WHERE district_id = @DistrictId";
@@ -99,7 +100,7 @@ namespace UserManagementService.Repositories
 
         public async Task<long> CreateDistrictAsync(DistrictMaster district)
         {
-            const string sql = @"INSERT INTO districts_master (state_id, district_code, district_name, is_active)
+            const string sql = @"INSERT INTO districts_master (id, district_code, district_name, is_active)
                                  VALUES (@StateId, @DistrictCode, @DistrictName, @IsActive)
                                  RETURNING district_id";
             return await _db.ExecuteScalarAsync<long>(sql, district);

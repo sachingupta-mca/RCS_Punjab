@@ -14,7 +14,7 @@ export class LocationService {
   private readonly http = inject(HttpClient);
   private readonly apiBase = environment.apiBaseUrl.replace(/\/$/, '');
   private readonly hierarchy$ = this.http
-    .get<LocationHierarchy>(`${this.apiBase}/locations/hierarchy/PB`)
+    .get<LocationHierarchy>(`${this.apiBase}/locations/hierarchy/3`)
     .pipe(
       map((hierarchy) => this.normalizeHierarchy(hierarchy)),
       shareReplay({ bufferSize: 1, refCount: true }),

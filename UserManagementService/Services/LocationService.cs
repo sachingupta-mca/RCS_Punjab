@@ -75,7 +75,7 @@ namespace UserManagementService.Services
                 {
                     block = new LocationBlockDto
                     {
-                        Id = BuildIdentifier(row.BlockName, row.BlockCode, "block"),
+                        Id = row.BlockCode.Value,
                         Name = row.BlockName
                     };
 
