@@ -378,11 +378,11 @@ public class WorkflowCasesService : IWorkflowCasesService
                     actorUserId,
                     cancellationToken);
                 
-                _logger.LogInformation("✅ Successfully auto-created society for application {CaseId}", caseId);
+                _logger.LogInformation("Successfully auto-created society for application {CaseId}", caseId);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "❌ Failed to auto-create society for application {CaseId}. Error: {ErrorMessage}", caseId, ex.Message);
+                _logger.LogError(ex, "Failed to auto-create society for application {CaseId}. Error: {ErrorMessage}", caseId, ex.Message);
                 // Don't fail the workflow action if society creation fails
             }
         }

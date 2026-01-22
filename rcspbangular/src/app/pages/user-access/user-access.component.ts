@@ -69,11 +69,11 @@ export class UserAccessComponent implements OnInit {
   readonly revokeInProgress = signal<number | null>(null);
 
   readonly canViewGlobal = computed(() =>
-    hasSystemWideAccess(this.currentUser())
+    hasSystemWideAccess(this.currentUser()),
   );
 
   readonly activeUsers = computed(() =>
-    this.viewMode() === 'global' ? this.globalUsers() : this.scopeUsers()
+    this.viewMode() === 'global' ? this.globalUsers() : this.scopeUsers(),
   );
 
   readonly filteredUsers = computed(() => {
@@ -94,7 +94,7 @@ export class UserAccessComponent implements OnInit {
   readonly availableRoles = computed(() =>
     [...this.roles()]
       .filter((role) => !this.isAdminRole(role))
-      .sort((a, b) => (a.hierarchyLevel ?? 0) - (b.hierarchyLevel ?? 0))
+      .sort((a, b) => (a.hierarchyLevel ?? 0) - (b.hierarchyLevel ?? 0)),
   );
 
   ngOnInit(): void {
@@ -156,7 +156,7 @@ export class UserAccessComponent implements OnInit {
     const roleId = Number(selectedRole);
     if (!Number.isFinite(roleId)) {
       this.assignmentError.set(
-        'Role identifier missing in API response. Cannot assign.'
+        'Role identifier missing in API response. Cannot assign.',
       );
       return;
     }
@@ -171,14 +171,14 @@ export class UserAccessComponent implements OnInit {
         next: (response) => {
           this.assignInProgress.set(false);
           this.assignmentStatus.set(
-            response?.message ?? 'Role assigned successfully.'
+            response?.message ?? 'Role assigned successfully.',
           );
           this.loadRolesForUser(user.id);
         },
         error: (error) => {
           this.assignInProgress.set(false);
           this.assignmentError.set(
-            error?.error ?? 'Unable to assign role. Check permissions.'
+            error?.error ?? 'Unable to assign role. Check permissions.',
           );
         },
       });
@@ -201,14 +201,14 @@ export class UserAccessComponent implements OnInit {
         next: (response) => {
           this.revokeInProgress.set(null);
           this.assignmentStatus.set(
-            response?.message ?? 'Role removed successfully.'
+            response?.message ?? 'Role removed successfully.',
           );
           this.loadRolesForUser(user.id);
         },
         error: (error) => {
           this.revokeInProgress.set(null);
           this.assignmentError.set(
-            error?.error ?? 'Unable to remove role for this user.'
+            error?.error ?? 'Unable to remove role for this user.',
           );
         },
       });
@@ -238,7 +238,7 @@ export class UserAccessComponent implements OnInit {
       return;
     }
     const user = this.activeUsers().find(
-      (candidate) => candidate.id === userId
+      (candidate) => candidate.id === userId,
     );
     if (user) {
       this.selectUser(user);
@@ -285,7 +285,7 @@ export class UserAccessComponent implements OnInit {
         this.usersError.set(
           mode === 'global'
             ? 'Unable to load all users right now.'
-            : 'Unable to load users within your scope.'
+            : 'Unable to load users within your scope.',
         );
         if (mode === 'global') {
           this.globalUsers.set([]);
@@ -332,7 +332,7 @@ export class UserAccessComponent implements OnInit {
           this.selectedUserState.setRoles([]);
           this.userRolesLoading.set(false);
           this.userRolesError.set(
-            error?.error ?? 'Unable to fetch user role assignments.'
+            error?.error ?? 'Unable to fetch user role assignments.',
           );
         },
       });

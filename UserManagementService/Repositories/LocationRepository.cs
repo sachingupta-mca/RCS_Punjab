@@ -81,20 +81,20 @@ namespace UserManagementService.Repositories
 
         public Task<IEnumerable<DistrictMaster>> GetDistrictsByStateAsync(long stateId)
         {
-            const string sql = @"SELECT district_id AS DistrictId, id AS StateId, district_code AS DistrictCode,
-                                        district_name AS DistrictName, is_active AS IsActive
+            const string sql = @"SELECT district_code AS DistrictId, id AS StateId, district_code AS DistrictCode,
+                                        name AS DistrictName, is_active AS IsActive
                                  FROM districts_master
                                  WHERE id = @StateId
-                                 ORDER BY district_name";
+                                 ORDER BY name";
             return _db.QueryAsync<DistrictMaster>(sql, new { StateId = stateId });
         }
 
         public Task<DistrictMaster?> GetDistrictByIdAsync(long districtId)
         {
-            const string sql = @"SELECT district_id AS DistrictId, id AS StateId, district_code AS DistrictCode,
+            const string sql = @"SELECT district_code AS DistrictId, id AS StateId, district_code AS DistrictCode,
                                         district_name AS DistrictName, is_active AS IsActive
                                  FROM districts_master
-                                 WHERE district_id = @DistrictId";
+                                 WHERE district_code = @DistrictId";
             return _db.QueryFirstOrDefaultAsync<DistrictMaster>(sql, new { DistrictId = districtId });
         }
 

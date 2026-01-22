@@ -175,7 +175,6 @@ export class ManagedUsersComponent implements OnInit {
     this.editForm.patchValue({
       name: user.name || '',
       district: user.district || '',
-      block: user.block || '',
     });
     this.syncLocationSelections();
     this.passwordForm.reset({

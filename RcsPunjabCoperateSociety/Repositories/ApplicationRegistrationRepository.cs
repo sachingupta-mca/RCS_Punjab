@@ -585,7 +585,8 @@ WITH source AS (
         scd.area_of_operations,
         scd.type_of_society_id,
         scd.applicable_act_id,
-        scd.district_id
+        scd.district_id,
+        scd.block_id
     FROM application_registration ar
     JOIN society_contact_details scd ON scd.application_id = ar.application_id
     WHERE ar.application_id = @ApplicationId
@@ -602,6 +603,7 @@ INSERT INTO society_master (
     type_of_society_id,
     applicable_act_id,
     district_id,
+    block_id,
     certificate_number,
     certificate_path,
     certificate_issued_on,
@@ -620,6 +622,7 @@ SELECT
     source.type_of_society_id,
     source.applicable_act_id,
     source.district_id,
+    source.block_id,
     @CertificateNumber,
     @CertificatePath,
     @CertificateIssuedOn,

@@ -48,7 +48,9 @@ export class PortalHeaderComponent {
     }
     const first = parts[0][0]?.toUpperCase() ?? 'A';
     const last =
-      parts.length > 1 ? parts[parts.length - 1][0]?.toUpperCase() ?? 'D' : '';
+      parts.length > 1
+        ? (parts[parts.length - 1][0]?.toUpperCase() ?? 'D')
+        : '';
     return `${first}${last || 'D'}`;
   }
 
