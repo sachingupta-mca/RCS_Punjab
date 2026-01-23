@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Threading.Tasks;
 
-// ✅ TYPE ALIAS (MANDATORY)
+// TYPE ALIAS (MANDATORY)
 using SocietyAmendmentModel =
     RcsPunjabCoperateSociety.Models.SocietyAmendment.SocietyAmendment;
 

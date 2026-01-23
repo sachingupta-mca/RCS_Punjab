@@ -45,9 +45,11 @@ public static class WorkflowMasterDefinitions
                 [WorkflowStatusCodes.ApprovedPendingSigning] = new(WorkflowStatusCodes.ApprovedPendingSigning, "Approved - Pending Signing", WorkflowActorRoles.AssistantRegistrar, "Awaiting Assistant Registrar digital signing."),
                 [WorkflowStatusCodes.ReturnedApplicant] = new(WorkflowStatusCodes.ReturnedApplicant, "Returned to Applicant", WorkflowActorRoles.Applicant, "Applicant must address objections and resubmit."),
                 [WorkflowStatusCodes.Rejected] = new(WorkflowStatusCodes.Rejected, "Rejected", WorkflowActorRoles.JointRegistrar, "Application rejected with speaking order."),
-                // =======================
+                
+
+
 // AMENDMENT WORKFLOW STATUSES
-// =======================
+
 
 ["DRAFT"] = new WorkflowStatusDefinition(
     "DRAFT",

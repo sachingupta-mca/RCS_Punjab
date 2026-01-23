@@ -18,6 +18,7 @@ public interface IWorkflowCasesRepository
         int toStatusId,
         int actionId,
         Guid actorUserId,
+        string? targetBusinessStatus,
         CancellationToken cancellationToken);
     Task<WorkflowForwardedFileRecord> SaveForwardedFileAsync(WorkflowForwardedFileRecord record, CancellationToken cancellationToken);
     Task<WorkflowNoteRecord> InsertWorkflowNoteAsync(WorkflowNoteRecord note, CancellationToken cancellationToken);

@@ -129,7 +129,7 @@ namespace RcsPunjabCoperateSociety.Repositories
                          AND ar.report_type = 'SPECIAL'
                     THEN 0
                     ELSE 1
-                END AS ActionFlag
+                END AS ActionFlag,
             ap.report_id AS ParaReportId,
             ap.para_number AS ParaNumber,
             ap.para_description AS ParaDescription,

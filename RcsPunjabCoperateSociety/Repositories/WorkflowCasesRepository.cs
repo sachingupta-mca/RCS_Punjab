@@ -49,7 +49,15 @@ SELECT ar.application_id          AS ApplicationId,
 SELECT sa.amendment_id            AS ApplicationId,
        CAST(sa.amendment_id AS VARCHAR) AS ApplicationNumber,
        0                          AS StatusId,
-       sa.status                  AS CurrentStatusCode,
+       COALESCE(
+        (SELECT asm.status_code 
+           FROM application_workflow_history h
+           JOIN application_workflow_status_master asm ON asm.status_id = h.to_status_id
+          WHERE h.application_id = sa.amendment_id
+          ORDER BY h.created_on DESC
+          LIMIT 1),
+        sa.status
+       )                          AS CurrentStatusCode,
        NULL                       AS AssignedRole,
        sa.created_at              AS CreatedOn,
        sa.submitted_at            AS SubmittedOn,
@@ -100,17 +108,25 @@ SELECT * FROM (
     SELECT sa.amendment_id            AS ApplicationId,
            CAST(sa.amendment_id AS VARCHAR) AS ApplicationNumber,
            0                          AS StatusId,
-           sa.status                  AS CurrentStatusCode,
-           NULL                       AS AssignedRole,
-           sa.created_at              AS CreatedOn,
-           sa.submitted_at            AS SubmittedOn,
-           sm.society_name            AS ProposedSocietyName,
-           NULL                       AS AreaOfOperations,
-           NULL                       AS PrimaryContactPersonName,
-           NULL                       AS ContactMobile,
-           NULL                       AS SocietyEmail,
-           NULL                       AS ProposedRegisteredAddress,
-           'Amendment'                AS Module
+       COALESCE(
+        (SELECT asm.status_code 
+           FROM application_workflow_history h
+           JOIN application_workflow_status_master asm ON asm.status_id = h.to_status_id
+          WHERE h.application_id = sa.amendment_id
+          ORDER BY h.created_on DESC
+          LIMIT 1),
+        sa.status
+       )                          AS CurrentStatusCode,
+       NULL                       AS AssignedRole,
+       sa.created_at              AS CreatedOn,
+       sa.submitted_at            AS SubmittedOn,
+       sm.society_name            AS ProposedSocietyName,
+       scd.area_of_operations     AS AreaOfOperations,
+       scd.primary_contact_person_name AS PrimaryContactPersonName,
+       scd.contact_mobile         AS ContactMobile,
+       scd.society_email          AS SocietyEmail,
+       scd.proposed_registered_address AS ProposedRegisteredAddress,
+       'Amendment'                AS Module
       FROM society_amendments sa
            LEFT JOIN society_master sm ON sm.society_id = sa.society_id
 ) AS CombinedCases
@@ -283,6 +299,7 @@ ORDER BY a.action_code, fs.sequence_no, fs.status_code;";
         int toStatusId,
         int actionId,
         Guid actorUserId,
+        string? targetBusinessStatus,
         CancellationToken cancellationToken)
     {
 
@@ -373,10 +390,10 @@ ORDER BY a.action_code, fs.sequence_no, fs.status_code;";
         //     }
         //  Registration table update is ONLY for Registration workflow
 // if (!string.Equals(plan.Module, "AMENDMENT", StringComparison.OrdinalIgnoreCase))
-bool isAmendmentWorkflow =
-            plan.ToStatus.StartsWith("AMEND_", StringComparison.OrdinalIgnoreCase);
+// bool isAmendmentWorkflow =
+//             plan.ToStatus.StartsWith("AMEND_", StringComparison.OrdinalIgnoreCase);
 
-        if (isAmendmentWorkflow)
+        if (plan.IsAmendment)
         {
             // Update society_amendments table for amendment workflow
             const string updateAmendmentSql = @"
@@ -390,25 +407,25 @@ bool isAmendmentWorkflow =
             // Determine is_locked based on to_status
             // RETURNED_SOCIETY = unlocked (false)
             // All other statuses = locked (true)
-            bool isLocked = !plan.ToStatus.Equals("AMEND_RETURNED_SOCIETY", StringComparison.OrdinalIgnoreCase);
+            // bool isLocked = !plan.ToStatus.Equals("AMEND_RETURNED_SOCIETY", StringComparison.OrdinalIgnoreCase);
             
-            // Map workflow status to business status
-            string businessStatus = MapAmendmentBusinessStatus(plan.ToStatus);
+            // Use resolved business status passed from service
+            // string businessStatus = targetBusinessStatus ?? plan.ToStatus;
 
             var amendmentUpdatedRows = await connection.ExecuteAsync(
                 updateAmendmentSql,
                 new
                 {
                     AmendmentId = applicationId,
-                    Status = businessStatus,
-                    IsLocked = isLocked,
+                    Status = targetBusinessStatus,
+                    IsLocked = plan.IsLocked,
                     UpdatedBy = actorUserId == Guid.Empty ? Guid.Empty : actorUserId
                 },
                 transaction);
 
             _logger.LogInformation(
                 "Updated amendment {AmendmentId}: Status={Status}, IsLocked={IsLocked}, Rows={Rows}",
-                applicationId, businessStatus, isLocked, amendmentUpdatedRows);
+                applicationId, targetBusinessStatus, plan.IsLocked, amendmentUpdatedRows);
 
             if (amendmentUpdatedRows == 0)
             {
@@ -427,7 +444,7 @@ bool isAmendmentWorkflow =
                last_updated_by = @UpdatedBy
          WHERE application_id = @ApplicationId;";
 
-    var registrationStatusId = MapRegistrationStatusId(plan.ToStatus);
+    // var registrationStatusId = MapRegistrationStatusId(plan.ToStatus);
 
     var updatedRows = await connection.ExecuteAsync(
         updateRegistrationSql,
@@ -436,7 +453,7 @@ bool isAmendmentWorkflow =
             ApplicationId = applicationId,
             ToStatusCode = plan.ToStatus,
             AssignedRole = plan.AssignedRole,
-            RegistrationStatusId = registrationStatusId,
+            RegistrationStatusId = plan.RegistrationStatusId,
             UpdatedBy = actorUserId == Guid.Empty ? Guid.Empty : actorUserId
         },
         transaction);
@@ -588,39 +605,39 @@ bool isAmendmentWorkflow =
         }
     }
 
-    private static int MapRegistrationStatusId(string statusCode)
-    {
-        if (string.Equals(statusCode, WorkflowStatusCodes.ReturnedApplicant, StringComparison.OrdinalIgnoreCase))
-        {
-            return ApplicationStatusConstants.Draft;
-        }
+    // private static int MapRegistrationStatusId(string statusCode)
+    // {
+    //     if (string.Equals(statusCode, WorkflowStatusCodes.ReturnedApplicant, StringComparison.OrdinalIgnoreCase))
+    //     {
+    //         return ApplicationStatusConstants.Draft;
+    //     }
 
-        if (string.Equals(statusCode, WorkflowStatusCodes.ApprovedPendingSigning, StringComparison.OrdinalIgnoreCase))
-        {
-            return ApplicationStatusConstants.Approved;
-        }
+    //     if (string.Equals(statusCode, WorkflowStatusCodes.ApprovedPendingSigning, StringComparison.OrdinalIgnoreCase))
+    //     {
+    //         return ApplicationStatusConstants.Approved;
+    //     }
 
-        if (string.Equals(statusCode, WorkflowStatusCodes.Rejected, StringComparison.OrdinalIgnoreCase))
-        {
-            return ApplicationStatusConstants.Rejected;
-        }
+    //     if (string.Equals(statusCode, WorkflowStatusCodes.Rejected, StringComparison.OrdinalIgnoreCase))
+    //     {
+    //         return ApplicationStatusConstants.Rejected;
+    //     }
 
-        // Default all other workflow states to Submitted (covers SUBMITTED_* and PENDING_* states)
-        return ApplicationStatusConstants.Submitted;
-    }
+    //     // Default all other workflow states to Submitted (covers SUBMITTED_* and PENDING_* states)
+    //     return ApplicationStatusConstants.Submitted;
+    // }
 
-    private static string MapAmendmentBusinessStatus(string workflowStatus)
-    {
-        // Map workflow status codes to business status
-        return workflowStatus switch
-        {
-            "AMEND_AR_PENDING" => "SUBMITTED",
-            "AMEND_RETURNED_SOCIETY" => "RETURNED",
-            "AMEND_JRAR_PENDING" => "SUBMITTED",
-            "AMEND_REGISTRAR_PENDING" => "SUBMITTED",
-            "AMEND_APPROVED" => "APPROVED",
-            "AMEND_REJECTED" => "REJECTED",
-            _ => "SUBMITTED" // Default to SUBMITTED for any unknown status
-        };
-    }
+    // private static string MapAmendmentBusinessStatus(string workflowStatus)
+    // {
+    //     // Map workflow status codes to business status
+    //     return workflowStatus switch
+    //     {
+    //         "AMEND_AR_PENDING" => "SUBMITTED",
+    //         "AMEND_RETURNED_SOCIETY" => "RETURNED",
+    //         "AMEND_JRAR_PENDING" => "SUBMITTED",
+    //         "AMEND_REGISTRAR_PENDING" => "SUBMITTED",
+    //         "AMEND_APPROVED" => "APPROVED",
+    //         "AMEND_REJECTED" => "REJECTED",
+    //         _ => "SUBMITTED" // Default to SUBMITTED for any unknown status
+    //     };
+    // }
 }

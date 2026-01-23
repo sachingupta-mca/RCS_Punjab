@@ -14,4 +14,10 @@ public sealed record WorkflowTransitionPlan(
     DateTime ActionOn,
     string HistoryEventId,
     bool ResetFeeVerification,
-    bool UpdateSubmittedOn);
+    bool UpdateSubmittedOn,
+
+    // adding fields to this for moving service logic from repository to service
+    bool IsAmendment =false,
+    bool IsLocked =true,
+    int RegistrationStatusId =0);
+    

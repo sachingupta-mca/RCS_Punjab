@@ -146,6 +146,7 @@ builder.Services.AddScoped<ISocietyAmendmentRepository, SocietyAmendmentReposito
 builder.Services.AddScoped<ISocietyAmendmentHistoryRepository, SocietyAmendmentHistoryRepository>();
 builder.Services.AddScoped<ISocietyAmendmentService, SocietyAmendmentService>();
 builder.Services.AddScoped<ISocietyAmendmentDocumentRepository, SocietyAmendmentDocumentRepository>();
+builder.Services.AddScoped<ISocietyMasterRepository, SocietyMasterRepository>();
 
 builder.Services.AddScoped<IModelAmendmentRepository, ModelAmendmentRepository>();
 builder.Services.AddScoped<IModelAmendmentTargetRepository, ModelAmendmentTargetRepository>();
