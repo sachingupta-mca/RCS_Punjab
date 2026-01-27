@@ -41,11 +41,11 @@ namespace UserManagementService.Controllers
         {
             try
             {
-                var canSend = await _otpService.CanSendOtpAsync(request);
-                if (!canSend)
-                {
-                    return BadRequest("OTP request limit exceeded. Please wait 24 hours or verify an existing OTP.");
-                }
+                // var canSend = await _otpService.CanSendOtpAsync(request);
+                // if (!canSend)
+                // {
+                //     return BadRequest("OTP request limit exceeded. Please wait 24 hours or verify an existing OTP.");
+                // }
                 await _otpService.ValidateChannelAsync(request);
                 var normalizedChannel = request.Channel.ToString().ToLower();
                 var otp = await _otpService.GenerateOtpAsync(request.Target, normalizedChannel);
@@ -177,11 +177,11 @@ namespace UserManagementService.Controllers
                 return Unauthorized("Invalid credentials");
             }
 
-            bool isLocked = await _loginSessionService.IsLockedOutAsync(user.Id, model.Target);
-            if (isLocked)
-            {
-                return StatusCode(StatusCodes.Status403Forbidden, "Too many failed login attempts. Please try again later.");
-            }
+            // bool isLocked = await _loginSessionService.IsLockedOutAsync(user.Id, model.Target);
+            // if (isLocked)
+            // {
+            //     return StatusCode(StatusCodes.Status403Forbidden, "Too many failed login attempts. Please try again later.");
+            // }
 
             if (string.IsNullOrWhiteSpace(user.Password) || !_passwordService.Verify(user.Password, model.Password))
             {

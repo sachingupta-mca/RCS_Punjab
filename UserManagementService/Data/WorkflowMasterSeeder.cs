@@ -22,7 +22,14 @@ public class WorkflowMasterSeeder
         new("PENDING_AR_APPROVAL", "Pending Assistant Registrar Approval", 80, "Assistant Registrar to review inspector report."),
         new("PENDING_DR_APPROVAL", "Pending Deputy Registrar Approval", 90, "Deputy Registrar final approval pending."),
         new("APPROVED_PENDING_SIGNING", "Approved - Pending Signing", 100, "Approved by DR, awaiting AR digital signing."),
-        new("REJECTED", "Rejected", 110, "Application rejected with speaking order.")
+        new("REJECTED", "Rejected", 110, "Application rejected with speaking order."),
+        new("WF_START", "Workflow Start", 0, "Virtual start state before first submit"),
+        new("AMEND_SUBMITTED", "Amendment Submitted", 10, "Submitted by society"),
+        new("AMEND_AR_PENDING", "Pending with Assistant Registrar", 15, "Amendment pending with Assistant Registrar for scrutiny"),
+        new("AMEND_RETURNED_SOCIETY", "Returned to Society", 20, "Returned for correction"),
+        new("AMEND_APPROVED", "Amendment Approved", 30, "Approved by registrar"),
+        new("AMEND_REJECTED", "Amendment Rejected", 40, "Rejected by registrar"),
+
     };
 
     private static readonly WorkflowActionSeed[] ActionSeeds =
@@ -48,8 +55,13 @@ public class WorkflowMasterSeeder
         new("RETURN_APPLICANT", "Return to Applicant", "PENDING_DR_REVIEW", "RETURNED_APPLICANT", "actions:pending_dr_review", "Returns the application to the applicant with objections.", RemarksRequired: true),
         new("RETURN_APPLICANT", "Return to Applicant", "PENDING_AR_REVIEW", "RETURNED_APPLICANT", "actions:pending_ar_review", "Returns the application to the applicant with objections.", RemarksRequired: true),
         new("RETURN_APPLICANT", "Return to Applicant", "PENDING_AR_APPROVAL", "RETURNED_APPLICANT", "actions:pending_ar_approval", "Returns the application to the applicant with objections.", RemarksRequired: true),
-        new("RETURN_APPLICANT", "Return to Applicant", "PENDING_DR_APPROVAL", "RETURNED_APPLICANT", "actions:pending_dr_approval", "Returns the application to the applicant with objections.", RemarksRequired: true)
-    };
+        new("RETURN_APPLICANT", "Return to Applicant", "PENDING_DR_APPROVAL", "RETURNED_APPLICANT", "actions:pending_dr_approval", "Returns the application to the applicant with objections.", RemarksRequired: true),
+        new("AMEND_SUBMIT", "Submit Amendment", null, "AMEND_AR_PENDING", "amendment:society:save", "Submit amendment from draft to AR pending"),
+        new("AMEND_RESUBMIT", "Resubmit Amendment", "AMEND_RETURNED_SOCIETY", "AMEND_AR_PENDING", "amendment:society:save", "Resubmit amendment after corrections", RemarksRequired: false),
+        new("AMEND_RETURN", "Return to Society", "AMEND_AR_PENDING", "AMEND_RETURNED_SOCIETY", "amendment:ar:return", "Return amendment to society for correction", RemarksRequired: true),
+        new("AMEND_APPROVE", "Approve Amendment", "AMEND_AR_PENDING", "AMEND_APPROVED", "amendment:ar:approve", "Approve amendment", RemarksRequired: false),
+        new("AMEND_REJECT", "Reject Amendment", "AMEND_AR_PENDING", "AMEND_REJECTED", "amendment:ar:reject", "Reject amendment with speaking order", RemarksRequired: true),
+};
 
     private const string StatusUpsertSql = @"
         INSERT INTO application_workflow_status_master (status_code, display_name, sequence_no, description)
@@ -60,7 +72,7 @@ public class WorkflowMasterSeeder
             description = EXCLUDED.description,
             is_active = TRUE;";
 
-    private const string ActionUpsertSql = @"
+    private const string ActionInsertSql = @"
         INSERT INTO application_workflow_action_master (
             action_code,
             action_name,
@@ -78,14 +90,19 @@ public class WorkflowMasterSeeder
             @PermissionId,
             @RemarksRequired,
             @RequiresChecklist,
-            @Description)
-        ON CONFLICT (action_code, from_status_id) DO UPDATE
-        SET to_status_id = EXCLUDED.to_status_id,
-            assigned_permissions_id = EXCLUDED.assigned_permissions_id,
-            remarks_required = EXCLUDED.remarks_required,
-            requires_checklist = EXCLUDED.requires_checklist,
-            description = EXCLUDED.description,
-            is_active = TRUE;";
+            @Description);";
+
+    private const string ActionUpdateSql = @"
+        UPDATE application_workflow_action_master 
+        SET action_name = @ActionName,
+            to_status_id = @ToStatusId,
+            assigned_permissions_id = @PermissionId,
+            remarks_required = @RemarksRequired,
+            requires_checklist = @RequiresChecklist,
+            description = @Description,
+            is_active = TRUE
+        WHERE action_code = @ActionCode 
+          AND (from_status_id = @FromStatusId OR (from_status_id IS NULL AND @FromStatusId IS NULL));";
 
     public WorkflowMasterSeeder(IDbConnection db)
     {
@@ -108,11 +125,18 @@ public class WorkflowMasterSeeder
 
         foreach (var action in ActionSeeds)
         {
-            var fromStatusId = await GetStatusIdAsync(action.FromStatus);
+            // var fromStatusId = await GetStatusIdAsync(action.FromStatus);
+            int? fromStatusId = null;
+
+if (!string.IsNullOrWhiteSpace(action.FromStatus))
+{
+    fromStatusId = await GetStatusIdAsync(action.FromStatus);
+}
+
             var toStatusId = await GetStatusIdAsync(action.ToStatus);
             var permissionId = await GetPermissionIdAsync(action.PermissionKey);
 
-            await _db.ExecuteAsync(ActionUpsertSql, new
+            var param = new
             {
                 action.ActionCode,
                 action.ActionName,
@@ -122,7 +146,13 @@ public class WorkflowMasterSeeder
                 action.RemarksRequired,
                 action.RequiresChecklist,
                 action.Description
-            });
+            };
+
+            var rowsAffected = await _db.ExecuteAsync(ActionUpdateSql, param);
+            if (rowsAffected == 0)
+            {
+                await _db.ExecuteAsync(ActionInsertSql, param);
+            }
         }
     }
 

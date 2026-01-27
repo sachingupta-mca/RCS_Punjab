@@ -41,10 +41,36 @@ SELECT ar.application_id          AS ApplicationId,
        scd.primary_contact_person_name AS PrimaryContactPersonName,
          scd.contact_mobile        AS ContactMobile,
          scd.society_email         AS SocietyEmail,
-         scd.proposed_registered_address AS ProposedRegisteredAddress
+         scd.proposed_registered_address AS ProposedRegisteredAddress,
+         'Registration'            AS Module
   FROM application_registration ar
        LEFT JOIN society_contact_details scd ON scd.application_id = ar.application_id
- ORDER BY ar.created_on DESC
+ UNION ALL
+SELECT sa.amendment_id            AS ApplicationId,
+       CAST(sa.amendment_id AS VARCHAR) AS ApplicationNumber,
+       0                          AS StatusId,
+       COALESCE(
+        (SELECT asm.status_code 
+           FROM application_workflow_history h
+           JOIN application_workflow_status_master asm ON asm.status_id = h.to_status_id
+          WHERE h.application_id = sa.amendment_id
+          ORDER BY h.created_on DESC
+          LIMIT 1),
+        sa.status
+       )                          AS CurrentStatusCode,
+       NULL                       AS AssignedRole,
+       sa.created_at              AS CreatedOn,
+       sa.submitted_at            AS SubmittedOn,
+       sm.society_name            AS ProposedSocietyName,
+       NULL                       AS AreaOfOperations,
+       NULL                       AS PrimaryContactPersonName,
+       NULL                       AS ContactMobile,
+       NULL                       AS SocietyEmail,
+       NULL                       AS ProposedRegisteredAddress,
+       'Amendment'                AS Module
+  FROM society_amendments sa
+       LEFT JOIN society_master sm ON sm.society_id = sa.society_id
+ ORDER BY CreatedOn DESC
  LIMIT @Limit;";
 
         var rows = await connection.QueryAsync<WorkflowApplicationRow>(new CommandDefinition(
@@ -61,22 +87,50 @@ SELECT ar.application_id          AS ApplicationId,
         await OpenConnectionAsync(connection, cancellationToken);
 
         const string sql = @"
-SELECT ar.application_id          AS ApplicationId,
-       ar.application_number       AS ApplicationNumber,
-       ar.status_id                AS StatusId,
-       ar.current_status_code      AS CurrentStatusCode,
-       ar.assigned_role            AS AssignedRole,
-       ar.created_on               AS CreatedOn,
-       ar.submitted_on             AS SubmittedOn,
-       COALESCE(scd.proposed_society_name, 'Society Application') AS ProposedSocietyName,
-       scd.area_of_operations      AS AreaOfOperations,
+SELECT * FROM (
+    SELECT ar.application_id          AS ApplicationId,
+           ar.application_number       AS ApplicationNumber,
+           ar.status_id                AS StatusId,
+           ar.current_status_code      AS CurrentStatusCode,
+           ar.assigned_role            AS AssignedRole,
+           ar.created_on               AS CreatedOn,
+           ar.submitted_on             AS SubmittedOn,
+           COALESCE(scd.proposed_society_name, 'Society Application') AS ProposedSocietyName,
+           scd.area_of_operations      AS AreaOfOperations,
+           scd.primary_contact_person_name AS PrimaryContactPersonName,
+           scd.contact_mobile          AS ContactMobile,
+           scd.society_email           AS SocietyEmail,
+           scd.proposed_registered_address AS ProposedRegisteredAddress,
+           'Registration'              AS Module
+      FROM application_registration ar
+           LEFT JOIN society_contact_details scd ON scd.application_id = ar.application_id
+     UNION ALL
+    SELECT sa.amendment_id            AS ApplicationId,
+           CAST(sa.amendment_id AS VARCHAR) AS ApplicationNumber,
+           0                          AS StatusId,
+       COALESCE(
+        (SELECT asm.status_code 
+           FROM application_workflow_history h
+           JOIN application_workflow_status_master asm ON asm.status_id = h.to_status_id
+          WHERE h.application_id = sa.amendment_id
+          ORDER BY h.created_on DESC
+          LIMIT 1),
+        sa.status
+       )                          AS CurrentStatusCode,
+       NULL                       AS AssignedRole,
+       sa.created_at              AS CreatedOn,
+       sa.submitted_at            AS SubmittedOn,
+       sm.society_name            AS ProposedSocietyName,
+       scd.area_of_operations     AS AreaOfOperations,
        scd.primary_contact_person_name AS PrimaryContactPersonName,
-       scd.contact_mobile          AS ContactMobile,
-       scd.society_email           AS SocietyEmail,
-       scd.proposed_registered_address AS ProposedRegisteredAddress
-  FROM application_registration ar
-       LEFT JOIN society_contact_details scd ON scd.application_id = ar.application_id
- WHERE ar.application_id = @ApplicationId
+       scd.contact_mobile         AS ContactMobile,
+       scd.society_email          AS SocietyEmail,
+       scd.proposed_registered_address AS ProposedRegisteredAddress,
+       'Amendment'                AS Module
+      FROM society_amendments sa
+           LEFT JOIN society_master sm ON sm.society_id = sa.society_id
+) AS CombinedCases
+ WHERE ApplicationId = @ApplicationId
  LIMIT 1;";
 
         return await connection.QueryFirstOrDefaultAsync<WorkflowApplicationRow>(new CommandDefinition(
@@ -245,8 +299,20 @@ ORDER BY application_id, created_on DESC;";
         int toStatusId,
         int actionId,
         Guid actorUserId,
+        string? targetBusinessStatus,
         CancellationToken cancellationToken)
     {
+
+        //  Amendment workflow hard-lock
+// Amendment status changes MUST only come from amendment-actions API
+// if (string.Equals(plan.Module, "AMENDMENT", StringComparison.OrdinalIgnoreCase)
+//     && !string.Equals(plan.TriggeredVia, "AMENDMENT_API", StringComparison.OrdinalIgnoreCase))
+// {
+//     throw new InvalidOperationException(
+//         "Amendment workflow updates are restricted to amendment-actions API.");
+// }
+
+
         using var connection = _connectionFactory.CreateConnection();
         await OpenConnectionAsync(connection, cancellationToken);
         using var transaction = connection.BeginTransaction();
@@ -295,33 +361,110 @@ ORDER BY application_id, created_on DESC;";
                 transaction: transaction,
                 cancellationToken: cancellationToken));
 
-            const string updateRegistrationSql = @"
-                UPDATE application_registration
-                   SET current_status_code = @ToStatusCode,
-                       assigned_role = @AssignedRole,
-                       status_id = @RegistrationStatusId,
-                       last_updated_on = NOW(),
-                       last_updated_by = @UpdatedBy
-                 WHERE application_id = @ApplicationId;";
+        //     const string updateRegistrationSql = @"
+        //         UPDATE application_registration
+        //            SET current_status_code = @ToStatusCode,
+        //                assigned_role = @AssignedRole,
+        //                status_id = @RegistrationStatusId,
+        //                last_updated_on = NOW(),
+        //                last_updated_by = @UpdatedBy
+        //          WHERE application_id = @ApplicationId;";
 
-            var registrationStatusId = MapRegistrationStatusId(plan.ToStatus);
-            var updatedRows = await connection.ExecuteAsync(new CommandDefinition(
-                updateRegistrationSql,
+        //     var registrationStatusId = MapRegistrationStatusId(plan.ToStatus);
+        //     var updatedRows = await connection.ExecuteAsync(new CommandDefinition(
+        //         updateRegistrationSql,
+        //         new
+        //         {
+        //             ApplicationId = applicationId,
+        //             ToStatusCode = plan.ToStatus,
+        //             AssignedRole = plan.AssignedRole,
+        //             RegistrationStatusId = registrationStatusId,
+        //             UpdatedBy = actorUserId == Guid.Empty ? Guid.Empty : actorUserId
+        //         },
+        //         transaction: transaction,
+        //         cancellationToken: cancellationToken));
+
+        //     if (updatedRows == 0)
+        //     {
+        //         throw new InvalidOperationException($"Application {applicationId} not found while updating workflow status.");
+        //     }
+        //  Registration table update is ONLY for Registration workflow
+// if (!string.Equals(plan.Module, "AMENDMENT", StringComparison.OrdinalIgnoreCase))
+// bool isAmendmentWorkflow =
+//             plan.ToStatus.StartsWith("AMEND_", StringComparison.OrdinalIgnoreCase);
+
+        if (plan.IsAmendment)
+        {
+            // Update society_amendments table for amendment workflow
+            const string updateAmendmentSql = @"
+                UPDATE society_amendments
+                   SET status = @Status,
+                       is_locked = @IsLocked,
+                       updated_at = NOW(),
+                       updated_by = @UpdatedBy
+                 WHERE amendment_id = @AmendmentId;";
+
+            // Determine is_locked based on to_status
+            // RETURNED_SOCIETY = unlocked (false)
+            // All other statuses = locked (true)
+            // bool isLocked = !plan.ToStatus.Equals("AMEND_RETURNED_SOCIETY", StringComparison.OrdinalIgnoreCase);
+            
+            // Use resolved business status passed from service
+            // string businessStatus = targetBusinessStatus ?? plan.ToStatus;
+
+            var amendmentUpdatedRows = await connection.ExecuteAsync(
+                updateAmendmentSql,
                 new
                 {
-                    ApplicationId = applicationId,
-                    ToStatusCode = plan.ToStatus,
-                    AssignedRole = plan.AssignedRole,
-                    RegistrationStatusId = registrationStatusId,
+                    AmendmentId = applicationId,
+                    Status = targetBusinessStatus,
+                    IsLocked = plan.IsLocked,
                     UpdatedBy = actorUserId == Guid.Empty ? Guid.Empty : actorUserId
                 },
-                transaction: transaction,
-                cancellationToken: cancellationToken));
+                transaction);
 
-            if (updatedRows == 0)
+            _logger.LogInformation(
+                "Updated amendment {AmendmentId}: Status={Status}, IsLocked={IsLocked}, Rows={Rows}",
+                applicationId, targetBusinessStatus, plan.IsLocked, amendmentUpdatedRows);
+
+            if (amendmentUpdatedRows == 0)
             {
-                throw new InvalidOperationException($"Application {applicationId} not found while updating workflow status.");
+                throw new InvalidOperationException(
+                    $"Amendment {applicationId} not found while updating workflow status.");
             }
+        }
+        else
+        {
+    const string updateRegistrationSql = @"
+        UPDATE application_registration
+           SET current_status_code = @ToStatusCode,
+               assigned_role = @AssignedRole,
+               status_id = @RegistrationStatusId,
+               last_updated_on = NOW(),
+               last_updated_by = @UpdatedBy
+         WHERE application_id = @ApplicationId;";
+
+    // var registrationStatusId = MapRegistrationStatusId(plan.ToStatus);
+
+    var updatedRows = await connection.ExecuteAsync(
+        updateRegistrationSql,
+        new
+        {
+            ApplicationId = applicationId,
+            ToStatusCode = plan.ToStatus,
+            AssignedRole = plan.AssignedRole,
+            RegistrationStatusId = plan.RegistrationStatusId,
+            UpdatedBy = actorUserId == Guid.Empty ? Guid.Empty : actorUserId
+        },
+        transaction);
+
+    if (updatedRows == 0)
+    {
+        throw new InvalidOperationException(
+            $"Application {applicationId} not found while updating workflow status.");
+    }
+}
+
 
             transaction.Commit();
         }
@@ -462,24 +605,39 @@ ORDER BY application_id, created_on DESC;";
         }
     }
 
-    private static int MapRegistrationStatusId(string statusCode)
-    {
-        if (string.Equals(statusCode, WorkflowStatusCodes.ReturnedApplicant, StringComparison.OrdinalIgnoreCase))
-        {
-            return ApplicationStatusConstants.Draft;
-        }
+    // private static int MapRegistrationStatusId(string statusCode)
+    // {
+    //     if (string.Equals(statusCode, WorkflowStatusCodes.ReturnedApplicant, StringComparison.OrdinalIgnoreCase))
+    //     {
+    //         return ApplicationStatusConstants.Draft;
+    //     }
 
-        if (string.Equals(statusCode, WorkflowStatusCodes.ApprovedPendingSigning, StringComparison.OrdinalIgnoreCase))
-        {
-            return ApplicationStatusConstants.Approved;
-        }
+    //     if (string.Equals(statusCode, WorkflowStatusCodes.ApprovedPendingSigning, StringComparison.OrdinalIgnoreCase))
+    //     {
+    //         return ApplicationStatusConstants.Approved;
+    //     }
 
-        if (string.Equals(statusCode, WorkflowStatusCodes.Rejected, StringComparison.OrdinalIgnoreCase))
-        {
-            return ApplicationStatusConstants.Rejected;
-        }
+    //     if (string.Equals(statusCode, WorkflowStatusCodes.Rejected, StringComparison.OrdinalIgnoreCase))
+    //     {
+    //         return ApplicationStatusConstants.Rejected;
+    //     }
 
-        // Default all other workflow states to Submitted (covers SUBMITTED_* and PENDING_* states)
-        return ApplicationStatusConstants.Submitted;
-    }
+    //     // Default all other workflow states to Submitted (covers SUBMITTED_* and PENDING_* states)
+    //     return ApplicationStatusConstants.Submitted;
+    // }
+
+    // private static string MapAmendmentBusinessStatus(string workflowStatus)
+    // {
+    //     // Map workflow status codes to business status
+    //     return workflowStatus switch
+    //     {
+    //         "AMEND_AR_PENDING" => "SUBMITTED",
+    //         "AMEND_RETURNED_SOCIETY" => "RETURNED",
+    //         "AMEND_JRAR_PENDING" => "SUBMITTED",
+    //         "AMEND_REGISTRAR_PENDING" => "SUBMITTED",
+    //         "AMEND_APPROVED" => "APPROVED",
+    //         "AMEND_REJECTED" => "REJECTED",
+    //         _ => "SUBMITTED" // Default to SUBMITTED for any unknown status
+    //     };
+    // }
 }

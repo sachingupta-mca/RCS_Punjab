@@ -17,4 +17,5 @@ public sealed record WorkflowApplicationRow
     public string? ContactMobile { get; init; }
     public string? SocietyEmail { get; init; }
     public string? ProposedRegisteredAddress { get; init; }
+    public string Module { get; init; } = "Registration";
 }

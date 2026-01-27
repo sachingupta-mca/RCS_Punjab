@@ -76,7 +76,7 @@ namespace UserManagementService.Repositories
             int attempts = result.login_attempt_count;
             DateTime lastAttempt = result.last_attempt_time;
 
-            return attempts >= Convert.ToInt32(_config["SecuritySettings:MaxLoginAttempts"] ?? "3") 
+            return attempts >= Convert.ToInt32(_config["SecuritySettings:MaxLoginAttempts"] ?? "10") 
                 && lastAttempt.AddMinutes(Convert.ToInt32(_config["SecuritySettings:LockoutDurationMinutes"] ?? "10")) > DateTime.UtcNow;
         }
     }
