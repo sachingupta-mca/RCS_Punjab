@@ -221,25 +221,25 @@ ORDER BY application_id, created_on DESC;";
         await OpenConnectionAsync(connection, cancellationToken);
 
         const string sql = @"
-SELECT
-    a.action_code AS ActionCode,
-    a.action_name AS ActionName,
-    fs.status_code AS FromStatusCode,
-    ts.status_code AS ToStatusCode,
-    a.assigned_permissions_id AS PermissionId,
-    a.remarks_required AS RemarksRequired,
-    a.requires_checklist AS RequiresChecklist,
-    a.description AS Description
-FROM application_workflow_action_master a
-    JOIN application_workflow_status_master fs ON fs.status_id = a.from_status_id
-    JOIN application_workflow_status_master ts ON ts.status_id = a.to_status_id
-    JOIN role_permissions rp ON rp.permission_id = a.assigned_permissions_id
-    JOIN user_roles ur ON ur.role_id = rp.role_id
-WHERE a.is_active = TRUE
-  AND fs.is_active = TRUE
-  AND ts.is_active = TRUE
-  AND ur.user_id = @UserId
-ORDER BY a.action_code, fs.sequence_no, fs.status_code;";
+            SELECT
+                a.action_code AS ActionCode,
+                a.action_name AS ActionName,
+                fs.status_code AS FromStatusCode,
+                ts.status_code AS ToStatusCode,
+                a.assigned_permissions_id AS PermissionId,
+                a.remarks_required AS RemarksRequired,
+                a.requires_checklist AS RequiresChecklist,
+                a.description AS Description
+            FROM application_workflow_action_master a
+                JOIN application_workflow_status_master fs ON fs.status_id = a.from_status_id
+                JOIN application_workflow_status_master ts ON ts.status_id = a.to_status_id
+                JOIN role_permissions rp ON rp.permission_id = a.assigned_permissions_id
+                JOIN user_roles ur ON ur.role_id = rp.role_id
+            WHERE a.is_active = TRUE
+            AND fs.is_active = TRUE
+            AND ts.is_active = TRUE
+            AND ur.user_id = @UserId
+            ORDER BY a.action_code, fs.sequence_no, fs.status_code;";
 
         var rows = await connection.QueryAsync<WorkflowActionConfigRow>(new CommandDefinition(
             sql,

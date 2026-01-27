@@ -5,6 +5,7 @@ namespace RcsPunjabCoperateSociety.DTOs;
 
 public class SocietyContactDetailsRequestDto
 {
+    // DTO for Society Contact Details
     public Guid? ApplicationId { get; set; }
 
     [Required]
@@ -29,6 +30,9 @@ public class SocietyContactDetailsRequestDto
 
     [Required]
     public int DistrictId { get; set; }
+
+    [Required]
+    public int BlockId { get; set; }
 
     [Required]
     [MaxLength(128)]

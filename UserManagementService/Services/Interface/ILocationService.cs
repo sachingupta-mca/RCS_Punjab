@@ -18,14 +18,11 @@ namespace UserManagementService.Services.Interface
         Task<DistrictDto?> UpdateDistrictAsync(long districtId, DistrictUpsertRequest request);
         Task<bool> DeleteDistrictAsync(long districtId);
 
-        Task<IEnumerable<TehsilDto>> GetTehsilsByDistrictAsync(long districtId);
-        Task<TehsilDto> CreateTehsilAsync(long districtId, TehsilUpsertRequest request);
-        Task<TehsilDto?> UpdateTehsilAsync(long tehsilId, TehsilUpsertRequest request);
-        Task<bool> DeleteTehsilAsync(long tehsilId);
+        Task<IEnumerable<BlockDto>> GetBlocksByDistrictAsync(long districtId);
+        Task<BlockDto> CreateBlockAsync(long districtId, BlockUpsertRequest request);
+        Task<BlockDto?> UpdateBlockAsync(long blockId, BlockUpsertRequest request);
+        Task<bool> DeleteBlockAsync(long blockId);
 
-        Task<IEnumerable<CircleDto>> GetCirclesByTehsilAsync(long tehsilId);
-        Task<CircleDto> CreateCircleAsync(long tehsilId, CircleUpsertRequest request);
-        Task<CircleDto?> UpdateCircleAsync(long circleId, CircleUpsertRequest request);
-        Task<bool> DeleteCircleAsync(long circleId);
+
     }
 }

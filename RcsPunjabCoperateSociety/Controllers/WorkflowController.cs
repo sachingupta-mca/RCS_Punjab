@@ -26,7 +26,7 @@ public class WorkflowController : ControllerBase
         [FromQuery] string? status,
         [FromQuery] string? role,
         [FromQuery] string? module,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var inbox = await _workflowService.GetInboxAsync(status, role, module, cancellationToken);
         return Ok(inbox);
@@ -51,7 +51,7 @@ public class WorkflowController : ControllerBase
             search,
             pageNumber,
             pageSize,
-            cancellationToken);
+            cancellationToken = default);
         return Ok(inbox);
     }
 

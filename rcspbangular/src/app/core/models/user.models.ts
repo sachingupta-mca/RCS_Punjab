@@ -9,8 +9,7 @@ export interface UserProfile {
   email: string;
   mobile?: string | null;
   district?: string | null;
-  tehsil?: string | null;
-  circle?: string | null;
+  block?: string | null;
   locality?: string | null;
   city?: string | null;
   state: string;
@@ -22,8 +21,7 @@ export interface UserProfile {
 export interface UserUpdatePayload {
   name: string;
   district: string;
-  tehsil: string;
-  circle: string;
+  block: string;
 }
 
 export interface UserUpdateResponse {
@@ -42,15 +40,13 @@ export interface ManagedUserSummary {
   country: string;
   state: string;
   district?: string | null;
-  tehsil?: string | null;
-  circle?: string | null;
+  block?: string | null;
 }
 
 export interface AdminUserUpdatePayload {
   name: string;
   district: string | number;
-  tehsil: string | number;
-  circle: string | number;
+  block: string | number;
 }
 
 export interface AdminPasswordResetPayload {

@@ -206,61 +206,34 @@
 
               <label class="text-sm font-medium text-slate-1000">
                 <span class="mb-1 block text-xs uppercase">
-                  Tehsil
+                  Block
                 </span>
                 <select
-                  formControlName="tehsil"
+                  formControlName="block"
                   class="w-full  border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-1000 outline-none focus:border-sky-500 focus:bg-white disabled:bg-slate-100"
                   [ngClass]="{
                     'border-rose-300 focus:border-rose-400 bg-rose-50':
-                      hasProfileFieldError('tehsil')
+                      hasProfileFieldError('block')
                   }"
                   [disabled]="
                     profileSaving() ||
                     locationLoading() ||
-                    !tehsilOptions().length
+                    !blockOptions().length
                   "
                 >
-                  <option value="" disabled>Select tehsil</option>
-                  @for (tehsil of tehsilOptions(); track tehsil.id) {
-                  <option [value]="tehsil.id">{{ tehsil.name }}</option>
+                  <option value="" disabled>Select block</option>
+                  @for (block of blockOptions(); track block.id) {
+                  <option [value]="block.id">{{ block.name }}</option>
                   }
                 </select>
-                @if (hasProfileFieldError('tehsil')) {
+                @if (hasProfileFieldError('block')) {
                 <span class="mt-1 block text-xs text-rose-600">
-                  Tehsil is required.
+                  Block is required.
                 </span>
                 }
               </label>
 
-              <label class="text-sm font-medium text-slate-1000">
-                <span class="mb-1 block text-xs uppercase">
-                  Circle
-                </span>
-                <select
-                  formControlName="circle"
-                  class="w-full  border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-1000 outline-none focus:border-sky-500 focus:bg-white disabled:bg-slate-100"
-                  [ngClass]="{
-                    'border-rose-300 focus:border-rose-400 bg-rose-50':
-                      hasProfileFieldError('circle')
-                  }"
-                  [disabled]="
-                    profileSaving() ||
-                    locationLoading() ||
-                    !circleOptions().length
-                  "
-                >
-                  <option value="" disabled>Select circle</option>
-                  @for (circle of circleOptions(); track circle.id) {
-                  <option [value]="circle.id">{{ circle.name }}</option>
-                  }
-                </select>
-                @if (hasProfileFieldError('circle')) {
-                <span class="mt-1 block text-xs text-rose-600">
-                  Circle is required.
-                </span>
-                }
-              </label>
+
             </div>
             @if (locationError()) {
             <p class="text-xs text-rose-600 font-semibold">

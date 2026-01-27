@@ -19,16 +19,12 @@ namespace UserManagementService.Repositories.Interface
         Task<int> UpdateDistrictAsync(DistrictMaster district);
         Task<int> DeleteDistrictAsync(long districtId);
 
-        Task<IEnumerable<TehsilMaster>> GetTehsilsByDistrictAsync(long districtId);
-        Task<TehsilMaster?> GetTehsilByIdAsync(long tehsilId);
-        Task<long> CreateTehsilAsync(TehsilMaster tehsil);
-        Task<int> UpdateTehsilAsync(TehsilMaster tehsil);
-        Task<int> DeleteTehsilAsync(long tehsilId);
+        Task<IEnumerable<BlockMaster>> GetBlocksByDistrictAsync(long districtId);
+        Task<BlockMaster?> GetBlockByIdAsync(long BlockId);
+        Task<long> CreateBlockAsync(BlockMaster Block);
+        Task<int> UpdateBlockAsync(BlockMaster Block);
+        Task<int> DeleteBlockAsync(long BlockId);
 
-        Task<IEnumerable<CircleMaster>> GetCirclesByTehsilAsync(long tehsilId);
-        Task<CircleMaster?> GetCircleByIdAsync(long circleId);
-        Task<long> CreateCircleAsync(CircleMaster circle);
-        Task<int> UpdateCircleAsync(CircleMaster circle);
-        Task<int> DeleteCircleAsync(long circleId);
+
     }
 }

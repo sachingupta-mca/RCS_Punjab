@@ -51,7 +51,7 @@ namespace UserManagementService.Repositories
                 throw new ArgumentException("Scope level is required", nameof(scopeLevel));
 
             var actor = await _db.QueryFirstOrDefaultAsync<User>(@"
-                SELECT country, state, district, tehsil, circle FROM users WHERE id = @actorUserId",
+                SELECT country, state, district, block FROM users WHERE id = @actorUserId",
                 new { actorUserId });
 
             if (actor == null)
@@ -64,10 +64,15 @@ namespace UserManagementService.Repositories
                 "country" => ("country", actor.Country),
                 "state" => ("state", actor.State),
                 "district" => ("district", actor.District),
-                "tehsil" => ("tehsil", actor.Tehsil),
-                "circle" => ("circle", actor.Circle),
-                _ => throw new ArgumentException("Invalid scope level", nameof(scopeLevel))
+                "block" => ("block", actor.Block),
+                _ => (null, null) 
             };
+
+            if (column == null || value == null)
+            {
+                // Log invalid scope level if possible, otherwise just return empty to fail safe
+                return Enumerable.Empty<User>();
+            }
 
             if (string.IsNullOrWhiteSpace(value))
                 return Enumerable.Empty<User>();
@@ -87,11 +92,21 @@ namespace UserManagementService.Repositories
         {
             if (string.IsNullOrWhiteSpace(scopeLevel))
                 throw new ArgumentException("Scope level is required", nameof(scopeLevel));
-
+                    
             var actor = await _db.QueryFirstOrDefaultAsync<User>(@"
-                SELECT country, state, district, tehsil, circle FROM users WHERE id = @actorUserId",
+                SELECT
+                    r.role_name,
+                    u.id,
+                    u.country,
+                    u.state,
+                    u.district,
+                    u.block
+                FROM users u
+                INNER JOIN user_roles ur ON ur.user_id = u.id
+                LEFT JOIN roles r ON r.id = ur.role_id
+                WHERE u.id = @actorUserId;",
                 new { actorUserId });
-
+    
             if (actor == null)
                 return (Enumerable.Empty<User>(), 0);
 
@@ -102,10 +117,14 @@ namespace UserManagementService.Repositories
                 "country" => ("country", actor.Country),
                 "state" => ("state", actor.State),
                 "district" => ("district", actor.District),
-                "tehsil" => ("tehsil", actor.Tehsil),
-                "circle" => ("circle", actor.Circle),
-                _ => throw new ArgumentException("Invalid scope level", nameof(scopeLevel))
+                "block" => ("block", actor.Block),
+                _ => (null, null) 
             };
+            
+            if (column == null || value == null)
+            {
+                return (Enumerable.Empty<User>(), 0);
+            }
 
             if (string.IsNullOrWhiteSpace(value))
                 return (Enumerable.Empty<User>(), 0);

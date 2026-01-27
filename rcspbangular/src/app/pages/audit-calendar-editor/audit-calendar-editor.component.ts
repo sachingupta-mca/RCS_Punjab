@@ -58,13 +58,16 @@ export class AuditCalendarEditorComponent implements OnInit {
       [
         Validators.required,
         Validators.pattern(
-          /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/
+          /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/,
         ),
       ],
     ],
-    circleId: [0, [Validators.required, Validators.min(1)]],
+
     financialYear: ['', [Validators.required, Validators.maxLength(20)]],
-    scheduledMonth: [1, [Validators.required, Validators.min(1), Validators.max(12)]],
+    scheduledMonth: [
+      1,
+      [Validators.required, Validators.min(1), Validators.max(12)],
+    ],
     toScheduledMonth: [1, [Validators.min(1), Validators.max(12)]],
   });
 
@@ -98,7 +101,6 @@ export class AuditCalendarEditorComponent implements OnInit {
     const payload = this.calendarForm.getRawValue();
     const requestPayload: AuditCalendarCreateRequest = {
       societyId: payload.societyId,
-      circleId: payload.circleId,
       financialYear: payload.financialYear,
       scheduledMonth: payload.scheduledMonth,
       toScheduledMonth: payload.toScheduledMonth || payload.scheduledMonth,
@@ -110,7 +112,7 @@ export class AuditCalendarEditorComponent implements OnInit {
       ? this.auditCalendarService.updateCalendar(
           calendarId,
           requestPayload,
-          userId
+          userId,
         )
       : this.auditCalendarService.createCalendar(requestPayload, userId);
 
@@ -120,7 +122,7 @@ export class AuditCalendarEditorComponent implements OnInit {
         this.statusMessage.set(
           calendarId
             ? 'Audit calendar updated successfully.'
-            : 'Audit calendar created successfully.'
+            : 'Audit calendar created successfully.',
         );
         if (!calendarId) {
           this.resetForm();
@@ -135,7 +137,7 @@ export class AuditCalendarEditorComponent implements OnInit {
         this.errorMessage.set(
           typeof message === 'string'
             ? message
-            : 'Unable to save the audit calendar. Please try again.'
+            : 'Unable to save the audit calendar. Please try again.',
         );
       },
     });
@@ -144,7 +146,7 @@ export class AuditCalendarEditorComponent implements OnInit {
   resetForm(): void {
     this.calendarForm.reset({
       societyId: '',
-      circleId: 0,
+
       financialYear: '',
       scheduledMonth: 1,
       toScheduledMonth: 1,
@@ -167,7 +169,7 @@ export class AuditCalendarEditorComponent implements OnInit {
     this.calendarId.set(calendar.calendarId);
     this.calendarForm.reset({
       societyId: calendar.societyId,
-      circleId: calendar.circleId,
+
       financialYear: calendar.financialYear,
       scheduledMonth: calendar.scheduledMonth,
       toScheduledMonth: calendar.scheduledMonth,
@@ -191,7 +193,7 @@ export class AuditCalendarEditorComponent implements OnInit {
           this.societyLoadError.set(
             error?.error?.message ??
               error?.message ??
-              'Unable to load societies. Please try again.'
+              'Unable to load societies. Please try again.',
           );
         },
       });

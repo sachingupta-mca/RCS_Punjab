@@ -11,17 +11,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../core/services/auth.service';
 import { OtpChannel } from '../../core/models/auth.models';
 import { LocationService } from '../../core/services/location.service';
-import {
-  CircleOption,
-  DistrictOption,
-  TehsilOption,
-} from '../../core/models/location.models';
+import { DistrictOption, BlockOption } from '../../core/models/location.models';
 
 @Component({
-    selector: 'app-register',
-    imports: [CommonModule, ReactiveFormsModule, RouterLink],
-    templateUrl: './register.component.html',
-    styleUrl: './register.component.scss'
+  selector: 'app-register',
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  templateUrl: './register.component.html',
+  styleUrl: './register.component.scss',
 })
 export class RegisterComponent implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
@@ -40,8 +36,8 @@ export class RegisterComponent implements OnInit {
     password: ['', [Validators.required, Validators.minLength(8)]],
     confirmPassword: ['', [Validators.required, Validators.minLength(8)]],
     district: [{ value: '', disabled: true }, [Validators.required]],
-    tehsil: [{ value: '', disabled: true }, [Validators.required]],
-    circle: [{ value: '', disabled: true }, [Validators.required]],
+    block: [{ value: '', disabled: true }, [Validators.required]],
+
     aadhaarNumber: [''],
   });
 
@@ -52,11 +48,11 @@ export class RegisterComponent implements OnInit {
   readonly statusMessage = signal('');
   readonly errorMessage = signal('');
   readonly selectedChannel = signal<OtpChannel>(
-    this.registerForm.controls.channel.value ?? OtpChannel.Email
+    this.registerForm.controls.channel.value ?? OtpChannel.Email,
   );
   readonly districtOptions = signal<DistrictOption[]>([]);
-  readonly tehsilOptions = signal<TehsilOption[]>([]);
-  readonly circleOptions = signal<CircleOption[]>([]);
+  readonly blockOptions = signal<BlockOption[]>([]);
+
   readonly locationLoading = signal(true);
   readonly locationError = signal('');
   readonly stateLabel = 'Punjab';
@@ -71,9 +67,12 @@ export class RegisterComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((districtId) => this.handleDistrictChange(districtId));
 
-    this.registerForm.controls.tehsil.valueChanges
+    this.registerForm.controls.block.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((tehsilId) => this.handleTehsilChange(tehsilId));
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        // No action needed on block change for now, previously used for Circle
+      });
 
     this.loadLocations();
   }
@@ -84,7 +83,9 @@ export class RegisterComponent implements OnInit {
     this.resetMessages();
 
     if (!this.otpSent()) {
-      this.errorMessage.set('Please request and verify an OTP before submitting.');
+      this.errorMessage.set(
+        'Please request and verify an OTP before submitting.',
+      );
     }
 
     if (this.registerForm.invalid) {
@@ -101,8 +102,7 @@ export class RegisterComponent implements OnInit {
       password,
       confirmPassword,
       district,
-      tehsil,
-      circle,
+      block,
       aadhaarNumber,
     } = this.registerForm.getRawValue();
 
@@ -125,8 +125,7 @@ export class RegisterComponent implements OnInit {
       mobileOtp: channel === OtpChannel.Mobile ? otp : '',
       emailOtp: channel === OtpChannel.Email ? otp : '',
       district: district ?? '',
-      tehsil: tehsil ?? '',
-      circle: circle ?? '',
+      block: block ?? '',
       password,
       confirmPassword,
     };
@@ -137,22 +136,27 @@ export class RegisterComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
-          this.statusMessage.set(res?.message ?? 'Account created successfully.');
+          this.statusMessage.set(
+            res?.message ?? 'Account created successfully.',
+          );
           this.errorMessage.set('');
           this.creatingAccount.set(false);
           this.registerForm.reset({
             channel,
             district: '',
-            tehsil: '',
-            circle: '',
+            block: '',
           });
           this.otpSent.set(false);
           this.submitAttempted.set(false);
-          this.router.navigate(['/login'], { queryParams: { registered: 'true' } });
+          this.router.navigate(['/login'], {
+            queryParams: { registered: 'true' },
+          });
         },
         error: (err) => {
           this.creatingAccount.set(false);
-          this.errorMessage.set(err?.error ?? 'Unable to create your account right now.');
+          this.errorMessage.set(
+            err?.error ?? 'Unable to create your account right now.',
+          );
         },
       });
   }
@@ -186,7 +190,7 @@ export class RegisterComponent implements OnInit {
           this.otpSent.set(true);
           this.statusMessage.set(
             res?.message ??
-              'OTP sent successfully. Complete the form to finish registration.'
+              'OTP sent successfully. Complete the form to finish registration.',
           );
         },
         error: (err) => {
@@ -267,7 +271,7 @@ export class RegisterComponent implements OnInit {
         error: () => {
           this.locationLoading.set(false);
           this.locationError.set(
-            'Unable to load Punjab location details right now.'
+            'Unable to load Punjab location details right now.',
           );
           this.updateDistrictControlState();
           this.handleDistrictChange(this.registerForm.controls.district.value);
@@ -276,55 +280,46 @@ export class RegisterComponent implements OnInit {
   }
 
   private handleDistrictChange(districtId: string | null): void {
-    const district = this.districtOptions().find((entry) => entry.id === districtId);
-    const tehsils = district?.tehsils ?? [];
-    this.tehsilOptions.set(tehsils);
+    const district = this.districtOptions().find(
+      (entry) => entry.id === districtId,
+    );
+    const blocks = district?.blocks ?? [];
+    this.blockOptions.set(blocks);
 
-    const tehsilControl = this.registerForm.controls.tehsil;
-    if (!tehsils.some((option) => option.id === tehsilControl.value)) {
-      tehsilControl.setValue('', { emitEvent: false });
+    const blockControl = this.registerForm.controls.block;
+    if (!blocks.some((option) => option.id === blockControl.value)) {
+      blockControl.setValue('', { emitEvent: false });
     }
-    this.updateTehsilControlState(tehsils);
-    this.handleTehsilChange(tehsilControl.value);
-  }
-
-  private handleTehsilChange(tehsilId: string | null): void {
-    const tehsil = this.tehsilOptions().find((entry) => entry.id === tehsilId);
-    const circles = tehsil?.circles ?? [];
-    this.circleOptions.set(circles);
-
-    const circleControl = this.registerForm.controls.circle;
-    if (!circles.some((option) => option.id === circleControl.value)) {
-      circleControl.setValue('', { emitEvent: false });
-    }
-    this.updateCircleControlState(circles);
+    this.updateBlockControlState(blocks);
+    // this.handleBlockChange(blockControl.value);
   }
 
   private disableLocationControls(): void {
     this.setControlDisabledState(this.registerForm.controls.district, true);
-    this.setControlDisabledState(this.registerForm.controls.tehsil, true);
-    this.setControlDisabledState(this.registerForm.controls.circle, true);
+    this.setControlDisabledState(this.registerForm.controls.block, true);
+    this.setControlDisabledState(this.registerForm.controls.block, true);
   }
 
   private updateDistrictControlState(): void {
     const shouldDisable =
       this.locationLoading() || !this.districtOptions().length;
-    this.setControlDisabledState(this.registerForm.controls.district, shouldDisable);
+    this.setControlDisabledState(
+      this.registerForm.controls.district,
+      shouldDisable,
+    );
   }
 
-  private updateTehsilControlState(tehsils: TehsilOption[]): void {
-    const shouldDisable = this.locationLoading() || !tehsils.length;
-    this.setControlDisabledState(this.registerForm.controls.tehsil, shouldDisable);
-  }
-
-  private updateCircleControlState(circles: CircleOption[]): void {
-    const shouldDisable = this.locationLoading() || !circles.length;
-    this.setControlDisabledState(this.registerForm.controls.circle, shouldDisable);
+  private updateBlockControlState(blocks: BlockOption[]): void {
+    const shouldDisable = this.locationLoading() || !blocks.length;
+    this.setControlDisabledState(
+      this.registerForm.controls.block,
+      shouldDisable,
+    );
   }
 
   private setControlDisabledState(
     control: AbstractControl,
-    shouldDisable: boolean
+    shouldDisable: boolean,
   ): void {
     if (shouldDisable && control.enabled) {
       control.disable({ emitEvent: false });

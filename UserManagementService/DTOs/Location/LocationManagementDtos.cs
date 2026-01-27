@@ -31,35 +31,20 @@ namespace UserManagementService.DTOs.Location
         public bool IsActive { get; set; } = true;
     }
 
-    public class TehsilDto
+    public class BlockDto
     {
-        public long TehsilId { get; set; }
+        public long BlockId { get; set; }
         public long DistrictId { get; set; }
-        public int TehsilCode { get; set; }
-        public string TehsilName { get; set; } = string.Empty;
+        public int BlockCode { get; set; }
+        public string BlockName { get; set; } = string.Empty;
         public bool IsActive { get; set; }
     }
 
-    public class TehsilUpsertRequest
+    public class BlockUpsertRequest
     {
-        public int TehsilCode { get; set; }
-        public string TehsilName { get; set; } = string.Empty;
+        public int BlockCode { get; set; }
+        public string BlockName { get; set; } = string.Empty;
         public bool IsActive { get; set; } = true;
     }
 
-    public class CircleDto
-    {
-        public long CircleId { get; set; }
-        public long TehsilId { get; set; }
-        public string CircleCode { get; set; } = string.Empty;
-        public string CircleName { get; set; } = string.Empty;
-        public bool IsActive { get; set; }
-    }
-
-    public class CircleUpsertRequest
-    {
-        public string CircleCode { get; set; } = string.Empty;
-        public string CircleName { get; set; } = string.Empty;
-        public bool IsActive { get; set; } = true;
-    }
 }

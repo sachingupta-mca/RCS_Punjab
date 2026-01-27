@@ -3,10 +3,9 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map, shareReplay } from 'rxjs/operators';
 import {
-  CircleOption,
   DistrictOption,
   LocationHierarchy,
-  TehsilOption,
+  BlockOption,
 } from '../models/location.models';
 import { environment } from '../../../environments/environment';
 
@@ -15,10 +14,10 @@ export class LocationService {
   private readonly http = inject(HttpClient);
   private readonly apiBase = environment.apiBaseUrl.replace(/\/$/, '');
   private readonly hierarchy$ = this.http
-    .get<LocationHierarchy>(`${this.apiBase}/locations/hierarchy/PB`)
+    .get<LocationHierarchy>(`${this.apiBase}/locations/hierarchy/3`)
     .pipe(
       map((hierarchy) => this.normalizeHierarchy(hierarchy)),
-      shareReplay({ bufferSize: 1, refCount: true })
+      shareReplay({ bufferSize: 1, refCount: true }),
     );
 
   getPunjabHierarchy(): Observable<LocationHierarchy> {
@@ -27,31 +26,22 @@ export class LocationService {
 
   getDistricts(): Observable<DistrictOption[]> {
     return this.getPunjabHierarchy().pipe(
-      map((hierarchy) => hierarchy.districts ?? [])
+      map((hierarchy) => hierarchy.districts ?? []),
     );
   }
 
-  getTehsils(districtId: string): Observable<TehsilOption[]> {
+  getBlocks(districtId: string): Observable<BlockOption[]> {
     return this.getDistricts().pipe(
       map((districts) => {
         const district = districts.find((entry) => entry.id === districtId);
-        return district?.tehsils ?? [];
-      })
-    );
-  }
-
-  getCircles(districtId: string, tehsilId: string): Observable<CircleOption[]> {
-    return this.getTehsils(districtId).pipe(
-      map((tehsils) => {
-        const tehsil = tehsils.find((entry) => entry.id === tehsilId);
-        return tehsil?.circles ?? [];
-      })
+        return district?.blocks ?? [];
+      }),
     );
   }
 
   private normalizeHierarchy(hierarchy: LocationHierarchy): LocationHierarchy {
     const districts = (hierarchy.districts ?? []).map((district) =>
-      this.normalizeDistrict(district)
+      this.normalizeDistrict(district),
     );
     return {
       ...hierarchy,
@@ -60,25 +50,20 @@ export class LocationService {
   }
 
   private normalizeDistrict(district: DistrictOption): DistrictOption {
-    const tehsils = (district.tehsils ?? []).map((tehsil) =>
-      this.normalizeTehsil(tehsil)
+    const blocks = (district.blocks ?? []).map((block) =>
+      this.normalizeBlock(block),
     );
     return {
       ...district,
       id: this.ensureIdString(district.id),
-      tehsils,
+      blocks,
     };
   }
 
-  private normalizeTehsil(tehsil: TehsilOption): TehsilOption {
-    const circles = (tehsil.circles ?? []).map((circle) => ({
-      ...circle,
-      id: this.ensureIdString(circle.id),
-    }));
+  private normalizeBlock(block: BlockOption): BlockOption {
     return {
-      ...tehsil,
-      id: this.ensureIdString(tehsil.id),
-      circles,
+      ...block,
+      id: this.ensureIdString(block.id),
     };
   }
 

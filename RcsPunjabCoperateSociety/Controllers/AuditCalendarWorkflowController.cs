@@ -18,15 +18,15 @@ namespace RcsPunjabCoperateSociety.Controllers
             _logger = logger;
         }
         /// <summary>
-        /// This Api is used to get the List of calendar for Sr.Auditor also filter the data using Status,CircleId,SocietyId.
+        /// This Api is used to get the List of calendar for Sr.Auditor also filter the data using Status,BlockId,SocietyId.
         /// </summary>
         
         [HttpGet("ListForSrAuditor")]
-        public async Task<IActionResult> ListForSrAuditor(int pageNumber = 1, int pageSize = 10, string? search = null, Guid? societyId = null, long circleId = -1, string? status = null, DateOnly? fromDate = null, DateOnly? toDate = null)
+        public async Task<IActionResult> ListForSrAuditor(int pageNumber = 1, int pageSize = 10, string? search = null, Guid? societyId = null, long blockId = -1, string? status = null, DateOnly? fromDate = null, DateOnly? toDate = null)
         {
             try
             {
-                var result = await _service.GetListForSrAuditor(pageNumber, pageSize, search, societyId, circleId, status, fromDate, toDate);
+                var result = await _service.GetListForSrAuditor(pageNumber, pageSize, search, societyId, blockId, status, fromDate, toDate);
                 return Ok(result);
             }
             catch (Exception ex)
@@ -42,15 +42,15 @@ namespace RcsPunjabCoperateSociety.Controllers
             }
         }
         /// <summary>
-        /// This Api is used to get the List of calendar for Audit Officer also filter the data using Status,CircleId,SocietyId.
+        /// This Api is used to get the List of calendar for Audit Officer also filter the data using Status,BlockId,SocietyId.
         /// </summary>
         
         [HttpGet("ListForAuditOfficer")]
-        public async Task<IActionResult> ListForAuditOfficer(int pageNumber = 1, int pageSize = 10, string? search = null, Guid? societyId = null, long circleId = -1, string? status = null, DateTime? fromDate = null, DateTime? toDate = null)
+        public async Task<IActionResult> ListForAuditOfficer(int pageNumber = 1, int pageSize = 10, string? search = null, Guid? societyId = null, long blockId = -1, string? status = null, DateTime? fromDate = null, DateTime? toDate = null)
         {
             try
             {
-                var result = await _service.GetListForAuditOfficer(pageNumber, pageSize, search, societyId, circleId, status, fromDate, toDate);
+                var result = await _service.GetListForAuditOfficer(pageNumber, pageSize, search, societyId, blockId, status, fromDate, toDate);
                 return Ok(result);
             }
             catch (Exception ex)

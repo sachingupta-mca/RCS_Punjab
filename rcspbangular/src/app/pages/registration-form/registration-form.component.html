@@ -193,6 +193,18 @@
             }
           </label>
           <label class="form-field">
+            <span>Area of Operations *</span>
+            <input
+              type="text"
+              formControlName="areaOfOperations"
+              class="form-input"
+              placeholder="e.g., Ludhiana City, Block A"
+            />
+            @if (hasSocietyError('areaOfOperations')) {
+            <small class="error-text">Specify at least one area.</small>
+            }
+          </label>
+          <label class="form-field">
             <span>District *</span>
             <select formControlName="districtId" class="form-input">
               <option value="" disabled>Select district</option>
@@ -209,15 +221,19 @@
             }
           </label>
           <label class="form-field">
-            <span>Area of Operations *</span>
-            <input
-              type="text"
-              formControlName="areaOfOperations"
-              class="form-input"
-              placeholder="e.g., Ludhiana City, Block A"
-            />
-            @if (hasSocietyError('areaOfOperations')) {
-            <small class="error-text">Specify at least one area.</small>
+            <span>Block *</span>
+            <select formControlName="blockId" class="form-input">
+              <option value="" disabled>Select block</option>
+              @for (block of blockOptions(); track block.id) {
+              <option [value]="block.id">{{ block.name }}</option>
+              }
+            </select>
+            @if (blocksLoading()) {
+            <small class="text-xs text-slate-1000">Loading blocks…</small>
+            } @else if (districtsError()) {
+            <small class="text-xs text-amber-600">{{ districtsError() }}</small>
+            } @else if (hasSocietyError('districtId')) {
+            <small class="error-text">Select your society's district.</small>
             }
           </label>
           <label class="form-field md:col-span-2">

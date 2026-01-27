@@ -13,11 +13,11 @@ namespace RcsPunjabCoperateSociety.Services
             _repo = repo;
         }
 
-        public async Task<PagedResult<SrAuditorAuditCalendar>> GetListForSrAuditor(int pageNumber, int pageSize, string? search, Guid? societyId, long circleId, string? status, DateOnly? fromDate, DateOnly? toDate)
+        public async Task<PagedResult<SrAuditorAuditCalendar>> GetListForSrAuditor(int pageNumber, int pageSize, string? search, Guid? societyId, long blockId, string? status, DateOnly? fromDate, DateOnly? toDate)
         {
             try
             {
-                var items = (await _repo.GetSrAuditorCalendarList(societyId, circleId, status, fromDate, toDate, pageNumber, pageSize))?.ToList() ?? new List<SrAuditorAuditCalendar>();
+                var items = (await _repo.GetSrAuditorCalendarList(societyId, blockId, status, fromDate, toDate, pageNumber, pageSize))?.ToList() ?? new List<SrAuditorAuditCalendar>();
 
                 var totalCount = items.Count;
 
@@ -45,11 +45,11 @@ namespace RcsPunjabCoperateSociety.Services
             }
 
         }
-        public async Task<PagedResult<AuditOfficerAuditCalendar>> GetListForAuditOfficer(int pageNumber, int pageSize, string? search, Guid? societyId, long circleId, string? status, DateTime? fromDate, DateTime? toDate)
+        public async Task<PagedResult<AuditOfficerAuditCalendar>> GetListForAuditOfficer(int pageNumber, int pageSize, string? search, Guid? societyId, long blockId, string? status, DateTime? fromDate, DateTime? toDate)
         {
             try
             {
-                var items = (await _repo.GetAuditOfficerCalendarList(societyId, circleId, status, fromDate, toDate, pageNumber, pageSize))?.ToList() ?? new List<AuditOfficerAuditCalendar>();
+                var items = (await _repo.GetAuditOfficerCalendarList(societyId, blockId, status, fromDate, toDate, pageNumber, pageSize))?.ToList() ?? new List<AuditOfficerAuditCalendar>();
 
                 var totalCount = items.Count;
 

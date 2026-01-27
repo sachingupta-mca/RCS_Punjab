@@ -37,14 +37,14 @@ export class AuditCalendarListComponent implements OnInit {
 
   readonly searchText = signal('');
   readonly societyIdFilter = signal('');
-  readonly circleIdFilter = signal('');
+
   readonly srAuditorStatusFilter = signal('');
   readonly auditOfficerStatusFilter = signal('');
   readonly fromDateFilter = signal('');
   readonly toDateFilter = signal('');
 
   readonly totalPages = computed(() =>
-    Math.ceil(this.totalCount() / this.pageSize())
+    Math.ceil(this.totalCount() / this.pageSize()),
   );
 
   readonly filteredCalendars = computed(() => this.calendars());
@@ -59,20 +59,19 @@ export class AuditCalendarListComponent implements OnInit {
 
     try {
       const societyId = this.societyIdFilter().trim();
-      const circleId = Number(this.circleIdFilter());
+
       const response = await firstValueFrom(
         this.auditCalendarService.getCalendarList({
           page: this.currentPage(),
           pageSize: this.pageSize(),
           search: this.searchText() || undefined,
           societyId: societyId ? societyId : undefined,
-          circleId:
-            !Number.isNaN(circleId) && circleId > 0 ? circleId : undefined,
+
           srAuditorStatus: this.srAuditorStatusFilter() || undefined,
           auditOfficerStatus: this.auditOfficerStatusFilter() || undefined,
           fromDate: this.fromDateFilter() || undefined,
           toDate: this.toDateFilter() || undefined,
-        })
+        }),
       );
 
       this.calendars.set(response.items || []);
@@ -82,7 +81,7 @@ export class AuditCalendarListComponent implements OnInit {
       this.error.set(
         err?.error?.message ||
           err?.message ||
-          'Failed to load audit calendars. Please try again.'
+          'Failed to load audit calendars. Please try again.',
       );
     } finally {
       this.loading.set(false);
@@ -102,7 +101,7 @@ export class AuditCalendarListComponent implements OnInit {
   resetFilters(): void {
     this.searchText.set('');
     this.societyIdFilter.set('');
-    this.circleIdFilter.set('');
+
     this.srAuditorStatusFilter.set('');
     this.auditOfficerStatusFilter.set('');
     this.fromDateFilter.set('');
@@ -120,7 +119,7 @@ export class AuditCalendarListComponent implements OnInit {
       ['/dashboard/audit/calendar', calendar.calendarId, 'edit'],
       {
         state: { calendar },
-      }
+      },
     );
   }
 
@@ -135,7 +134,7 @@ export class AuditCalendarListComponent implements OnInit {
 
     try {
       await firstValueFrom(
-        this.auditCalendarService.deleteCalendar(calendarId)
+        this.auditCalendarService.deleteCalendar(calendarId),
       );
       await this.loadCalendars();
     } catch (err: any) {

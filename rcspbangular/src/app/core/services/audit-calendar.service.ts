@@ -20,7 +20,7 @@ export class AuditCalendarService {
     pageSize?: number;
     search?: string;
     societyId?: string;
-    circleId?: number;
+    blockId?: number;
     srAuditorStatus?: string;
     auditOfficerStatus?: string;
     fromDate?: string;
@@ -41,8 +41,8 @@ export class AuditCalendarService {
       if (filters.search) params = params.set('search', filters.search);
       if (filters.societyId)
         params = params.set('societyId', filters.societyId);
-      if (filters.circleId)
-        params = params.set('circleId', filters.circleId.toString());
+      if (filters.blockId)
+        params = params.set('blockId', filters.blockId.toString());
       if (filters.srAuditorStatus)
         params = params.set('SrAuditorstatus', filters.srAuditorStatus);
       if (filters.auditOfficerStatus)
@@ -61,12 +61,12 @@ export class AuditCalendarService {
 
   createCalendar(
     data: AuditCalendarCreateRequest,
-    userId: string
+    userId: string,
   ): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/rows/Create`, {
       userId,
       societyId: data.societyId,
-      circleId: data.circleId,
+      blockId: data.blockId,
       financialYear: data.financialYear,
       fromScheduledMonth: data.scheduledMonth,
       toScheduledMonth: data.toScheduledMonth || data.scheduledMonth,
@@ -76,13 +76,13 @@ export class AuditCalendarService {
   updateCalendar(
     calendarId: number,
     data: AuditCalendarCreateRequest,
-    userId: string
+    userId: string,
   ): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/rows/update`, {
       calendarId,
       userId,
       societyId: data.societyId,
-      circleId: data.circleId,
+      blockId: data.blockId,
       financialYear: data.financialYear,
       fromScheduledMonth: data.scheduledMonth,
       toScheduledMonth: data.toScheduledMonth || data.scheduledMonth,
@@ -92,21 +92,21 @@ export class AuditCalendarService {
   updateSrAuditorStatus(data: AuditCalendarStatusUpdate): Observable<void> {
     return this.http.post<void>(
       `${this.baseUrl}/rows/SrAuditorStatusUpdate`,
-      data
+      data,
     );
   }
 
   updateAuditOfficerStatus(data: AuditCalendarStatusUpdate): Observable<void> {
     return this.http.post<void>(
       `${this.baseUrl}/rows/AuditOfficerStatusUpdate`,
-      data
+      data,
     );
   }
 
   updateReportType(
     calendarId: number,
     userId: string,
-    reportType: string
+    reportType: string,
   ): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/rows/SrAuditorUpdateReport`, {
       calendarId,
@@ -118,7 +118,7 @@ export class AuditCalendarService {
   updateReportTypeByAuditOfficer(
     calendarId: number,
     userId: string,
-    reportType: string
+    reportType: string,
   ): Observable<void> {
     return this.http.post<void>(
       `${this.baseUrl}/rows/AuditOfficerUpdateReport`,
@@ -126,14 +126,14 @@ export class AuditCalendarService {
         calendarId,
         userId,
         reportType,
-      }
+      },
     );
   }
 
   deleteCalendar(calendarId: number): Observable<void> {
     return this.http.post<void>(
       `${this.baseUrl}/rows/${calendarId}/Delete`,
-      {}
+      {},
     );
   }
 }

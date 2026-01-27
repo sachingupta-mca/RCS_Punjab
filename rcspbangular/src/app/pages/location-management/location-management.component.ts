@@ -15,21 +15,16 @@ import {
 } from '@angular/forms';
 import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
 import {
-  CircleOption,
-  DistrictOption,
   LocationHierarchy,
-  TehsilOption,
+  DistrictOption,
+  BlockOption,
 } from '../../core/models/location.models';
 import { LocationAdminService } from '../../core/services/location-admin.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-interface TehsilContext {
+interface BlockContext {
   districtId: string;
-  tehsilId: string;
-}
-
-interface CircleContext extends TehsilContext {
-  circleId: string;
+  blockId: string;
 }
 
 @Component({
@@ -52,50 +47,21 @@ export class LocationManagementComponent implements OnInit {
   readonly refreshErrorMessage = signal('');
 
   readonly districts = computed(() => this.hierarchy()?.districts ?? []);
-  readonly totalTehsilCount = computed(() =>
+  readonly totalBlockCount = computed(() =>
     this.districts().reduce(
-      (total, district) => total + (district.tehsils?.length ?? 0),
-      0
-    )
+      (total, district) => total + (district.blocks?.length ?? 0),
+      0,
+    ),
   );
-  readonly totalCircleCount = computed(() =>
-    this.districts().reduce(
-      (total, district) => total + this.getCircleCount(district),
-      0
-    )
-  );
-  readonly tehsilDistrictSelection = signal<string | null>(null);
-  readonly circleDistrictSelection = signal<string | null>(null);
-  readonly circleTehsilSelection = signal<string | null>(null);
 
-  readonly tehsilsForSelection = computed(() => {
-    const districtId = this.tehsilDistrictSelection();
+  readonly blockDistrictSelection = signal<string | null>(null);
+
+  readonly blocksForSelection = computed(() => {
+    const districtId = this.blockDistrictSelection();
     return (
-      this.districts().find((district) => district.id === districtId)
-        ?.tehsils ?? []
+      this.districts().find((district) => district.id === districtId)?.blocks ??
+      []
     );
-  });
-
-  readonly circleTehsilOptions = computed(() => {
-    const districtId = this.circleDistrictSelection();
-    return (
-      this.districts().find((district) => district.id === districtId)
-        ?.tehsils ?? []
-    );
-  });
-
-  readonly circlesForSelection = computed(() => {
-    const districtId = this.circleDistrictSelection();
-    const tehsilId = this.circleTehsilSelection();
-    if (!districtId || !tehsilId) {
-      return [];
-    }
-    const district = this.districts().find(
-      (entry) => entry.id === districtId
-    );
-    const tehsil =
-      district?.tehsils?.find((entry) => entry.id === tehsilId) ?? null;
-    return tehsil?.circles ?? [];
   });
 
   readonly districtForm = this.fb.group({
@@ -106,43 +72,30 @@ export class LocationManagementComponent implements OnInit {
     districtName: ['', [Validators.required, Validators.maxLength(150)]],
     isActive: [true],
   });
-  readonly tehsilForm = this.fb.group({
+  readonly blockForm = this.fb.group({
     districtId: ['', [Validators.required]],
-    tehsilCode: [
+    blockCode: [
       null as number | null,
       [Validators.required, Validators.min(1)],
     ],
-    tehsilName: ['', [Validators.required, Validators.maxLength(150)]],
-    isActive: [true],
-  });
-  readonly circleForm = this.fb.group({
-    districtId: ['', [Validators.required]],
-    tehsilId: ['', [Validators.required]],
-    circleCode: ['', [Validators.required, Validators.maxLength(50)]],
-    circleName: ['', [Validators.required, Validators.maxLength(150)]],
+    blockName: ['', [Validators.required, Validators.maxLength(150)]],
     isActive: [true],
   });
 
   readonly editingDistrictId = signal<string | null>(null);
-  readonly editingTehsil = signal<TehsilContext | null>(null);
-  readonly editingCircle = signal<CircleContext | null>(null);
+  readonly editingBlock = signal<BlockContext | null>(null);
 
   readonly districtSaving = signal(false);
   readonly districtStatusMessage = signal('');
   readonly districtErrorMessage = signal('');
-  readonly tehsilSaving = signal(false);
-  readonly tehsilStatusMessage = signal('');
-  readonly tehsilErrorMessage = signal('');
-  readonly circleSaving = signal(false);
-  readonly circleStatusMessage = signal('');
-  readonly circleErrorMessage = signal('');
+  readonly blockSaving = signal(false);
+  readonly blockStatusMessage = signal('');
+  readonly blockErrorMessage = signal('');
 
   readonly deletingDistrictId = signal<string | null>(null);
-  readonly deletingTehsilKey = signal<string | null>(null);
-  readonly deletingCircleKey = signal<string | null>(null);
+  readonly deletingBlockKey = signal<string | null>(null);
 
-  readonly isTehsilEditing = computed(() => this.editingTehsil() !== null);
-  readonly isCircleEditing = computed(() => this.editingCircle() !== null);
+  readonly isBlockEditing = computed(() => this.editingBlock() !== null);
 
   ngOnInit(): void {
     this.loadHierarchy();
@@ -179,14 +132,14 @@ export class LocationManagementComponent implements OnInit {
             this.hierarchyError.set(
               typeof message === 'string'
                 ? message
-                : 'Unable to load location hierarchy right now.'
+                : 'Unable to load location hierarchy right now.',
             );
           } else {
             this.refreshingHierarchy.set(false);
             this.refreshErrorMessage.set(
               typeof message === 'string'
                 ? message
-                : 'Refresh failed. Please try again.'
+                : 'Refresh failed. Please try again.',
             );
           }
         },
@@ -211,7 +164,7 @@ export class LocationManagementComponent implements OnInit {
     const stateId = this.hierarchy()?.stateId;
     if (!editingId && !stateId) {
       this.districtErrorMessage.set(
-        'State context is unavailable. Refresh and try again.'
+        'State context is unavailable. Refresh and try again.',
       );
       return;
     }
@@ -226,7 +179,7 @@ export class LocationManagementComponent implements OnInit {
         this.districtStatusMessage.set(
           editingId
             ? 'District updated successfully.'
-            : 'District created successfully.'
+            : 'District created successfully.',
         );
         this.editingDistrictId.set(null);
         this.resetDistrictForm();
@@ -241,7 +194,7 @@ export class LocationManagementComponent implements OnInit {
         this.districtErrorMessage.set(
           typeof message === 'string'
             ? message
-            : 'Unable to save district right now.'
+            : 'Unable to save district right now.',
         );
       },
     });
@@ -268,7 +221,7 @@ export class LocationManagementComponent implements OnInit {
       return;
     }
     const confirmed = confirm(
-      `Delete the district "${district.name}"? This will remove its tehsils and circles.`
+      `Delete the district "${district.name}"? This will remove its blocks and circles.`,
     );
     if (!confirmed) {
       return;
@@ -288,303 +241,143 @@ export class LocationManagementComponent implements OnInit {
       });
   }
 
-  submitTehsilForm(): void {
-    this.tehsilStatusMessage.set('');
-    this.tehsilErrorMessage.set('');
-    if (this.tehsilForm.invalid) {
-      this.tehsilForm.markAllAsTouched();
+  submitBlockForm(): void {
+    this.blockStatusMessage.set('');
+    this.blockErrorMessage.set('');
+    if (this.blockForm.invalid) {
+      this.blockForm.markAllAsTouched();
       return;
     }
-    const formValue = this.tehsilForm.getRawValue();
+    const formValue = this.blockForm.getRawValue();
     const payload = {
-      tehsilCode: Number(formValue.tehsilCode),
-      tehsilName: formValue.tehsilName.trim(),
+      blockCode: Number(formValue.blockCode),
+      blockName: formValue.blockName.trim(),
       isActive: !!formValue.isActive,
     };
-    const editingContext = this.editingTehsil();
+    const editingContext = this.editingBlock();
     const districtId = editingContext?.districtId ?? formValue.districtId;
     if (!districtId) {
-      this.tehsilForm.controls.districtId.markAsTouched();
+      this.blockForm.controls.districtId.markAsTouched();
       return;
     }
-    this.tehsilSaving.set(true);
+    this.blockSaving.set(true);
     const request$ = editingContext
-      ? this.locationAdminService.updateTehsil(editingContext.tehsilId, payload)
-      : this.locationAdminService.createTehsil(districtId, payload);
+      ? this.locationAdminService.updateBlock(editingContext.blockId, payload)
+      : this.locationAdminService.createBlock(districtId, payload);
     request$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
-        this.tehsilSaving.set(false);
-        this.tehsilStatusMessage.set(
+        this.blockSaving.set(false);
+        this.blockStatusMessage.set(
           editingContext
-            ? 'Tehsil updated successfully.'
-            : 'Tehsil created successfully.'
+            ? 'Block updated successfully.'
+            : 'Block created successfully.',
         );
         if (editingContext) {
-          this.editingTehsil.set(null);
-          this.tehsilForm.controls.districtId.enable();
+          this.editingBlock.set(null);
+          this.blockForm.controls.districtId.enable();
         }
-        this.resetTehsilForm();
+        this.resetBlockForm();
         this.loadHierarchy({ silent: true });
       },
       error: (error) => {
-        this.tehsilSaving.set(false);
+        this.blockSaving.set(false);
         const message =
           error?.error?.message ??
           error?.error ??
-          'Unable to save tehsil right now.';
-        this.tehsilErrorMessage.set(
+          'Unable to save block right now.';
+        this.blockErrorMessage.set(
           typeof message === 'string'
             ? message
-            : 'Unable to save tehsil right now.'
+            : 'Unable to save block right now.',
         );
       },
     });
   }
 
-  editTehsil(districtId: string, tehsil: TehsilOption): void {
-    this.editingTehsil.set({ districtId, tehsilId: tehsil.id });
-    this.tehsilDistrictSelection.set(districtId);
-    this.tehsilForm.reset({
+  editBlock(districtId: string, block: BlockOption): void {
+    this.editingBlock.set({ districtId, blockId: block.id });
+    this.blockDistrictSelection.set(districtId);
+    this.blockForm.reset({
       districtId,
-      tehsilCode: tehsil.tehsilCode ?? null,
-      tehsilName: tehsil.name,
-      isActive: tehsil.isActive ?? true,
+      blockCode: block.blockCode ?? null,
+      blockName: block.name,
+      isActive: block.isActive ?? true,
     });
-    this.tehsilForm.controls.districtId.disable();
-    this.tehsilStatusMessage.set('');
-    this.tehsilErrorMessage.set('');
+    this.blockForm.controls.districtId.disable();
+    this.blockStatusMessage.set('');
+    this.blockErrorMessage.set('');
   }
 
-  cancelTehsilEditing(): void {
-    this.editingTehsil.set(null);
-    this.tehsilForm.controls.districtId.enable();
-    this.resetTehsilForm();
+  cancelBlockEditing(): void {
+    this.editingBlock.set(null);
+    this.blockForm.controls.districtId.enable();
+    this.resetBlockForm();
   }
 
-  deleteTehsil(districtId: string, tehsil: TehsilOption): void {
-    if (this.deletingTehsilKey()) {
+  deleteBlock(districtId: string, block: BlockOption): void {
+    if (this.deletingBlockKey()) {
       return;
     }
     const confirmed = confirm(
-      `Delete the tehsil "${tehsil.name}" from its district? Circles within it will also be removed.`
+      `Delete the block "${block.name}" from its district?`,
     );
     if (!confirmed) {
       return;
     }
-    const key = this.buildTehsilKey(districtId, tehsil.id);
-    this.deletingTehsilKey.set(key);
+    const key = this.buildBlockKey(districtId, block.id);
+    this.deletingBlockKey.set(key);
     this.locationAdminService
-      .deleteTehsil(tehsil.id)
+      .deleteBlock(block.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.deletingTehsilKey.set(null);
+          this.deletingBlockKey.set(null);
           this.loadHierarchy({ silent: true });
         },
         error: () => {
-          this.deletingTehsilKey.set(null);
+          this.deletingBlockKey.set(null);
         },
       });
   }
 
-  submitCircleForm(): void {
-    this.circleStatusMessage.set('');
-    this.circleErrorMessage.set('');
-    if (this.circleForm.invalid) {
-      this.circleForm.markAllAsTouched();
-      return;
+  handleBlockDistrictChange(districtId: string): void {
+    this.blockDistrictSelection.set(districtId || null);
+    if (!this.editingBlock()) {
+      this.blockForm.patchValue({ districtId });
     }
-    const formValue = this.circleForm.getRawValue();
-    const payload = {
-      circleCode: formValue.circleCode.trim(),
-      circleName: formValue.circleName.trim(),
-      isActive: !!formValue.isActive,
-    };
-    const editingContext = this.editingCircle();
-    const districtId = editingContext?.districtId ?? formValue.districtId;
-    const tehsilId = editingContext?.tehsilId ?? formValue.tehsilId;
-    if (!districtId || !tehsilId) {
-      if (!districtId) {
-        this.circleForm.controls.districtId.markAsTouched();
-      }
-      if (!tehsilId) {
-        this.circleForm.controls.tehsilId.markAsTouched();
-      }
-      return;
-    }
-    this.circleSaving.set(true);
-    const request$ = editingContext
-      ? this.locationAdminService.updateCircle(editingContext.circleId, payload)
-      : this.locationAdminService.createCircle(tehsilId, payload);
-    request$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.circleSaving.set(false);
-          this.circleStatusMessage.set(
-            editingContext
-              ? 'Circle updated successfully.'
-              : 'Circle created successfully.'
-          );
-          if (editingContext) {
-            this.editingCircle.set(null);
-            this.circleForm.controls.districtId.enable();
-            this.circleForm.controls.tehsilId.enable();
-          }
-          this.resetCircleForm();
-          this.loadHierarchy({ silent: true });
-        },
-        error: (error) => {
-          this.circleSaving.set(false);
-          const message =
-            error?.error?.message ??
-            error?.error ??
-            'Unable to save circle right now.';
-          this.circleErrorMessage.set(
-            typeof message === 'string'
-              ? message
-              : 'Unable to save circle right now.'
-          );
-        },
-      });
-  }
-
-  editCircle(districtId: string, tehsilId: string, circle: CircleOption): void {
-    this.editingCircle.set({ districtId, tehsilId, circleId: circle.id });
-    this.circleDistrictSelection.set(districtId);
-    this.circleTehsilSelection.set(tehsilId);
-    this.circleForm.reset({
-      districtId,
-      tehsilId,
-      circleCode: circle.circleCode ?? '',
-      circleName: circle.name,
-      isActive: circle.isActive ?? true,
-    });
-    this.circleForm.controls.districtId.disable();
-    this.circleForm.controls.tehsilId.disable();
-    this.circleStatusMessage.set('');
-    this.circleErrorMessage.set('');
-  }
-
-  cancelCircleEditing(): void {
-    this.editingCircle.set(null);
-    this.circleForm.controls.districtId.enable();
-    this.circleForm.controls.tehsilId.enable();
-    this.resetCircleForm();
-  }
-
-  deleteCircle(
-    districtId: string,
-    tehsilId: string,
-    circle: CircleOption
-  ): void {
-    if (this.deletingCircleKey()) {
-      return;
-    }
-    const confirmed = confirm(
-      `Delete the circle "${circle.name}" from its tehsil?`
-    );
-    if (!confirmed) {
-      return;
-    }
-    const key = this.buildCircleKey(districtId, tehsilId, circle.id);
-    this.deletingCircleKey.set(key);
-    this.locationAdminService
-      .deleteCircle(circle.id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.deletingCircleKey.set(null);
-          this.loadHierarchy({ silent: true });
-        },
-        error: () => {
-          this.deletingCircleKey.set(null);
-        },
-      });
-  }
-
-  handleTehsilDistrictChange(districtId: string): void {
-    this.tehsilDistrictSelection.set(districtId || null);
-    if (!this.editingTehsil()) {
-      this.tehsilForm.patchValue({ districtId });
-    }
-  }
-
-  handleCircleDistrictChange(districtId: string): void {
-    this.circleDistrictSelection.set(districtId || null);
-    const district = this.districts().find((entry) => entry.id === districtId);
-    const firstTehsilId = district?.tehsils?.[0]?.id ?? null;
-    this.circleTehsilSelection.set(firstTehsilId);
-    if (!this.editingCircle()) {
-      this.circleForm.patchValue({
-        districtId,
-        tehsilId: firstTehsilId ?? '',
-      });
-    }
-  }
-
-  handleCircleTehsilChange(tehsilId: string): void {
-    this.circleTehsilSelection.set(tehsilId || null);
-    if (!this.editingCircle()) {
-      this.circleForm.patchValue({ tehsilId });
-    }
-  }
-
-  getCircleCount(district: DistrictOption): number {
-    return (
-      district.tehsils?.reduce(
-        (count, tehsil) => count + (tehsil.circles?.length ?? 0),
-        0
-      ) ?? 0
-    );
   }
 
   getDistrictName(districtId: string | null): string {
     if (!districtId) {
       return '';
     }
-    return this.districts().find((district) => district.id === districtId)?.name ?? '';
+    return (
+      this.districts().find((district) => district.id === districtId)?.name ??
+      ''
+    );
   }
 
-  getTehsilName(districtId: string | null, tehsilId: string | null): string {
-    if (!districtId || !tehsilId) {
+  getBlockName(districtId: string | null, blockId: string | null): string {
+    if (!districtId || !blockId) {
       return '';
     }
     const district = this.districts().find((entry) => entry.id === districtId);
-    return (
-      district?.tehsils?.find((entry) => entry.id === tehsilId)?.name ?? ''
-    );
+    return district?.blocks?.find((entry) => entry.id === blockId)?.name ?? '';
   }
 
   private syncSelections(hierarchy: LocationHierarchy): void {
     const districts = hierarchy.districts ?? [];
     const firstDistrictId = districts[0]?.id ?? null;
-    if (!districts.some((district) => district.id === this.tehsilDistrictSelection())) {
-      this.tehsilDistrictSelection.set(firstDistrictId);
-    }
-    if (!this.editingTehsil()) {
-      this.tehsilForm.patchValue({
-        districtId: this.tehsilDistrictSelection() ?? '',
-      });
-    }
-    if (!districts.some((district) => district.id === this.circleDistrictSelection())) {
-      this.circleDistrictSelection.set(firstDistrictId);
-    }
-    const circleDistrict = districts.find(
-      (district) => district.id === this.circleDistrictSelection()
-    );
-    const firstTehsilId = circleDistrict?.tehsils?.[0]?.id ?? null;
     if (
-      !circleDistrict?.tehsils?.some(
-        (tehsil) => tehsil.id === this.circleTehsilSelection()
+      !districts.some(
+        (district) => district.id === this.blockDistrictSelection(),
       )
     ) {
-      this.circleTehsilSelection.set(firstTehsilId);
+      this.blockDistrictSelection.set(firstDistrictId);
     }
-    if (!this.editingCircle()) {
-      this.circleForm.patchValue({
-        districtId: this.circleDistrictSelection() ?? '',
-        tehsilId: this.circleTehsilSelection() ?? '',
+    if (!this.editingBlock()) {
+      this.blockForm.patchValue({
+        districtId: this.blockDistrictSelection() ?? '',
       });
     }
   }
@@ -597,34 +390,16 @@ export class LocationManagementComponent implements OnInit {
     });
   }
 
-  private resetTehsilForm(): void {
-    this.tehsilForm.reset({
-      districtId: this.tehsilDistrictSelection() ?? '',
-      tehsilCode: null,
-      tehsilName: '',
+  private resetBlockForm(): void {
+    this.blockForm.reset({
+      districtId: this.blockDistrictSelection() ?? '',
+      blockCode: null,
+      blockName: '',
       isActive: true,
     });
   }
 
-  private resetCircleForm(): void {
-    this.circleForm.reset({
-      districtId: this.circleDistrictSelection() ?? '',
-      tehsilId: this.circleTehsilSelection() ?? '',
-      circleCode: '',
-      circleName: '',
-      isActive: true,
-    });
-  }
-
-  buildTehsilKey(districtId: string, tehsilId: string): string {
-    return `${districtId}::${tehsilId}`;
-  }
-
-  buildCircleKey(
-    districtId: string,
-    tehsilId: string,
-    circleId: string
-  ): string {
-    return `${districtId}::${tehsilId}::${circleId}`;
+  buildBlockKey(districtId: string, blockId: string): string {
+    return `${districtId}::${blockId}`;
   }
 }

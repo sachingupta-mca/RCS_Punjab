@@ -27,7 +27,6 @@ namespace RcsPunjabCoperateSociety.Controllers
 
             if (dto.UserId == null)
                 return Unauthorized("User ID missing.");
-
             try
             {
                 await _service.SubmitDraft(dto);
@@ -69,11 +68,11 @@ namespace RcsPunjabCoperateSociety.Controllers
 
         // [Authorize(Policy = AppPermissions.AuditCalendarInspectorView)]
         [HttpGet("list")]
-        public async Task<IActionResult> GetList(int pageNumber = 1, int pageSize = 10, string? search = null, Guid? societyId = null, long circleId = -1, string? SrAuditorstatus = null, string? AuditOfficerStatus = null, DateTime? fromDate = null, DateTime? toDate = null)
+        public async Task<IActionResult> GetList(int pageNumber = 1, int pageSize = 10, string? search = null, Guid? societyId = null, long blockId = -1, string? SrAuditorstatus = null, string? AuditOfficerStatus = null, DateTime? fromDate = null, DateTime? toDate = null)
         {
             try
             {
-                var result = await _service.GetList(pageNumber, pageSize, search, societyId, circleId, SrAuditorstatus, AuditOfficerStatus, fromDate, toDate);
+                var result = await _service.GetList(pageNumber, pageSize, search, societyId, blockId, SrAuditorstatus, AuditOfficerStatus, fromDate, toDate);
                 return Ok(result);
             }
             catch (Exception ex)

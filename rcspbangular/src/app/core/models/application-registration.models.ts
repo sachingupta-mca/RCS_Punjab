@@ -28,6 +28,7 @@ export interface SocietyContactDetails {
   applicableActName: string;
   areaOfOperations: string;
   districtId: number;
+  blockId: number;
   districtName: string;
   primaryContactPersonName: string;
   contactMobile: string;
@@ -68,8 +69,7 @@ export interface FeeDetail {
   calculatedRegistrationFee: number;
 }
 
-export interface ApplicationRegistrationDetail
-  extends ApplicationRegistrationSummary {
+export interface ApplicationRegistrationDetail extends ApplicationRegistrationSummary {
   societyContactDetails?: SocietyContactDetails | null;
   members: MemberDetail[];
   documents: DocumentUpload[];
@@ -93,6 +93,7 @@ export interface SocietyContactDetailsRequest {
   applicableActId: number;
   areaOfOperations: string;
   districtId: number;
+  blockId: number;
   primaryContactPersonName: string;
   contactMobile: string;
   societyEmail: string;
@@ -171,6 +172,7 @@ export interface RegistrationApplicationDraft {
   proposedSocietyName: string;
   sector: string;
   district: string;
+  blockId: string;
   areaOfOperations: string[];
   officeAddress: string;
   pinCode: string;
@@ -182,7 +184,7 @@ export interface RegistrationApplicationDraft {
 }
 
 export function isReturnedToApplicantStatus(
-  statusName?: string | null
+  statusName?: string | null,
 ): boolean {
   const normalized = statusName?.toUpperCase() ?? '';
   return normalized.includes('RETURN');

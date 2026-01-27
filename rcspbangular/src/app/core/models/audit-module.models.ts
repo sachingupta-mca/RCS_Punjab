@@ -2,7 +2,7 @@
 export interface AuditCalendar {
   calendarId: number;
   societyId: string;
-  circleId: number;
+  blockId: number;
   financialYear: string;
   scheduledMonth: number;
   actualAuditDate?: string;
@@ -14,7 +14,7 @@ export interface AuditCalendar {
   auditOfficerId?: string;
   auditOfficerAuditDate?: string;
   auditOfficerStatus?: string;
-  circleName?: string;
+  blockName?: string;
   societyTypeName?: string;
   proposedSocietyName?: string;
 }
@@ -28,7 +28,7 @@ export type CalendarStatus =
 
 export interface AuditCalendarCreateRequest {
   societyId: string;
-  circleId: number;
+  blockId?: number;
   financialYear: string;
   scheduledMonth: number;
   toScheduledMonth?: number;

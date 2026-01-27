@@ -45,7 +45,7 @@ namespace UserManagementService.Services
             };
 
             var districtLookup = new Dictionary<long, LocationDistrictDto>();
-            var tehsilLookup = new Dictionary<long, LocationTehsilDto>();
+            var blockLookup = new Dictionary<long, LocationBlockDto>();
 
             foreach (var row in flattenedRows)
             {
@@ -66,39 +66,24 @@ namespace UserManagementService.Services
                     hierarchy.Districts.Add(district);
                 }
 
-                if (row.TehsilId is null || string.IsNullOrWhiteSpace(row.TehsilName))
+                if (row.BlockId is null || string.IsNullOrWhiteSpace(row.BlockName))
                 {
                     continue;
                 }
 
-                if (!tehsilLookup.TryGetValue(row.TehsilId.Value, out var tehsil))
+                if (!blockLookup.TryGetValue(row.BlockId.Value, out var block))
                 {
-                    tehsil = new LocationTehsilDto
+                    block = new LocationBlockDto
                     {
-                        Id = BuildIdentifier(row.TehsilName, row.TehsilCode, "tehsil"),
-                        Name = row.TehsilName
+                        Id = row.BlockCode.Value,
+                        Name = row.BlockName
                     };
 
-                    tehsilLookup[row.TehsilId.Value] = tehsil;
-                    district.Tehsils.Add(tehsil);
+                    blockLookup[row.BlockId.Value] = block;
+                    district.Blocks.Add(block);
                 }
 
-                if (row.CircleId is null || string.IsNullOrWhiteSpace(row.CircleName))
-                {
-                    continue;
-                }
 
-                var circleId = BuildIdentifier(row.CircleName, row.CircleCode, "circle");
-                if (tehsil.Circles.Any(c => c.Id == circleId))
-                {
-                    continue;
-                }
-
-                tehsil.Circles.Add(new LocationCircleDto
-                {
-                    Id = circleId,
-                    Name = row.CircleName
-                });
             }
 
             return hierarchy;
@@ -211,105 +196,57 @@ namespace UserManagementService.Services
             return true;
         }
 
-        public async Task<IEnumerable<TehsilDto>> GetTehsilsByDistrictAsync(long districtId)
+        public async Task<IEnumerable<BlockDto>> GetBlocksByDistrictAsync(long districtId)
         {
             await EnsureDistrictExists(districtId);
-            var tehsils = await _locationRepository.GetTehsilsByDistrictAsync(districtId);
-            return tehsils.Select(MapTehsil);
+            var blocks = await _locationRepository.GetBlocksByDistrictAsync(districtId);
+            return blocks.Select(MapBlock);
         }
 
-        public async Task<TehsilDto> CreateTehsilAsync(long districtId, TehsilUpsertRequest request)
+        public async Task<BlockDto> CreateBlockAsync(long districtId, BlockUpsertRequest request)
         {
             await EnsureDistrictExists(districtId);
-            var tehsil = new TehsilMaster
+            var block = new BlockMaster
             {
                 DistrictId = districtId,
-                TehsilCode = ValidatePositiveCode(request.TehsilCode, nameof(request.TehsilCode)),
-                TehsilName = NormalizeRequired(request.TehsilName, nameof(request.TehsilName)),
+                BlockCode = ValidatePositiveCode(request.BlockCode, nameof(request.BlockCode)),
+                BlockName = NormalizeRequired(request.BlockName, nameof(request.BlockName)),
                 IsActive = request.IsActive
             };
 
-            tehsil.TehsilId = await _locationRepository.CreateTehsilAsync(tehsil);
-            return MapTehsil(tehsil);
+            block.BlockId = await _locationRepository.CreateBlockAsync(block);
+            return MapBlock(block);
         }
 
-        public async Task<TehsilDto?> UpdateTehsilAsync(long tehsilId, TehsilUpsertRequest request)
+        public async Task<BlockDto?> UpdateBlockAsync(long blockId, BlockUpsertRequest request)
         {
-            var existing = await _locationRepository.GetTehsilByIdAsync(tehsilId);
+            var existing = await _locationRepository.GetBlockByIdAsync(blockId);
             if (existing == null)
             {
                 return null;
             }
 
-            existing.TehsilCode = ValidatePositiveCode(request.TehsilCode, nameof(request.TehsilCode));
-            existing.TehsilName = NormalizeRequired(request.TehsilName, nameof(request.TehsilName));
+            existing.BlockCode = ValidatePositiveCode(request.BlockCode, nameof(request.BlockCode));
+            existing.BlockName = NormalizeRequired(request.BlockName, nameof(request.BlockName));
             existing.IsActive = request.IsActive;
 
-            await _locationRepository.UpdateTehsilAsync(existing);
-            return MapTehsil(existing);
+            await _locationRepository.UpdateBlockAsync(existing);
+            return MapBlock(existing);
         }
 
-        public async Task<bool> DeleteTehsilAsync(long tehsilId)
+        public async Task<bool> DeleteBlockAsync(long blockId)
         {
-            var existing = await _locationRepository.GetTehsilByIdAsync(tehsilId);
+            var existing = await _locationRepository.GetBlockByIdAsync(blockId);
             if (existing == null)
             {
                 return false;
             }
 
-            await _locationRepository.DeleteTehsilAsync(tehsilId);
+            await _locationRepository.DeleteBlockAsync(blockId);
             return true;
         }
 
-        public async Task<IEnumerable<CircleDto>> GetCirclesByTehsilAsync(long tehsilId)
-        {
-            await EnsureTehsilExists(tehsilId);
-            var circles = await _locationRepository.GetCirclesByTehsilAsync(tehsilId);
-            return circles.Select(MapCircle);
-        }
 
-        public async Task<CircleDto> CreateCircleAsync(long tehsilId, CircleUpsertRequest request)
-        {
-            await EnsureTehsilExists(tehsilId);
-            var circle = new CircleMaster
-            {
-                TehsilId = tehsilId,
-                CircleCode = NormalizeRequired(request.CircleCode, nameof(request.CircleCode)).ToLowerInvariant(),
-                CircleName = NormalizeRequired(request.CircleName, nameof(request.CircleName)),
-                IsActive = request.IsActive
-            };
-
-            circle.CircleId = await _locationRepository.CreateCircleAsync(circle);
-            return MapCircle(circle);
-        }
-
-        public async Task<CircleDto?> UpdateCircleAsync(long circleId, CircleUpsertRequest request)
-        {
-            var existing = await _locationRepository.GetCircleByIdAsync(circleId);
-            if (existing == null)
-            {
-                return null;
-            }
-
-            existing.CircleCode = NormalizeRequired(request.CircleCode, nameof(request.CircleCode)).ToLowerInvariant();
-            existing.CircleName = NormalizeRequired(request.CircleName, nameof(request.CircleName));
-            existing.IsActive = request.IsActive;
-
-            await _locationRepository.UpdateCircleAsync(existing);
-            return MapCircle(existing);
-        }
-
-        public async Task<bool> DeleteCircleAsync(long circleId)
-        {
-            var existing = await _locationRepository.GetCircleByIdAsync(circleId);
-            if (existing == null)
-            {
-                return false;
-            }
-
-            await _locationRepository.DeleteCircleAsync(circleId);
-            return true;
-        }
 
         private static string BuildIdentifier(string? source, object? fallbackCode, string prefix)
         {
@@ -376,23 +313,16 @@ namespace UserManagementService.Services
             IsActive = district.IsActive
         };
 
-        private static TehsilDto MapTehsil(TehsilMaster tehsil) => new()
+        private static BlockDto MapBlock(BlockMaster block) => new()
         {
-            TehsilId = tehsil.TehsilId,
-            DistrictId = tehsil.DistrictId,
-            TehsilCode = tehsil.TehsilCode,
-            TehsilName = tehsil.TehsilName,
-            IsActive = tehsil.IsActive
+            BlockId = block.BlockId,
+            DistrictId = block.DistrictId,
+            BlockCode = block.BlockCode,
+            BlockName = block.BlockName,
+            IsActive = block.IsActive
         };
 
-        private static CircleDto MapCircle(CircleMaster circle) => new()
-        {
-            CircleId = circle.CircleId,
-            TehsilId = circle.TehsilId,
-            CircleCode = circle.CircleCode,
-            CircleName = circle.CircleName,
-            IsActive = circle.IsActive
-        };
+
 
         private async Task<StateMaster> EnsureStateExists(long stateId)
         {
@@ -416,15 +346,15 @@ namespace UserManagementService.Services
             return district;
         }
 
-        private async Task<TehsilMaster> EnsureTehsilExists(long tehsilId)
+        private async Task<BlockMaster> EnsureBlockExists(long blockId)
         {
-            var tehsil = await _locationRepository.GetTehsilByIdAsync(tehsilId);
-            if (tehsil == null)
+            var block = await _locationRepository.GetBlockByIdAsync(blockId);
+            if (block == null)
             {
-                throw new KeyNotFoundException($"Tehsil with id '{tehsilId}' was not found.");
+                throw new KeyNotFoundException($"Block with id '{blockId}' was not found.");
             }
 
-            return tehsil;
+            return block;
         }
     }
 }

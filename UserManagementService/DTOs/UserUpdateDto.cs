@@ -6,7 +6,6 @@ namespace UserManagementService.DTOs
     {
         public string Name { get; set; }
         public string District { get; set; }
-        public string Tehsil { get; set; }
-        public string Circle { get; set; }
+        public string Block { get; set; }
     }
 }
