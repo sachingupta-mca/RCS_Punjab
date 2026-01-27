@@ -418,6 +418,8 @@ public class WorkflowCasesService : IWorkflowCasesService
             {
                 _logger.LogError(ex, "Failed to auto-create society for application {CaseId}. Error: {ErrorMessage}", caseId, ex.Message);
                 // Don't fail the workflow action if society creation fails
+            }
+
             if (statusDef != null || WorkflowMasterDefinitions.Statuses.ContainsKey(pCurrentStatus))
             {
                 fromStatusId = await GetWorkflowStatusIdAsync(workflowStatusKey, cancellationToken);

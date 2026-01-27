@@ -9,7 +9,7 @@ namespace RcsPunjabCoperateSociety.DTOs.SocietyAmendment.Responses
         public string ProposedClauseText { get; set; } = string.Empty;
         public string JustificationText { get; set; } = string.Empty;
 
-        public DateTime GeneralMeetingDate { get; set; }
+        public DateTime? GeneralMeetingDate { get; set; }
 
         public string Status { get; set; } = string.Empty;
         public bool IsLocked { get; set; }

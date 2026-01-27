@@ -9,7 +9,7 @@ namespace RcsPunjabCoperateSociety.Models.SocietyAmendment
         public string ProposedClauseText { get; set; } = string.Empty;
         public string JustificationText { get; set; } = string.Empty;
 
-        public DateTime GeneralMeetingDate { get; set; }
+        public DateTime? GeneralMeetingDate { get; set; }
         public bool IsModelByeLawAdoption { get; set; }
 
         public string Status { get; set; } = string.Empty;

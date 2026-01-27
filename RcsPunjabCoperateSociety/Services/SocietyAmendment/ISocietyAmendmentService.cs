@@ -23,5 +23,7 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
             string actionCode,
             Guid userId,
             string? remarks);
+
+        Task<(byte[]? Bytes, string ContentType, string FileName)> GetDocumentBytesAsync(Guid amendmentId, string documentType);
     }
 }

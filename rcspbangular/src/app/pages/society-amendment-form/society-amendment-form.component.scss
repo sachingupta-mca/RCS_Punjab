@@ -1,0 +1,16 @@
+/* Copying styles from registration-form or keeping minimal as Tailwind is used */
+.form-field {
+  @apply flex flex-col gap-1.5;
+}
+
+.form-field span {
+  @apply text-sm font-semibold text-slate-700;
+}
+
+.form-input {
+  @apply rounded border-slate-300 px-3 py-2 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-1 focus:ring-sky-500;
+}
+
+.error-text {
+  @apply text-xs text-rose-500;
+}

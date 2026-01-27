@@ -10,19 +10,15 @@ namespace RcsPunjabCoperateSociety.DTOs.SocietyAmendment.Requests
         public string ActionCode { get; set; } = "SAVE"; // SAVE | AMEND_SUBMIT | AMEND_RETURN ...
 
         // files
-        [Required]
         public IFormFile? ResolutionPdf { get; set; }
-        [Required]
         public IFormFile? NoticePdf { get; set; }
-        [Required]
         public IFormFile? AmendmentPdf { get; set; }
-        [Required]
         public IFormFile? Rule10Certificate { get; set; }
 
         // amendment text
         public string ExistingClauseText { get; set; }
         public string ProposedClauseText { get; set; }
         public string JustificationText { get; set; }
-        public DateTime GeneralMeetingDate { get; set; }
+        public DateTime? GeneralMeetingDate { get; set; }
     }
 }

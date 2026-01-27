@@ -431,5 +431,16 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
                 Status = a.Status
             });
         }
+        public async Task<(byte[]? Bytes, string ContentType, string FileName)> GetDocumentBytesAsync(Guid amendmentId, string documentType)
+        {
+            var doc = await _documentRepository.GetByTypeAsync(amendmentId, documentType);
+            if (doc == null || !System.IO.File.Exists(doc.FilePath))
+            {
+                return (null, string.Empty, string.Empty);
+            }
+
+            var bytes = await System.IO.File.ReadAllBytesAsync(doc.FilePath);
+            return (bytes, doc.MimeType, doc.OriginalFileName);
+        }
     }
 }

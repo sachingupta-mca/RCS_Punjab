@@ -18,5 +18,7 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
 
         Task<IEnumerable<SocietyAmendmentDocument>> GetByAmendmentIdAsync(Guid amendmentId);
 
+        Task<SocietyAmendmentDocument?> GetByTypeAsync(Guid amendmentId, string documentType);
+
     }
 }

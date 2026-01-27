@@ -95,5 +95,29 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
         {
             throw new NotImplementedException();
         }
+        public async Task<SocietyAmendmentDocument?> GetByTypeAsync(Guid amendmentId, string documentType)
+        {
+            const string sql = @"
+                SELECT 
+                    document_id AS DocumentId,
+                    amendment_id AS AmendmentId,
+                    document_type AS DocumentType,
+                    original_file_name AS OriginalFileName,
+                    stored_file_name AS StoredFileName,
+                    file_path AS FilePath,
+                    mime_type AS MimeType,
+                    file_size AS FileSize,
+                    is_active AS IsActive,
+                    uploaded_at AS UploadedAt,
+                    uploaded_by AS UploadedBy
+                FROM society_amendment_documents
+                WHERE amendment_id = @AmendmentId 
+                  AND document_type = @DocumentType 
+                  AND is_active = TRUE
+                LIMIT 1;
+            ";
+
+            return await _connection.QueryFirstOrDefaultAsync<SocietyAmendmentDocument>(sql, new { AmendmentId = amendmentId, DocumentType = documentType });
+        }
     }
 }

@@ -30,6 +30,7 @@ import { AuditReportsComponent } from './pages/audit-reports/audit-reports.compo
 import { AuditVerificationWorkflowComponent } from './pages/audit-verification-workflow/audit-verification-workflow.component';
 import { AuditFeeComponent } from './pages/audit-fee/audit-fee.component';
 import { ComplianceCommitteesComponent } from './pages/compliance-committees/compliance-committees.component';
+import { SocietyAmendmentFormComponent } from './pages/society-amendment-form/society-amendment-form.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -122,6 +123,36 @@ export const routes: Routes = [
         'registration:view_by_id',
         'registration:view_by_applicant',
       ],
+    },
+  },
+  {
+    path: 'dashboard/amendments',
+    loadComponent: () =>
+      import('./pages/society-amendment-list/society-amendment-list.component').then(
+        (m) => m.SocietyAmendmentListComponent,
+      ),
+    canActivate: [authGuard, roleGuard],
+    data: {
+      context: 'admin',
+      permissions: ['workspace:dashboard'],
+    },
+  },
+  {
+    path: 'dashboard/amendment/new',
+    component: SocietyAmendmentFormComponent,
+    canActivate: [authGuard, roleGuard],
+    data: {
+      context: 'admin',
+      permissions: ['workspace:dashboard'],
+    },
+  },
+  {
+    path: 'dashboard/amendment/:amendmentId/edit',
+    component: SocietyAmendmentFormComponent,
+    canActivate: [authGuard, roleGuard],
+    data: {
+      context: 'admin',
+      permissions: ['workspace:dashboard'],
     },
   },
   {

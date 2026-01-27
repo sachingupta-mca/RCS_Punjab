@@ -1,0 +1,116 @@
+<app-portal-shell
+  pageTitle="My Amendments"
+  breadcrumbLabel="Amendment List"
+  [activeNav]="'Amendment'"
+>
+  <div class="space-y-6">
+    <!-- Header Section -->
+    <section class="border border-slate-200 bg-sky-50 px-6 py-8 shadow-sm">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase text-slate-1000">
+            Amendment / My Applications
+          </p>
+          <h1 class="mt-2 text-3xl font-semibold text-slate-1000">
+            My Amendment Applications
+          </h1>
+          <p class="mt-2 text-sm text-slate-1000">
+            Track the status of your society bye-law amendments.
+          </p>
+        </div>
+        <a
+          routerLink="/dashboard/amendment/new"
+          class="inline-flex items-center justify-center gap-2 border border-sky-200 bg-white px-5 py-2 text-sm font-medium text-sky-700 shadow-sm transition hover:bg-sky-50"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 4v12m6-6H4" />
+          </svg>
+          New Amendment
+        </a>
+      </div>
+    </section>
+
+    <!-- Content Section -->
+    <section class="bg-white p-6 shadow-sm">
+      <div class="flex flex-col gap-1 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 class="text-xl font-semibold text-slate-1000">Track Your Amendments</h2>
+          <p class="text-sm text-slate-1000">
+            View the status and details of your amendment requests.
+          </p>
+        </div>
+      </div>
+
+       <!-- Search Placeholder -->
+       <div class="mt-6">
+        <div class="relative">
+          <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center">
+            <svg class="h-5 w-5 text-slate-1000" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m13.5 13.5 3 3M9.5 5.5A4 4 0 1 1 5.5 9.5 4 4 0 0 1 9.5 5.5Z" />
+            </svg>
+          </span>
+          <input
+            type="text"
+            placeholder="Search details..."
+             class="w-full border border-slate-200 bg-slate-50 py-3 pl-12 pr-4 text-sm text-slate-1000 placeholder:text-slate-1000 focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100"
+          />
+        </div>
+      </div>
+
+      <!-- Loading / Empty / Table -->
+      @if (loading()) {
+         <div class="mt-6 flex items-center gap-2 text-sm text-slate-1000">
+          <span class="h-2 w-2 animate-pulse bg-sky-500"></span>
+          Loading your amendments...
+        </div>
+      } @else if (amendments().length === 0) {
+        <div class="mt-10 border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center text-sm text-slate-1000">
+           No amendment applications found.
+        </div>
+      } @else {
+        <div class="mt-6 overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200">
+            <thead>
+              <tr>
+                 <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">Amendment Info</th>
+                 <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">Submitted On</th>
+                 <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">Status</th>
+                 <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+               @for (app of amendments(); track app.amendmentId) {
+                <tr class="text-sm text-slate-1000 transition hover:bg-slate-50">
+                  <td class="px-4 py-4">
+                     <div class="font-medium text-slate-1000 truncate max-w-xs">{{ app.existingClauseText }}</div>
+                     <div class="text-xs text-slate-500 truncate max-w-xs">{{ app.justificationText }}</div>
+                  </td>
+                  <td class="whitespace-nowrap px-4 py-4 text-slate-1000">
+                     {{ app.createdAt | date:'mediumDate' }}
+                  </td>
+                  <td class="px-4 py-4">
+                     <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium" [ngClass]="getStatusBadgeClass(app.status)">
+                        {{ app.status }}
+                     </span>
+                  </td>
+                  <td class="px-4 py-4">
+                     <button
+                       type="button"
+                       class="inline-flex items-center gap-1 border border-sky-200 px-3 py-1 text-xs font-medium text-sky-700 transition hover:bg-sky-50"
+                       (click)="editAmendment(app.amendmentId)"
+                     >
+                       <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.5 10s2.5-5 7.5-5 7.5 5 7.5 5-2.5 5-7.5 5-7.5-5-7.5-5Zm7.5 2a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
+                       </svg>
+                       {{ isEditable(app.status) ? 'Edit' : 'View' }}
+                     </button>
+                  </td>
+                </tr>
+               }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+</app-portal-shell>

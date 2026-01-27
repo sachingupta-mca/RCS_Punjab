@@ -200,8 +200,23 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     icon: 'contract_edit',
     accent: 'bg-amber-500/20 text-amber-100',
     requiredPermissions: ['sidebar:amendment'],
-    href: '/admin/annual-return',
     isVisible: false,
+    children: [
+      {
+        label: 'New Amendment',
+        icon: 'add_circle',
+        requiredPermissions: ['sidebar:amendment'],
+        href: '/dashboard/amendment/new',
+        isVisible: false,
+      },
+      {
+        label: 'My Amendments',
+        icon: 'visibility',
+        requiredPermissions: ['sidebar:amendment'],
+        href: '/dashboard/amendments',
+        isVisible: false,
+      },
+    ],
   },
   {
     label: 'Liquidation',
@@ -335,15 +350,15 @@ export class PortalSidebarComponent implements OnInit {
                 return of<Permission[]>([]);
               }
               return this.rolePermissionsService.getPermissionsForRole(roleId);
-            })
-          )
+            }),
+          ),
         ),
-        takeUntilDestroyed(this.destroyRef)
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((permissions: Permission[]) => {
         this.dashboardnavItems = this.applyVisibility(
           DASHBOARD_MENU_ITEMS,
-          permissions
+          permissions,
         );
 
         this.navItems = this.applyVisibility(sidebarmenuitem, permissions);
@@ -357,7 +372,7 @@ export class PortalSidebarComponent implements OnInit {
   get effectivePermissions(): UserPermission[] | null {
     const roleKeys =
       this.roles?.map((role) =>
-        typeof role === 'string' ? role : role.roleKey ?? role.roleName ?? ''
+        typeof role === 'string' ? role : (role.roleKey ?? role.roleName ?? ''),
       ) ?? [];
     if (!this.permissions?.length && !roleKeys.length) {
       return null;
@@ -367,7 +382,7 @@ export class PortalSidebarComponent implements OnInit {
 
   private applyVisibility(
     items: SidebarMenuItem[],
-    permissions: Permission[]
+    permissions: Permission[],
   ): SidebarMenuItem[] {
     return items.map((item) => {
       const childItems = item.children
@@ -377,8 +392,8 @@ export class PortalSidebarComponent implements OnInit {
       const hasPermission = permissions.some((p) =>
         item.requiredPermissions?.some(
           (rp) =>
-            rp.toLowerCase().trim() === p.permissionKey.toLowerCase().trim()
-        )
+            rp.toLowerCase().trim() === p.permissionKey.toLowerCase().trim(),
+        ),
       );
 
       return {

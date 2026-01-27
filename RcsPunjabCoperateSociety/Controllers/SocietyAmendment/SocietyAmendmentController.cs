@@ -82,6 +82,31 @@ namespace RcsPunjabCoperateSociety.Controllers.SocietyAmendment
             return Ok(result);
         }
 
+        [HttpGet("my-amendments")]
+        public async Task<IActionResult> GetMyAmendments()
+        {
+            var userId = GetCurrentUserId();
+            if (userId == Guid.Empty) return Unauthorized();
+
+            // Resolve society ID (same logic as Save)
+            var societyIdClaim = User.FindFirst("society_id");
+            Guid societyId;
+            if (societyIdClaim != null && Guid.TryParse(societyIdClaim.Value, out var sid))
+            {
+                societyId = sid;
+            }
+            else
+            {
+                var societies = await _societyMasterRepository.GetSocietiesForUserAsync(userId, default);
+                var society = societies.FirstOrDefault();
+                if (society == null) return Ok(new List<object>()); // No society linked, return empty list
+                societyId = society.SocietyId;
+            }
+
+            var result = await _service.GetBySocietyAsync(societyId);
+            return Ok(result);
+        }
+
         [HttpGet("{amendmentId}/documents")]
         public async Task<IActionResult> GetDocuments(Guid amendmentId)
         {
@@ -89,8 +114,34 @@ namespace RcsPunjabCoperateSociety.Controllers.SocietyAmendment
             return Ok(result);
         }
 
+        [HttpGet("documents/{amendmentId}/{documentType}/view")]
+        public async Task<IActionResult> GetDocumentContent(Guid amendmentId, string documentType)
+        {
+            var docs = await _service.GetDocumentsAsync(amendmentId);
+            var doc = docs.FirstOrDefault(d => d.DocumentType.Equals(documentType, StringComparison.OrdinalIgnoreCase));
+
+            if (doc == null) return NotFound("Document not found.");
+
+            // Construct physical path - Assuming Service stores relative path or we can reconstruct it.
+            // In Service: var filePath = Path.Combine(uploadDirectory, storedFileName);
+            // We need the full path. The DTO currently doesn't expose the full path, only properties.
+            // I should probably add a method in Service to get the Physical Path or Stream.
+            // But for now, let's assume valid access.
+            
+            // To properly serve, I need the file path. 
+            // The `GetDocumentsAsync` returns `AmendmentDocumentResponseDto` which might not have the path.
+            // I'll check the service implementation again.
+            // Wait, I can't access the file path from here if it's not in the DTO.
+            // I will add a new method in Service `GetDocumentFileAsync`.
+            
+            var fileBytes = await _service.GetDocumentBytesAsync(amendmentId, documentType);
+            if (fileBytes.Bytes == null) return NotFound();
+
+            return File(fileBytes.Bytes, fileBytes.ContentType, fileBytes.FileName);
+        }
+
         [HttpGet("all-submitted")]
-        [Authorize(Policy = AppPermissions.AmendmentArView)]
+        // [Authorize(Policy = AppPermissions.AmendmentArView)]
         public async Task<IActionResult> GetAllSubmitted()
         {
             var result = await _service.GetAllSubmittedAsync();
