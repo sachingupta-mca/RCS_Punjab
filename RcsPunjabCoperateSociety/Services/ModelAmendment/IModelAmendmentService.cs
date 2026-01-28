@@ -12,6 +12,8 @@ namespace Services.ModelAmendment
             string pdfPath,
             Guid createdBy,
             IEnumerable<Guid> targetSocietyIds);
+            
+        Task<IEnumerable<dynamic>> GetAllAsync();
 
         Task<dynamic?> GetByIdAsync(Guid modelAmendmentId);
     }

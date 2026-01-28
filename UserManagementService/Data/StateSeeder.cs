@@ -5,11 +5,11 @@ using System.Threading.Tasks;
 
 public class StateSeeder
 {
-    private readonly IDbConnection _db;
+    private readonly IDbConnection _connection;
 
-    public StateSeeder(IDbConnection db)
+    public StateSeeder(IDbConnection connection)
     {
-        _db = db;
+        _connection = connection;
     }
 
     public async Task SeedAsync()
@@ -57,7 +57,7 @@ public class StateSeeder
         foreach (var state in states)
         {
             // Check if state exists by state_code
-            var exists = await _db.ExecuteScalarAsync<bool>(
+            var exists = await _connection.ExecuteScalarAsync<bool>(
                 @"SELECT EXISTS (
                     SELECT 1
                     FROM states_master
@@ -67,7 +67,7 @@ public class StateSeeder
 
             if (!exists)
             {
-                await _db.ExecuteAsync(
+                await _connection.ExecuteAsync(
                     @"INSERT INTO states_master (id, state_code, name, hindi_name, local_name, state_or_ut, is_active)
                       VALUES (@Id, @StateCode, @Name, @HindiName, @LocalName, @StateOrUt, TRUE)",
                     state);

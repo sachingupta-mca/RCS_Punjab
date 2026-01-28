@@ -11,6 +11,8 @@ namespace Repositories.Interfaces
             string pdfPath,
             Guid createdBy);
 
+        Task<IEnumerable<dynamic>> GetAllAsync();
+
         Task<dynamic?> GetByIdAsync(Guid modelAmendmentId);
     }
 }

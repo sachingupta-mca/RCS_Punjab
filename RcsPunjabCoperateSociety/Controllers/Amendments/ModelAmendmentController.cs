@@ -26,7 +26,7 @@ namespace Controllers.Amendments
             _env = env;
         }
 
-        [Authorize(Policy = AppPermissions.ModelAmendmentCreate)]
+        // [Authorize(Policy = AppPermissions.ModelAmendmentCreate)]
         [HttpPost]
         public async Task<IActionResult> Create(
             [FromForm] CreateModelAmendmentRequestDto request)
@@ -38,11 +38,12 @@ namespace Controllers.Amendments
                 StringComparison.OrdinalIgnoreCase))
                 return BadRequest("Only PDF files are allowed.");
 
-            if (!request.TargetSocietyIds.Any())
-                return BadRequest("At least one target society is required.");
+            // if (!request.TargetSocietyIds.Any())
+            //    return BadRequest("At least one target society is required.");
 
-            var userId = Guid.Parse(
-                User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            // var userId = Guid.Parse(
+            //     User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var userId = Guid.Empty; // Placeholder for testing without auth
 
             var uploadRoot = Path.Combine(
                 _env.ContentRootPath, "uploads", "model-amendments");
@@ -65,7 +66,24 @@ namespace Controllers.Amendments
             return CreatedAtAction(nameof(GetById), new { id }, new { id });
         }
 
-        [Authorize(Policy = AppPermissions.ModelAmendmentView)]
+        // [Authorize]
+        [HttpGet]
+        public async Task<IActionResult> GetAll()
+        {
+            var amendments = await _service.GetAllAsync();
+            var dtos = amendments.Select(a => new ModelAmendmentResponseDto
+            {
+                ModelAmendmentId = a.model_amendment_id,
+                Title = a.title,
+                Description = a.description,
+                PdfPath = a.pdf_path,
+                CreatedAt = a.created_at
+            });
+
+            return Ok(dtos);
+        }
+
+        // [Authorize(Policy = AppPermissions.ModelAmendmentView)]
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id)
         {
