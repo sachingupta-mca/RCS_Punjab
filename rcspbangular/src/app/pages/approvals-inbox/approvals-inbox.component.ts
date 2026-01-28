@@ -114,7 +114,7 @@ export class ApprovalsInboxComponent implements OnInit {
       return [];
     }
     return this.allStatusOptions.filter((option) =>
-      this.canViewStatusOption(option, permissionKeys)
+      this.canViewStatusOption(option, permissionKeys),
     );
   });
   readonly cases = signal<WorkflowCaseSummary[]>([]);
@@ -144,7 +144,7 @@ export class ApprovalsInboxComponent implements OnInit {
     }
     return Math.min(
       total,
-      (this.currentPage() - 1) * this.pageSize() + this.cases().length
+      (this.currentPage() - 1) * this.pageSize() + this.cases().length,
     );
   });
 
@@ -158,7 +158,7 @@ export class ApprovalsInboxComponent implements OnInit {
     }
     const current = this.statusFilter();
     const stillAllowed = available.some(
-      (option) => option.value === current.value
+      (option) => option.value === current.value,
     );
     if (!stillAllowed) {
       this.statusFilter.set(available[0]);
@@ -187,7 +187,7 @@ export class ApprovalsInboxComponent implements OnInit {
           pageSize,
           search,
           status,
-        })
+        }),
       );
       const items = this.filterApplicantOnlyCases(result.items ?? []);
       const totalCount = result.totalCount ?? 0;
@@ -203,7 +203,7 @@ export class ApprovalsInboxComponent implements OnInit {
     } catch (error: any) {
       console.error('Failed to load workflow inbox', error);
       this.errorMessage.set(
-        'Unable to load inbox data from the workflow service. Please try again after confirming the backend API is available.'
+        'Unable to load inbox data from the workflow service. Please try again after confirming the backend API is available.',
       );
       this.cases.set([]);
       this.totalCount.set(0);
@@ -244,35 +244,35 @@ export class ApprovalsInboxComponent implements OnInit {
   }
 
   private filterApplicantOnlyCases(
-    items: WorkflowCaseSummary[]
+    items: WorkflowCaseSummary[],
   ): WorkflowCaseSummary[] {
     return items.filter(
-      (item) => !this.isApplicantOnlyStatus(item.currentStatus)
+      (item) => !this.isApplicantOnlyStatus(item.currentStatus),
     );
   }
 
   private isApplicantOnlyStatus(status: string): boolean {
     const normalized = status?.toUpperCase() ?? '';
     return this.applicantOnlyStatuses.some(
-      (candidate) => normalized === candidate.toUpperCase()
+      (candidate) => normalized === candidate.toUpperCase(),
     );
   }
 
   private canViewStatusOption(
     option: StatusFilterOption,
-    permissionKeys: Set<string>
+    permissionKeys: Set<string>,
   ): boolean {
     if (!option.requiredPermissions?.length) {
       return true;
     }
     return option.requiredPermissions.some((permission) =>
-      this.hasPermission(permission, permissionKeys)
+      this.hasPermission(permission, permissionKeys),
     );
   }
 
   private hasPermission(
     permissionKey: string,
-    permissionKeys: Set<string>
+    permissionKeys: Set<string>,
   ): boolean {
     const normalized = permissionKey?.toLowerCase().trim();
     if (!normalized) {
@@ -290,7 +290,7 @@ export class ApprovalsInboxComponent implements OnInit {
         return;
       }
       const roles = await firstValueFrom(
-        this.userRolesService.getRolesForUser(user.id)
+        this.userRolesService.getRolesForUser(user.id),
       );
       const roleId = this.parseRoleId(roles?.[0]?.id);
       if (roleId == null) {
@@ -298,7 +298,7 @@ export class ApprovalsInboxComponent implements OnInit {
         return;
       }
       const permissions = await firstValueFrom(
-        this.rolePermissionsService.getPermissionsForRole(roleId)
+        this.rolePermissionsService.getPermissionsForRole(roleId),
       );
       this.permissionKeys.set(this.buildPermissionKeySet(permissions));
     } catch (error) {
@@ -332,7 +332,7 @@ export class ApprovalsInboxComponent implements OnInit {
   }
 
   private parseRoleId(
-    roleId: number | string | undefined | null
+    roleId: number | string | undefined | null,
   ): number | null {
     if (typeof roleId === 'number') {
       return roleId;

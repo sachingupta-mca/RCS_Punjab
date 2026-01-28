@@ -139,9 +139,9 @@ namespace RcsPunjabCoperateSociety.Repositories
                     VALUES 
                     (
                         @CalendarId, 
-                        907, 
-                        908, 
-                        1531,
+                        956, 
+                        957, 
+                        1378,
                         @UserId,
                         null,
                         'Audit Calendar Submitted',

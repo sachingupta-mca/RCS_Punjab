@@ -47,5 +47,17 @@ namespace Repositories
 
             return await _connection.QueryFirstOrDefaultAsync(sql, new { Id = modelAmendmentId });
         }
+
+        public async Task<IEnumerable<dynamic>> GetAllAsync()
+        {
+            var sql = @"
+                SELECT model_amendment_id, title, description, pdf_path, created_at
+                FROM model_amendments
+                WHERE is_active = TRUE
+                ORDER BY created_at DESC;
+            ";
+
+            return await _connection.QueryAsync(sql);
+        }
     }
 }
