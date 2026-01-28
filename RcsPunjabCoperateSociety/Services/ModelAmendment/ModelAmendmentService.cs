@@ -36,6 +36,7 @@ namespace Services.ModelAmendment
             Guid createdBy,
             IEnumerable<Guid> targetSocietyIds)
         {
+            if (_db.State != ConnectionState.Open) _db.Open();
             using var transaction = _db.BeginTransaction();
 
             try
@@ -48,31 +49,31 @@ namespace Services.ModelAmendment
                     createdBy);
 
                 //  Persist notified societies (idempotent via DB constraint)
-                await _targetRepo.InsertTargetsAsync(
-                    modelAmendmentId,
-                    targetSocietyIds);
+                // await _targetRepo.InsertTargetsAsync(
+                //     modelAmendmentId,
+                //     targetSocietyIds);
 
                 //  Create notifications & dashboard tasks
-                foreach (var societyId in targetSocietyIds)
-                {
-                    await _notificationRepo.CreateAsync(
-                        userId: null,
-                        societyId: societyId,
-                        title: "New Model Amendment Proposed by Registrar",
-                        message: description,
-                        referenceType: "MODEL_AMENDMENT",
-                        referenceId: modelAmendmentId,
-                        actionUrl: $"/model-amendments/{modelAmendmentId}"
-                    );
+                // foreach (var societyId in targetSocietyIds)
+                // {
+                //     await _notificationRepo.CreateAsync(
+                //         userId: null,
+                //         societyId: societyId,
+                //         title: "New Model Amendment Proposed by Registrar",
+                //         message: description,
+                //         referenceType: "MODEL_AMENDMENT",
+                //         referenceId: modelAmendmentId,
+                //         actionUrl: $"/model-amendments/{modelAmendmentId}"
+                //     );
 
-                    await _taskRepo.CreateAsync(
-                        societyId: societyId,
-                        taskType: "MODEL_AMENDMENT",
-                        referenceId: modelAmendmentId,
-                        title: "Model Bye-Law Amendment Proposed",
-                        description: "Please take this for adoption in your next General Meeting as per Rule 10."
-                    );
-                }
+                //     await _taskRepo.CreateAsync(
+                //         societyId: societyId,
+                //         taskType: "MODEL_AMENDMENT",
+                //         referenceId: modelAmendmentId,
+                //         title: "Model Bye-Law Amendment Proposed",
+                //         description: "Please take this for adoption in your next General Meeting as per Rule 10."
+                //     );
+                // }
 
                 transaction.Commit();
                 return modelAmendmentId;
@@ -82,6 +83,11 @@ namespace Services.ModelAmendment
                 transaction.Rollback();
                 throw;
             }
+        }
+
+        public async Task<IEnumerable<dynamic>> GetAllAsync()
+        {
+            return await _modelAmendmentRepo.GetAllAsync();
         }
 
         public async Task<dynamic?> GetByIdAsync(Guid modelAmendmentId)

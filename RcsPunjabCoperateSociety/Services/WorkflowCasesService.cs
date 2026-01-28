@@ -425,6 +425,7 @@ public class WorkflowCasesService : IWorkflowCasesService
                 fromStatusId = await GetWorkflowStatusIdAsync(workflowStatusKey, cancellationToken);
             }
         }
+        }
         catch (InvalidOperationException) 
         {
             // Status not in DB (e.g. DRAFT), treat as null for ID lookup
