@@ -70,6 +70,31 @@ SELECT sa.amendment_id            AS ApplicationId,
        'Amendment'                AS Module
   FROM society_amendments sa
        LEFT JOIN society_master sm ON sm.society_id = sa.society_id
+UNION ALL
+SELECT ac.calendar_id            AS ApplicationId,
+       CAST(ac.calendar_id AS VARCHAR) AS ApplicationNumber,
+       0                          AS StatusId,
+       COALESCE(
+        (SELECT asm.status_code 
+           FROM application_workflow_history h
+           JOIN application_workflow_status_master asm ON asm.status_id = h.to_status_id
+          WHERE h.application_id = ac.calendar_id
+          ORDER BY h.created_on DESC
+          LIMIT 1),
+        ac.status
+       )                          AS CurrentStatusCode,
+       NULL                       AS CreatedOn,
+       NULL                       AS SubmittedOn,
+       NULL                       AS ProposedSocietyName,
+       NULL                       AS AssignedRole,
+       NULL                       AS AreaOfOperations,
+       NULL                       AS PrimaryContactPersonName,
+       NULL                       AS ContactMobile,
+       NULL                       AS SocietyEmail,
+       NULL                       AS ProposedRegisteredAddress,
+       'Audit Calendar'                AS Module
+  FROM audit_calendar ac
+       LEFT JOIN society_master sm ON sm.society_id = ac.society_id
  ORDER BY CreatedOn DESC
  LIMIT @Limit;";
 
