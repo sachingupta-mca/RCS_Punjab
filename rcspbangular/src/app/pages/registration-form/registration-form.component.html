@@ -140,18 +140,19 @@
         </div>
         <div class="grid gap-4 px-6 py-6 md:grid-cols-2">
           <label class="form-field">
-            <span>Proposed Society Name *</span>
+            <span>Proposed Society Name <span class="text-rose-500"></span>*</span>
             <input
               type="text"
               formControlName="proposedSocietyName"
               class="form-input"
+              required
             />
             @if (hasSocietyError('proposedSocietyName')) {
             <small class="error-text">Enter the proposed society name.</small>
             }
           </label>
           <label class="form-field">
-            <span>Type of Society *</span>
+            <span>Type of Society <span class="text-rose-500">*</span></span>
             <select formControlName="sector" class="form-input">
               <option value="" disabled>Select a sector</option>
               @for (sector of sectors(); track sector.typeId) {
@@ -169,7 +170,7 @@
             }
           </label>
           <label class="form-field">
-            <span>Applicable Act *</span>
+            <span>Applicable Act <span class="text-rose-500">*</span></span>
             <select formControlName="applicableActId" class="form-input">
               <option value="" disabled>Select an act</option>
               @for (act of applicableActs(); track act.actId) {
@@ -193,7 +194,7 @@
             }
           </label>
           <label class="form-field">
-            <span>Area of Operations *</span>
+            <span>Area of Operations <span class="text-rose-500">*</span></span>
             <input
               type="text"
               formControlName="areaOfOperations"
@@ -205,7 +206,7 @@
             }
           </label>
           <label class="form-field">
-            <span>District *</span>
+            <span>District <span class="text-rose-500">*</span></span>
             <select formControlName="districtId" class="form-input">
               <option value="" disabled>Select district</option>
               @for (district of districtOptions(); track district.id) {
@@ -221,7 +222,7 @@
             }
           </label>
           <label class="form-field">
-            <span>Block *</span>
+            <span>Block <span class="text-rose-500">*</span></span>
             <select formControlName="blockId" class="form-input">
               <option value="" disabled>Select block</option>
               @for (block of blockOptions(); track block.id) {
@@ -237,7 +238,7 @@
             }
           </label>
           <label class="form-field md:col-span-2">
-            <span>Office Address *</span>
+            <span>Office Address <span class="text-rose-500">*</span></span>
             <textarea
               rows="3"
               formControlName="officeAddress"
@@ -248,14 +249,14 @@
             }
           </label>
           <label class="form-field">
-            <span>Pin Code *</span>
+            <span>Pin Code <span class="text-rose-500">*</span></span>
             <input type="text" formControlName="pinCode" class="form-input" />
             @if (hasSocietyError('pinCode')) {
             <small class="error-text">Enter a valid 6-digit pin code.</small>
             }
           </label>
           <label class="form-field">
-            <span>Primary Contact Person *</span>
+            <span>Primary Contact Person <span class="text-rose-500">*</span></span>
             <input
               type="text"
               formControlName="primaryContactPerson"
@@ -266,7 +267,7 @@
             }
           </label>
           <label class="form-field">
-            <span>Contact Email *</span>
+            <span>Contact Email <span class="text-rose-500">*</span></span>
             <input
               type="email"
               formControlName="contactEmail"
@@ -277,7 +278,7 @@
             }
           </label>
           <label class="form-field">
-            <span>Contact Mobile *</span>
+            <span>Contact Mobile <span class="text-rose-500">*</span></span>
             <input
               type="tel"
               formControlName="contactMobile"
@@ -382,7 +383,7 @@
             <div class="px-4 py-4 md:px-6">
               <div [formGroup]="newMemberForm" class="grid gap-4 md:grid-cols-2">
                 <label class="form-field">
-                  <span>Full Name *</span>
+                  <span>Full Name <span class="text-rose-500">*</span></span>
                   <input
                     type="text"
                     formControlName="name"
@@ -394,20 +395,21 @@
                   }
                 </label>
                 <label class="form-field">
-                  <span>Aadhaar (12 digits) *</span>
+                  <span>Aadhaar (12 digits) <span class="text-rose-500">*</span></span>
                   <input
                     type="text"
                     formControlName="aadhaar"
                     class="form-input"
                     inputmode="numeric"
                     placeholder="xxxxxxxxxxxx"
+                    required
                   />
                   @if (hasMemberError('aadhaar')) {
                   <small class="error-text">Enter a valid 12 digit Aadhaar.</small>
                   }
                 </label>
                 <label class="form-field md:col-span-2">
-                  <span>Full Address *</span>
+                  <span>Full Address <span class="text-rose-500">*</span></span>
                   <textarea
                     rows="3"
                     formControlName="address"
@@ -421,7 +423,7 @@
                   }
                 </label>
                 <label class="form-field">
-                  <span>Share Capital (₹) *</span>
+                  <span>Share Capital (₹) <span class="text-rose-500">*</span></span>
                   <input
                     type="text"
                     inputmode="decimal"
@@ -435,7 +437,7 @@
                   }
                 </label>
                 <label class="form-field">
-                  <span>Designation *</span>
+                  <span>Designation <span class="text-rose-500">*</span></span>
                   <select formControlName="designationId" class="form-input">
                     @for (
                       designation of memberDesignations;

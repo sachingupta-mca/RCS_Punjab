@@ -355,7 +355,8 @@ ORDER BY application_id, created_on DESC;";
                     to_user_id,
                     action_comments,
                     created_on,
-                    created_by)
+                    created_by,
+                    module_code)
                 VALUES (
                     @HistoryId,
                     @ApplicationId,
@@ -366,7 +367,10 @@ ORDER BY application_id, created_on DESC;";
                     @ToUserId,
                     @Comments,
                     @CreatedOn,
-                    @CreatedBy);";
+                    @CreatedBy,
+                    @ModuleCode);";
+
+            var moduleCode = plan.IsAmendment ? "AMENDMENT" : "REGISTRATION";
 
             await connection.ExecuteAsync(new CommandDefinition(
                 insertHistorySql,
@@ -381,7 +385,8 @@ ORDER BY application_id, created_on DESC;";
                     ToUserId = (Guid?)null,
                     Comments = plan.Remarks,
                     CreatedOn = plan.ActionOn,
-                    CreatedBy = actorUserId == Guid.Empty ? Guid.Empty : actorUserId
+                    CreatedBy = actorUserId == Guid.Empty ? Guid.Empty : actorUserId,
+                    ModuleCode = moduleCode
                 },
                 transaction: transaction,
                 cancellationToken: cancellationToken));

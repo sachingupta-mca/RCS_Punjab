@@ -12,6 +12,7 @@ public class WorkflowMasterSeeder
 
     private static readonly WorkflowStatusSeed[] StatusSeeds =
     {
+        new("DRAFT", "Draft", 5, "Application in draft state."),
         new("SUBMITTED_NEW", "Submitted (New)", 10, "Newly submitted application awaiting scrutiny by dealing hand."),
         new("SUBMITTED_RESUBMIT", "Submitted (Resubmission)", 20, "Application resubmitted by applicant after objections."),
         new("RETURNED_APPLICANT", "Returned to Applicant", 30, "Application returned to applicant for corrections."),
@@ -24,6 +25,7 @@ public class WorkflowMasterSeeder
         new("APPROVED_PENDING_SIGNING", "Approved - Pending Signing", 100, "Approved by DR, awaiting AR digital signing."),
         new("REJECTED", "Rejected", 110, "Application rejected with speaking order."),
         new("WF_START", "Workflow Start", 0, "Virtual start state before first submit"),
+        new("AMEND_DRAFT", "Amendment Draft", 120, "Amendment is saved as DRAFT"),
         new("AMEND_SUBMITTED", "Amendment Submitted", 10, "Submitted by society"),
         new("AMEND_AR_PENDING", "Pending with Assistant Registrar", 15, "Amendment pending with Assistant Registrar for scrutiny"),
         new("AMEND_RETURNED_SOCIETY", "Returned to Society", 20, "Returned for correction"),
@@ -39,6 +41,7 @@ public class WorkflowMasterSeeder
 
     private static readonly WorkflowActionSeed[] ActionSeeds =
     {
+        new("SUBMIT", "Submit Application", "DRAFT", "SUBMITTED_NEW", "registration:submit_application", "Submit application for registration."),
         new("FORWARD_ACCOUNT", "Forward to Account Officer", "SUBMITTED_NEW", "PENDING_ACCOUNT_VERIFY", "actions:submitted_new", "Dealing Hand forwards the file for fee verification."),
         new("FORWARD_ACCOUNT", "Forward to Account Officer", "SUBMITTED_RESUBMIT", "PENDING_ACCOUNT_VERIFY", "actions:submitted_resubmit", "Dealing Hand forwards resubmitted case for fee verification."),
         new("RESUBMIT", "Applicant Resubmission", "RETURNED_APPLICANT", "SUBMITTED_RESUBMIT", "actions:returned_applicant", "Applicant resubmits application after addressing objections."),
@@ -61,7 +64,7 @@ public class WorkflowMasterSeeder
         new("RETURN_APPLICANT", "Return to Applicant", "PENDING_AR_REVIEW", "RETURNED_APPLICANT", "actions:pending_ar_review", "Returns the application to the applicant with objections.", RemarksRequired: true),
         new("RETURN_APPLICANT", "Return to Applicant", "PENDING_AR_APPROVAL", "RETURNED_APPLICANT", "actions:pending_ar_approval", "Returns the application to the applicant with objections.", RemarksRequired: true),
         new("RETURN_APPLICANT", "Return to Applicant", "PENDING_DR_APPROVAL", "RETURNED_APPLICANT", "actions:pending_dr_approval", "Returns the application to the applicant with objections.", RemarksRequired: true),
-        new("AMEND_SUBMIT", "Submit Amendment", null, "AMEND_AR_PENDING", "amendment:society:save", "Submit amendment from draft to AR pending"),
+        new("AMEND_SUBMIT", "Submit Amendment", "AMEND_DRAFT", "AMEND_AR_PENDING", "amendment:society:save", "Submit amendment from draft to AR pending"),
         new("AMEND_RESUBMIT", "Resubmit Amendment", "AMEND_RETURNED_SOCIETY", "AMEND_AR_PENDING", "amendment:society:save", "Resubmit amendment after corrections", RemarksRequired: false),
         new("AMEND_RETURN", "Return to Society", "AMEND_AR_PENDING", "AMEND_RETURNED_SOCIETY", "amendment:ar:return", "Return amendment to society for correction", RemarksRequired: true),
         new("AMEND_APPROVE", "Approve Amendment", "AMEND_AR_PENDING", "AMEND_APPROVED", "amendment:ar:approve", "Approve amendment", RemarksRequired: false),
