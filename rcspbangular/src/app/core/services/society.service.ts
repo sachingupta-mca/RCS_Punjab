@@ -7,7 +7,7 @@ import { SocietySummary } from '../models/society.models';
 @Injectable({ providedIn: 'root' })
 export class SocietyService {
   private readonly http = inject(HttpClient);
-  private readonly apiBase = environment.apiBaseUrl.replace(/\/$/, '');
+  private readonly apiBase = environment.rcsapiBaseUrl.replace(/\/$/, '');
 
   getForCurrentUser(): Observable<SocietySummary[]> {
     return this.http.get<SocietySummary[]>(
@@ -18,6 +18,12 @@ export class SocietyService {
   getForUser(userId: string): Observable<SocietySummary[]> {
     return this.http.get<SocietySummary[]>(
       `${this.apiBase}/Societies/users/${userId}`
+    );
+  }
+
+  getForInspector(userId: string): Observable<SocietySummary[]> {
+    return this.http.get<SocietySummary[]>(
+      `${this.apiBase}/Societies/audit-inspectors/${userId}`
     );
   }
 

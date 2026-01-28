@@ -68,7 +68,8 @@ export class AuditCalendarEditorComponent implements OnInit {
       1,
       [Validators.required, Validators.min(1), Validators.max(12)],
     ],
-    toScheduledMonth: [1, [Validators.min(1), Validators.max(12)]],
+    actualAuditDate: [],
+    // toScheduledMonth: [null],
   });
 
   ngOnInit(): void {
@@ -84,7 +85,7 @@ export class AuditCalendarEditorComponent implements OnInit {
     }
   }
 
-  submitForm(): void {
+  submitForm(isDraft: boolean): void {
     this.statusMessage.set('');
     this.errorMessage.set('');
     if (this.calendarForm.invalid) {
@@ -98,12 +99,16 @@ export class AuditCalendarEditorComponent implements OnInit {
       return;
     }
 
+    const statusToSend = isDraft ? 'DRAFT' : 'SUBMITTED';
+
     const payload = this.calendarForm.getRawValue();
     const requestPayload: AuditCalendarCreateRequest = {
       societyId: payload.societyId,
       financialYear: payload.financialYear,
       scheduledMonth: payload.scheduledMonth,
-      toScheduledMonth: payload.toScheduledMonth || payload.scheduledMonth,
+      actualAuditDate: payload.actualAuditDate,
+      status: statusToSend,
+      // toScheduledMonth: payload.toScheduledMonth || payload.scheduledMonth,
     };
 
     this.saving.set(true);
@@ -149,7 +154,7 @@ export class AuditCalendarEditorComponent implements OnInit {
 
       financialYear: '',
       scheduledMonth: 1,
-      toScheduledMonth: 1,
+      // toScheduledMonth: 1,
     });
     this.calendarId.set(null);
     this.statusMessage.set('');
@@ -172,7 +177,7 @@ export class AuditCalendarEditorComponent implements OnInit {
 
       financialYear: calendar.financialYear,
       scheduledMonth: calendar.scheduledMonth,
-      toScheduledMonth: calendar.scheduledMonth,
+      // toScheduledMonth: calendar.scheduledMonth,
     });
   }
 
@@ -180,8 +185,14 @@ export class AuditCalendarEditorComponent implements OnInit {
     this.societyLoading.set(true);
     this.societyLoadError.set('');
 
+    const userId = this.authService.currentUser?.id ?? this.authService.userId;
+    if (!userId) {
+      this.errorMessage.set('Unable to identify the current user.');
+      return;
+    }
+
     this.societyService
-      .getAll()
+      .getForInspector(userId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (societies) => {

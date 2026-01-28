@@ -56,6 +56,17 @@ public class SocietiesController : ControllerBase
         return Ok(results);
     }
 
+    [Authorize]
+    [HttpGet("audit-inspectors/{userId:guid}")]
+    public async Task<ActionResult<IReadOnlyCollection<SocietySummaryDto>>> GetSocietiesForInspectorAsync(
+        Guid userId,
+        CancellationToken cancellationToken
+    )
+    {
+        var results = await _societyMasterService.GetSocietiesForInspectorAsync(userId, cancellationToken);
+        return Ok(results);
+    }
+
     private Guid GetCurrentUserId()
     {
         var claim = User.FindFirst(ClaimTypes.NameIdentifier);

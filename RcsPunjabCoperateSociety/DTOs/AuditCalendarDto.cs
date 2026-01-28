@@ -2,14 +2,14 @@
 {
     public class AuditCalendarDto
     {
-        public Guid UserId { get; set; }
+        public Guid CalendarId { get; set; }
         public Guid SocietyId { get; set; }
-        public long BlockId { get; set; }
-        public string? FinancialYear { get; set; }
-        public int? FromScheduledMonth { get; set; }
-        public int? ToScheduledMonth { get; set; }
+        public string FinancialYear { get; set; }
+        public int ScheduledMonth { get; set; }
+        public DateTime? ActualAuditDate { get; set; }
+        public Guid UserId { get; set; }
         public string? Status { get; set; }
-        public long CalendarId { get; set; }
+        public bool CrossAuditFlag { get; set; }
     }
     public class StatusAuditCalendarDto
     {
@@ -17,6 +17,8 @@
         public Guid UserId { get; set; }
         public string? Status { get; set; }
     }
+
+    // To be Removed
     public class ReportAuditCalendarDto
     {
         public long CalendarId { get; set; }

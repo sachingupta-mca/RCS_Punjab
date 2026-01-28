@@ -41,4 +41,11 @@ public class SocietyMasterService : ISocietyMasterService
     {
         return _repository.GetAllSocietiesAsync(search, cancellationToken);
     }
+
+    public Task<IReadOnlyCollection<SocietySummaryDto>> GetSocietiesForInspectorAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        return _repository.GetSocietiesForInspectorAsync(userId, cancellationToken);
+    }
 }

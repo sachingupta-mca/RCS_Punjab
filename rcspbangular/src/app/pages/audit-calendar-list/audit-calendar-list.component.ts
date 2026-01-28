@@ -50,6 +50,7 @@ export class AuditCalendarListComponent implements OnInit {
   readonly filteredCalendars = computed(() => this.calendars());
 
   ngOnInit(): void {
+
     this.loadCalendars();
   }
 
@@ -67,8 +68,8 @@ export class AuditCalendarListComponent implements OnInit {
           search: this.searchText() || undefined,
           societyId: societyId ? societyId : undefined,
 
-          srAuditorStatus: this.srAuditorStatusFilter() || undefined,
-          auditOfficerStatus: this.auditOfficerStatusFilter() || undefined,
+          // srAuditorStatus: this.srAuditorStatusFilter() || undefined,
+          // auditOfficerStatus: this.auditOfficerStatusFilter() || undefined,
           fromDate: this.fromDateFilter() || undefined,
           toDate: this.toDateFilter() || undefined,
         }),

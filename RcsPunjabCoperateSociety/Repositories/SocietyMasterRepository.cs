@@ -208,16 +208,16 @@ WHERE ur.user_id = au.user_id
         await OpenConnectionAsync(connection, cancellationToken);
 
         const string sql = @"
-SELECT
-    sm.society_id AS SocietyId,
-    sm.society_name AS SocietyName,
-    sm.registration_number AS RegistrationNumber,
-    sm.status AS Status
-FROM society_user_map sum
-JOIN society_master sm ON sm.society_id = sum.society_id
-WHERE sum.user_id = @UserId
-  AND sum.is_active = TRUE
-ORDER BY sm.society_name;";
+            SELECT
+                sm.society_id AS SocietyId,
+                sm.society_name AS SocietyName,
+                sm.registration_number AS RegistrationNumber,
+                sm.status AS Status
+            FROM society_user_map sum
+            JOIN society_master sm ON sm.society_id = sum.society_id
+            WHERE sum.user_id = @UserId
+            AND sum.is_active = TRUE
+            ORDER BY sm.society_name;";
 
         var rows = await connection.QueryAsync<SocietySummaryDto>(new CommandDefinition(
             sql,
@@ -252,6 +252,32 @@ ORDER BY sm.society_name;";
 
         return rows.ToList();
     }
+
+    public async Task<IReadOnlyCollection<SocietySummaryDto>> GetSocietiesForInspectorAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+
+        const string sql = @"
+            SELECT
+                sm.society_id AS SocietyId,
+                sm.society_name AS SocietyName,
+                sm.registration_number AS RegistrationNumber,
+                sm.status AS Status
+            FROM society_master sm
+            INNER JOIN users usr ON sm.block_id = usr.block::integer
+            WHERE usr.id = @UserId
+            ORDER BY sm.society_name;";
+
+        var rows = await connection.QueryAsync<SocietySummaryDto>(new CommandDefinition(
+            sql,
+            new { UserId = userId },
+            cancellationToken: cancellationToken));
+
+        return rows.ToList();    
+    }    
 
     private static async Task OpenConnectionAsync(IDbConnection connection, CancellationToken cancellationToken)
     {

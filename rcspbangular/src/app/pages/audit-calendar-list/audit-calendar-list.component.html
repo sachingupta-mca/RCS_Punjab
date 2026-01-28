@@ -108,7 +108,7 @@
 
 
 
-        <label class="text-xs font-semibold uppercase text-slate-1000">
+        <!-- <label class="text-xs font-semibold uppercase text-slate-1000">
           Sr. Auditor Status
           <select
             class="mt-2 w-full  border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-1000 focus:outline-none focus:ring-2 focus:ring-sky-100"
@@ -121,11 +121,11 @@
             <option value="APPROVED">Approved</option>
             <option value="REJECTED">Rejected</option>
           </select>
-        </label>
+        </label> -->
       </div>
 
       <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-4">
-        <label class="text-xs font-semibold uppercase text-slate-1000">
+        <!-- <label class="text-xs font-semibold uppercase text-slate-1000">
           Audit Officer Status
           <select
             class="mt-2 w-full  border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-1000 focus:outline-none focus:ring-2 focus:ring-sky-100"
@@ -137,7 +137,7 @@
             <option value="APPROVED">Approved</option>
             <option value="REJECTED">Rejected</option>
           </select>
-        </label>
+        </label> -->
 
         <label class="text-xs font-semibold uppercase text-slate-1000">
           From Date
@@ -229,12 +229,12 @@
                <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">
                 Type
               </th>
-              <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">
+              <!-- <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">
                 Sr. Auditor Status
               </th>
                <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">
                 Audit Officer Status
-              </th>
+              </th> -->
               <th scope="col" class="px-4 py-3 text-right text-xs font-semibold uppercase text-slate-1000">
                 Actions
               </th>
@@ -255,7 +255,7 @@
                <td class="whitespace-nowrap px-4 py-4 text-sm text-slate-1000">
                 {{ calendar.societyTypeName || 'N/A' }}
               </td>
-              <td class="whitespace-nowrap px-4 py-4 text-sm">
+              <!-- <td class="whitespace-nowrap px-4 py-4 text-sm">
                 <span class="inline-flex items-center" [ngClass]="getStatusConfig(calendar.srAuditorStatus).classes">
                   {{ getStatusConfig(calendar.srAuditorStatus).label }}
                 </span>
@@ -264,7 +264,7 @@
                  <span class="inline-flex items-center" [ngClass]="getStatusConfig(calendar.auditOfficerStatus).classes">
                   {{ getStatusConfig(calendar.auditOfficerStatus).label }}
                 </span>
-              </td>
+              </td> -->
               <td class="whitespace-nowrap px-4 py-4 text-right text-sm font-medium">
                 <div class="flex items-center justify-end gap-2">
                    <button
