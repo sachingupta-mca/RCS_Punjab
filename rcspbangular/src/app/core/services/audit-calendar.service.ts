@@ -68,8 +68,9 @@ export class AuditCalendarService {
       societyId: data.societyId,
       blockId: data.blockId,
       financialYear: data.financialYear,
-      fromScheduledMonth: data.scheduledMonth,
-      toScheduledMonth: data.toScheduledMonth || data.scheduledMonth,
+      ScheduledMonth: data.scheduledMonth,
+      actualAuditDate: data.actualAuditDate,
+      status : data.status
     });
   }
 
@@ -84,8 +85,8 @@ export class AuditCalendarService {
       societyId: data.societyId,
       blockId: data.blockId,
       financialYear: data.financialYear,
-      fromScheduledMonth: data.scheduledMonth,
-      toScheduledMonth: data.toScheduledMonth || data.scheduledMonth,
+      ScheduledMonth: data.scheduledMonth,
+      actualAuditDate: data.actualAuditDate
     });
   }
 

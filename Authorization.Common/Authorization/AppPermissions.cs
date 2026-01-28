@@ -191,6 +191,9 @@ public const string ModelAmendmentView   = "model_amendment:view";
     public const string ViewSystemWideData = "view_system_wide_data";
 
     //Calendar Management
+    public const string AuditCalendarActionSubmit        = "actions:audit_calendar_submit";
+    public const string AuditCalendarActionForwardToAO   = "actions:audit_calendar_forward_to_ao";
+    public const string AuditCalendarActionApproval      = "actions:audit_calendar_approval";
     public const string AuditCalendarCreate = "AuditCalendar:Create";
     public const string AuditCalendarUpdate = "AuditCalendar:Update";
     public const string AuditCalendarInspectorView = "AuditCalendar:InspectorView";

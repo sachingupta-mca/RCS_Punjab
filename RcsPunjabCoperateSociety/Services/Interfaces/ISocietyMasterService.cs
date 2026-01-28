@@ -23,4 +23,8 @@ public interface ISocietyMasterService
     Task<IReadOnlyCollection<SocietySummaryDto>> GetAllSocietiesAsync(
         string? search,
         CancellationToken cancellationToken);
+
+    Task<IReadOnlyCollection<SocietySummaryDto>> GetSocietiesForInspectorAsync(
+        Guid userId,
+        CancellationToken cancellationToken);    
 }

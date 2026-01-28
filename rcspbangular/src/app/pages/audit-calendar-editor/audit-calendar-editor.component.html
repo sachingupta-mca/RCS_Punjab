@@ -42,7 +42,7 @@
 
     <!-- Form Section -->
     <section class=" bg-white p-6 shadow-sm">
-      <form [formGroup]="calendarForm" (ngSubmit)="submitForm()" class="space-y-6">
+      <form [formGroup]="calendarForm" class="space-y-6">
         <!-- Alert Messages -->
         @if (statusMessage()) {
           <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
@@ -100,25 +100,6 @@
             }
           </div>
 
-          <!-- block ID -->
-          <div class="space-y-2">
-            <label for="blockId" class="block text-sm font-medium text-slate-1000">
-              Block ID
-              <span class="text-red-500">*</span>
-            </label>
-            <input
-              id="blockId"
-              type="number"
-              formControlName="blockId"
-              min="1"
-              class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-1000 placeholder:text-slate-1000 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
-              placeholder="Enter Block ID"
-            />
-            @if (calendarForm.get('blockId')?.invalid && calendarForm.get('blockId')?.touched) {
-              <p class="text-xs text-red-600">Block ID is required and must be greater than 0.</p>
-            }
-          </div>
-
           <!-- Financial Year -->
           <div class="space-y-2">
             <label for="financialYear" class="block text-sm font-medium text-slate-1000">
@@ -157,31 +138,33 @@
             }
           </div>
 
-          <!-- To Scheduled Month -->
+          <!-- Actual Audit Date -->
           <div class="space-y-2">
-            <label for="toScheduledMonth" class="block text-sm font-medium text-slate-1000">
-              To Scheduled Month
+            <label for="actualAuditDate" class="block text-sm font-medium text-slate-1000">
+              Actual Audit Date
               <span class="text-xs text-slate-1000">(Optional)</span>
             </label>
+            
             <input
-              id="toScheduledMonth"
-              type="number"
-              formControlName="toScheduledMonth"
-              min="1"
-              max="12"
+              id="actualAuditDate"
+              type="date"
+              formControlName="actualAuditDate" 
               class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-1000 placeholder:text-slate-1000 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
-              placeholder="1-12 (optional)"
             />
-            @if (calendarForm.get('toScheduledMonth')?.invalid && calendarForm.get('toScheduledMonth')?.touched) {
-              <p class="text-xs text-red-600">If provided, must be between 1 and 12.</p>
+
+            @if (calendarForm.get('actualAuditDate')?.invalid && calendarForm.get('actualAuditDate')?.touched) {
+              <p class="text-xs text-red-600">Please select a valid date.</p>
             }
           </div>
+
+
         </div>
 
         <!-- Form Actions -->
         <div class="flex items-center gap-3 border-t border-slate-200 pt-6">
           <button
-            type="submit"
+            type="button"
+            (click)="submitForm(false)"
             [disabled]="saving() || calendarForm.invalid"
             class="inline-flex items-center justify-center gap-2  bg-sky-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:cursor-not-allowed disabled:opacity-60"
           >
@@ -198,6 +181,24 @@
               {{ isEditMode() ? 'Update Calendar' : 'Create Calendar' }}
             }
           </button>
+
+          @if(! isEditMode())
+          {
+            <button
+              type="button"
+              (click)="submitForm(true)"
+              [disabled]="saving() || calendarForm.invalid"
+              class="inline-flex items-center justify-center gap-2  bg-sky-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+            @if (saving()) {
+              <svg class="h-4 w-4" fill="#ffffff" version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 356.725 356.725" xml:space="preserve"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <g> <g> <path d="M307.463,0h-46.35H95.611H49.259C27.905,0,10.53,17.381,10.53,38.73v279.264c0,21.352,17.375,38.73,38.729,38.73H124.3 h108.125h75.037c21.357,0,38.732-17.379,38.732-38.73V38.73C346.196,17.381,328.821,0,307.463,0z M251.43,19.365v121.922H105.295 V19.365H251.43z M133.981,337.359v-93.593h88.761v93.593H133.981z M326.83,317.994c0,10.676-8.686,19.365-19.366,19.365h-65.355 V234.084c0-5.352-4.334-9.682-9.683-9.682H124.301c-5.348,0-9.684,4.33-9.684,9.682v103.275H49.26 c-10.681,0-19.366-8.689-19.366-19.365V38.73c0-10.674,8.686-19.365,19.366-19.365h36.669v131.604 c0,5.344,4.335,9.684,9.683,9.684h165.503c5.346,0,9.682-4.34,9.682-9.684V19.365h36.668c10.682,0,19.366,8.691,19.366,19.365 L326.83,317.994L326.83,317.994z"></path> <path d="M127.043,123.898h102.64c5.347,0,9.681-4.34,9.681-9.684c0-5.351-4.334-9.682-9.681-9.682h-102.64 c-5.348,0-9.684,4.331-9.684,9.682C117.359,119.558,121.695,123.898,127.043,123.898z"></path> <path d="M127.043,90.009h102.64c5.347,0,9.681-4.34,9.681-9.684c0-5.352-4.334-9.682-9.681-9.682h-102.64 c-5.348,0-9.684,4.33-9.684,9.682C117.359,85.67,121.695,90.009,127.043,90.009z"></path> <path d="M127.043,56.119h102.64c5.347,0,9.681-4.339,9.681-9.682c0-5.352-4.334-9.682-9.681-9.682h-102.64 c-5.348,0-9.684,4.33-9.684,9.682C117.359,51.78,121.695,56.119,127.043,56.119z"></path> <path d="M203.78,253.441c-5.35,0-9.684,4.34-9.684,9.682v27.439c0,5.344,4.334,9.684,9.684,9.684c5.347,0,9.683-4.34,9.683-9.684 v-27.439C213.462,257.781,209.126,253.441,203.78,253.441z"></path> </g> </g> </g></svg>
+              Saving...
+            } @else {
+              <svg class="h-4 w-4" fill="#ffffff" version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 356.725 356.725" xml:space="preserve"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <g> <g> <path d="M307.463,0h-46.35H95.611H49.259C27.905,0,10.53,17.381,10.53,38.73v279.264c0,21.352,17.375,38.73,38.729,38.73H124.3 h108.125h75.037c21.357,0,38.732-17.379,38.732-38.73V38.73C346.196,17.381,328.821,0,307.463,0z M251.43,19.365v121.922H105.295 V19.365H251.43z M133.981,337.359v-93.593h88.761v93.593H133.981z M326.83,317.994c0,10.676-8.686,19.365-19.366,19.365h-65.355 V234.084c0-5.352-4.334-9.682-9.683-9.682H124.301c-5.348,0-9.684,4.33-9.684,9.682v103.275H49.26 c-10.681,0-19.366-8.689-19.366-19.365V38.73c0-10.674,8.686-19.365,19.366-19.365h36.669v131.604 c0,5.344,4.335,9.684,9.683,9.684h165.503c5.346,0,9.682-4.34,9.682-9.684V19.365h36.668c10.682,0,19.366,8.691,19.366,19.365 L326.83,317.994L326.83,317.994z"></path> <path d="M127.043,123.898h102.64c5.347,0,9.681-4.34,9.681-9.684c0-5.351-4.334-9.682-9.681-9.682h-102.64 c-5.348,0-9.684,4.331-9.684,9.682C117.359,119.558,121.695,123.898,127.043,123.898z"></path> <path d="M127.043,90.009h102.64c5.347,0,9.681-4.34,9.681-9.684c0-5.352-4.334-9.682-9.681-9.682h-102.64 c-5.348,0-9.684,4.33-9.684,9.682C117.359,85.67,121.695,90.009,127.043,90.009z"></path> <path d="M127.043,56.119h102.64c5.347,0,9.681-4.339,9.681-9.682c0-5.352-4.334-9.682-9.681-9.682h-102.64 c-5.348,0-9.684,4.33-9.684,9.682C117.359,51.78,121.695,56.119,127.043,56.119z"></path> <path d="M203.78,253.441c-5.35,0-9.684,4.34-9.684,9.682v27.439c0,5.344,4.334,9.684,9.684,9.684c5.347,0,9.683-4.34,9.683-9.684 v-27.439C213.462,257.781,209.126,253.441,203.78,253.441z"></path> </g> </g> </g></svg>
+              {{ 'Save Draft' }}
+            }
+            </button>
+          }
 
           <button
             type="button"

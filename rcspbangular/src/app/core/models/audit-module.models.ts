@@ -31,7 +31,8 @@ export interface AuditCalendarCreateRequest {
   blockId?: number;
   financialYear: string;
   scheduledMonth: number;
-  toScheduledMonth?: number;
+  actualAuditDate: string;
+  status: string;
 }
 
 export interface AuditCalendarStatusUpdate {
