@@ -1532,9 +1532,13 @@ public class WorkflowCasesService : IWorkflowCasesService
             CurrentStatus = statusCode,
             ForwardedBy = contactName,
             AssignedRole = assignedRole,
-            FeeAmount = 0,
-            FeeVerified = false,
-            MemberSnapshot = new WorkflowMemberSnapshotDto { TotalMembers = 0, TotalShareCapital = 0 },
+            FeeAmount = row.FeeAmount ?? 0,
+            FeeVerified = !IsStatusBeforeFeeVerification(statusCode),
+            MemberSnapshot = new WorkflowMemberSnapshotDto 
+            { 
+                TotalMembers = row.TotalMembers ?? 0, 
+                TotalShareCapital = row.TotalShareCapital ?? 0 
+            },
             Documents = new List<WorkflowDocumentDto>(),
             Timeline = timeline,
             Checklist = new List<WorkflowChecklistItemDto>(),
@@ -1571,6 +1575,15 @@ public class WorkflowCasesService : IWorkflowCasesService
             Visibility = string.IsNullOrWhiteSpace(note.Visibility) ? "internal" : note.Visibility,
             Message = note.Message ?? string.Empty
         };
+    }
+
+    private static bool IsStatusBeforeFeeVerification(string statusCode)
+    {
+        return string.Equals(statusCode, WorkflowStatusCodes.Draft, StringComparison.OrdinalIgnoreCase) ||
+               string.Equals(statusCode, WorkflowStatusCodes.SubmittedNew, StringComparison.OrdinalIgnoreCase) ||
+               string.Equals(statusCode, WorkflowStatusCodes.SubmittedResubmit, StringComparison.OrdinalIgnoreCase) ||
+               string.Equals(statusCode, WorkflowStatusCodes.ReturnedApplicant, StringComparison.OrdinalIgnoreCase) ||
+               string.Equals(statusCode, WorkflowStatusCodes.PendingAccountVerify, StringComparison.OrdinalIgnoreCase);
     }
 
     private static List<WorkflowHistoryEventDto> BuildTimelineEvents(
