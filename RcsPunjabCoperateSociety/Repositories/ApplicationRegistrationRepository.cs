@@ -132,8 +132,8 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
 
             const string upsertMembersSql = @"
                 INSERT INTO members_details (
-                    member_id, application_id, full_name, aadhaar, full_address, share_capital, designation_id, created_on, created_by, updated_on, updated_by)
-                SELECT 
+                    member_id, application_id, full_name, aadhaar, full_address, share_capital, designation_id, fathers_name, age, occupation, gender, created_on, created_by, updated_on, updated_by)
+                SELECT  
                     (x.member_id)::uuid, 
                     (x.application_id)::uuid, 
                     x.full_name, 
@@ -141,6 +141,10 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
                     x.full_address, 
                     x.share_capital, 
                     x.designation_id, 
+                    x.fathers_name,
+                    x.age,
+                    x.occupation,
+                    x.gender, 
                     COALESCE((x.created_on)::timestamp, NOW()), 
                     (x.created_by)::uuid, 
                     NOW(), 
@@ -153,6 +157,10 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
                     full_address text, 
                     share_capital numeric, 
                     designation_id int, 
+                    fathers_name text,
+                    age int,
+                    occupation text,
+                    gender text,
                     created_on text, 
                     created_by text)
                 ON CONFLICT (member_id)
@@ -162,6 +170,10 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
                     full_address = EXCLUDED.full_address, 
                     share_capital = EXCLUDED.share_capital, 
                     designation_id = EXCLUDED.designation_id, 
+                    fathers_name = EXCLUDED.fathers_name,
+                    age = EXCLUDED.age,
+                    occupation = EXCLUDED.occupation,
+                    gender = EXCLUDED.gender,
                     updated_on = NOW(), 
                     updated_by = EXCLUDED.updated_by;";
 
@@ -174,6 +186,10 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
                 full_address = m.FullAddress,
                 share_capital = m.ShareCapital,
                 designation_id = m.DesignationId,
+                fathers_name = m.FathersName,
+                age = m.Age,
+                occupation = m.Occupation,
+                gender = m.Gender,
                 created_on = m.CreatedOn == default ? (DateTime?)null : m.CreatedOn,
                 created_by = m.CreatedBy
             }));
@@ -923,6 +939,10 @@ WHERE ur.user_id = au.user_id
                 md.full_address AS FullAddress,
                 md.share_capital AS ShareCapital,
                 md.designation_id AS DesignationId,
+                md.fathers_name AS FathersName,
+                md.age AS Age,
+                md.occupation AS Occupation,
+                md.gender AS Gender,
                 COALESCE(desg.designation_name, '') AS DesignationName,
                 md.created_on AS CreatedOn,
                 md.created_by AS CreatedBy

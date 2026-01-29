@@ -213,6 +213,18 @@ export class RegistrationFormComponent implements OnInit {
       String(this.memberDesignations[0].id),
       [Validators.required],
     ],
+    fathersName: ['', [Validators.required, Validators.maxLength(256)]],
+    age: [
+      '',
+      [
+        Validators.required,
+        Validators.min(18),
+        Validators.max(120),
+        Validators.pattern(/^\d+$/),
+      ],
+    ],
+    occupation: ['', [Validators.required, Validators.maxLength(256)]],
+    gender: ['', [Validators.required]],
   });
 
   readonly members = signal<RegistrationMemberInput[]>([]);
@@ -311,9 +323,19 @@ export class RegistrationFormComponent implements OnInit {
     const shareCapitalCtrl = this.newMemberForm.get('shareCapital');
     const addressCtrl = this.newMemberForm.get('address');
     const designationCtrl = this.newMemberForm.get('designationId');
+    const fathersNameCtrl = this.newMemberForm.get('fathersName');
+    const ageCtrl = this.newMemberForm.get('age');
+    const occupationCtrl = this.newMemberForm.get('occupation');
+    const genderCtrl = this.newMemberForm.get('gender');
 
     if (nameCtrl) {
       nameCtrl.setValue(nameCtrl.value.trim());
+    }
+    if (fathersNameCtrl) {
+      fathersNameCtrl.setValue(fathersNameCtrl.value.trim());
+    }
+    if (occupationCtrl) {
+      occupationCtrl.setValue(occupationCtrl.value.trim());
     }
     if (aadhaarCtrl) {
       aadhaarCtrl.setValue((aadhaarCtrl.value || '').replace(/\D/g, ''));
@@ -354,6 +376,10 @@ export class RegistrationFormComponent implements OnInit {
       designation: designation.label,
       designationId: designation.id,
       shareCapital: Number(value.shareCapital),
+      fathersName: value.fathersName.trim(),
+      age: Number(value.age),
+      occupation: value.occupation.trim(),
+      gender: value.gender,
     };
 
     this.members.update((current) => [...current, member]);
@@ -363,6 +389,10 @@ export class RegistrationFormComponent implements OnInit {
       shareCapital: '',
       address: '',
       designationId: String(this.memberDesignations[0].id),
+      fathersName: '',
+      age: '',
+      occupation: '',
+      gender: '',
     });
   }
 
@@ -673,6 +703,10 @@ export class RegistrationFormComponent implements OnInit {
       designation: member.designationName || 'Member',
       designationId: member.designationId,
       shareCapital: member.shareCapital,
+      fathersName: member.fathersName,
+      age: member.age,
+      occupation: member.occupation,
+      gender: member.gender,
     }));
   }
 
@@ -1038,6 +1072,10 @@ export class RegistrationFormComponent implements OnInit {
           fullAddress: member.address?.trim() ?? '',
           shareCapital: member.shareCapital,
           designationId: derivedDesignationId,
+          fathersName: member.fathersName,
+          age: member.age,
+          occupation: member.occupation,
+          gender: member.gender,
         };
       },
     );

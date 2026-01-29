@@ -46,6 +46,10 @@ export interface MemberDetail {
   shareCapital: number;
   designationId: number;
   designationName: string;
+  fathersName?: string;
+  age?: number;
+  occupation?: string;
+  gender?: string;
   createdOn: string;
   createdBy: string;
 }
@@ -129,6 +133,10 @@ export interface MemberDetailRequest {
   fullAddress?: string | null;
   shareCapital: number;
   designationId: number;
+  fathersName?: string;
+  age?: number;
+  occupation?: string;
+  gender?: string;
 }
 
 export interface MembersUpsertRequest {
@@ -174,6 +182,10 @@ export interface RegistrationMemberInput {
   designationId?: number;
   designation: string;
   shareCapital: number;
+  fathersName?: string;
+  age?: number;
+  occupation?: string;
+  gender?: string;
 }
 
 export interface RegistrationDocumentInput {

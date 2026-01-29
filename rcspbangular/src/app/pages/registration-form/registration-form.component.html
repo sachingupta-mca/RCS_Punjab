@@ -402,6 +402,54 @@
                   }
                 </label>
                 <label class="form-field">
+                  <span>Father's Name <span class="text-rose-500">*</span></span>
+                  <input
+                    type="text"
+                    formControlName="fathersName"
+                    class="form-input"
+                    placeholder="Father's Name"
+                  />
+                  @if (hasMemberError('fathersName')) {
+                  <small class="error-text">Enter father's name.</small>
+                  }
+                </label>
+                <label class="form-field">
+                  <span>Age <span class="text-rose-500">*</span></span>
+                  <input
+                    type="number"
+                    formControlName="age"
+                    class="form-input"
+                    placeholder="Age"
+                  />
+                  @if (hasMemberError('age')) {
+                  <small class="error-text">Enter valid age (18+).</small>
+                  }
+                </label>
+                <label class="form-field">
+                  <span>Occupation <span class="text-rose-500">*</span></span>
+                  <input
+                    type="text"
+                    formControlName="occupation"
+                    class="form-input"
+                    placeholder="Occupation"
+                  />
+                  @if (hasMemberError('occupation')) {
+                  <small class="error-text">Enter occupation.</small>
+                  }
+                </label>
+                <label class="form-field">
+                  <span>Gender <span class="text-rose-500">*</span></span>
+                  <select formControlName="gender" class="form-input">
+                    <option value="" disabled>Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  @if (hasMemberError('gender')) {
+                  <small class="error-text">Select gender.</small>
+                  }
+                </label>
+                <label class="form-field">
                   <span>Aadhaar (12 digits) <span class="text-rose-500">*</span></span>
                   <input
                     type="text"
