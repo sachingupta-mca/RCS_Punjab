@@ -31,11 +31,15 @@ public class WorkflowMasterSeeder
         new("AMEND_RETURNED_SOCIETY", "Returned to Society", 20, "Returned for correction"),
         new("AMEND_APPROVED", "Amendment Approved", 30, "Approved by registrar"),
         new("AMEND_REJECTED", "Amendment Rejected", 40, "Rejected by registrar"),
-		new("AC_DRAFT", "Audit Calendar Draft for Audit Inspector", 120, "Application is saved as DRAFT"),
-        new("AC_PENDING_SR_AUDITOR", "Application send to Sr. Auditor", 130, "Sr. Auditor to review Audit Calendar"),
-        new("AC_PENDING_AUDIT_OFFICER", "Applcation send to Audit Officer", 140, "Audit Officer takes the final call whether to accept or reject"),
-		new("AC_APPROVED", "Application Approved", 150, "Audit Officer Approves"),
-        new("AC_REJECTED", "Application Rejected", 160, "Audit Officer Rejected")
+		
+        // Audit Calendar Module
+        new("AC_DRAFT", "Audit Calendar Draft for Audit Inspector", 120, "Application is saved as DRAFT"),
+        new("AC_SUBMITTED", "Audit Calendar Submitted", 130, "Application is Submitted"),
+        new("AC_PENDING_SR_AUDITOR", "Audit Calendar send to Sr. Auditor", 140, "Sr. Auditor to review Audit Calendar"),
+        new("AC_RETURNED_TO_INSPECTOR", "Audit Calendar Returned to Inspector", 150, "Sr. Auditor returned Audit Calendar to Inspector"),
+        new("AC_PENDING_AUDIT_OFFICER", "Audit Calendar send to Audit Officer", 150, "Audit Officer takes the final call whether to accept or reject"),
+		new("AC_APPROVED", "Audit Calendar Approved", 160, "Audit Officer Approves"),
+        new("AC_REJECTED", "Audit Calendar Rejected", 170, "Audit Officer Rejected")
 
     };
 
@@ -64,17 +68,20 @@ public class WorkflowMasterSeeder
         new("RETURN_APPLICANT", "Return to Applicant", "PENDING_AR_REVIEW", "RETURNED_APPLICANT", "actions:pending_ar_review", "Returns the application to the applicant with objections.", RemarksRequired: true),
         new("RETURN_APPLICANT", "Return to Applicant", "PENDING_AR_APPROVAL", "RETURNED_APPLICANT", "actions:pending_ar_approval", "Returns the application to the applicant with objections.", RemarksRequired: true),
         new("RETURN_APPLICANT", "Return to Applicant", "PENDING_DR_APPROVAL", "RETURNED_APPLICANT", "actions:pending_dr_approval", "Returns the application to the applicant with objections.", RemarksRequired: true),
+        
         new("AMEND_SUBMIT", "Submit Amendment", "AMEND_DRAFT", "AMEND_AR_PENDING", "amendment:society:save", "Submit amendment from draft to AR pending"),
         new("AMEND_RESUBMIT", "Resubmit Amendment", "AMEND_RETURNED_SOCIETY", "AMEND_AR_PENDING", "amendment:society:save", "Resubmit amendment after corrections", RemarksRequired: false),
         new("AMEND_RETURN", "Return to Society", "AMEND_AR_PENDING", "AMEND_RETURNED_SOCIETY", "amendment:ar:return", "Return amendment to society for correction", RemarksRequired: true),
         new("AMEND_APPROVE", "Approve Amendment", "AMEND_AR_PENDING", "AMEND_APPROVED", "amendment:ar:approve", "Approve amendment", RemarksRequired: false),
         new("AMEND_REJECT", "Reject Amendment", "AMEND_AR_PENDING", "AMEND_REJECTED", "amendment:ar:reject", "Reject amendment with speaking order", RemarksRequired: true),
-		new("AC_SUBMIT", "Application Submission", "AC_DRAFT", "AC_PENDING_SR_AUDITOR", "actions:audit_calendar_submit", "Audit Inspector Creates and Submits Audit Calendar Application"),
-        new("AC_FORWARD_AO", "Forward to Audit Inspector", "AC_PENDING_SR_AUDITOR", "AC_PENDING_AUDIT_OFFICER", "actions:audit_calendar_forward_to_ao", "Sr. Auditor verifies and forward it to AO for approval"),
-        new("AC_APPROVED", "Audit Inspector Approves", "AC_PENDING_AUDIT_OFFICER", "AC_APPROVED", "actions:audit_calendar_approval", "Audit Inspector Verifies and Approves the Audit Calendar", RemarksRequired: true),
-        new("AC_REJECTED", "Audit Inspector Rejected", "AC_PENDING_AUDIT_OFFICER", "AC_REJECTED", "actions:audit_calendar_approval", "Audit Inspector Verifies and Reject the Audit Calendar", RemarksRequired: true)
-
 		
+        // Audit Calendar Module
+        new("AC_SUBMIT", "Audit Calendar Submission", "AC_DRAFT", "AC_PENDING_SR_AUDITOR", "actions:audit_calendar_submit", "Audit Inspector Creates and Submits Audit Calendar Application"),
+        new("AC_RESUBMIT", "Audit Calendar Re Submission", "AC_RETURNED_TO_INSPECTOR", "AC_PENDING_SR_AUDITOR", "actions:audit_calendar_submit", "Audit Inspector Re Submits Returned Calendar"),
+        new("AC_RETURN", "Audit Calendar Returned", "AC_PENDING_SR_AUDITOR", "AC_RETURNED_TO_INSPECTOR", "actions:audit_calendar_return", "Sr. Auditor Returns the Audit Calendar to Audit Inspector", RemarksRequired: true),
+        new("AC_FORWARD_AO", "Forward to Audit Inspector", "AC_PENDING_SR_AUDITOR", "AC_PENDING_AUDIT_OFFICER", "actions:audit_calendar_forward_to_ao", "Sr. Auditor verifies and forward it to AO for approval"),
+        new("AC_APPROVED", "Audit Officer Approves", "AC_PENDING_AUDIT_OFFICER", "AC_APPROVED", "actions:audit_calendar_approval", "Audit Officer Verifies and Approves the Audit Calendar", RemarksRequired: true),
+        new("AC_REJECTED", "Audit Officer Rejected", "AC_PENDING_AUDIT_OFFICER", "AC_REJECTED", "actions:audit_calendar_approval", "Audit Officer Verifies and Reject the Audit Calendar", RemarksRequired: true)
 };
 
     private const string StatusUpsertSql = @"

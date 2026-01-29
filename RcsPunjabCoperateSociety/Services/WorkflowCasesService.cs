@@ -1295,6 +1295,10 @@ public class WorkflowCasesService : IWorkflowCasesService
                 }).ToList();
             }
         }
+        else if (string.Equals(state.Detail.Module, "Audit Calendar", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
         else
         {
             using var scope = _serviceProvider.CreateScope();

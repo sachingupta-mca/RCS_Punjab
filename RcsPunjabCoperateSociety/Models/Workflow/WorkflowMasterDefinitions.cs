@@ -46,6 +46,15 @@ public static class WorkflowMasterDefinitions
                 [WorkflowStatusCodes.ReturnedApplicant] = new(WorkflowStatusCodes.ReturnedApplicant, "Returned to Applicant", WorkflowActorRoles.Applicant, "Applicant must address objections and resubmit."),
                 [WorkflowStatusCodes.Rejected] = new(WorkflowStatusCodes.Rejected, "Rejected", WorkflowActorRoles.JointRegistrar, "Application rejected with speaking order."),
                 
+                //Audit Calendar Statuses
+
+                [WorkflowStatusCodes.AuditCalendarDraft] = new(WorkflowStatusCodes.AuditCalendarDraft,"Audit Calendar Draft",WorkflowActorRoles.AuditInspector, "Application is saved as DRAFT"),
+                [WorkflowStatusCodes.AuditCalendarSubmitted] = new(WorkflowStatusCodes.AuditCalendarSubmitted,"Audit Calendar Submitted",WorkflowActorRoles.AuditInspector,"Application is Submitted"),
+                [WorkflowStatusCodes.AuditPendingSrAuditor] = new(WorkflowStatusCodes.AuditPendingSrAuditor,"Audit Calendar sent to Sr. Auditor",WorkflowActorRoles.SrAuditor, "Sr. Auditor to review Audit Calendar"),
+                [WorkflowStatusCodes.AuditReturnedToInspector] = new(WorkflowStatusCodes.AuditReturnedToInspector,"Audit Calendar Returned to Inspector",WorkflowActorRoles.Inspector,"Sr. Auditor returned Audit Calendar to Inspector"),
+                [WorkflowStatusCodes.AuditPendingAuditOfficer] = new(WorkflowStatusCodes.AuditPendingAuditOfficer,"Audit Calendar sent to Audit Officer",WorkflowActorRoles.AuditOfficer, "Audit Officer takes the final call whether to accept or reject"),
+                [WorkflowStatusCodes.AuditApproved] = new(WorkflowStatusCodes.AuditApproved,"Audit Calendar Approved",WorkflowActorRoles.AuditOfficer,"Audit Officer Approves"),
+                [WorkflowStatusCodes.AuditRejected] = new(WorkflowStatusCodes.AuditRejected,"Audit Calendar Rejected",WorkflowActorRoles.AuditOfficer,"Audit Officer Rejected"),
 
 
 // AMENDMENT WORKFLOW STATUSES
@@ -250,6 +259,92 @@ public static class WorkflowMasterDefinitions
                     RemarksRequired = true,
                     StatusMessage = "Application rejected."
                 },
+
+                // --- AUDIT CALENDAR ACTIONS ---
+
+                [WorkflowActionKeys.AuditSubmit] = new WorkflowActionDefinition
+                {
+                    Key = WorkflowActionKeys.AuditSubmit,
+                    Label = "Audit Calendar Submission",
+                    ToStatus = WorkflowStatusCodes.AuditPendingSrAuditor,
+                    FromStatuses = new[] { WorkflowStatusCodes.AuditCalendarDraft },
+                    ActorRoles = new Dictionary<string, string>
+                    {
+                        [WorkflowStatusCodes.AuditCalendarDraft] = WorkflowActorRoles.AuditInspector
+                    },
+                    StatusMessage = "Audit Inspector Creates and Submits Audit Calendar Application"
+                },
+
+                [WorkflowActionKeys.AuditResubmit] = new WorkflowActionDefinition
+                {
+                    Key = WorkflowActionKeys.AuditResubmit,
+                    Label = "Audit Calendar Re-Submission",
+                    ToStatus = WorkflowStatusCodes.AuditPendingSrAuditor,
+                    FromStatuses = new[] { WorkflowStatusCodes.AuditReturnedToInspector },
+                    ActorRoles = new Dictionary<string, string>
+                    {
+                        [WorkflowStatusCodes.AuditReturnedToInspector] = WorkflowActorRoles.AuditInspector
+                    },
+                    StatusMessage = "Audit Inspector Re-Submits Returned Calendar"
+                },
+
+                [WorkflowActionKeys.AuditReturn] = new WorkflowActionDefinition
+                {
+                    Key = WorkflowActionKeys.AuditReturn,
+                    Label = "Audit Calendar Returned",
+                    ToStatus = WorkflowStatusCodes.AuditReturnedToInspector,
+                    FromStatuses = new[] { WorkflowStatusCodes.AuditPendingSrAuditor },
+                    ActorRoles = new Dictionary<string, string>
+                    {
+                        [WorkflowStatusCodes.AuditPendingSrAuditor] = WorkflowActorRoles.SrAuditor
+                    },
+                    RemarksRequired = true,
+                    StatusMessage = "Sr. Auditor Returns the Audit Calendar to Audit Inspector"
+                },
+
+                [WorkflowActionKeys.AuditForwardToAO] = new WorkflowActionDefinition
+                {
+                    Key = WorkflowActionKeys.AuditForwardToAO,
+                    Label = "Forward to Audit Officer",
+                    ToStatus = WorkflowStatusCodes.AuditPendingAuditOfficer,
+                    FromStatuses = new[] { WorkflowStatusCodes.AuditPendingSrAuditor },
+                    ActorRoles = new Dictionary<string, string>
+                    {
+                        [WorkflowStatusCodes.AuditPendingSrAuditor] = WorkflowActorRoles.SrAuditor
+                    },
+                    StatusMessage = "Sr. Auditor verifies and forward it to AO for approval"
+                },
+
+                [WorkflowActionKeys.AuditApprove] = new WorkflowActionDefinition
+                {
+                    Key = WorkflowActionKeys.AuditApprove,
+                    Label = "Audit Officer Approves",
+                    ToStatus = WorkflowStatusCodes.AuditApproved,
+                    FromStatuses = new[] { WorkflowStatusCodes.AuditPendingAuditOfficer },
+                    ActorRoles = new Dictionary<string, string>
+                    {
+                        [WorkflowStatusCodes.AuditPendingAuditOfficer] = WorkflowActorRoles.AuditOfficer
+                    },
+                    RemarksRequired = true,
+                    StatusMessage = "Audit Officer Verifies and Approves the Audit Calendar"
+                },
+
+                [WorkflowActionKeys.AuditReject] = new WorkflowActionDefinition
+                {
+                    Key = WorkflowActionKeys.AuditReject,
+                    Label = "Audit Officer Rejected",
+                    ToStatus = WorkflowStatusCodes.AuditRejected,
+                    FromStatuses = new[] { WorkflowStatusCodes.AuditPendingAuditOfficer },
+                    ActorRoles = new Dictionary<string, string>
+                    {
+                        [WorkflowStatusCodes.AuditPendingAuditOfficer] = WorkflowActorRoles.AuditOfficer
+                    },
+                    RemarksRequired = true,
+                    StatusMessage = "Audit Officer Verifies and Reject the Audit Calendar"
+                },
+
+
+
 
                 ["AMEND_SUBMIT"] = new WorkflowActionDefinition
 {

@@ -14,6 +14,15 @@ public static class WorkflowStatusCodes
     public const string ApprovedPendingSigning = "APPROVED_PENDING_SIGNING";
     public const string ReturnedApplicant = "RETURNED_APPLICANT";
     public const string Rejected = "REJECTED";
+
+    // --- NEW: AUDIT CALENDAR STATUSES ---
+    public const string AuditCalendarDraft = "AC_DRAFT";
+    public const string AuditCalendarSubmitted = "AC_SUBMITTED";
+    public const string AuditPendingSrAuditor = "AC_PENDING_SR_AUDITOR";
+    public const string AuditReturnedToInspector = "AC_RETURNED_TO_INSPECTOR";
+    public const string AuditPendingAuditOfficer = "AC_PENDING_AUDIT_OFFICER";
+    public const string AuditApproved = "AC_APPROVED";
+    public const string AuditRejected = "AC_REJECTED";
 }
 
 public static class WorkflowActorRoles
@@ -25,6 +34,9 @@ public static class WorkflowActorRoles
     public const string AssistantRegistrar = "ASSISTANT_REGISTRAR";
     public const string Inspector = "INSPECTOR";
     public const string JointRegistrar = "JOINT_REGISTRAR";
+    public const string AuditInspector = "AUDIT_INSPECTOR";
+    public const string SrAuditor = "SR_AUDITOR";
+    public const string AuditOfficer = "AUDIT_OFFICER";
 }
 
 public static class WorkflowActionKeys
@@ -40,4 +52,12 @@ public static class WorkflowActionKeys
     public const string ReturnApplicant = "RETURN_APPLICANT";
     public const string ReturnPrevious = "RETURN_PREVIOUS";
     public const string Resubmit = "RESUBMIT";
+
+    // --- NEW: AUDIT CALENDAR ACTIONS ---
+    public const string AuditSubmit = "AC_SUBMIT";
+    public const string AuditResubmit = "AC_RESUBMIT";
+    public const string AuditReturn = "AC_RETURN";
+    public const string AuditForwardToAO = "AC_FORWARD_AO";
+    public const string AuditApprove = "AC_APPROVED";
+    public const string AuditReject = "AC_REJECTED";
 }

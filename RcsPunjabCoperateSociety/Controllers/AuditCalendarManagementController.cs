@@ -31,7 +31,7 @@ namespace RcsPunjabCoperateSociety.Controllers
             {
                 await _service.SubmitDraft(dto);
 
-                string msg = dto.Status == "DRAFT" 
+                string msg = dto.ActionCode == "AC_DRAFT" 
                 ? "Draft saved successfully" 
                 : "Audit Calendar submitted successfully";
 

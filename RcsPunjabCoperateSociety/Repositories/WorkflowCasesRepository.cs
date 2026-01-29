@@ -328,16 +328,6 @@ ORDER BY application_id, created_on DESC;";
         CancellationToken cancellationToken)
     {
 
-        //  Amendment workflow hard-lock
-// Amendment status changes MUST only come from amendment-actions API
-// if (string.Equals(plan.Module, "AMENDMENT", StringComparison.OrdinalIgnoreCase)
-//     && !string.Equals(plan.TriggeredVia, "AMENDMENT_API", StringComparison.OrdinalIgnoreCase))
-// {
-//     throw new InvalidOperationException(
-//         "Amendment workflow updates are restricted to amendment-actions API.");
-// }
-
-
         using var connection = _connectionFactory.CreateConnection();
         await OpenConnectionAsync(connection, cancellationToken);
         using var transaction = connection.BeginTransaction();
@@ -441,7 +431,6 @@ ORDER BY application_id, created_on DESC;";
             
             // Use resolved business status passed from service
             // string businessStatus = targetBusinessStatus ?? plan.ToStatus;
-
             var amendmentUpdatedRows = await connection.ExecuteAsync(
                 updateAmendmentSql,
                 new
@@ -452,11 +441,9 @@ ORDER BY application_id, created_on DESC;";
                     UpdatedBy = actorUserId == Guid.Empty ? Guid.Empty : actorUserId
                 },
                 transaction);
-
             _logger.LogInformation(
                 "Updated amendment {AmendmentId}: Status={Status}, IsLocked={IsLocked}, Rows={Rows}",
                 applicationId, targetBusinessStatus, plan.IsLocked, amendmentUpdatedRows);
-
             if (amendmentUpdatedRows == 0)
             {
                 throw new InvalidOperationException(
@@ -473,9 +460,7 @@ ORDER BY application_id, created_on DESC;";
                last_updated_on = NOW(),
                last_updated_by = @UpdatedBy
          WHERE application_id = @ApplicationId;";
-
     // var registrationStatusId = MapRegistrationStatusId(plan.ToStatus);
-
     var updatedRows = await connection.ExecuteAsync(
         updateRegistrationSql,
         new
@@ -487,13 +472,18 @@ ORDER BY application_id, created_on DESC;";
             UpdatedBy = actorUserId == Guid.Empty ? Guid.Empty : actorUserId
         },
         transaction);
-
     if (updatedRows == 0)
     {
         throw new InvalidOperationException(
             $"Application {applicationId} not found while updating workflow status.");
     }
 }
+
+
+
+
+
+
 
 
             transaction.Commit();

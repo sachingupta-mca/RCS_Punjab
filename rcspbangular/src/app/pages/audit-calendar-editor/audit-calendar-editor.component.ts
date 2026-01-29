@@ -99,7 +99,7 @@ export class AuditCalendarEditorComponent implements OnInit {
       return;
     }
 
-    const statusToSend = isDraft ? 'DRAFT' : 'SUBMITTED';
+    const statusToSend = isDraft ? 'AC_DRAFT' : 'AC_SUBMIT';
 
     const payload = this.calendarForm.getRawValue();
     const requestPayload: AuditCalendarCreateRequest = {
@@ -107,7 +107,7 @@ export class AuditCalendarEditorComponent implements OnInit {
       financialYear: payload.financialYear,
       scheduledMonth: payload.scheduledMonth,
       actualAuditDate: payload.actualAuditDate,
-      status: statusToSend,
+      actionCode: statusToSend,
       // toScheduledMonth: payload.toScheduledMonth || payload.scheduledMonth,
     };
 
