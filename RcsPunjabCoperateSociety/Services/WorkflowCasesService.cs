@@ -1618,7 +1618,25 @@ public class WorkflowCasesService : IWorkflowCasesService
         {
             foreach (var history in historyRows)
             {
-                var actorRole = ResolveActorRole(history.ActorRoleKey, history.TargetRoleKey);
+                // Resolve role from definitions since DB doesn't store it
+                var actorRole = WorkflowActorRoles.DealingHand; // Default
+                if (!string.IsNullOrEmpty(history.FromStatusCode) && 
+                    WorkflowMasterDefinitions.TryGetStatus(history.FromStatusCode, out var fromStatusDef))
+                {
+                    actorRole = fromStatusDef.AssignedRole;
+                }
+                else if (string.IsNullOrEmpty(history.FromStatusCode))
+                {
+                   // Likely submission
+                   actorRole = WorkflowActorRoles.Applicant;
+                }
+                
+                // Override for specific cases if needed
+                if (history.ActorRoleKey != null) 
+                {
+                     actorRole = ResolveActorRole(history.ActorRoleKey, history.TargetRoleKey);
+                }
+
                 events.Add(new WorkflowHistoryEventDto
                 {
                     Id = history.HistoryId.ToString("N"),
