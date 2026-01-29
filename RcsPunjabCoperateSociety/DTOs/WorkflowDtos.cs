@@ -91,6 +91,7 @@ public class WorkflowActionRequestDto
 {
     [Required]
     public string Action { get; set; } = string.Empty;
+    public string Module { get; set; } = string.Empty;
     public string? Remarks { get; set; }
     public Dictionary<string, object>? Payload { get; set; }
 }

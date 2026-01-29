@@ -136,6 +136,10 @@ public static class AppPermissions
     public const string RegistrationViewById = "registration:view_by_id";
     public const string RegistrationViewByApplicant = "registration:view_by_applicant";
     public const string RegistrationDeleteDraft = "actions:delete_draft";
+    public const string ManageApplications = "Permissions.Applications.Manage";
+    public const string ReviewApplications = "Permissions.Applications.Review";
+    public const string ViewApplications = "Permissions.Applications.View";
+    public const string RegistrationIssueCertificate = "actions:issue_certificate";
 
     // Amendment Permissions - Society
     public const string AmendmentSocietySave = "amendment:society:save";
@@ -146,7 +150,6 @@ public static class AppPermissions
     public const string AmendmentArApprove = "amendment:ar:approve";
     public const string AmendmentArReject = "amendment:ar:reject";
     public const string AmendmentArReturn = "amendment:ar:return";
-    public const string RegistrationIssueCertificate = "registration:issue_certificate";
 
     // Module 2 : Audit
     public const string SidebarAuditCalendar = "sidebar:audit_calendar";

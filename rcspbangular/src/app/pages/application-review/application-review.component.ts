@@ -481,6 +481,7 @@ export class ApplicationReviewComponent implements OnInit {
 
     const payload: WorkflowActionRequest = {
       action: action.key,
+      module: detail.module,
       remarks: this.actionRemarks().trim(),
       payload: { targetStatus: action.toStatus },
     };
@@ -637,6 +638,7 @@ export class ApplicationReviewComponent implements OnInit {
     const attachments = await this.readFilesAsBase64(this.queryAttachments());
     const payload: WorkflowActionRequest = {
       action: action.key,
+      module: detail.module,
       remarks: message,
       payload: {
         targetStatus: action.toStatus,

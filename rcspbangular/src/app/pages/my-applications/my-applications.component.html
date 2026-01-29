@@ -104,13 +104,6 @@
           {{ error() }}
         </div>
       }
-
-      @if (usingSampleData()) {
-        <div class="mt-3 rounded-lg border border-sky-100 bg-sky-50 px-4 py-2 text-xs text-sky-700">
-          Displaying sample applications for preview while the service is unavailable.
-        </div>
-      }
-
       @if (loading()) {
         <div class="mt-6 flex items-center gap-2 text-sm text-slate-1000">
           <span class="h-2 w-2 animate-pulse  bg-sky-500"></span>

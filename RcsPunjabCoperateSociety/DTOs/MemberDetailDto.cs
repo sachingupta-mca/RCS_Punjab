@@ -23,4 +23,15 @@ public class MemberDetailDto
 
     [Required]
     public int DesignationId { get; set; }
+
+    [MaxLength(256)]
+    public string? FathersName { get; set; }
+
+    public int? Age { get; set; }
+
+    [MaxLength(256)]
+    public string? Occupation { get; set; }
+
+    [MaxLength(50)]
+    public string? Gender { get; set; }
 }
