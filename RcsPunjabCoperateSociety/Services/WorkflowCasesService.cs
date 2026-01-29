@@ -870,7 +870,8 @@ public class WorkflowCasesService : IWorkflowCasesService
                 string.Equals(request.Action, WorkflowActionKeys.Resubmit, StringComparison.OrdinalIgnoreCase), 
                 isAmendment,          // [NEW]
                 isLocked,             // [NEW]
-                registrationStatusId  // [NEW]
+                registrationStatusId,  // [NEW]
+                request.Module        // [NEW]
                 );
         }
     }

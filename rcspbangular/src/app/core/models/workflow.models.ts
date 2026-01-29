@@ -104,6 +104,7 @@ export interface WorkflowCaseDetail extends WorkflowCaseSummary {
 
 export interface WorkflowActionRequest {
   action: string;
+  module?: string;
   remarks?: string;
   payload?: Record<string, unknown>;
 }

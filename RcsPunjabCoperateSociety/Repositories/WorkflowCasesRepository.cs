@@ -370,7 +370,7 @@ ORDER BY application_id, created_on DESC;";
                     @CreatedBy,
                     @ModuleCode);";
 
-            var moduleCode = plan.IsAmendment ? "AMENDMENT" : "REGISTRATION";
+            var moduleCode = !string.IsNullOrEmpty(plan.Module) ? plan.Module.ToUpper() : "REGISTRATION";
 
             await connection.ExecuteAsync(new CommandDefinition(
                 insertHistorySql,
