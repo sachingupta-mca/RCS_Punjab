@@ -14,7 +14,7 @@ namespace RcsPunjabCoperateSociety.Repositories
             _db = db;
         }
 
-        public async Task<Society> GetByIdAsync(Guid societyId)
+        public async Task<SocietyInfo> GetByIdAsync(Guid societyId)
         {
             string sql = @"
             SELECT id,
@@ -24,7 +24,7 @@ namespace RcsPunjabCoperateSociety.Repositories
             FROM societies
             WHERE id = @societyId";
 
-            return await _db.QueryFirstOrDefaultAsync<Society>(
+            return await _db.QueryFirstOrDefaultAsync<SocietyInfo>(
                 sql, new 
                 {
                     societyId

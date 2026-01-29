@@ -956,6 +956,11 @@ WHERE ur.user_id = au.user_id
             application.LatestReturnRemarks = null;
         }
 
+        // Fetch Society Details if approved/registered
+        const string societySql = "SELECT * FROM society_master WHERE application_id = @ApplicationId;";
+        var societyDetails = await connection.QueryFirstOrDefaultAsync<RcsPunjabCoperateSociety.Models.Society.SocietyMaster>(societySql, new { ApplicationId = applicationId });
+        application.SocietyDetails = societyDetails;
+
         return application;
     }
 
@@ -1000,6 +1005,26 @@ WHERE ur.user_id = au.user_id
         public long? FileSizeBytes { get; set; }
         public DateTime? UploadedOn { get; set; }
         public Guid? UploadedBy { get; set; }
+    }
+
+    public async Task<int> GetDocumentTypeIdAsync(string documentTypeName, CancellationToken cancellationToken)
+    {
+        const string sql = "SELECT document_type_id FROM document_type WHERE LOWER(document_type_name) = LOWER(@DocumentTypeName) OR LOWER(description) = LOWER(@DocumentTypeName) LIMIT 1;";
+        
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+        var id = await connection.ExecuteScalarAsync<int?>(sql, new { DocumentTypeName = documentTypeName });
+        
+        if (!id.HasValue)
+        {
+            // Fallback for FIELD_REPORT if not seeded, assuming ID 5 or 6 based on enum list order? 
+            // 'BYE_LAWS','MEMBER_PROOF','AFFIDAVIT','IDENTITY_PROOF','FIELD_REPORT','OTHER'
+            // But I shouldn't guess. 
+            // If the user says "FIELD_REPORT", and it's not in DB, we have a problem.
+            throw new InvalidOperationException($"Document type '{documentTypeName}' not found.");
+        }
+        
+        return id.Value;
     }
 
     private static async Task OpenConnectionAsync(IDbConnection connection, CancellationToken cancellationToken)

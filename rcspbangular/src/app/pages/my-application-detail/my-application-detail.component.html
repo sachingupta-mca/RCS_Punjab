@@ -24,6 +24,19 @@
         </svg>
         Back to Applications
       </button>
+
+      @if (societyDetails()?.certificatePath) {
+        <a
+          [href]="societyDetails()?.certificatePath"
+          target="_blank"
+          class="inline-flex items-center gap-2  bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+        >
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+          </svg>
+          Digital Certificate
+        </a>
+      }
     </div>
 
     @if (loading()) {
@@ -52,6 +65,20 @@
               Application Number: {{ detail.applicationNumber || detail.applicationId }}
             </p>
             <p class="text-sm text-slate-1000">Internal ID: {{ detail.applicationId }}</p>
+
+            @if (societyDetails(); as soc) {
+              <div class="mt-4 border-t border-slate-100 pt-4">
+                <p class="text-xs font-semibold uppercase text-slate-500">Registered Society Details</p>
+                <div class="mt-2 grid grid-cols-1 gap-1 text-sm text-slate-1000 sm:grid-cols-2">
+                  <div>
+                    <span class="font-medium">Registration No:</span> {{ soc.registrationNumber || '—' }}
+                  </div>
+                  <div>
+                    <span class="font-medium">Date:</span> {{ soc.registrationDate | date: 'mediumDate' }}
+                  </div>
+                </div>
+              </div>
+            }
             @if (
               isDraftLikeStatus(
                 detail.statusId,

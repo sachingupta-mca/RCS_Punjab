@@ -210,7 +210,7 @@ export class ApplicationReviewComponent implements OnInit {
   private readonly permissionKeys = signal<Set<string>>(new Set());
   private readonly permissionIds = signal<Set<string>>(new Set());
   readonly quickActionButtons = computed(() =>
-    this.buildQuickActionButtons(this.availableActions())
+    this.buildQuickActionButtons(this.availableActions()),
   );
   readonly forwardTargets: { key: string; label: string }[] = [
     {
@@ -233,9 +233,16 @@ export class ApplicationReviewComponent implements OnInit {
   readonly queryDeadline = signal('');
   readonly queryAttachments = signal<File[]>([]);
   readonly queryStatus = signal('');
+  readonly fieldReportFile = signal<File | null>(null);
+
+  isFieldReportAction(action: WorkflowActionConfig): boolean {
+    return (
+      action.key === 'inspector:submit' || action.key === 'INSPECTOR_SUBMIT'
+    );
+  }
 
   readonly hasCaseAccess = computed(() =>
-    this.hasPermissionKey(CASE_VIEW_PERMISSION_KEY, this.permissionKeys())
+    this.hasPermissionKey(CASE_VIEW_PERMISSION_KEY, this.permissionKeys()),
   );
 
   readonly availableActions = computed<WorkflowActionViewModel[]>(() => {
@@ -253,12 +260,12 @@ export class ApplicationReviewComponent implements OnInit {
       }));
   });
   readonly enabledActionCount = computed(
-    () => this.availableActions().filter((action) => action.enabled).length
+    () => this.availableActions().filter((action) => action.enabled).length,
   );
 
   readonly checklistByTab = computed(() => this.caseDetail()?.checklist ?? []);
   readonly hasChecklistQuery = computed(() =>
-    this.checklistByTab().some((item) => item.status === 'query')
+    this.checklistByTab().some((item) => item.status === 'query'),
   );
   readonly canSubmitScrutiny = computed(() => {
     const items = this.checklistByTab();
@@ -271,7 +278,7 @@ export class ApplicationReviewComponent implements OnInit {
   readonly timelineSorted = computed(() =>
     (this.caseDetail()?.timeline ?? [])
       .slice()
-      .sort((a, b) => a.actionOn.localeCompare(b.actionOn))
+      .sort((a, b) => a.actionOn.localeCompare(b.actionOn)),
   );
   readonly documents = computed(() => this.buildDocumentList());
   readonly checklistStatusOptions: {
@@ -307,7 +314,7 @@ export class ApplicationReviewComponent implements OnInit {
     const stages = this.workflowStages();
     const maxReached = this.getLatestWorkflowStageIndex(
       this.caseDetail(),
-      stages
+      stages,
     );
     return stages.map((stage, index) => ({
       ...stage,
@@ -333,7 +340,7 @@ export class ApplicationReviewComponent implements OnInit {
     this.errorMessage.set('');
     try {
       const detail = await firstValueFrom(
-        this.workflowService.getCaseById(caseId)
+        this.workflowService.getCaseById(caseId),
       );
       this.caseDetail.set({
         ...detail,
@@ -342,7 +349,7 @@ export class ApplicationReviewComponent implements OnInit {
     } catch (error) {
       console.warn('Workflow service unreachable', error);
       this.errorMessage.set(
-        'Unable to load the case detail from the workflow API. Please verify the backend service is available.'
+        'Unable to load the case detail from the workflow API. Please verify the backend service is available.',
       );
       this.caseDetail.set(null);
     } finally {
@@ -353,7 +360,7 @@ export class ApplicationReviewComponent implements OnInit {
   private async loadActionConfigs(): Promise<void> {
     try {
       const configs = await firstValueFrom(
-        this.workflowService.getActionConfigs()
+        this.workflowService.getActionConfigs(),
       );
       this.actionConfigs.set(this.normalizeActionConfigs(configs));
     } catch (error) {
@@ -377,6 +384,16 @@ export class ApplicationReviewComponent implements OnInit {
     if (this.isQueryAction(action)) {
       this.openQueryDialog();
     }
+    if (this.isFieldReportAction(action)) {
+      this.fieldReportFile.set(null);
+    }
+  }
+
+  handleFieldReportSelection(event: Event): void {
+    const input = event.target as HTMLInputElement | null;
+    const file = input?.files?.[0] ?? null;
+    this.fieldReportFile.set(file);
+    this.statusMessage.set('');
   }
 
   triggerQuickAction(button: QuickActionButton): void {
@@ -408,13 +425,13 @@ export class ApplicationReviewComponent implements OnInit {
     }
     if (!this.canPerformAction(action)) {
       this.statusMessage.set(
-        'You are not allowed to perform this workflow action.'
+        'You are not allowed to perform this workflow action.',
       );
       return;
     }
     if (!this.isActionEnabledForCase(action, detail)) {
       this.statusMessage.set(
-        'This workflow action is not valid for the current case status.'
+        'This workflow action is not valid for the current case status.',
       );
       return;
     }
@@ -423,13 +440,43 @@ export class ApplicationReviewComponent implements OnInit {
       !this.isChecklistComplete(detail.checklist)
     ) {
       this.statusMessage.set(
-        'Complete all checklist items before forwarding the case.'
+        'Complete all checklist items before forwarding the case.',
       );
       return;
     }
     if (action.remarksRequired && !this.actionRemarks().trim()) {
       this.statusMessage.set('Remarks are required for this action.');
       return;
+    }
+
+    if (this.isFieldReportAction(action)) {
+      if (!this.fieldReportFile()) {
+        this.statusMessage.set('Please attach the field report document.');
+        return;
+      }
+
+      // Upload field report first
+      this.actionProcessing.set(true);
+      this.statusMessage.set('Uploading field report...');
+
+      try {
+        const file = this.fieldReportFile()!;
+        const base64 = await this.readFileAsBase64(file);
+        await firstValueFrom(
+          this.workflowService.uploadFieldReport(detail.caseId, {
+            fileName: file.name,
+            mimeType: file.type || 'application/octet-stream',
+            fileContentBase64: base64,
+          }),
+        );
+      } catch (err) {
+        console.error('Field report upload failed', err);
+        this.statusMessage.set(
+          'Unable to upload field report. Please try again.',
+        );
+        this.actionProcessing.set(false);
+        return;
+      }
     }
 
     const payload: WorkflowActionRequest = {
@@ -442,13 +489,13 @@ export class ApplicationReviewComponent implements OnInit {
     this.statusMessage.set('');
     try {
       const response = await firstValueFrom(
-        this.workflowService.performAction(detail.caseId, payload)
+        this.workflowService.performAction(detail.caseId, payload),
       );
       this.handleActionResponse(response);
     } catch (error) {
       console.error('Unable to submit workflow action', error);
       this.statusMessage.set(
-        'Workflow action could not be completed. Verify backend service.'
+        'Workflow action could not be completed. Verify backend service.',
       );
       // optimistic fallback
       const optimistic = {
@@ -468,7 +515,7 @@ export class ApplicationReviewComponent implements OnInit {
       };
       this.caseDetail.set(optimistic);
       this.statusMessage.set(
-        'Local status updated for preview. Sync once workflow API is available.'
+        'Local status updated for preview. Sync once workflow API is available.',
       );
     } finally {
       this.actionProcessing.set(false);
@@ -518,16 +565,16 @@ export class ApplicationReviewComponent implements OnInit {
           fileName: file?.name ?? 'remarks.txt',
           mimeType: file?.type || 'text/plain',
           fileContentBase64: base64Content,
-        })
+        }),
       );
       this.statusMessage.set(
-        `File forwarded to ${response.forwardTo}. Reference: ${response.referenceId}.`
+        `File forwarded to ${response.forwardTo}. Reference: ${response.referenceId}.`,
       );
       this.sendFileDialogOpen.set(false);
     } catch (error) {
       console.error('Unable to forward workflow file', error);
       this.sendFileStatus.set(
-        'Unable to forward the file. Please try again shortly.'
+        'Unable to forward the file. Please try again shortly.',
       );
     } finally {
       this.sendFileProcessing.set(false);
@@ -583,7 +630,7 @@ export class ApplicationReviewComponent implements OnInit {
     }
     if (!this.isActionEnabledForCase(action, detail)) {
       this.queryStatus.set(
-        'This workflow action is not valid for the current case status.'
+        'This workflow action is not valid for the current case status.',
       );
       return;
     }
@@ -601,7 +648,7 @@ export class ApplicationReviewComponent implements OnInit {
     this.queryStatus.set('');
     try {
       const response = await firstValueFrom(
-        this.workflowService.performAction(detail.caseId, payload)
+        this.workflowService.performAction(detail.caseId, payload),
       );
       this.handleActionResponse(response);
       this.queryDialogOpen.set(false);
@@ -609,7 +656,7 @@ export class ApplicationReviewComponent implements OnInit {
     } catch (error) {
       console.error('Unable to submit query action', error);
       this.queryStatus.set(
-        'Unable to submit the query. Please try again shortly.'
+        'Unable to submit the query. Please try again shortly.',
       );
     } finally {
       this.actionProcessing.set(false);
@@ -641,7 +688,7 @@ export class ApplicationReviewComponent implements OnInit {
   }
 
   private async readFilesAsBase64(
-    files: File[]
+    files: File[],
   ): Promise<
     { fileName: string; mimeType: string; fileContentBase64: string }[]
   > {
@@ -653,7 +700,7 @@ export class ApplicationReviewComponent implements OnInit {
         fileName: file.name,
         mimeType: file.type || 'application/octet-stream',
         fileContentBase64: await this.readFileAsBase64(file),
-      }))
+      })),
     );
     return results;
   }
@@ -676,7 +723,7 @@ export class ApplicationReviewComponent implements OnInit {
     this.noteStatusMessage.set('');
     try {
       const savedNote = await firstValueFrom(
-        this.workflowService.addNote(detail.caseId, payload)
+        this.workflowService.addNote(detail.caseId, payload),
       );
       this.caseDetail.set({
         ...detail,
@@ -687,7 +734,7 @@ export class ApplicationReviewComponent implements OnInit {
     } catch (error) {
       console.error('Unable to save workflow note', error);
       this.noteStatusMessage.set(
-        'Unable to save the note. Please try again shortly.'
+        'Unable to save the note. Please try again shortly.',
       );
     } finally {
       this.noteSubmitting.set(false);
@@ -696,7 +743,7 @@ export class ApplicationReviewComponent implements OnInit {
 
   async markChecklistItemStatus(
     itemId: string,
-    status: WorkflowChecklistItem['status']
+    status: WorkflowChecklistItem['status'],
   ): Promise<void> {
     const detail = this.caseDetail();
     if (!detail || this.checklistUpdating() === itemId) {
@@ -706,7 +753,7 @@ export class ApplicationReviewComponent implements OnInit {
       this.caseDetail.set({
         ...detail,
         checklist: detail.checklist.map((item) =>
-          item.id === itemId ? { ...item, status } : item
+          item.id === itemId ? { ...item, status } : item,
         ),
       });
       return;
@@ -717,18 +764,18 @@ export class ApplicationReviewComponent implements OnInit {
       const updatedItem = await firstValueFrom(
         this.workflowService.updateChecklistItem(detail.caseId, itemId, {
           status,
-        })
+        }),
       );
       this.caseDetail.set({
         ...detail,
         checklist: detail.checklist.map((item) =>
-          item.id === itemId ? updatedItem : item
+          item.id === itemId ? updatedItem : item,
         ),
       });
     } catch (error) {
       console.error('Checklist update failed', error);
       this.statusMessage.set(
-        'Unable to update checklist item. Please try again.'
+        'Unable to update checklist item. Please try again.',
       );
     } finally {
       this.checklistUpdating.set(null);
@@ -763,30 +810,30 @@ export class ApplicationReviewComponent implements OnInit {
     }
     if (this.hasChecklistQuery()) {
       const queryAction = this.availableActions().find((action) =>
-        this.matchesQuickAction('raise-query', action)
+        this.matchesQuickAction('raise-query', action),
       );
       if (queryAction) {
         this.selectAction(queryAction);
         return;
       }
       this.statusMessage.set(
-        'No query action is available for this case at the moment.'
+        'No query action is available for this case at the moment.',
       );
       return;
     }
     this.statusMessage.set(
-      'Verify all checklist items or raise a query before forwarding.'
+      'Verify all checklist items or raise a query before forwarding.',
     );
   }
 
   private normalizeWorkflowStages(
-    stages: WorkflowStageDefinition[]
+    stages: WorkflowStageDefinition[],
   ): WorkflowProgressStage[] {
     const normalized: WorkflowProgressStage[] = [];
     stages.forEach((stage, index) => {
       const label = stage.label?.trim();
       const statuses = (stage.statuses ?? []).filter(
-        (status): status is WorkflowStatus => Boolean(status)
+        (status): status is WorkflowStatus => Boolean(status),
       );
       if (!label || !statuses.length) {
         return;
@@ -815,7 +862,7 @@ export class ApplicationReviewComponent implements OnInit {
 
   private getLatestWorkflowStageIndex(
     detail: WorkflowCaseDetail | null,
-    stages: WorkflowProgressStage[]
+    stages: WorkflowProgressStage[],
   ): number {
     if (!detail) {
       return -1;
@@ -827,13 +874,13 @@ export class ApplicationReviewComponent implements OnInit {
     }, -1);
     const currentIndex = this.getStageIndexForStatus(
       detail.currentStatus,
-      lookup
+      lookup,
     );
     return Math.max(timelineMax, currentIndex);
   }
 
   private buildWorkflowStageLookup(
-    stages: WorkflowProgressStage[]
+    stages: WorkflowProgressStage[],
   ): Map<WorkflowStatus, number> {
     const lookup = new Map<WorkflowStatus, number>();
     stages.forEach((stage, index) => {
@@ -848,7 +895,7 @@ export class ApplicationReviewComponent implements OnInit {
 
   private getStageIndexForStatus(
     status: WorkflowStatus | null | undefined,
-    lookup: Map<WorkflowStatus, number>
+    lookup: Map<WorkflowStatus, number>,
   ): number {
     if (!status) {
       return -1;
@@ -862,7 +909,7 @@ export class ApplicationReviewComponent implements OnInit {
   }
 
   private normalizeActionConfigs(
-    configs: WorkflowActionConfigDto[]
+    configs: WorkflowActionConfigDto[],
   ): WorkflowActionConfig[] {
     return (configs ?? []).map((config) => ({
       ...config,
@@ -873,7 +920,7 @@ export class ApplicationReviewComponent implements OnInit {
 
   private isActionEnabledForCase(
     action: WorkflowActionConfig,
-    detail: WorkflowCaseDetail
+    detail: WorkflowCaseDetail,
   ): boolean {
     if (
       action.fromStatuses?.length &&
@@ -891,12 +938,12 @@ export class ApplicationReviewComponent implements OnInit {
   }
 
   private buildQuickActionButtons(
-    actions: WorkflowActionViewModel[]
+    actions: WorkflowActionViewModel[],
   ): QuickActionButton[] {
     const remaining = [...actions];
     return this.quickActionDescriptors.map((descriptor) => {
       const idx = remaining.findIndex((action) =>
-        this.matchesQuickAction(descriptor.key, action)
+        this.matchesQuickAction(descriptor.key, action),
       );
       const action = idx >= 0 ? remaining.splice(idx, 1)[0] : null;
       return { ...descriptor, action: action?.enabled ? action : null };
@@ -904,7 +951,7 @@ export class ApplicationReviewComponent implements OnInit {
   }
 
   private getActionType(
-    action: WorkflowActionConfigDto
+    action: WorkflowActionConfigDto,
   ): WorkflowActionConfig['type'] {
     const status = action.toStatus?.toUpperCase() ?? '';
     const key = action.key?.toUpperCase() ?? '';
@@ -918,7 +965,7 @@ export class ApplicationReviewComponent implements OnInit {
   }
 
   private normalizePermissionIds(
-    permissionIds?: string[]
+    permissionIds?: string[],
   ): string[] | undefined {
     const normalized = (permissionIds ?? [])
       .map((permissionId) => permissionId?.toLowerCase().trim())
@@ -928,7 +975,7 @@ export class ApplicationReviewComponent implements OnInit {
 
   private matchesQuickAction(
     key: QuickActionKey,
-    action: WorkflowActionConfig
+    action: WorkflowActionConfig,
   ): boolean {
     const status = action.toStatus?.toUpperCase() ?? '';
     const actionKey = action.key?.toUpperCase() ?? '';
@@ -979,7 +1026,7 @@ export class ApplicationReviewComponent implements OnInit {
   }
 
   private mergeChecklistDefaults(
-    checklist: WorkflowChecklistItem[]
+    checklist: WorkflowChecklistItem[],
   ): WorkflowChecklistItem[] {
     const existing = (checklist ?? []).map((item) => ({
       ...item,
@@ -1000,7 +1047,7 @@ export class ApplicationReviewComponent implements OnInit {
     const merged: WorkflowChecklistItem[] = SCRUTINY_CHECKLIST_DEFAULTS.map(
       (item) => {
         const match = normalizedExisting.get(
-          this.normalizeChecklistLabel(item.label)
+          this.normalizeChecklistLabel(item.label),
         );
         if (match) {
           used.add(match);
@@ -1014,7 +1061,7 @@ export class ApplicationReviewComponent implements OnInit {
           label: item.label,
           status: 'pending',
         };
-      }
+      },
     );
     existing.forEach((item) => {
       if (!used.has(item)) {
@@ -1037,7 +1084,7 @@ export class ApplicationReviewComponent implements OnInit {
   }
 
   private normalizeChecklistStatus(
-    status: string | null | undefined
+    status: string | null | undefined,
   ): WorkflowChecklistItem['status'] {
     switch ((status ?? '').toLowerCase()) {
       case 'verified':
@@ -1112,7 +1159,7 @@ export class ApplicationReviewComponent implements OnInit {
 
   private isGuid(value: string): boolean {
     return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-      value.trim()
+      value.trim(),
     );
   }
 
@@ -1125,7 +1172,7 @@ export class ApplicationReviewComponent implements OnInit {
       const caseId = this.caseDetail()?.caseId;
       if (caseId && this.isGuid(doc.id)) {
         return this.resolveRcsDocumentUrl(
-          `/registrations/${caseId}/documents/${doc.id}/download`
+          `/registrations/${caseId}/documents/${doc.id}/download`,
         );
       }
       return this.workflowService.getDocumentDownloadUrl(doc.id);
@@ -1143,7 +1190,7 @@ export class ApplicationReviewComponent implements OnInit {
         return;
       }
       const roles = await firstValueFrom(
-        this.userRolesService.getRolesForUser(user.id)
+        this.userRolesService.getRolesForUser(user.id),
       );
       const roleId = this.parseRoleId(roles?.[0]?.id);
       if (roleId == null) {
@@ -1152,7 +1199,7 @@ export class ApplicationReviewComponent implements OnInit {
         return;
       }
       const permissions = await firstValueFrom(
-        this.rolePermissionsService.getPermissionsForRole(roleId)
+        this.rolePermissionsService.getPermissionsForRole(roleId),
       );
       this.permissionKeys.set(this.buildPermissionKeySet(permissions));
       this.permissionIds.set(this.buildPermissionIdSet(permissions));
@@ -1167,7 +1214,7 @@ export class ApplicationReviewComponent implements OnInit {
 
   private hasPermissionKey(
     permissionKey: string,
-    permissionKeys: Set<string>
+    permissionKeys: Set<string>,
   ): boolean {
     const normalized = permissionKey?.toLowerCase().trim();
     if (!normalized) {
@@ -1182,7 +1229,7 @@ export class ApplicationReviewComponent implements OnInit {
     }
     const permissionIds = this.permissionIds();
     return action.permissionIds.some((permissionId) =>
-      permissionIds.has(permissionId.toLowerCase())
+      permissionIds.has(permissionId.toLowerCase()),
     );
   }
 
@@ -1220,7 +1267,7 @@ export class ApplicationReviewComponent implements OnInit {
   }
 
   private parseRoleId(
-    roleId: number | string | undefined | null
+    roleId: number | string | undefined | null,
   ): number | null {
     if (typeof roleId === 'number') {
       return roleId;
