@@ -504,8 +504,8 @@ export class RegistrationFormComponent implements OnInit {
 
   downloadSampleCsv(): void {
     const csvContent =
-      'FullName,Aadhaar,FullAddress,ShareCapital,DesignationId\n' +
-      'Aarav Singh,123456789012,123 Main St Punjab,1000,1\n';
+      'FullName,Aadhaar,FullAddress,ShareCapital,DesignationId,FathersName,Age,Occupation,Gender\n' +
+      'Aarav Singh,123456789012,123 Main St Punjab,1000,1,Rohan Singh,35,Farmer,Male\n';
 
     const blob = new Blob([csvContent], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
@@ -553,8 +553,17 @@ export class RegistrationFormComponent implements OnInit {
         continue; // Skip invalid lines
       }
 
-      const [fullName, aadhaar, fullAddress, shareCapital, designationIdStr] =
-        columns.map((c) => c.trim());
+      const [
+        fullName,
+        aadhaar,
+        fullAddress,
+        shareCapital,
+        designationIdStr,
+        fathersName,
+        ageStr,
+        occupation,
+        gender,
+      ] = columns.map((c) => c.trim());
 
       const designationId = Number(designationIdStr);
       const designation = this.memberDesignations.find(
@@ -575,6 +584,10 @@ export class RegistrationFormComponent implements OnInit {
           shareCapital: Number(shareCapital),
           designationId: designation.id,
           designation: designation.label,
+          fathersName: fathersName,
+          age: Number(ageStr) || 18,
+          occupation: occupation,
+          gender: gender,
         });
       }
     }
