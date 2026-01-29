@@ -39,48 +39,12 @@ export class MyApplicationsComponent implements OnInit {
   readonly searchControl = this.fb.control('');
   private readonly searchTerm = toSignal(
     this.searchControl.valueChanges.pipe(startWith('')),
-    { initialValue: '' }
+    { initialValue: '' },
   );
-
-  private readonly sampleApplications: RegistrationApplication[] = [
-    {
-      applicationId: 'REG001',
-      societyName: 'My Test Society Alpha',
-      type: 'Housing',
-      submittedOn: '2024-07-10',
-      lastUpdatedOn: '2024-07-11',
-      status: 'SUBMITTED',
-    },
-    {
-      applicationId: 'REG002',
-      societyName: 'Green Punjab Initiative',
-      type: 'Agriculture',
-      submittedOn: '2024-06-15',
-      lastUpdatedOn: '2024-07-01',
-      status: 'QUERY_RAISED',
-    },
-    {
-      applicationId: 'REG003',
-      societyName: 'Citizen Welfare Group',
-      type: 'Social Welfare',
-      submittedOn: '2024-05-01',
-      lastUpdatedOn: '2024-05-20',
-      status: 'APPROVED',
-    },
-    {
-      applicationId: 'REG004',
-      societyName: 'Sunrise Rural Cooperative',
-      type: 'Agriculture',
-      submittedOn: '2024-08-01',
-      lastUpdatedOn: '2024-08-05',
-      status: 'DRAFT',
-    },
-  ];
 
   readonly applications = signal<RegistrationApplication[]>([]);
   readonly loading = signal(true);
   readonly error = signal('');
-  readonly usingSampleData = signal(false);
   readonly currentPage = signal(1);
   readonly pageSize = signal(10);
   readonly totalCount = signal(0);
@@ -106,7 +70,7 @@ export class MyApplicationsComponent implements OnInit {
     }
     return Math.min(
       total,
-      (this.currentPage() - 1) * this.pageSize() + this.applications().length
+      (this.currentPage() - 1) * this.pageSize() + this.applications().length,
     );
   });
 
@@ -134,7 +98,11 @@ export class MyApplicationsComponent implements OnInit {
 
   ngOnInit(): void {
     this.searchControl.valueChanges
-      .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        debounceTime(300),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe(() => {
         this.currentPage.set(1);
         this.loadApplications();
@@ -154,7 +122,7 @@ export class MyApplicationsComponent implements OnInit {
       })
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.loading.set(false))
+        finalize(() => this.loading.set(false)),
       )
       .subscribe({
         next: (result) => {
@@ -170,16 +138,13 @@ export class MyApplicationsComponent implements OnInit {
           this.totalCount.set(totalCount);
           this.currentPage.set(result.pageNumber ?? this.currentPage());
           this.error.set('');
-          this.usingSampleData.set(false);
         },
         error: (err) => {
           console.error('Failed to fetch registration applications', err);
           this.error.set(
             err?.message ||
-              'Unable to load applications from the server. Showing sample data for preview.'
+              'Unable to load applications from the server. Showing sample data for preview.',
           );
-          this.usingSampleData.set(true);
-          this.applySampleData();
         },
       });
   }
@@ -196,22 +161,22 @@ export class MyApplicationsComponent implements OnInit {
     const total = this.totalPages();
     const safePage = Math.min(Math.max(page, 1), total);
     this.currentPage.set(safePage);
-    if (this.usingSampleData()) {
-      this.applySampleData();
-      return;
-    }
     this.loadApplications();
   }
 
   private applySampleData(): void {
     const query = (this.searchTerm() ?? '').trim().toLowerCase();
     const filtered = query
-      ? this.sampleApplications.filter((application) => {
-          const idMatch = application.applicationId.toLowerCase().includes(query);
-          const nameMatch = application.societyName.toLowerCase().includes(query);
+      ? this.applications().filter((application) => {
+          const idMatch = application.applicationId
+            .toLowerCase()
+            .includes(query);
+          const nameMatch = application.societyName
+            .toLowerCase()
+            .includes(query);
           return idMatch || nameMatch;
         })
-      : this.sampleApplications;
+      : this.applications();
 
     const totalCount = filtered.length;
     const pageSize = this.pageSize();

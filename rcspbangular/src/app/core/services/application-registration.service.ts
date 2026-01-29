@@ -17,13 +17,13 @@ export class ApplicationRegistrationService {
 
   getApplicationsForApplicant(applicantUserId: string) {
     return this.http.get<ApplicationRegistrationSummary[]>(
-      this.buildUrl(`/ApplicationRegistration/applicant/${applicantUserId}`)
+      this.buildUrl(`/ApplicationRegistration/applicant/${applicantUserId}`),
     );
   }
 
   getApplicationById(applicationId: string) {
     return this.http.get<ApplicationRegistrationDetail>(
-      this.buildUrl(`/ApplicationRegistration/${applicationId}`)
+      this.buildUrl(`/ApplicationRegistration/${applicationId}`),
     );
   }
 
@@ -32,42 +32,63 @@ export class ApplicationRegistrationService {
     if (applicationId) {
       return this.http.put<ApplicationRegistrationSummary>(
         this.buildUrl(
-          `/ApplicationRegistration/society-contact-details/${applicationId}`
+          `/ApplicationRegistration/society-contact-details/${applicationId}`,
         ),
-        payload
+        payload,
       );
     }
 
     return this.http.post<ApplicationRegistrationSummary>(
       this.buildUrl('/ApplicationRegistration/society-contact-details'),
-      payload
+      payload,
     );
   }
 
   saveMembers(payload: MembersUpsertRequest) {
     return this.http.put<ApplicationRegistrationSummary>(
       this.buildUrl('/ApplicationRegistration/members'),
-      payload
+      payload,
     );
   }
 
   saveDocumentsAndFees(payload: DocumentsAndFeeRequest) {
     return this.http.put<ApplicationRegistrationSummary>(
       this.buildUrl('/ApplicationRegistration/documents-and-fees'),
-      payload
+      payload,
     );
   }
 
   submitApplication(payload: ApplicationSubmissionRequest) {
     return this.http.post<ApplicationRegistrationSummary>(
       this.buildUrl('/ApplicationRegistration/submit'),
-      payload
+      payload,
     );
   }
 
   deleteApplication(applicationId: string) {
     return this.http.delete<void>(
-      this.buildUrl(`/ApplicationRegistration/${applicationId}`)
+      this.buildUrl(`/ApplicationRegistration/${applicationId}`),
+    );
+  }
+
+  uploadDocument(
+    applicationId: string,
+    userId: string,
+    documentTypeId: number,
+    file: File,
+    documentId?: string | null,
+  ) {
+    const formData = new FormData();
+    formData.append('File', file);
+    formData.append('DocumentTypeId', documentTypeId.toString());
+    formData.append('UploadedByUserId', userId);
+    if (documentId) {
+      formData.append('DocumentId', documentId);
+    }
+
+    return this.http.post<any>(
+      this.buildUrl(`/registrations/${applicationId}/documents`),
+      formData,
     );
   }
 
