@@ -506,6 +506,51 @@ public class WorkflowCasesService : IWorkflowCasesService
             {
                 return (document.FileName, document.Content, document.ContentType);
             }
+            
+            // Fallback: Check if this case contains the document metadata but not the content
+            var docDto = state.Detail.Documents.FirstOrDefault(d => string.Equals(d.Id, documentId, StringComparison.OrdinalIgnoreCase));
+            if (docDto != null)
+            {
+                 // Found the document metadata! Now fetch the actual file content from disk.
+                 using var scope = _serviceProvider.CreateScope();
+                 
+                 // Handle based on Module type
+                 if (string.Equals(state.Detail.Module, "AMENDMENT", StringComparison.OrdinalIgnoreCase))
+                 {
+                      var amendRepo = scope.ServiceProvider.GetRequiredService<ISocietyAmendmentDocumentRepository>();
+                      if (Guid.TryParse(state.Detail.CaseId.ToString(), out var amendmentId))
+                      {
+                           // For amendments, the ID we use in DTO is currently DocumentType (string)
+                           // Check EnsureCaseDocumentsAsync logic for Amendment
+                           var amendDoc = await amendRepo.GetByTypeAsync(amendmentId, docDto.Id);
+                           if (amendDoc != null && File.Exists(amendDoc.FilePath))
+                           {
+                                var bytes = await File.ReadAllBytesAsync(amendDoc.FilePath, cancellationToken);
+                                return (amendDoc.OriginalFileName, bytes, amendDoc.MimeType ?? "application/pdf");
+                           }
+                      }
+                 }
+                 else 
+                 {
+                      // Registration / Default
+                      var appRepo = scope.ServiceProvider.GetRequiredService<IApplicationRegistrationRepository>();
+                      if (Guid.TryParse(documentId, out var docGuid) && Guid.TryParse(state.Detail.CaseId.ToString(), out var appGuid))
+                      {
+                           var dbDoc = await appRepo.GetDocumentAsync(appGuid, docGuid, cancellationToken);
+                           if (dbDoc != null && File.Exists(dbDoc.StoragePath))
+                           {
+                                var bytes = await File.ReadAllBytesAsync(dbDoc.StoragePath, cancellationToken);
+                                // Simple MIME type detection or default
+                                var contentType = "application/octet-stream";
+                                if (dbDoc.OriginalFileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)) contentType = "application/pdf";
+                                else if (dbDoc.OriginalFileName.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)) contentType = "image/jpeg";
+                                else if (dbDoc.OriginalFileName.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) contentType = "image/png";
+                                
+                                return (dbDoc.OriginalFileName, bytes, contentType);
+                           }
+                      }
+                 }
+            }
         }
 
         return null;

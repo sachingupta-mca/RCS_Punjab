@@ -280,6 +280,15 @@ export class ApplicationReviewComponent implements OnInit {
       .slice()
       .sort((a, b) => a.actionOn.localeCompare(b.actionOn)),
   );
+  readonly isApproved = computed(() => {
+    const status = this.caseDetail()?.currentStatus;
+    return (
+      status === 'APPROVED_PENDING_SIGNING' ||
+      status === 'APPROVED' ||
+      status === 'AMEND_APPROVED' ||
+      status === 'AC_APPROVED'
+    );
+  });
   readonly documents = computed(() => this.buildDocumentList());
   readonly checklistStatusOptions: {
     value: WorkflowChecklistItem['status'];
