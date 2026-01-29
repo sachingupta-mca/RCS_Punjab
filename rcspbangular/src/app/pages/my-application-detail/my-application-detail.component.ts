@@ -51,6 +51,7 @@ export class MyApplicationDetailComponent implements OnInit {
   readonly documents = computed(() => this.application()?.documents ?? []);
   readonly members = computed(() => this.application()?.members ?? []);
   readonly feeDetail = computed(() => this.application()?.feeDetail);
+  readonly societyDetails = computed(() => this.application()?.societyDetails);
   readonly Status = ApplicationRegistrationStatus;
   readonly isDraftLikeStatus = isDraftLikeStatus;
   readonly deleteProcessing = signal(false);
@@ -91,9 +92,9 @@ export class MyApplicationDetailComponent implements OnInit {
               this.loading.set(false);
               this.error.set('Unable to fetch the application details.');
               return of(null);
-            })
+            }),
           );
-        })
+        }),
       )
       .subscribe((detail) => {
         if (!detail) {
@@ -128,7 +129,7 @@ export class MyApplicationDetailComponent implements OnInit {
     const applicationId = this.application()?.applicationId;
     if (documentId && applicationId) {
       return this.resolveDocumentUrl(
-        `/registrations/${applicationId}/documents/${documentId}/download`
+        `/registrations/${applicationId}/documents/${documentId}/download`,
       );
     }
     return this.resolveDocumentUrl(document?.storagePath);
@@ -142,13 +143,13 @@ export class MyApplicationDetailComponent implements OnInit {
     const statusHints = this.extractStatusLabels(application);
     if (!isDraftLikeStatus(application.statusId, ...statusHints)) {
       this.deleteError.set(
-        'Only draft or returned applications can be deleted.'
+        'Only draft or returned applications can be deleted.',
       );
       return;
     }
 
     const confirmed = window.confirm(
-      'Delete this draft application? This action cannot be undone.'
+      'Delete this draft application? This action cannot be undone.',
     );
     if (!confirmed) {
       return;
@@ -167,8 +168,7 @@ export class MyApplicationDetailComponent implements OnInit {
         error: (error) => {
           this.deleteProcessing.set(false);
           this.deleteError.set(
-            error?.error ||
-              'Unable to delete the draft application right now.'
+            error?.error || 'Unable to delete the draft application right now.',
           );
         },
       });
@@ -201,7 +201,7 @@ export class MyApplicationDetailComponent implements OnInit {
   }
 
   private extractStatusLabels(
-    detail: ApplicationRegistrationDetail | null
+    detail: ApplicationRegistrationDetail | null,
   ): (string | null | undefined)[] {
     if (!detail) {
       return [];

@@ -203,6 +203,9 @@ namespace UserManagementService
 
                 var workflowSeeder = new WorkflowMasterSeeder(db);
                 await workflowSeeder.SeedAsync();
+
+                var documentTypeSeeder = new DocumentTypeSeeder(db);
+                await documentTypeSeeder.SeedAsync();
                 
             }
             

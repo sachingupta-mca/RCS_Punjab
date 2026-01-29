@@ -130,6 +130,23 @@ public class WorkflowController : ControllerBase
         return Ok(response);
     }
 
+    [HttpPost("cases/{caseId:guid}/field-report")]
+    public async Task<ActionResult<WorkflowFieldReportResponseDto>> UploadFieldReportAsync(
+        Guid caseId,
+        [FromBody] WorkflowFieldReportRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        if (request is null)
+        {
+            return BadRequest("Field report payload is required.");
+        }
+
+        var response = await _workflowService.UploadFieldReportAsync(caseId, request, cancellationToken);
+        return Ok(response);
+    }
+
+
+
     [HttpPatch("cases/{caseId:guid}/checklist/{itemId}")]
     public async Task<ActionResult<WorkflowChecklistItemDto>> UpdateChecklistItemAsync(
         Guid caseId,

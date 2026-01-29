@@ -146,6 +146,19 @@ export interface WorkflowForwardFileResponse {
   uploadedOn: string;
 }
 
+export interface WorkflowFieldReportRequest {
+  fileName: string;
+  mimeType: string;
+  fileContentBase64: string;
+}
+
+export interface WorkflowFieldReportResponse {
+  documentId: number;
+  fileName: string;
+  downloadUrl: string;
+  uploadedOn: string;
+}
+
 export interface PagedResult<T> {
   items: T[];
   totalCount: number;

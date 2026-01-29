@@ -7,6 +7,6 @@ namespace RcsPunjabCoperateSociety.Repositories.Interfaces
     {
         Task<long> SaveAsync(Committee committee);
         Task<long> GetOfficerId(string designation, long jurisdictionId);
-        Task<Society> GetByIdAsync(Guid societyId);
+        Task<SocietyInfo> GetByIdAsync(Guid societyId);
     }
 }

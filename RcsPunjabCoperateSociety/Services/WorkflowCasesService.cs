@@ -662,6 +662,119 @@ public class WorkflowCasesService : IWorkflowCasesService
         };
     }
 
+
+    public async Task<WorkflowFieldReportResponseDto> UploadFieldReportAsync(
+        Guid caseId,
+        WorkflowFieldReportRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        await EnsureInitializedAsync(cancellationToken);
+
+        if (request is null)
+        {
+            throw new WorkflowActionValidationException("Field report payload is required.");
+        }
+
+        var userId = GetCurrentUserId();
+        if (userId == Guid.Empty)
+        {
+            throw new UnauthorizedAccessException("User authentication required.");
+        }
+
+        if (!_cases.TryGetValue(caseId, out var state))
+        {
+            state = await LoadSingleCaseFromDatabaseAsync(caseId, cancellationToken);
+            if (state is null)
+            {
+                throw new WorkflowCaseNotFoundException(caseId);
+            }
+        }
+
+        var currentStatus = state.Detail.CurrentStatus;
+        if (!string.Equals(currentStatus, WorkflowStatusCodes.PendingInspectorVerify, StringComparison.OrdinalIgnoreCase))
+        {
+             throw new WorkflowActionValidationException("Field reports can only be uploaded when case is pending inspector verification.");
+        }
+
+        byte[] fileContent;
+        try
+        {
+            fileContent = Convert.FromBase64String(request.FileContentBase64);
+        }
+        catch (FormatException ex)
+        {
+            throw new WorkflowActionValidationException("Document content is not valid base64.", ex);
+        }
+
+        var inspectorId = userId.ToString();
+        var safeFileName = SanitizeFileName(request.FileName);
+        
+        // Determine root path for field reports
+        var fieldReportsRoot = Path.Combine(AppContext.BaseDirectory, "uploads", "field-reports");
+        
+        // Relative path: {ApplicationId}/{InspectorId}/{FileName}
+        var relativePath = Path.Combine(caseId.ToString(), inspectorId, safeFileName);
+        var absolutePath = Path.Combine(fieldReportsRoot, relativePath);
+        
+        var directory = Path.GetDirectoryName(absolutePath);
+        if (!string.IsNullOrWhiteSpace(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+        
+        await File.WriteAllBytesAsync(absolutePath, fileContent, cancellationToken);
+
+        using var scope = _serviceProvider.CreateScope();
+        var appRepo = scope.ServiceProvider.GetRequiredService<IApplicationRegistrationRepository>();
+        
+        int docTypeId;
+        try 
+        {
+            docTypeId = await appRepo.GetDocumentTypeIdAsync("FIELD_REPORT", cancellationToken);
+        } 
+        catch 
+        {
+             // Fallback try 'Field Report' if enum name differs
+             docTypeId = await appRepo.GetDocumentTypeIdAsync("Field Report", cancellationToken);
+        }
+
+        var docDetail = new DocumentUploadDetail
+        {
+            DocumentId = Guid.NewGuid(),
+            ApplicationId = caseId,
+            DocumentTypeId = docTypeId,
+            OriginalFileName = request.FileName,
+            StoragePath = relativePath, 
+            FileSizeBytes = fileContent.Length,
+            UploadedBy = userId,
+            UploadedOn = DateTime.UtcNow
+        };
+        
+        await appRepo.UpsertDocumentAsync(docDetail, cancellationToken);
+        
+        lock (state.SyncLock)
+        {
+             state.Detail.Documents.Add(new WorkflowDocumentDto
+             {
+                 Id = docDetail.DocumentId.ToString(),
+                 Name = docDetail.OriginalFileName,
+                 Category = "Field Report",
+                 Status = "Uploaded",
+                 UploadedOn = docDetail.UploadedOn,
+                 UploadedBy = GetCurrentUserDisplayName(),
+                 DownloadUrl = $"/api/Workflow/documents/{docDetail.DocumentId}/download"
+             });
+        }
+
+        return new WorkflowFieldReportResponseDto {
+            DocumentId = docDetail.DocumentId,
+            FileName = docDetail.OriginalFileName,
+            DownloadUrl = $"/api/Workflow/documents/{docDetail.DocumentId}/download",
+            UploadedOn = docDetail.UploadedOn
+        };
+    }
+
     private WorkflowTransitionPlan BuildTransitionPlan(WorkflowCaseState state, WorkflowActionRequestDto request, WorkflowActionDefinition actionDefinition)
     {
         lock (state.SyncLock)
