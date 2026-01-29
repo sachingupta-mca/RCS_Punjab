@@ -69,8 +69,29 @@ export interface FeeDetail {
   calculatedRegistrationFee: number;
 }
 
+export interface SocietyMaster {
+  societyId: string;
+  applicationId: string;
+  societyName: string;
+  registrationNumber: string;
+  registrationDate: string;
+  status: string;
+  registeredAddress: string;
+  areaOfOperations: string;
+  typeOfSocietyId: number;
+  applicableActId: number;
+  districtId: number;
+  blockId: number;
+  certificateNumber?: string | null;
+  certificatePath?: string | null;
+  certificateIssuedOn?: string | null;
+  certificateIssuedBy?: string | null;
+  createdOn: string;
+}
+
 export interface ApplicationRegistrationDetail extends ApplicationRegistrationSummary {
   societyContactDetails?: SocietyContactDetails | null;
+  societyDetails?: SocietyMaster | null;
   members: MemberDetail[];
   documents: DocumentUpload[];
   feeDetail?: FeeDetail | null;

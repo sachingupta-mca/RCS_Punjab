@@ -13,6 +13,8 @@ import {
   WorkflowForwardFileResponse,
   WorkflowNote,
   WorkflowNoteRequest,
+  WorkflowFieldReportRequest,
+  WorkflowFieldReportResponse,
   PagedResult,
 } from '../models/workflow.models';
 
@@ -21,11 +23,7 @@ export class WorkflowCasesService {
   private readonly http = inject(HttpClient);
   private readonly apiBase = environment.rcsapiBaseUrl.replace(/\/$/, '');
 
-  getInbox(filters?: {
-    status?: string;
-    role?: string;
-    module?: string;
-  }) {
+  getInbox(filters?: { status?: string; role?: string; module?: string }) {
     let params = new HttpParams();
     if (filters?.status) {
       params = params.set('status', filters.status);
@@ -38,7 +36,7 @@ export class WorkflowCasesService {
     }
     return this.http.get<WorkflowCaseSummary[]>(
       `${this.apiBase}/workflow/inbox`,
-      { params }
+      { params },
     );
   }
 
@@ -67,26 +65,26 @@ export class WorkflowCasesService {
     }
     return this.http.get<PagedResult<WorkflowCaseSummary>>(
       `${this.apiBase}/workflow/inbox/paged`,
-      { params }
+      { params },
     );
   }
 
   getCaseById(caseId: string) {
     return this.http.get<WorkflowCaseDetail>(
-      `${this.apiBase}/workflow/cases/${caseId}`
+      `${this.apiBase}/workflow/cases/${caseId}`,
     );
   }
 
   getActionConfigs() {
     return this.http.get<WorkflowActionConfig[]>(
-      `${this.apiBase}/workflow/actions`
+      `${this.apiBase}/workflow/actions`,
     );
   }
 
   performAction(caseId: string, request: WorkflowActionRequest) {
     return this.http.post<WorkflowActionResponse>(
       `${this.apiBase}/workflow/cases/${caseId}/actions`,
-      request
+      request,
     );
   }
 
@@ -98,28 +96,32 @@ export class WorkflowCasesService {
   updateChecklistItem(
     caseId: string,
     itemId: string,
-    payload: WorkflowChecklistUpdateRequest
+    payload: WorkflowChecklistUpdateRequest,
   ) {
     return this.http.patch<WorkflowChecklistItem>(
       `${this.apiBase}/workflow/cases/${caseId}/checklist/${itemId}`,
-      payload
+      payload,
     );
   }
 
-  forwardFile(
-    caseId: string,
-    request: WorkflowForwardFileRequest
-  ) {
+  forwardFile(caseId: string, request: WorkflowForwardFileRequest) {
     return this.http.post<WorkflowForwardFileResponse>(
       `${this.apiBase}/workflow/cases/${caseId}/forward-file`,
-      request
+      request,
     );
   }
 
   addNote(caseId: string, payload: WorkflowNoteRequest) {
     return this.http.post<WorkflowNote>(
       `${this.apiBase}/workflow/cases/${caseId}/notes`,
-      payload
+      payload,
+    );
+  }
+
+  uploadFieldReport(caseId: string, request: WorkflowFieldReportRequest) {
+    return this.http.post<WorkflowFieldReportResponse>(
+      `${this.apiBase}/workflow/cases/${caseId}/field-report`,
+      request,
     );
   }
 }

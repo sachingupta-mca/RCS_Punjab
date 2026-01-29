@@ -31,10 +31,10 @@ namespace RcsPunjabCoperateSociety.Models
         public string Designation { get; set; } = null!;
     }
 
-    public class Society
+    public class SocietyInfo
     {
         public Guid Id { get; set; }
-        public string SocietyType { get; set; }   // Primary, Central, Apex
+        public string? SocietyType { get; set; }   // Primary, Central, Apex
         public decimal AnnualIncome { get; set; }
         public long JurisdictionId { get; set; }
     }

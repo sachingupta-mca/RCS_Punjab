@@ -22,4 +22,6 @@ public class ApplicationRegistration
     public IList<MemberDetail> Members { get; set; } = new List<MemberDetail>();
     public IList<DocumentUploadDetail> Documents { get; set; } = new List<DocumentUploadDetail>();
     public FeeDetail? FeeDetail { get; set; }
+
+    public RcsPunjabCoperateSociety.Models.Society.SocietyMaster? SocietyDetails { get; set; }
 }

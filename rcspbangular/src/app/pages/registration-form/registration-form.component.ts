@@ -125,37 +125,37 @@ export class RegistrationFormComponent implements OnInit {
   readonly documentRequirements: DocumentRequirement[] = [
     {
       key: 'proofOfAddress',
-      label: 'Proof of Office Address *',
+      label: 'Proof of Office Address',
       required: true,
       documentTypeId: 2, // AddressProof in DB seed
     },
     {
       key: 'bankCertificate',
-      label: 'Bank Certificate (Share Capital) *',
+      label: 'Bank Certificate (Share Capital)',
       required: true,
       documentTypeId: 4, // BankCertificate in DB seed
     },
     {
       key: 'draftByeLaws',
-      label: 'Draft Bye-Laws *',
+      label: 'Draft Bye-Laws',
       required: true,
       documentTypeId: 1, // ByeLaws in DB seed
     },
     {
       key: 'noticeBoardPhoto',
-      label: 'Photo of Notice Board *',
+      label: 'Photo of Notice Board',
       required: true,
       documentTypeId: 5, // NoticeBoardPhoto in DB seed
     },
     {
       key: 'memberListCSV',
-      label: 'Member List with Signatures *',
+      label: 'Member List with Signatures',
       required: true,
       documentTypeId: 5, // reuse existing type to stay within seeded IDs
     },
     {
       key: 'resolutionUpload',
-      label: `Promoters' Meeting Resolution *`,
+      label: `Promoters' Meeting Resolution`,
       required: true,
       documentTypeId: 3, // ResolutionCopy in DB seed
     },

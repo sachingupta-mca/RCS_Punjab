@@ -147,3 +147,22 @@ public class WorkflowForwardFileResponseDto
     public string StoragePath { get; set; } = string.Empty;
     public DateTime UploadedOn { get; set; }
 }
+
+public class WorkflowFieldReportRequestDto
+{
+    [Required]
+    public string FileName { get; set; } = string.Empty;
+
+    public string MimeType { get; set; } = "application/pdf";
+
+    [Required]
+    public string FileContentBase64 { get; set; } = string.Empty;
+}
+
+public class WorkflowFieldReportResponseDto
+{
+    public Guid DocumentId { get; set; }
+    public string FileName { get; set; } = string.Empty;
+    public string DownloadUrl { get; set; } = string.Empty;
+    public DateTime UploadedOn { get; set; }
+}

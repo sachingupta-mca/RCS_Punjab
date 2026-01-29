@@ -1,6 +1,7 @@
 using AutoMapper;
 using RcsPunjabCoperateSociety.DTOs;
 using RcsPunjabCoperateSociety.Models;
+using RcsPunjabCoperateSociety.Models.Society;
 
 namespace RcsPunjabCoperateSociety.Mappings;
 
@@ -33,6 +34,8 @@ public class ApplicationRegistrationProfile : Profile
         CreateMap<FeeDetail, FeeDetailDto>();
 
         CreateMap<SocietyContactDetails, SocietyContactDetailsDto>();
+        
+        CreateMap<SocietyMaster, SocietyMasterDto>();
 
         CreateMap<ApplicationRegistration, ApplicationRegistrationSummaryDto>()
             .ForMember(dest => dest.SocietyContactDetails, opt => opt.MapFrom(src => src.SocietyContactDetails))
@@ -40,6 +43,7 @@ public class ApplicationRegistrationProfile : Profile
             .ForMember(dest => dest.Documents, opt => opt.MapFrom(src => src.Documents))
             .ForMember(dest => dest.FeeDetail, opt => opt.MapFrom(src => src.FeeDetail))
             .ForMember(dest => dest.WorkflowStatus, opt => opt.MapFrom(src => src.CurrentStatusCode))
-            .ForMember(dest => dest.WorkflowStatusName, opt => opt.MapFrom(src => src.CurrentStatusName));
+            .ForMember(dest => dest.WorkflowStatusName, opt => opt.MapFrom(src => src.CurrentStatusName))
+            .ForMember(dest => dest.SocietyDetails, opt => opt.MapFrom(src => src.SocietyDetails));
     }
 }

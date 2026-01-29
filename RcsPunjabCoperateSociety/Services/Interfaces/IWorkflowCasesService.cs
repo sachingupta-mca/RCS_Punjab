@@ -22,4 +22,5 @@ public interface IWorkflowCasesService
     Task<(string FileName, byte[] Content, string ContentType)?> GetDocumentAsync(string documentId, CancellationToken cancellationToken);
     Task<WorkflowChecklistItemDto> UpdateChecklistItemAsync(Guid caseId, string itemId, WorkflowChecklistUpdateRequestDto request, CancellationToken cancellationToken);
     Task<WorkflowForwardFileResponseDto> ForwardFileAsync(Guid caseId, WorkflowForwardFileRequestDto request, CancellationToken cancellationToken);
+    Task<WorkflowFieldReportResponseDto> UploadFieldReportAsync(Guid caseId, WorkflowFieldReportRequestDto request, CancellationToken cancellationToken);
 }

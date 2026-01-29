@@ -403,6 +403,18 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
         using var transaction = connection.BeginTransaction();
         try
         {
+            // 1. Fetch current status code before update
+            const string getCurrentStatusSql = "SELECT current_status_code FROM application_registration WHERE application_id = @ApplicationId;";
+            var oldStatusCode = await connection.ExecuteScalarAsync<string>(getCurrentStatusSql, new { ApplicationId = applicationId }, transaction);
+
+            if (string.IsNullOrWhiteSpace(oldStatusCode))
+            {
+                throw new InvalidOperationException($"Application {applicationId} not found or has no status.");
+            }
+
+
+
+            // 2. Perform the update
             const string submitSql = @"
                 UPDATE application_registration
                    SET status_id = @StatusId,
@@ -417,9 +429,9 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
                        last_updated_on = NOW(),
                        last_updated_by = @SubmittedBy
                  WHERE application_id = @ApplicationId
-                RETURNING application_id;";
+                RETURNING current_status_code;"; // Returns the NEW status code
 
-            var updatedRows = await connection.ExecuteScalarAsync<Guid?>(submitSql, new
+            var newStatusCode = await connection.ExecuteScalarAsync<string>(submitSql, new
             {
                 StatusId = ApplicationStatusConstants.Submitted,
                 SubmittedStatus = WorkflowStatusCodes.SubmittedNew,
@@ -431,9 +443,84 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
                 ApplicationId = applicationId
             }, transaction);
 
-            if (!updatedRows.HasValue)
+            if (newStatusCode == null)
             {
                 throw new InvalidOperationException($"Unable to submit application {applicationId} because it was not found.");
+            }
+
+            // 3. Record Workflow History
+            // Find status IDs
+            const string getStatusIdSql = "SELECT status_id FROM application_workflow_status_master WHERE status_code = @StatusCode;";
+            var fromStatusId = await connection.ExecuteScalarAsync<int?>(getStatusIdSql, new { StatusCode = oldStatusCode }, transaction);
+            var toStatusId = await connection.ExecuteScalarAsync<int?>(getStatusIdSql, new { StatusCode = newStatusCode }, transaction);
+
+            if (fromStatusId.HasValue && toStatusId.HasValue)
+            {
+                // Find Action ID (Try to find a matching action, or fallback to ANY action connecting these two, or a specific 'SUBMIT'/'RESUBMIT' action)
+                // We'll search for an action connecting these two statuses.
+                const string getActionIdSql = @"
+                    SELECT action_id 
+                    FROM application_workflow_action_master 
+                    WHERE from_status_id = @FromStatusId 
+                      AND to_status_id = @ToStatusId
+                    ORDER BY action_code -- Deterministic fallback if multiple exist
+                    LIMIT 1;";
+                
+                var actionId = await connection.ExecuteScalarAsync<int?>(getActionIdSql, new { FromStatusId = fromStatusId.Value, ToStatusId = toStatusId.Value }, transaction);
+
+                // If no direct link found (unlikely if workflow is well-formed, but possible if initial submission is special), 
+                // we might want to log it or skip action_id (if nullable). 
+                // However, let's assume valid workflow. If actionId is null, we try to proceed with a nullable actionId if the DB allows, or default to something?
+                // For now, allow nullable action_id if that's the table schema. But looking at WorkflowCasesRepository, it passes a non-nullable int usually? 
+                // Wait, ReceiveWorkflowActionRequest passes actionId.
+                // If actionId is null, let's try to lookup by code 'SUBMIT' or 'RESUBMIT' independent of status if necessary? No, strict workflow is better.
+                
+                if (actionId.HasValue)
+                {
+                    const string insertHistorySql = @"
+                        INSERT INTO application_workflow_history (
+                            history_id,
+                            application_id,
+                            from_status_id,
+                            to_status_id,
+                            action_id,
+                            from_user_id,
+                            to_user_id,
+                            action_comments,
+                            created_on,
+                            created_by,
+                            module_code)
+                        VALUES (
+                            @HistoryId,
+                            @ApplicationId,
+                            @FromStatusId,
+                            @ToStatusId,
+                            @ActionId,
+                            @FromUserId,
+                            @ToUserId,
+                            @Comments,
+                            NOW(),
+                            @CreatedBy,
+                            @ModuleCode);";
+
+                    await connection.ExecuteAsync(insertHistorySql, new
+                    {
+                        HistoryId = Guid.NewGuid(),
+                        ApplicationId = applicationId,
+                        FromStatusId = fromStatusId.Value,
+                        ToStatusId = toStatusId.Value,
+                        ActionId = actionId.Value,
+                        FromUserId = submittedByUserId,
+                        ToUserId = (Guid?)null, // Unknown target user at this stage
+                        Comments = remarks,
+                        CreatedBy = submittedByUserId,
+                        ModuleCode = "REGISTRATION" 
+                    }, transaction);
+                }
+                else
+                {
+                    _logger.LogWarning("No workflow action found for transition {OldStatus} -> {NewStatus}. History skipped.", oldStatusCode, newStatusCode);
+                }
             }
 
             const string insertTimelineSql = @"
@@ -869,6 +956,11 @@ WHERE ur.user_id = au.user_id
             application.LatestReturnRemarks = null;
         }
 
+        // Fetch Society Details if approved/registered
+        const string societySql = "SELECT * FROM society_master WHERE application_id = @ApplicationId;";
+        var societyDetails = await connection.QueryFirstOrDefaultAsync<RcsPunjabCoperateSociety.Models.Society.SocietyMaster>(societySql, new { ApplicationId = applicationId });
+        application.SocietyDetails = societyDetails;
+
         return application;
     }
 
@@ -913,6 +1005,26 @@ WHERE ur.user_id = au.user_id
         public long? FileSizeBytes { get; set; }
         public DateTime? UploadedOn { get; set; }
         public Guid? UploadedBy { get; set; }
+    }
+
+    public async Task<int> GetDocumentTypeIdAsync(string documentTypeName, CancellationToken cancellationToken)
+    {
+        const string sql = "SELECT document_type_id FROM document_type WHERE LOWER(document_type_name) = LOWER(@DocumentTypeName) OR LOWER(description) = LOWER(@DocumentTypeName) LIMIT 1;";
+        
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+        var id = await connection.ExecuteScalarAsync<int?>(sql, new { DocumentTypeName = documentTypeName });
+        
+        if (!id.HasValue)
+        {
+            // Fallback for FIELD_REPORT if not seeded, assuming ID 5 or 6 based on enum list order? 
+            // 'BYE_LAWS','MEMBER_PROOF','AFFIDAVIT','IDENTITY_PROOF','FIELD_REPORT','OTHER'
+            // But I shouldn't guess. 
+            // If the user says "FIELD_REPORT", and it's not in DB, we have a problem.
+            throw new InvalidOperationException($"Document type '{documentTypeName}' not found.");
+        }
+        
+        return id.Value;
     }
 
     private static async Task OpenConnectionAsync(IDbConnection connection, CancellationToken cancellationToken)

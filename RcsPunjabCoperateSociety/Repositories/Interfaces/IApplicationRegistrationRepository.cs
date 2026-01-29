@@ -22,4 +22,5 @@ public interface IApplicationRegistrationRepository
         CancellationToken cancellationToken);
     Task<bool> DeleteAsync(Guid applicationId, CancellationToken cancellationToken);
     Task<Guid> CreateSocietyFromApplicationAsync(Guid applicationId, DateTime registrationDate, string certificateNumber, string? certificatePath, DateTime? certificateIssuedOn, Guid issuedByUserId, CancellationToken cancellationToken);
+    Task<int> GetDocumentTypeIdAsync(string documentTypeName, CancellationToken cancellationToken);
 }
