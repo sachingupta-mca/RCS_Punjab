@@ -40,13 +40,20 @@ namespace RcsPunjabCoperateSociety.Services
                 throw new InvalidOperationException("Society is not in the same block as the Inspector");
             }
 
-            Guid newCalendarId = await _repo.InsertDraftAsync(dto);
+            string status = dto.ActionCode == "AC_DRAFT" 
+                ? "DRAFT" 
+                : "SUBMITTED";
 
-            if (dto.Status == "SUBMITTED")
+            Guid newCalendarId = await _repo.InsertDraftAsync(dto, status);
+
+            if (dto.ActionCode == "AC_SUBMIT")
             {
-                await _repo.InsertWorkflowAsync(newCalendarId, dto.UserId);
+                string? fromStatusId = null;
+                string actionId = dto.ActionCode;
+                string toStatusId = "AC_PENDING_SR_AUDITOR";                
+                
+                await _repo.InsertWorkflowAsync(newCalendarId, dto.UserId, fromStatusId, toStatusId, actionId);
             }
-    
         }
         
 
