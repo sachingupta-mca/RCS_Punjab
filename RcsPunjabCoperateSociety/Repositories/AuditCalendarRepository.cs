@@ -72,7 +72,72 @@ namespace RcsPunjabCoperateSociety.Repositories
             }
         }
 
-        public async Task<Guid> InsertDraftAsync(AuditCalendarDto dto, string status)
+        public async Task<(IEnumerable<InspectorAuditCalendar> Data, int TotalCount)> GetCalendarListPaged(int page, int size, string? search, Guid? societyId, string? financialYear, int? scheduledMonth, string? status, DateTime? fromDate, DateTime? toDate)
+        {
+            try
+            {
+                string whereClause = @"
+                    WHERE 
+                        (@societyId IS NULL OR a.society_id = @societyId)
+                        AND (@financialYear IS NULL OR a.financial_year = @financialYear)
+                        AND (@scheduledMonth IS NULL OR a.scheduled_month = @scheduledMonth)
+                        AND (@status IS NULL OR a.status = @status)
+                        AND (@fromDate::timestamp IS NULL OR a.actual_audit_date >= @fromDate::timestamp)
+                        AND (@toDate::timestamp IS NULL OR a.actual_audit_date <= @toDate::timestamp)
+                        AND (@search IS NULL OR sm.society_name ILIKE '%' || @search || '%')";
+
+                string countSql = $@"
+                    SELECT COUNT(DISTINCT a.calendar_id)
+                    FROM audit_calendar a
+                    INNER JOIN society_master sm ON a.society_id = sm.society_id
+                    LEFT JOIN type_of_society t ON sm.type_of_society_id = t.type_id
+                    LEFT JOIN block_master b ON sm.block_id = b.block_code
+                    {whereClause};";
+
+                string dataSql = $@"
+                    SELECT DISTINCT
+                        a.calendar_id AS CalendarId,
+                        a.society_id AS SocietyId,
+                        a.financial_year AS FinancialYear,
+                        a.scheduled_month AS ScheduledMonth,
+                        a.actual_audit_date AS ActualAuditDate,
+                        a.status AS Status,
+                        a.assigned_inspector_id AS AssignedInspectorId,
+                        sm.society_name AS ProposedSocietyName,
+                        sm.type_of_society_id AS TypeOfSocietyId,
+                        t.type_name AS SocietyTypeName,
+                        sm.block_id AS BlockId,
+                        b.name AS BlockName
+                    FROM audit_calendar a
+                    INNER JOIN society_master sm ON a.society_id = sm.society_id
+                    LEFT JOIN type_of_society t ON sm.type_of_society_id = t.type_id
+                    LEFT JOIN block_master b ON sm.block_id = b.block_code
+                    {whereClause}
+                    ORDER BY a.actual_audit_date DESC
+                    OFFSET @skip LIMIT @take;";
+
+                string combinedSql = countSql + dataSql;
+                
+                using (var multi = await _db.QueryMultipleAsync(combinedSql, new
+                {
+                    societyId, financialYear, scheduledMonth, status, fromDate, toDate, search,
+                    skip = (page - 1) * size,
+                    take = size
+                }))
+                {
+                    var totalCount = await multi.ReadFirstAsync<int>();
+                    var data = await multi.ReadAsync<InspectorAuditCalendar>();
+                    
+                    return (data, totalCount);
+                }
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+        }
+
+        public async Task<Guid> InsertDraftAsync(AuditCalendarDto dto)
         {
             try
             {
@@ -95,7 +160,7 @@ namespace RcsPunjabCoperateSociety.Repositories
                         @ScheduledMonth, 
                         @ActualAuditDate,
                         @UserId,
-                        @Status,
+                        @ActionCode,
                         @UserId,
                         false
                     )
@@ -106,11 +171,52 @@ namespace RcsPunjabCoperateSociety.Repositories
                 {
                     dto.SocietyId,          
                     dto.FinancialYear,      
-                    Status = status,
+                    dto.ActionCode,
                     dto.ActualAuditDate,
                     dto.ScheduledMonth,      
                     dto.UserId
                 });
+            }
+            catch (Exception Ex)
+            {
+                // Log the error
+                throw;
+            }
+        }
+
+        public async Task UpdateDraftAsync(AuditCalendarDto dto)
+        {
+            try
+            {
+                string sql = @"
+                    UPDATE audit_calendar 
+                    SET 
+                        society_id = @SocietyId,
+                        financial_year = @FinancialYear,
+                        scheduled_month = @ScheduledMonth,
+                        actual_audit_date = @ActualAuditDate,
+                        assigned_inspector_id = @UserId,
+                        status = @ActionCode,
+                        approved_by_id = @UserId,
+                        cross_audit_flag = false
+                    WHERE calendar_id = @CalendarId
+                ";
+
+                var rowsAffected = await _db.ExecuteAsync(sql, new
+                {
+                    dto.CalendarId,
+                    dto.SocietyId,
+                    dto.FinancialYear,
+                    dto.ActionCode,
+                    dto.ActualAuditDate,
+                    dto.ScheduledMonth,
+                    dto.UserId
+                });
+
+                if (rowsAffected == 0)
+                {
+                    throw new Exception("Update failed. Calendar ID not found.");
+                }
             }
             catch (Exception Ex)
             {
@@ -167,16 +273,15 @@ namespace RcsPunjabCoperateSociety.Repositories
             }
         }
 
-        public async Task DeleteAsync(long id)
+        public async Task DeleteAsync(Guid id)
         {
             try
             {
-                string sql = @"
-                UPDATE audit_calendar
-                set
-                cross_audit_flag = false
-                WHERE calendar_id = @id";
 
+                const string sql = @"
+                    DELETE FROM audit_calendar
+                    WHERE calendar_id = @id;";
+            
                 await _db.ExecuteAsync(sql, new { id });
             }
             catch (Exception ex)

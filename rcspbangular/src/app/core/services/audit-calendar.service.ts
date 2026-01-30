@@ -25,6 +25,7 @@ export class AuditCalendarService {
     auditOfficerStatus?: string;
     fromDate?: string;
     toDate?: string;
+    status?: string;
   }): Observable<{
     items: AuditCalendar[];
     totalCount: number;
@@ -56,7 +57,7 @@ export class AuditCalendarService {
       totalCount: number;
       pageNumber: number;
       pageSize: number;
-    }>(`${this.baseUrl}/list`, { params });
+    }>(`${this.baseUrl}/list/paged`, { params });
   }
 
   createCalendar(
@@ -79,14 +80,15 @@ export class AuditCalendarService {
     data: AuditCalendarCreateRequest,
     userId: string,
   ): Observable<void> {
-    return this.http.post<void>(`${this.baseUrl}/rows/update`, {
+    return this.http.post<void>(`${this.baseUrl}/rows/update/${calendarId}`, {
       calendarId,
       userId,
       societyId: data.societyId,
       blockId: data.blockId,
       financialYear: data.financialYear,
       ScheduledMonth: data.scheduledMonth,
-      actualAuditDate: data.actualAuditDate
+      actualAuditDate: data.actualAuditDate,
+      actionCode : data.actionCode
     });
   }
 
@@ -132,7 +134,7 @@ export class AuditCalendarService {
   }
 
   deleteCalendar(calendarId: number): Observable<void> {
-    return this.http.post<void>(
+    return this.http.delete<void>(
       `${this.baseUrl}/rows/${calendarId}/Delete`,
       {},
     );
