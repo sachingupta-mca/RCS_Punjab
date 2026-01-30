@@ -21,6 +21,9 @@ using Services.ModelAmendment;
 
 
 
+using RcsPunjabCoperateSociety.Repositories.AnnualReturn;
+using RcsPunjabCoperateSociety.Services.AnnualReturn;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
@@ -155,6 +158,10 @@ builder.Services.AddScoped<IDashboardTaskRepository, DashboardTaskRepository>();
 
 // Services
 builder.Services.AddScoped<IModelAmendmentService, ModelAmendmentService>();
+
+builder.Services.AddScoped<IAnnualReturnRepository, AnnualReturnRepository>();
+builder.Services.AddScoped<IAnnualReturnDocumentRepository, AnnualReturnDocumentRepository>();
+builder.Services.AddScoped<IAnnualReturnService, AnnualReturnService>();
 
 
 var app = builder.Build();

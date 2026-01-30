@@ -349,8 +349,16 @@ ORDER BY application_id, created_on DESC;";
         await OpenConnectionAsync(connection, cancellationToken);
         using var transaction = connection.BeginTransaction();
 
+        var moduleCode = !string.IsNullOrEmpty(plan.Module) ? plan.Module.ToUpper() : "REGISTRATION";
+
+        // _logger.LogCritical($"[DD DEBUG] Target Business Status: '{targetBusinessStatus}'");
+
+        // // 2. Throw exception to STOP execution immediately (like 'die')
+        // throw new Exception($"[DD STOP] Target Business Status is: {targetBusinessStatus}");
+
         try
         {
+
             const string insertHistorySql = @"
                 INSERT INTO application_workflow_history (
                     history_id,
@@ -375,9 +383,7 @@ ORDER BY application_id, created_on DESC;";
                     @Comments,
                     @CreatedOn,
                     @CreatedBy,
-                    @ModuleCode);";
-
-            var moduleCode = !string.IsNullOrEmpty(plan.Module) ? plan.Module.ToUpper() : "REGISTRATION";
+                    @ModuleCode);";   
 
             await connection.ExecuteAsync(new CommandDefinition(
                 insertHistorySql,
@@ -398,113 +404,96 @@ ORDER BY application_id, created_on DESC;";
                 transaction: transaction,
                 cancellationToken: cancellationToken));
 
-        //     const string updateRegistrationSql = @"
-        //         UPDATE application_registration
-        //            SET current_status_code = @ToStatusCode,
-        //                assigned_role = @AssignedRole,
-        //                status_id = @RegistrationStatusId,
-        //                last_updated_on = NOW(),
-        //                last_updated_by = @UpdatedBy
-        //          WHERE application_id = @ApplicationId;";
-
-        //     var registrationStatusId = MapRegistrationStatusId(plan.ToStatus);
-        //     var updatedRows = await connection.ExecuteAsync(new CommandDefinition(
-        //         updateRegistrationSql,
-        //         new
-        //         {
-        //             ApplicationId = applicationId,
-        //             ToStatusCode = plan.ToStatus,
-        //             AssignedRole = plan.AssignedRole,
-        //             RegistrationStatusId = registrationStatusId,
-        //             UpdatedBy = actorUserId == Guid.Empty ? Guid.Empty : actorUserId
-        //         },
-        //         transaction: transaction,
-        //         cancellationToken: cancellationToken));
-
-        //     if (updatedRows == 0)
-        //     {
-        //         throw new InvalidOperationException($"Application {applicationId} not found while updating workflow status.");
-        //     }
-        //  Registration table update is ONLY for Registration workflow
-// if (!string.Equals(plan.Module, "AMENDMENT", StringComparison.OrdinalIgnoreCase))
-// bool isAmendmentWorkflow =
-//             plan.ToStatus.StartsWith("AMEND_", StringComparison.OrdinalIgnoreCase);
-
-        if (plan.IsAmendment)
-        {
-            // Update society_amendments table for amendment workflow
-            const string updateAmendmentSql = @"
-                UPDATE society_amendments
-                   SET status = @Status,
-                       is_locked = @IsLocked,
-                       updated_at = NOW(),
-                       updated_by = @UpdatedBy
-                 WHERE amendment_id = @AmendmentId;";
-
-            // Determine is_locked based on to_status
-            // RETURNED_SOCIETY = unlocked (false)
-            // All other statuses = locked (true)
-            // bool isLocked = !plan.ToStatus.Equals("AMEND_RETURNED_SOCIETY", StringComparison.OrdinalIgnoreCase);
-            
-            // Use resolved business status passed from service
-            // string businessStatus = targetBusinessStatus ?? plan.ToStatus;
-            var amendmentUpdatedRows = await connection.ExecuteAsync(
-                updateAmendmentSql,
-                new
-                {
-                    AmendmentId = applicationId,
-                    Status = targetBusinessStatus,
-                    IsLocked = plan.IsLocked,
-                    UpdatedBy = actorUserId == Guid.Empty ? Guid.Empty : actorUserId
-                },
-                transaction);
-            _logger.LogInformation(
-                "Updated amendment {AmendmentId}: Status={Status}, IsLocked={IsLocked}, Rows={Rows}",
-                applicationId, targetBusinessStatus, plan.IsLocked, amendmentUpdatedRows);
-            if (amendmentUpdatedRows == 0)
+            if (plan.IsAmendment)
             {
-                throw new InvalidOperationException(
-                    $"Amendment {applicationId} not found while updating workflow status.");
+                // Update society_amendments table for amendment workflow
+                const string updateAmendmentSql = @"
+                    UPDATE society_amendments
+                    SET status = @Status,
+                        is_locked = @IsLocked,
+                        updated_at = NOW(),
+                        updated_by = @UpdatedBy
+                    WHERE amendment_id = @AmendmentId;";
+
+                // Determine is_locked based on to_status
+                // RETURNED_SOCIETY = unlocked (false)
+                // All other statuses = locked (true)
+                // bool isLocked = !plan.ToStatus.Equals("AMEND_RETURNED_SOCIETY", StringComparison.OrdinalIgnoreCase);
+                
+                // Use resolved business status passed from service
+                // string businessStatus = targetBusinessStatus ?? plan.ToStatus;
+                var amendmentUpdatedRows = await connection.ExecuteAsync(
+                    updateAmendmentSql,
+                    new
+                    {
+                        AmendmentId = applicationId,
+                        Status = targetBusinessStatus,
+                        IsLocked = plan.IsLocked,
+                        UpdatedBy = actorUserId == Guid.Empty ? Guid.Empty : actorUserId
+                    },
+                    transaction);
+                _logger.LogInformation(
+                    "Updated amendment {AmendmentId}: Status={Status}, IsLocked={IsLocked}, Rows={Rows}",
+                    applicationId, targetBusinessStatus, plan.IsLocked, amendmentUpdatedRows);
+                if (amendmentUpdatedRows == 0)
+                {
+                    throw new InvalidOperationException(
+                        $"Amendment {applicationId} not found while updating workflow status.");
+                }
             }
-        }
-        else
-        {
-    const string updateRegistrationSql = @"
-        UPDATE application_registration
-           SET current_status_code = @ToStatusCode,
-               assigned_role = @AssignedRole,
-               status_id = @RegistrationStatusId,
-               last_updated_on = NOW(),
-               last_updated_by = @UpdatedBy
-         WHERE application_id = @ApplicationId;";
-    // var registrationStatusId = MapRegistrationStatusId(plan.ToStatus);
-    var updatedRows = await connection.ExecuteAsync(
-        updateRegistrationSql,
-        new
-        {
-            ApplicationId = applicationId,
-            ToStatusCode = plan.ToStatus,
-            AssignedRole = plan.AssignedRole,
-            RegistrationStatusId = plan.RegistrationStatusId,
-            UpdatedBy = actorUserId == Guid.Empty ? Guid.Empty : actorUserId
-        },
-        transaction);
-    if (updatedRows == 0)
-    {
-        throw new InvalidOperationException(
-            $"Application {applicationId} not found while updating workflow status.");
-    }
-}
+            else if(moduleCode == "AUDIT CALENDAR")
+            {
+                const string updateAuditCalendarSql = @"
+                UPDATE audit_calendar SET status = @Status 
+                where calendar_id = @CalendarId;";
 
+                var auditCalendarUpdatedRows = await connection.ExecuteAsync(
+                    updateAuditCalendarSql,
+                    new
+                    {
+                        Status = plan.ToStatus,
+                        CalendarId = applicationId
+                    },
+                    transaction
+                );
 
+                if (auditCalendarUpdatedRows == 0)
+                {
+                    throw new InvalidOperationException(
+                        $"Audit Calendar {applicationId} not found while updating workflow status.");
+                }
 
-
-
-
-
-
-            transaction.Commit();
-        }
+            }
+            else
+            {
+                const string updateRegistrationSql = @"
+                    UPDATE application_registration
+                    SET current_status_code = @ToStatusCode,
+                        assigned_role = @AssignedRole,
+                        status_id = @RegistrationStatusId,
+                        last_updated_on = NOW(),
+                        last_updated_by = @UpdatedBy
+                    WHERE application_id = @ApplicationId;";
+                // var registrationStatusId = MapRegistrationStatusId(plan.ToStatus);
+                var updatedRows = await connection.ExecuteAsync(
+                    updateRegistrationSql,
+                    new
+                    {
+                        ApplicationId = applicationId,
+                        ToStatusCode = plan.ToStatus,
+                        AssignedRole = plan.AssignedRole,
+                        RegistrationStatusId = plan.RegistrationStatusId,
+                        UpdatedBy = actorUserId == Guid.Empty ? Guid.Empty : actorUserId
+                    },
+                    transaction);
+                if (updatedRows == 0)
+                {
+                    throw new InvalidOperationException(
+                        $"Application {applicationId} not found while updating workflow status.");
+                }
+            }
+                transaction.Commit();
+            }
         catch (Exception ex)
         {
             transaction.Rollback();
