@@ -15,6 +15,14 @@ public static class WorkflowStatusCodes
     public const string ReturnedApplicant = "RETURNED_APPLICANT";
     public const string Rejected = "REJECTED";
 
+    // --- NEW: AMENDMENT STATUSES ---
+    public const string AmendDraft = "AMEND_DRAFT";
+    public const string AmendSubmitted = "AMEND_SUBMITTED";
+    public const string AmendArPending = "AMEND_AR_PENDING";
+    public const string AmendReturnedSociety = "AMEND_RETURNED_SOCIETY";
+    public const string AmendApproved = "AMEND_APPROVED";
+    public const string AmendRejected = "AMEND_REJECTED";
+
     // --- NEW: AUDIT CALENDAR STATUSES ---
     public const string AuditCalendarDraft = "AC_DRAFT";
     public const string AuditCalendarSubmitted = "AC_SUBMITTED";
@@ -52,6 +60,13 @@ public static class WorkflowActionKeys
     public const string ReturnApplicant = "RETURN_APPLICANT";
     public const string ReturnPrevious = "RETURN_PREVIOUS";
     public const string Resubmit = "RESUBMIT";
+
+    // --- NEW: AMENDMENT ACTIONS ---
+    public const string AmendSubmit = "AMEND_SUBMIT";
+    public const string AmendResubmit = "AMEND_RESUBMIT";
+    public const string AmendReturn = "AMEND_RETURN";
+    public const string AmendApprove = "AMEND_APPROVE";
+    public const string AmendReject = "AMEND_REJECT";
 
     // --- NEW: AUDIT CALENDAR ACTIONS ---
     public const string AuditSubmit = "AC_SUBMIT";

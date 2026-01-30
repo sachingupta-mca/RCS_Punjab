@@ -60,32 +60,32 @@ public static class WorkflowMasterDefinitions
     // AMENDMENT WORKFLOW STATUSES
 
 
-    ["DRAFT"] = new WorkflowStatusDefinition(
-        "DRAFT",
+    [WorkflowStatusCodes.AmendDraft] = new WorkflowStatusDefinition(
+        WorkflowStatusCodes.AmendDraft,
         "Draft",
         WorkflowActorRoles.Applicant,
         "Draft amendment saved by society."),
 
-    ["AMEND_AR_PENDING"] = new WorkflowStatusDefinition(
-        "AMEND_AR_PENDING",
+    [WorkflowStatusCodes.AmendArPending] = new WorkflowStatusDefinition(
+        WorkflowStatusCodes.AmendArPending,
         "Pending with Assistant Registrar",
         WorkflowActorRoles.AssistantRegistrar,
         "Amendment pending with Assistant Registrar for scrutiny."),
 
-    ["AMEND_RETURNED_SOCIETY"] = new WorkflowStatusDefinition(
-        "AMEND_RETURNED_SOCIETY",
+    [WorkflowStatusCodes.AmendReturnedSociety] = new WorkflowStatusDefinition(
+        WorkflowStatusCodes.AmendReturnedSociety,
         "Returned to Society",
         WorkflowActorRoles.Applicant,
         "Returned to society for correction."),
 
-    ["AMEND_APPROVED"] = new WorkflowStatusDefinition(
-        "AMEND_APPROVED",
+    [WorkflowStatusCodes.AmendApproved] = new WorkflowStatusDefinition(
+        WorkflowStatusCodes.AmendApproved,
         "Approved",
         WorkflowActorRoles.AssistantRegistrar,
         "Amendment approved."),
 
-    ["AMEND_REJECTED"] = new WorkflowStatusDefinition(
-        "AMEND_REJECTED",
+    [WorkflowStatusCodes.AmendRejected] = new WorkflowStatusDefinition(
+        WorkflowStatusCodes.AmendRejected,
         "Rejected",
         WorkflowActorRoles.AssistantRegistrar,
         "Amendment rejected."),
@@ -342,69 +342,69 @@ public static class WorkflowMasterDefinitions
                     StatusMessage = "Audit Officer Verifies and Reject the Audit Calendar"
                 },
 
-                ["AMEND_SUBMIT"] = new WorkflowActionDefinition
+                [WorkflowActionKeys.AmendSubmit] = new WorkflowActionDefinition
                 {
-                    Key = "AMEND_SUBMIT",
+                    Key = WorkflowActionKeys.AmendSubmit,
                     Label = "Submit Amendment",
-                    ToStatus = "AMEND_AR_PENDING",
+                    ToStatus = WorkflowStatusCodes.AmendArPending,
                     FromStatuses = new[]
                     {
-                        "DRAFT",
-                        "AMEND_SUBMITTED"
+                        WorkflowStatusCodes.AmendDraft,
+                        WorkflowStatusCodes.AmendReturnedSociety
                     },
                     ActorRoles = new Dictionary<string, string>
                     {
-                        ["DRAFT"] = WorkflowActorRoles.Applicant,
-                        ["AMEND_SUBMITTED"] = WorkflowActorRoles.Applicant
+                        [WorkflowStatusCodes.AmendDraft] = WorkflowActorRoles.Applicant,
+                        [WorkflowStatusCodes.AmendReturnedSociety] = WorkflowActorRoles.Applicant
                     },
                     StatusMessage = "Amendment submitted and moved to Assistant Registrar."
                 },
 
-                ["AMEND_RETURN"] = new WorkflowActionDefinition
+                [WorkflowActionKeys.AmendReturn] = new WorkflowActionDefinition
                 {
-                    Key = "AMEND_RETURN",
+                    Key = WorkflowActionKeys.AmendReturn,
                     Label = "Return Amendment to Society",
-                    ToStatus = "AMEND_RETURNED_SOCIETY",
+                    ToStatus = WorkflowStatusCodes.AmendReturnedSociety,
                     FromStatuses = new[]
                     {
-                        "AMEND_AR_PENDING"
+                        WorkflowStatusCodes.AmendArPending
                     },
                     ActorRoles = new Dictionary<string, string>
                     {
-                        ["AMEND_AR_PENDING"] = WorkflowActorRoles.AssistantRegistrar
+                        [WorkflowStatusCodes.AmendArPending] = WorkflowActorRoles.AssistantRegistrar
                     },
                     RemarksRequired = true,
                     StatusMessage = "Amendment returned to society for correction."
                 },
 
-                ["AMEND_APPROVE"] = new WorkflowActionDefinition
+                [WorkflowActionKeys.AmendApprove] = new WorkflowActionDefinition
                 {
-                    Key = "AMEND_APPROVE",
+                    Key = WorkflowActionKeys.AmendApprove,
                     Label = "Approve Amendment",
-                    ToStatus = "AMEND_APPROVED",
+                    ToStatus = WorkflowStatusCodes.AmendApproved,
                     FromStatuses = new[]
                     {
-                        "AMEND_AR_PENDING"
+                        WorkflowStatusCodes.AmendArPending
                     },
                     ActorRoles = new Dictionary<string, string>
                     {
-                        ["AMEND_AR_PENDING"] = WorkflowActorRoles.AssistantRegistrar
+                        [WorkflowStatusCodes.AmendArPending] = WorkflowActorRoles.AssistantRegistrar
                     },
                     StatusMessage = "Amendment approved."
                 },
 
-                ["AMEND_REJECT"] = new WorkflowActionDefinition
+                [WorkflowActionKeys.AmendReject] = new WorkflowActionDefinition
                 {
-                    Key = "AMEND_REJECT",
+                    Key = WorkflowActionKeys.AmendReject,
                     Label = "Reject Amendment",
-                    ToStatus = "AMEND_REJECTED",
+                    ToStatus = WorkflowStatusCodes.AmendRejected,
                     FromStatuses = new[]
                     {
-                        "AMEND_AR_PENDING"
+                        WorkflowStatusCodes.AmendArPending
                     },
                     ActorRoles = new Dictionary<string, string>
                     {
-                        ["AMEND_AR_PENDING"] = WorkflowActorRoles.AssistantRegistrar
+                        [WorkflowStatusCodes.AmendArPending] = WorkflowActorRoles.AssistantRegistrar
                     },
                     RemarksRequired = true,
                     StatusMessage = "Amendment rejected."

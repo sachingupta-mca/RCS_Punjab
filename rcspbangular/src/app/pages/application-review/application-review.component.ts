@@ -1204,17 +1204,28 @@ export class ApplicationReviewComponent implements OnInit {
       const roles = await firstValueFrom(
         this.userRolesService.getRolesForUser(user.id),
       );
-      const roleId = this.parseRoleId(roles?.[0]?.id);
-      if (roleId == null) {
+
+      const validRoleIds = (roles ?? [])
+        .map((r) => this.parseRoleId(r.id))
+        .filter((id): id is number => id != null);
+
+      if (!validRoleIds.length) {
         this.permissionKeys.set(new Set());
         this.permissionIds.set(new Set());
         return;
       }
-      const permissions = await firstValueFrom(
-        this.rolePermissionsService.getPermissionsForRole(roleId),
+
+      const permissionRequests = validRoleIds.map((roleId) =>
+        firstValueFrom(
+          this.rolePermissionsService.getPermissionsForRole(roleId),
+        ),
       );
-      this.permissionKeys.set(this.buildPermissionKeySet(permissions));
-      this.permissionIds.set(this.buildPermissionIdSet(permissions));
+
+      const permissionsArrays = await Promise.all(permissionRequests);
+      const allPermissions = permissionsArrays.flat();
+
+      this.permissionKeys.set(this.buildPermissionKeySet(allPermissions));
+      this.permissionIds.set(this.buildPermissionIdSet(allPermissions));
     } catch (error) {
       console.error('Failed to load case permissions', error);
       this.permissionKeys.set(new Set());
