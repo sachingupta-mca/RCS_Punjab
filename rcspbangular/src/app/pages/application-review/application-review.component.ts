@@ -46,12 +46,7 @@ type WorkflowActionConfig = WorkflowActionConfigDto & {
   type: 'forward' | 'return' | 'reject';
 };
 
-type QuickActionKey =
-  | 'approve'
-  | 'reject'
-  | 'send-file'
-  | 'raise-query'
-  | 'send-back';
+type QuickActionKey = 'approve' | 'reject' | 'send-file' | 'raise-query';
 
 type QuickActionDescriptor = {
   key: QuickActionKey;
@@ -183,13 +178,6 @@ export class ApplicationReviewComponent implements OnInit {
       accentClasses:
         'border-[#ffe5b5] bg-[#fff8eb] text-[#b46900] hover:bg-[#ffeccd]',
     },
-    {
-      key: 'send-back',
-      label: 'Send Back',
-      icon: 'undo',
-      accentClasses:
-        'border-[#d4cfeb] bg-[#f5f3ff] text-[#5b36a4] hover:bg-[#ebe7ff]',
-    },
   ];
 
   readonly loading = signal(true);
@@ -252,8 +240,23 @@ export class ApplicationReviewComponent implements OnInit {
       return [];
     }
 
-    return this.actionConfigs()
-      .filter((action) => this.canPerformAction(action))
+    const actions = this.actionConfigs();
+    console.log('Available Actions computation:', {
+      detail: !!detail,
+      hasAccess: this.hasCaseAccess(),
+      totalActions: actions.length,
+      permissionIdsCount: this.permissionIds().size,
+    });
+
+    return actions
+      .filter((action) => action.key !== 'RETURN_PREVIOUS')
+      .filter((action) => {
+        const can = this.canPerformAction(action);
+        if (!can && action.key === 'FORWARD_DR_APPROVAL') {
+          console.log('Action filtered out:', action.key, action.permissionIds);
+        }
+        return can;
+      })
       .map((action) => ({
         ...action,
         enabled: this.isActionEnabledForCase(action, detail),
@@ -1006,8 +1009,6 @@ export class ApplicationReviewComponent implements OnInit {
           status.includes('RETURNED_APPLICANT') ||
           actionKey.includes('RETURN_APPLICANT')
         );
-      case 'send-back':
-        return actionKey.includes('RETURN_PREVIOUS');
     }
   }
 

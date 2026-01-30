@@ -57,40 +57,39 @@ public static class WorkflowMasterDefinitions
                 [WorkflowStatusCodes.AuditRejected] = new(WorkflowStatusCodes.AuditRejected,"Audit Calendar Rejected",WorkflowActorRoles.AuditOfficer,"Audit Officer Rejected"),
 
 
-// AMENDMENT WORKFLOW STATUSES
+    // AMENDMENT WORKFLOW STATUSES
 
 
-["DRAFT"] = new WorkflowStatusDefinition(
-    "DRAFT",
-    "Draft",
-    WorkflowActorRoles.Applicant,
-    "Draft amendment saved by society."),
+    ["DRAFT"] = new WorkflowStatusDefinition(
+        "DRAFT",
+        "Draft",
+        WorkflowActorRoles.Applicant,
+        "Draft amendment saved by society."),
 
-["AMEND_AR_PENDING"] = new WorkflowStatusDefinition(
-    "AMEND_AR_PENDING",
-    "Pending with Assistant Registrar",
-    WorkflowActorRoles.AssistantRegistrar,
-    "Amendment pending with Assistant Registrar for scrutiny."),
+    ["AMEND_AR_PENDING"] = new WorkflowStatusDefinition(
+        "AMEND_AR_PENDING",
+        "Pending with Assistant Registrar",
+        WorkflowActorRoles.AssistantRegistrar,
+        "Amendment pending with Assistant Registrar for scrutiny."),
 
-["AMEND_RETURNED_SOCIETY"] = new WorkflowStatusDefinition(
-    "AMEND_RETURNED_SOCIETY",
-    "Returned to Society",
-    WorkflowActorRoles.Applicant,
-    "Returned to society for correction."),
+    ["AMEND_RETURNED_SOCIETY"] = new WorkflowStatusDefinition(
+        "AMEND_RETURNED_SOCIETY",
+        "Returned to Society",
+        WorkflowActorRoles.Applicant,
+        "Returned to society for correction."),
 
-["AMEND_APPROVED"] = new WorkflowStatusDefinition(
-    "AMEND_APPROVED",
-    "Approved",
-    WorkflowActorRoles.AssistantRegistrar,
-    "Amendment approved."),
+    ["AMEND_APPROVED"] = new WorkflowStatusDefinition(
+        "AMEND_APPROVED",
+        "Approved",
+        WorkflowActorRoles.AssistantRegistrar,
+        "Amendment approved."),
 
-["AMEND_REJECTED"] = new WorkflowStatusDefinition(
-    "AMEND_REJECTED",
-    "Rejected",
-    WorkflowActorRoles.AssistantRegistrar,
-    "Amendment rejected."),
-
-            });
+    ["AMEND_REJECTED"] = new WorkflowStatusDefinition(
+        "AMEND_REJECTED",
+        "Rejected",
+        WorkflowActorRoles.AssistantRegistrar,
+        "Amendment rejected."),
+    });
 
     public static readonly IReadOnlyDictionary<string, WorkflowActionDefinition> Actions =
         new ReadOnlyDictionary<string, WorkflowActionDefinition>(
@@ -343,78 +342,73 @@ public static class WorkflowMasterDefinitions
                     StatusMessage = "Audit Officer Verifies and Reject the Audit Calendar"
                 },
 
-
-
-
                 ["AMEND_SUBMIT"] = new WorkflowActionDefinition
-{
-    Key = "AMEND_SUBMIT",
-    Label = "Submit Amendment",
-    ToStatus = "AMEND_AR_PENDING",
-    FromStatuses = new[]
-    {
-        "DRAFT",
-        "AMEND_SUBMITTED"
-    },
-    ActorRoles = new Dictionary<string, string>
-    {
-        ["DRAFT"] = WorkflowActorRoles.Applicant,
-        ["AMEND_SUBMITTED"] = WorkflowActorRoles.Applicant
-    },
-    StatusMessage = "Amendment submitted and moved to Assistant Registrar."
-},
+                {
+                    Key = "AMEND_SUBMIT",
+                    Label = "Submit Amendment",
+                    ToStatus = "AMEND_AR_PENDING",
+                    FromStatuses = new[]
+                    {
+                        "DRAFT",
+                        "AMEND_SUBMITTED"
+                    },
+                    ActorRoles = new Dictionary<string, string>
+                    {
+                        ["DRAFT"] = WorkflowActorRoles.Applicant,
+                        ["AMEND_SUBMITTED"] = WorkflowActorRoles.Applicant
+                    },
+                    StatusMessage = "Amendment submitted and moved to Assistant Registrar."
+                },
 
-["AMEND_RETURN"] = new WorkflowActionDefinition
-{
-    Key = "AMEND_RETURN",
-    Label = "Return Amendment to Society",
-    ToStatus = "AMEND_RETURNED_SOCIETY",
-    FromStatuses = new[]
-    {
-        "AMEND_AR_PENDING"
-    },
-    ActorRoles = new Dictionary<string, string>
-    {
-        ["AMEND_AR_PENDING"] = WorkflowActorRoles.AssistantRegistrar
-    },
-    RemarksRequired = true,
-    StatusMessage = "Amendment returned to society for correction."
-},
+                ["AMEND_RETURN"] = new WorkflowActionDefinition
+                {
+                    Key = "AMEND_RETURN",
+                    Label = "Return Amendment to Society",
+                    ToStatus = "AMEND_RETURNED_SOCIETY",
+                    FromStatuses = new[]
+                    {
+                        "AMEND_AR_PENDING"
+                    },
+                    ActorRoles = new Dictionary<string, string>
+                    {
+                        ["AMEND_AR_PENDING"] = WorkflowActorRoles.AssistantRegistrar
+                    },
+                    RemarksRequired = true,
+                    StatusMessage = "Amendment returned to society for correction."
+                },
 
-["AMEND_APPROVE"] = new WorkflowActionDefinition
-{
-    Key = "AMEND_APPROVE",
-    Label = "Approve Amendment",
-    ToStatus = "AMEND_APPROVED",
-    FromStatuses = new[]
-    {
-        "AMEND_AR_PENDING"
-    },
-    ActorRoles = new Dictionary<string, string>
-    {
-        ["AMEND_AR_PENDING"] = WorkflowActorRoles.AssistantRegistrar
-    },
-    StatusMessage = "Amendment approved."
-},
+                ["AMEND_APPROVE"] = new WorkflowActionDefinition
+                {
+                    Key = "AMEND_APPROVE",
+                    Label = "Approve Amendment",
+                    ToStatus = "AMEND_APPROVED",
+                    FromStatuses = new[]
+                    {
+                        "AMEND_AR_PENDING"
+                    },
+                    ActorRoles = new Dictionary<string, string>
+                    {
+                        ["AMEND_AR_PENDING"] = WorkflowActorRoles.AssistantRegistrar
+                    },
+                    StatusMessage = "Amendment approved."
+                },
 
-["AMEND_REJECT"] = new WorkflowActionDefinition
-{
-    Key = "AMEND_REJECT",
-    Label = "Reject Amendment",
-    ToStatus = "AMEND_REJECTED",
-    FromStatuses = new[]
-    {
-        "AMEND_AR_PENDING"
-    },
-    ActorRoles = new Dictionary<string, string>
-    {
-        ["AMEND_AR_PENDING"] = WorkflowActorRoles.AssistantRegistrar
-    },
-    RemarksRequired = true,
-    StatusMessage = "Amendment rejected."
-},
-
-
+                ["AMEND_REJECT"] = new WorkflowActionDefinition
+                {
+                    Key = "AMEND_REJECT",
+                    Label = "Reject Amendment",
+                    ToStatus = "AMEND_REJECTED",
+                    FromStatuses = new[]
+                    {
+                        "AMEND_AR_PENDING"
+                    },
+                    ActorRoles = new Dictionary<string, string>
+                    {
+                        ["AMEND_AR_PENDING"] = WorkflowActorRoles.AssistantRegistrar
+                    },
+                    RemarksRequired = true,
+                    StatusMessage = "Amendment rejected."
+                },
             });
 
     public static bool TryGetStatus(string status, out WorkflowStatusDefinition definition)
@@ -424,11 +418,11 @@ public static class WorkflowMasterDefinitions
 
     public static WorkflowStatusDefinition GetStatus(string status)
     {
-        if (TryGetStatus(status, out var definition))
-        {
-            return definition;
-        }
+    if (TryGetStatus(status, out var definition))
+    {
+        return definition;
+    }
 
-        throw new InvalidOperationException($"Unknown workflow status: {status}");
+    throw new InvalidOperationException($"Unknown workflow status: {status}");
     }
 }

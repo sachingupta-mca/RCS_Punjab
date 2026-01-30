@@ -352,7 +352,7 @@
               {{ enabledActionCount() }} available
             </span>
           </div>
-          <div class="mt-4 overflow-x-auto">
+          <!-- <div class="mt-4 overflow-x-auto">
             <div class="flex min-w-max flex-wrap gap-3">
               @for (button of quickActionButtons(); track button.key) {
               <button
@@ -373,7 +373,7 @@
               </button>
               }
             </div>
-          </div>
+          </div> -->
           @if (!availableActions().length) {
           <p class="mt-3 text-sm text-slate-1000">
             No actions are available for your role at this stage.

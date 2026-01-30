@@ -1261,14 +1261,7 @@ public class WorkflowCasesService : IWorkflowCasesService
     {
         var rows = (await _workflowRepository.GetRecentApplicationsAsync(200, cancellationToken)).ToList();
 
-        if (rows.Count == 0 && _cases.IsEmpty)
-        {
-            foreach (var seed in BuildSeedCases())
-            {
-                _cases.TryAdd(seed.Case.CaseId, new WorkflowCaseState(seed.Case, seed.Documents));
-            }
-            return;
-        }
+
 
         var historyLookup = new Dictionary<Guid, IReadOnlyList<WorkflowHistoryRow>>();
         var noteLookup = new Dictionary<Guid, IReadOnlyList<WorkflowNoteRecord>>();
@@ -1410,119 +1403,6 @@ public class WorkflowCasesService : IWorkflowCasesService
             new Dictionary<string, WorkflowDocumentDownload>(StringComparer.OrdinalIgnoreCase));
         _cases[caseId] = state;
         return state;
-    }
-
-    private static IEnumerable<(WorkflowCaseDetailDto Case, IReadOnlyDictionary<string, WorkflowDocumentDownload> Documents)> BuildSeedCases()
-    {
-        var caseId = Guid.Parse("6DFBC491-9570-4017-9B1F-B0F3C86FE915");
-        var submitted = DateTime.SpecifyKind(DateTime.Parse("2024-07-25T09:15:00Z", CultureInfo.InvariantCulture), DateTimeKind.Utc);
-        var detail = new WorkflowCaseDetailDto
-        {
-            CaseId = caseId,
-            Module = "Registration",
-            SocietyName = "Sunrise Agro Society",
-            ProposedSocietyName = "Sunrise Agro Society (Proposed)",
-            TypeOfSociety = "Agriculture",
-            AreaOfOperations = "Ludhiana Block A, Vill. Sunet",
-            District = "Ludhiana",
-            ApplicantName = "Applicant User Singh",
-            ApplicantMobile = "9876543210",
-            ApplicantEmail = "society@example.com",
-            ContactAddress = "Sunet Village, Ludhiana District, Punjab",
-            SubmittedOn = submitted,
-            CurrentStatus = WorkflowStatusCodes.PendingArReview,
-            ForwardedBy = "Deputy Registrar",
-            AssignedRole = WorkflowActorRoles.AssistantRegistrar,
-            FeeAmount = 2100,
-            FeeVerified = false,
-            MemberSnapshot = new WorkflowMemberSnapshotDto
-            {
-                TotalMembers = 21,
-                TotalShareCapital = 21000
-            },
-            Documents = new List<WorkflowDocumentDto>
-            {
-                new()
-                {
-                    Id = "doc-addr",
-                    Name = "Office_Address.pdf",
-                    Category = "Address Proof",
-                    Status = "Uploaded",
-                    UploadedOn = DateTime.UtcNow,
-                    UploadedBy = "Applicant"
-                },
-                new()
-                {
-                    Id = "doc-bye",
-                    Name = "Draft_Byelaws.pdf",
-                    Category = "Bye-laws",
-                    Status = "Uploaded",
-                    UploadedOn = DateTime.UtcNow,
-                    UploadedBy = "Applicant"
-                }
-            },
-            Timeline = new List<WorkflowHistoryEventDto>
-            {
-                new()
-                {
-                    Id = "evt-1",
-                    FromStatus = null,
-                    ToStatus = WorkflowStatusCodes.SubmittedNew,
-                    ActionBy = "Applicant",
-                    ActionRole = WorkflowActorRoles.Applicant,
-                    ActionOn = submitted,
-                    Remarks = "New registration submitted"
-                },
-                new()
-                {
-                    Id = "evt-2",
-                    FromStatus = WorkflowStatusCodes.SubmittedNew,
-                    ToStatus = WorkflowStatusCodes.PendingAccountVerify,
-                    ActionBy = "Dealing Hand",
-                    ActionRole = WorkflowActorRoles.DealingHand,
-                    ActionOn = submitted.AddMinutes(30),
-                    Remarks = "Forwarded for fee verification"
-                },
-                new()
-                {
-                    Id = "evt-3",
-                    FromStatus = WorkflowStatusCodes.PendingAccountVerify,
-                    ToStatus = WorkflowStatusCodes.PendingDrReview,
-                    ActionBy = "Account Officer",
-                    ActionRole = WorkflowActorRoles.AccountOfficer,
-                    ActionOn = submitted.AddHours(23),
-                    Remarks = "Fee verified"
-                },
-                new()
-                {
-                    Id = "evt-4",
-                    FromStatus = WorkflowStatusCodes.PendingDrReview,
-                    ToStatus = WorkflowStatusCodes.PendingArReview,
-                    ActionBy = "Deputy Registrar",
-                    ActionRole = WorkflowActorRoles.DeputyRegistrar,
-                    ActionOn = submitted.AddHours(30),
-                    Remarks = "Forwarded to AR jurisdiction"
-                }
-            },
-            Checklist = new List<WorkflowChecklistItemDto>
-            {
-                new() { Id = "chk-1", Label = "All document copies legible & correct", Status = "pending" },
-                new() { Id = "chk-2", Label = "Field verification of office address complete", Status = "pending" },
-                new() { Id = "chk-3", Label = "Random member authenticity check (2 members)", Status = "pending" },
-                new() { Id = "chk-4", Label = "No conflict with existing societies in area", Status = "pending" }
-            },
-            Notes = new List<WorkflowNoteDto>()
-        };
-
-        var documents = detail.Documents.ToDictionary(
-            doc => doc.Id,
-            doc => new WorkflowDocumentDownload(doc.Id, doc.Name, "application/pdf", Encoding.UTF8.GetBytes($"Sample document body for {doc.Name}")),
-            StringComparer.OrdinalIgnoreCase);
-
-        return new[]
-        {
-            (detail, (IReadOnlyDictionary<string, WorkflowDocumentDownload>)documents)
-        };
     }
 
     private static WorkflowCaseDetailDto BuildCaseDetailFromRow(
