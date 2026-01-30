@@ -42,9 +42,13 @@ SELECT ar.application_id          AS ApplicationId,
          scd.contact_mobile        AS ContactMobile,
          scd.society_email         AS SocietyEmail,
          scd.proposed_registered_address AS ProposedRegisteredAddress,
+         fd.calculated_registration_fee AS FeeAmount,
+         fd.total_members AS TotalMembers,
+         fd.share_capital AS TotalShareCapital,
          'Registration'            AS Module
   FROM application_registration ar
        LEFT JOIN society_contact_details scd ON scd.application_id = ar.application_id
+       LEFT JOIN fees_details fd ON fd.application_id = ar.application_id
  UNION ALL
 SELECT sa.amendment_id            AS ApplicationId,
        CAST(sa.amendment_id AS VARCHAR) AS ApplicationNumber,
@@ -67,6 +71,9 @@ SELECT sa.amendment_id            AS ApplicationId,
        NULL                       AS ContactMobile,
        NULL                       AS SocietyEmail,
        NULL                       AS ProposedRegisteredAddress,
+       NULL                       AS FeeAmount,
+       NULL                       AS TotalMembers,
+       NULL                       AS TotalShareCapital,
        'Amendment'                AS Module
   FROM society_amendments sa
        LEFT JOIN society_master sm ON sm.society_id = sa.society_id
@@ -92,6 +99,9 @@ SELECT ac.calendar_id            AS ApplicationId,
        NULL                       AS ContactMobile,
        NULL                       AS SocietyEmail,
        NULL                       AS ProposedRegisteredAddress,
+       NULL                       AS FeeAmount,
+       NULL                       AS TotalMembers,
+       NULL                       AS TotalShareCapital,
        'Audit Calendar'                AS Module
   FROM audit_calendar ac
        LEFT JOIN society_master sm ON sm.society_id = ac.society_id
@@ -126,9 +136,13 @@ SELECT * FROM (
            scd.contact_mobile          AS ContactMobile,
            scd.society_email           AS SocietyEmail,
            scd.proposed_registered_address AS ProposedRegisteredAddress,
+           fd.calculated_registration_fee AS FeeAmount,
+           fd.total_members AS TotalMembers,
+           fd.share_capital AS TotalShareCapital,
            'Registration'              AS Module
       FROM application_registration ar
            LEFT JOIN society_contact_details scd ON scd.application_id = ar.application_id
+           LEFT JOIN fees_details fd ON fd.application_id = ar.application_id
      UNION ALL
     SELECT sa.amendment_id            AS ApplicationId,
            CAST(sa.amendment_id AS VARCHAR) AS ApplicationNumber,
@@ -151,6 +165,9 @@ SELECT * FROM (
        scd.contact_mobile         AS ContactMobile,
        scd.society_email          AS SocietyEmail,
        scd.proposed_registered_address AS ProposedRegisteredAddress,
+       NULL                       AS FeeAmount,
+       NULL                       AS TotalMembers,
+       NULL                       AS TotalShareCapital,
        'Amendment'                AS Module
       FROM society_amendments sa
            LEFT JOIN society_master sm ON sm.society_id = sa.society_id

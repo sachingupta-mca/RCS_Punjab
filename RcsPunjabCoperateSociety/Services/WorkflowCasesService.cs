@@ -506,6 +506,51 @@ public class WorkflowCasesService : IWorkflowCasesService
             {
                 return (document.FileName, document.Content, document.ContentType);
             }
+            
+            // Fallback: Check if this case contains the document metadata but not the content
+            var docDto = state.Detail.Documents.FirstOrDefault(d => string.Equals(d.Id, documentId, StringComparison.OrdinalIgnoreCase));
+            if (docDto != null)
+            {
+                 // Found the document metadata! Now fetch the actual file content from disk.
+                 using var scope = _serviceProvider.CreateScope();
+                 
+                 // Handle based on Module type
+                 if (string.Equals(state.Detail.Module, "AMENDMENT", StringComparison.OrdinalIgnoreCase))
+                 {
+                      var amendRepo = scope.ServiceProvider.GetRequiredService<ISocietyAmendmentDocumentRepository>();
+                      if (Guid.TryParse(state.Detail.CaseId.ToString(), out var amendmentId))
+                      {
+                           // For amendments, the ID we use in DTO is currently DocumentType (string)
+                           // Check EnsureCaseDocumentsAsync logic for Amendment
+                           var amendDoc = await amendRepo.GetByTypeAsync(amendmentId, docDto.Id);
+                           if (amendDoc != null && File.Exists(amendDoc.FilePath))
+                           {
+                                var bytes = await File.ReadAllBytesAsync(amendDoc.FilePath, cancellationToken);
+                                return (amendDoc.OriginalFileName, bytes, amendDoc.MimeType ?? "application/pdf");
+                           }
+                      }
+                 }
+                 else 
+                 {
+                      // Registration / Default
+                      var appRepo = scope.ServiceProvider.GetRequiredService<IApplicationRegistrationRepository>();
+                      if (Guid.TryParse(documentId, out var docGuid) && Guid.TryParse(state.Detail.CaseId.ToString(), out var appGuid))
+                      {
+                           var dbDoc = await appRepo.GetDocumentAsync(appGuid, docGuid, cancellationToken);
+                           if (dbDoc != null && File.Exists(dbDoc.StoragePath))
+                           {
+                                var bytes = await File.ReadAllBytesAsync(dbDoc.StoragePath, cancellationToken);
+                                // Simple MIME type detection or default
+                                var contentType = "application/octet-stream";
+                                if (dbDoc.OriginalFileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)) contentType = "application/pdf";
+                                else if (dbDoc.OriginalFileName.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)) contentType = "image/jpeg";
+                                else if (dbDoc.OriginalFileName.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) contentType = "image/png";
+                                
+                                return (dbDoc.OriginalFileName, bytes, contentType);
+                           }
+                      }
+                 }
+            }
         }
 
         return null;
@@ -1532,9 +1577,13 @@ public class WorkflowCasesService : IWorkflowCasesService
             CurrentStatus = statusCode,
             ForwardedBy = contactName,
             AssignedRole = assignedRole,
-            FeeAmount = 0,
-            FeeVerified = false,
-            MemberSnapshot = new WorkflowMemberSnapshotDto { TotalMembers = 0, TotalShareCapital = 0 },
+            FeeAmount = row.FeeAmount ?? 0,
+            FeeVerified = !IsStatusBeforeFeeVerification(statusCode),
+            MemberSnapshot = new WorkflowMemberSnapshotDto 
+            { 
+                TotalMembers = row.TotalMembers ?? 0, 
+                TotalShareCapital = row.TotalShareCapital ?? 0 
+            },
             Documents = new List<WorkflowDocumentDto>(),
             Timeline = timeline,
             Checklist = new List<WorkflowChecklistItemDto>(),
@@ -1573,6 +1622,15 @@ public class WorkflowCasesService : IWorkflowCasesService
         };
     }
 
+    private static bool IsStatusBeforeFeeVerification(string statusCode)
+    {
+        return string.Equals(statusCode, WorkflowStatusCodes.Draft, StringComparison.OrdinalIgnoreCase) ||
+               string.Equals(statusCode, WorkflowStatusCodes.SubmittedNew, StringComparison.OrdinalIgnoreCase) ||
+               string.Equals(statusCode, WorkflowStatusCodes.SubmittedResubmit, StringComparison.OrdinalIgnoreCase) ||
+               string.Equals(statusCode, WorkflowStatusCodes.ReturnedApplicant, StringComparison.OrdinalIgnoreCase) ||
+               string.Equals(statusCode, WorkflowStatusCodes.PendingAccountVerify, StringComparison.OrdinalIgnoreCase);
+    }
+
     private static List<WorkflowHistoryEventDto> BuildTimelineEvents(
         WorkflowApplicationRow row,
         IReadOnlyList<WorkflowHistoryRow>? historyRows,
@@ -1605,7 +1663,25 @@ public class WorkflowCasesService : IWorkflowCasesService
         {
             foreach (var history in historyRows)
             {
-                var actorRole = ResolveActorRole(history.ActorRoleKey, history.TargetRoleKey);
+                // Resolve role from definitions since DB doesn't store it
+                var actorRole = WorkflowActorRoles.DealingHand; // Default
+                if (!string.IsNullOrEmpty(history.FromStatusCode) && 
+                    WorkflowMasterDefinitions.TryGetStatus(history.FromStatusCode, out var fromStatusDef))
+                {
+                    actorRole = fromStatusDef.AssignedRole;
+                }
+                else if (string.IsNullOrEmpty(history.FromStatusCode))
+                {
+                   // Likely submission
+                   actorRole = WorkflowActorRoles.Applicant;
+                }
+                
+                // Override for specific cases if needed
+                if (history.ActorRoleKey != null) 
+                {
+                     actorRole = ResolveActorRole(history.ActorRoleKey, history.TargetRoleKey);
+                }
+
                 events.Add(new WorkflowHistoryEventDto
                 {
                     Id = history.HistoryId.ToString("N"),

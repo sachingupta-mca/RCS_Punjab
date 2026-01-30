@@ -360,8 +360,9 @@
                 class="[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-4 disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ring font-medium gap-2 h-10 inline-flex items-center justify-center min-h-[40px]text-sm px-4 py-2 ring-offset-background tap-highlight-transparent text-[#166534] text-primary-foreground transition-colors whitespace-nowrap"
                 [ngClass]="button.accentClasses"
                 [disabled]="
-                  button.key !== 'send-file' &&
-                  (!button.action || actionProcessing())
+                  isApproved() ||
+                  (button.key !== 'send-file' &&
+                    (!button.action || actionProcessing()))
                 "
                 (click)="triggerQuickAction(button)"
               >
@@ -521,7 +522,7 @@
                         class="w-full appearance-none  border border-[#cbdaf0] bg-white px-3 py-2 pr-9 text-sm font-semibold text-[#1b2940] shadow-sm transition focus:border-[#2d74c4] focus:outline-none disabled:opacity-60"
                         [value]="item.status"
                         (change)="markChecklistItemStatus(item.id, $any($event.target).value)"
-                        [disabled]="checklistUpdating() === item.id"
+                        [disabled]="checklistUpdating() === item.id || isApproved()"
                       >
                         @for (option of checklistStatusOptions; track option.value) {
                         <option [value]="option.value">{{ option.label }}</option>
@@ -541,7 +542,7 @@
                   type="button"
                   class="mt-5 flex w-full items-center justify-center gap-2  bg-[#2d74c4] px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-[#1f5ea3] disabled:cursor-not-allowed disabled:opacity-60"
                   (click)="handleScrutinyPrimaryAction()"
-                  [disabled]="!canSubmitScrutiny() || actionProcessing()"
+                  [disabled]="!canSubmitScrutiny() || actionProcessing() || isApproved()"
                 >
                   <span class="ux-icon ux-icon--sm" aria-hidden="true">
                     {{ hasChecklistQuery() ? 'question_answer' : 'send' }}
@@ -557,12 +558,13 @@
                   placeholder="Enter internal note..."
                   [ngModel]="newNoteMessage()"
                   (ngModelChange)="newNoteMessage.set($event)"
+                  [disabled]="isApproved()"
                 ></textarea>
                 <button
-                  class=" bg-sky-600 px-4 py-2 text-sm font-semibold text-white"
+                  class=" bg-sky-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
                   type="button"
                   (click)="addNote()"
-                  [disabled]="noteSubmitting()"
+                  [disabled]="noteSubmitting() || isApproved()"
                 >
                   {{ noteSubmitting() ? 'Saving…' : 'Add Note' }}
                 </button>
