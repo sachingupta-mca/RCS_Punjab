@@ -213,6 +213,18 @@ export class RegistrationFormComponent implements OnInit {
       String(this.memberDesignations[0].id),
       [Validators.required],
     ],
+    fathersName: ['', [Validators.required, Validators.maxLength(256)]],
+    age: [
+      '',
+      [
+        Validators.required,
+        Validators.min(18),
+        Validators.max(120),
+        Validators.pattern(/^\d+$/),
+      ],
+    ],
+    occupation: ['', [Validators.required, Validators.maxLength(256)]],
+    gender: ['', [Validators.required]],
   });
 
   readonly members = signal<RegistrationMemberInput[]>([]);
@@ -311,9 +323,19 @@ export class RegistrationFormComponent implements OnInit {
     const shareCapitalCtrl = this.newMemberForm.get('shareCapital');
     const addressCtrl = this.newMemberForm.get('address');
     const designationCtrl = this.newMemberForm.get('designationId');
+    const fathersNameCtrl = this.newMemberForm.get('fathersName');
+    const ageCtrl = this.newMemberForm.get('age');
+    const occupationCtrl = this.newMemberForm.get('occupation');
+    const genderCtrl = this.newMemberForm.get('gender');
 
     if (nameCtrl) {
       nameCtrl.setValue(nameCtrl.value.trim());
+    }
+    if (fathersNameCtrl) {
+      fathersNameCtrl.setValue(fathersNameCtrl.value.trim());
+    }
+    if (occupationCtrl) {
+      occupationCtrl.setValue(occupationCtrl.value.trim());
     }
     if (aadhaarCtrl) {
       aadhaarCtrl.setValue((aadhaarCtrl.value || '').replace(/\D/g, ''));
@@ -354,6 +376,10 @@ export class RegistrationFormComponent implements OnInit {
       designation: designation.label,
       designationId: designation.id,
       shareCapital: Number(value.shareCapital),
+      fathersName: value.fathersName.trim(),
+      age: Number(value.age),
+      occupation: value.occupation.trim(),
+      gender: value.gender,
     };
 
     this.members.update((current) => [...current, member]);
@@ -363,6 +389,10 @@ export class RegistrationFormComponent implements OnInit {
       shareCapital: '',
       address: '',
       designationId: String(this.memberDesignations[0].id),
+      fathersName: '',
+      age: '',
+      occupation: '',
+      gender: '',
     });
   }
 
@@ -472,10 +502,108 @@ export class RegistrationFormComponent implements OnInit {
     this.documents.update((current) => ({ ...current, [key]: null }));
   }
 
+  downloadSampleCsv(): void {
+    const csvContent =
+      'FullName,Aadhaar,FullAddress,ShareCapital,DesignationId,FathersName,Age,Occupation,Gender\n' +
+      'Aarav Singh,123456789012,123 Main St Punjab,1000,1,Rohan Singh,35,Farmer,Male\n';
+
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'member_list_sample.csv';
+    link.click();
+    window.URL.revokeObjectURL(url);
+  }
+
   handleMemberCsvChange(event: Event): void {
     const target = event.target as HTMLInputElement;
     const file = target.files?.[0] ?? null;
     this.memberCsvFile.set(file);
+
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = e.target?.result as string;
+        this.parseMemberCsv(text);
+      };
+      reader.readAsText(file);
+    }
+  }
+
+  private parseMemberCsv(csvText: string): void {
+    const lines = csvText.split(/\r\n|\n/);
+    if (lines.length < 2) {
+      this.errorMessage.set('The CSV file appears to be empty or invalid.');
+      return;
+    }
+
+    const newMembers: RegistrationMemberInput[] = [];
+    // Start from index 1 to skip header
+    for (let i = 1; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line) {
+        continue;
+      }
+
+      // Simple CSV split handling - assumes no commas in fields for now
+      // For robust parsing, a library or regex is better, but this suffices for the sample
+      const columns = line.split(',');
+      if (columns.length < 5) {
+        continue; // Skip invalid lines
+      }
+
+      const [
+        fullName,
+        aadhaar,
+        fullAddress,
+        shareCapital,
+        designationIdStr,
+        fathersName,
+        ageStr,
+        occupation,
+        gender,
+      ] = columns.map((c) => c.trim());
+
+      const designationId = Number(designationIdStr);
+      const designation = this.memberDesignations.find(
+        (d) => d.id === designationId,
+      );
+
+      if (
+        fullName &&
+        /^\d{12}$/.test(aadhaar) &&
+        !isNaN(Number(shareCapital)) &&
+        designation
+      ) {
+        newMembers.push({
+          id: `mem-csv-${Date.now()}-${i}`,
+          name: fullName,
+          aadhaar: aadhaar,
+          address: fullAddress || '',
+          shareCapital: Number(shareCapital),
+          designationId: designation.id,
+          designation: designation.label,
+          fathersName: fathersName,
+          age: Number(ageStr) || 18,
+          occupation: occupation,
+          gender: gender,
+        });
+      }
+    }
+
+    if (newMembers.length > 0) {
+      this.members.update((current) => [...current, ...newMembers]);
+      // Clear file input so same file can be selected again if needed,
+      // though user might want to keep the name visible.
+      // We will keep the file set in signal for display but maybe we don't need to clear it?
+      // Logic for removing is already in the UI.
+      this.errorMessage.set('');
+    } else {
+      this.errorMessage.set(
+        'No valid members found in CSV. Please check the format.',
+      );
+    }
   }
 
   clearMemberCsv(): void {
@@ -588,9 +716,33 @@ export class RegistrationFormComponent implements OnInit {
       designation: member.designationName || 'Member',
       designationId: member.designationId,
       shareCapital: member.shareCapital,
+      fathersName: member.fathersName,
+      age: member.age,
+      occupation: member.occupation,
+      gender: member.gender,
     }));
   }
 
+  private generateDownloadUrl(
+    applicationId: string,
+    documentId: string,
+  ): string {
+    return `${this.apiBase}/registrations/${applicationId}/documents/${documentId}/download`;
+  }
+
+  private resolveDocumentUrl(path?: string | null): string | null {
+    const trimmed = path?.trim();
+    if (!trimmed) {
+      return null;
+    }
+    if (/^https?:\/\//i.test(trimmed)) {
+      return trimmed;
+    }
+    const normalized = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+    return `${this.apiBase}${normalized}`;
+  }
+
+  // Update mapDocumentsFromDetail to use generateDownloadUrl
   private mapDocumentsFromDetail(
     documents: DocumentUpload[] | undefined,
   ): Record<string, RegistrationDocumentInput | null> {
@@ -600,6 +752,8 @@ export class RegistrationFormComponent implements OnInit {
     }
 
     const assignedDocuments = new Set<string>();
+    const appId = this.applicationId();
+
     for (const requirement of this.documentRequirements) {
       const match = documents.find(
         (doc) =>
@@ -616,7 +770,9 @@ export class RegistrationFormComponent implements OnInit {
         type: match.documentTypeName || 'document',
         status: 'Uploaded',
         sizeBytes: match.fileSizeBytes,
-        url: this.resolveDocumentUrl(match.storagePath),
+        url: appId
+          ? this.generateDownloadUrl(appId, match.documentId)
+          : this.resolveDocumentUrl(match.storagePath),
         storagePath: match.storagePath,
         documentId: match.documentId,
         documentTypeId: match.documentTypeId,
@@ -642,18 +798,6 @@ export class RegistrationFormComponent implements OnInit {
 
   private getDocumentRequirement(key: string): DocumentRequirement | undefined {
     return this.documentRequirements.find((doc) => doc.key === key);
-  }
-
-  private resolveDocumentUrl(path?: string | null): string | null {
-    const trimmed = path?.trim();
-    if (!trimmed) {
-      return null;
-    }
-    if (/^https?:\/\//i.test(trimmed)) {
-      return trimmed;
-    }
-    const normalized = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
-    return `${this.apiBase}${normalized}`;
   }
 
   async initiateOnlinePayment(): Promise<void> {
@@ -941,6 +1085,10 @@ export class RegistrationFormComponent implements OnInit {
           fullAddress: member.address?.trim() ?? '',
           shareCapital: member.shareCapital,
           designationId: derivedDesignationId,
+          fathersName: member.fathersName,
+          age: member.age,
+          occupation: member.occupation,
+          gender: member.gender,
         };
       },
     );
@@ -1005,38 +1153,81 @@ export class RegistrationFormComponent implements OnInit {
       return;
     }
 
-    const documentsPayload = Object.values(this.documents())
-      .filter((doc): doc is RegistrationDocumentInput => !!doc)
-      .map((doc) => {
-        const requirement = this.getDocumentRequirement(doc.key);
-        const documentTypeId =
-          doc.documentTypeId ?? requirement?.documentTypeId ?? 0;
-        const storagePath =
-          doc.storagePath ||
-          (doc.file ? `/uploads/${doc.name}` : `/uploads/${doc.name}`);
-        return {
-          documentId: doc.documentId ?? null,
-          documentTypeId,
-          originalFileName: doc.name,
-          storagePath,
-          fileSizeBytes: doc.sizeBytes ?? doc.file?.size ?? 0,
-        };
-      });
-
-    const documentsAndFeesPayload: DocumentsAndFeeRequest = {
-      applicationId: this.applicationId()!,
-      updatedByUserId: currentUserId,
-      documents: documentsPayload,
-      feeDetail: {
-        totalMembers: this.members().length,
-        shareCapital: this.totalShareCapital(),
-        estimatedRegistrationFee: this.estimatedRegistrationFee(),
-        calculatedRegistrationFee: this.estimatedRegistrationFee(),
-      },
-    };
-
     this.isSubmitting.set(true);
+
+    // 1. Upload Pending Files
     try {
+      const currentDocs = this.documents();
+      const updatedDocs = { ...currentDocs };
+      let hasUploads = false;
+
+      for (const key of Object.keys(updatedDocs)) {
+        const doc = updatedDocs[key];
+        // Only upload if there is a file object
+        if (doc && doc.file) {
+          hasUploads = true;
+          const requirement = this.getDocumentRequirement(doc.key);
+          const documentTypeId =
+            doc.documentTypeId ?? requirement?.documentTypeId ?? 0;
+
+          const uploadResponse = await firstValueFrom(
+            this.registrationService.uploadDocument(
+              this.applicationId()!,
+              currentUserId,
+              documentTypeId,
+              doc.file,
+              doc.documentId,
+            ),
+          );
+
+          // Update local state with server response
+          updatedDocs[key] = {
+            ...doc,
+            documentId: uploadResponse.documentId,
+            storagePath: uploadResponse.storagePath,
+            name: uploadResponse.originalFileName,
+            url: this.generateDownloadUrl(
+              this.applicationId()!,
+              uploadResponse.documentId,
+            ),
+            file: undefined, // Clear file to prevent re-upload
+            status: 'Uploaded',
+          };
+        }
+      }
+
+      if (hasUploads) {
+        this.documents.set(updatedDocs);
+      }
+
+      // 2. Save Documents Metadata & Fee
+      const documentsPayload = Object.values(this.documents())
+        .filter((doc): doc is RegistrationDocumentInput => !!doc)
+        .map((doc) => {
+          const requirement = this.getDocumentRequirement(doc.key);
+          const documentTypeId =
+            doc.documentTypeId ?? requirement?.documentTypeId ?? 0;
+          return {
+            documentId: doc.documentId ?? null,
+            documentTypeId,
+            originalFileName: doc.name,
+            storagePath: doc.storagePath ?? '',
+            fileSizeBytes: doc.sizeBytes ?? 0,
+          };
+        });
+
+      const documentsAndFeesPayload: DocumentsAndFeeRequest = {
+        applicationId: this.applicationId()!,
+        updatedByUserId: currentUserId,
+        documents: documentsPayload,
+        feeDetail: {
+          totalMembers: this.members().length,
+          shareCapital: this.totalShareCapital(),
+          estimatedRegistrationFee: this.estimatedRegistrationFee(),
+          calculatedRegistrationFee: this.estimatedRegistrationFee(),
+        },
+      };
+
       await firstValueFrom(
         this.registrationService.saveDocumentsAndFees(documentsAndFeesPayload),
       );
@@ -1046,6 +1237,7 @@ export class RegistrationFormComponent implements OnInit {
       this.currentStepIndex.set(3);
       this.errorMessage.set('');
     } catch (error: any) {
+      console.error('Document save failed', error);
       const message =
         error?.error?.message ||
         error?.error ||

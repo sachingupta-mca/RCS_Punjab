@@ -20,7 +20,7 @@ namespace RcsPunjabCoperateSociety.Repositories
             try
             {
                 string sql = @"
-                    SELECT
+                    SELECT DISTINCT
                         a.calendar_id AS CalendarId,
                         a.society_id AS SocietyId,
                         a.financial_year AS FinancialYear,
@@ -72,7 +72,7 @@ namespace RcsPunjabCoperateSociety.Repositories
             }
         }
 
-        public async Task<Guid> InsertDraftAsync(AuditCalendarDto dto)
+        public async Task<Guid> InsertDraftAsync(AuditCalendarDto dto, string status)
         {
             try
             {
@@ -106,7 +106,7 @@ namespace RcsPunjabCoperateSociety.Repositories
                 {
                     dto.SocietyId,          
                     dto.FinancialYear,      
-                    dto.Status,
+                    Status = status,
                     dto.ActualAuditDate,
                     dto.ScheduledMonth,      
                     dto.UserId
@@ -119,7 +119,7 @@ namespace RcsPunjabCoperateSociety.Repositories
             }
         }
 
-        public async Task InsertWorkflowAsync(Guid calendarId, Guid userId)
+        public async Task InsertWorkflowAsync(Guid calendarId, Guid userId,string fromStatusId,string toStatusId,string actionId)
         {
             try
             {
@@ -134,26 +134,31 @@ namespace RcsPunjabCoperateSociety.Repositories
                         to_user_id,
                         action_comments,
                         created_on,
-                        created_by
+                        created_by,
+                        module_code
                     )
                     VALUES 
                     (
                         @CalendarId, 
-                        956, 
-                        957, 
-                        1378,
+                        (SELECT status_id FROM application_workflow_status_master WHERE status_code = @FromStatusCode), 
+                        (SELECT status_id FROM application_workflow_status_master WHERE status_code = @ToStatusCode), 
+                        (SELECT action_id FROM application_workflow_action_master WHERE action_code = @ActionCode),
                         @UserId,
                         null,
                         'Audit Calendar Submitted',
                         CURRENT_TIMESTAMP,
-                        @UserID
+                        @UserID,
+                        'AUDIT_CALENDAR'
                     );
                 ";
 
                 await _db.ExecuteAsync(sql, new
                 {
                     CalendarId = calendarId,
-                    UserId = userId
+                    UserId = userId,
+                    FromStatusCode = fromStatusId,
+                    ToStatusCode = toStatusId,
+                    ActionCode = actionId
                 });
             }
             catch (Exception Ex)

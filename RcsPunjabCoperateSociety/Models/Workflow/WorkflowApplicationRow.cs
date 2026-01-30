@@ -17,5 +17,8 @@ public sealed record WorkflowApplicationRow
     public string? ContactMobile { get; init; }
     public string? SocietyEmail { get; init; }
     public string? ProposedRegisteredAddress { get; init; }
+    public decimal? FeeAmount { get; init; }
+    public int? TotalMembers { get; init; }
+    public decimal? TotalShareCapital { get; init; }
     public string Module { get; init; } = "Registration";
 }

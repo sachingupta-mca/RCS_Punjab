@@ -32,7 +32,7 @@ export interface AuditCalendarCreateRequest {
   financialYear: string;
   scheduledMonth: number;
   actualAuditDate: string;
-  status: string;
+  actionCode: string;
 }
 
 export interface AuditCalendarStatusUpdate {

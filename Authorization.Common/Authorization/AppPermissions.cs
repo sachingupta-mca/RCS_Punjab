@@ -136,6 +136,10 @@ public static class AppPermissions
     public const string RegistrationViewById = "registration:view_by_id";
     public const string RegistrationViewByApplicant = "registration:view_by_applicant";
     public const string RegistrationDeleteDraft = "actions:delete_draft";
+    public const string ManageApplications = "Permissions.Applications.Manage";
+    public const string ReviewApplications = "Permissions.Applications.Review";
+    public const string ViewApplications = "Permissions.Applications.View";
+    public const string RegistrationIssueCertificate = "actions:issue_certificate";
 
     // Amendment Permissions - Society
     public const string AmendmentSocietySave = "amendment:society:save";
@@ -146,7 +150,6 @@ public static class AppPermissions
     public const string AmendmentArApprove = "amendment:ar:approve";
     public const string AmendmentArReject = "amendment:ar:reject";
     public const string AmendmentArReturn = "amendment:ar:return";
-    public const string RegistrationIssueCertificate = "registration:issue_certificate";
 
     // Module 2 : Audit
     public const string SidebarAuditCalendar = "sidebar:audit_calendar";
@@ -191,9 +194,12 @@ public const string ModelAmendmentView   = "model_amendment:view";
     public const string ViewSystemWideData = "view_system_wide_data";
 
     //Calendar Management
-    public const string AuditCalendarActionSubmit        = "actions:audit_calendar_submit";
-    public const string AuditCalendarActionForwardToAO   = "actions:audit_calendar_forward_to_ao";
-    public const string AuditCalendarActionApproval      = "actions:audit_calendar_approval";
+    public const string AuditCalendarActionDraft = "actions:audit_calendar_draft";
+    public const string AuditCalendarActionSubmit = "actions:audit_calendar_submit";
+    public const string AuditCalendarActionReturn = "actions:audit_calendar_return";
+    public const string AuditCalendarActionForwardToAO = "actions:audit_calendar_forward_to_ao";
+    public const string AuditCalendarActionApproval = "actions:audit_calendar_approval";
+    
     public const string AuditCalendarCreate = "AuditCalendar:Create";
     public const string AuditCalendarUpdate = "AuditCalendar:Update";
     public const string AuditCalendarInspectorView = "AuditCalendar:InspectorView";

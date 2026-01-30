@@ -329,6 +329,13 @@
                   placeholder), Address, Designation.
                 </p>
               </div>
+              <button
+                type="button"
+                class="text-sm font-semibold text-sky-600 hover:text-sky-700 hover:underline"
+                (click)="downloadSampleCsv()"
+              >
+                Download Sample CSV
+              </button>
               <label
                 class="inline-flex cursor-pointer items-center justify-center  border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-1000 shadow-sm transition hover:border-sky-300 hover:text-sky-700"
               >
@@ -392,6 +399,54 @@
                   />
                   @if (hasMemberError('name')) {
                   <small class="error-text">Enter the member's name.</small>
+                  }
+                </label>
+                <label class="form-field">
+                  <span>Father's Name <span class="text-rose-500">*</span></span>
+                  <input
+                    type="text"
+                    formControlName="fathersName"
+                    class="form-input"
+                    placeholder="Father's Name"
+                  />
+                  @if (hasMemberError('fathersName')) {
+                  <small class="error-text">Enter father's name.</small>
+                  }
+                </label>
+                <label class="form-field">
+                  <span>Age <span class="text-rose-500">*</span></span>
+                  <input
+                    type="number"
+                    formControlName="age"
+                    class="form-input"
+                    placeholder="Age"
+                  />
+                  @if (hasMemberError('age')) {
+                  <small class="error-text">Enter valid age (18+).</small>
+                  }
+                </label>
+                <label class="form-field">
+                  <span>Occupation <span class="text-rose-500">*</span></span>
+                  <input
+                    type="text"
+                    formControlName="occupation"
+                    class="form-input"
+                    placeholder="Occupation"
+                  />
+                  @if (hasMemberError('occupation')) {
+                  <small class="error-text">Enter occupation.</small>
+                  }
+                </label>
+                <label class="form-field">
+                  <span>Gender <span class="text-rose-500">*</span></span>
+                  <select formControlName="gender" class="form-input">
+                    <option value="" disabled>Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  @if (hasMemberError('gender')) {
+                  <small class="error-text">Select gender.</small>
                   }
                 </label>
                 <label class="form-field">

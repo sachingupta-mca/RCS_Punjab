@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
@@ -30,62 +31,49 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
         using var transaction = connection.BeginTransaction();
         try
         {
+
+
             var applicationId = contactDetails.ApplicationId == Guid.Empty ? Guid.NewGuid() : contactDetails.ApplicationId;
             var applicationNumber = $"RCS-{DateTime.UtcNow:yyyyMMddHHmmssfff}";
 
-            const string applicationExistsSql = @"SELECT EXISTS (SELECT 1 FROM application_registration WHERE application_id = @ApplicationId);";
-            var applicationExists = await connection.ExecuteScalarAsync<bool>(applicationExistsSql, new { ApplicationId = applicationId }, transaction);
+            const string upsertApplicationSql = @"
+                INSERT INTO application_registration (
+                    application_id,
+                    applicant_user_id,
+                    status_id,
+                    current_status_code,
+                    assigned_role,
+                    created_on,
+                    created_by,
+                    application_number,
+                    last_updated_on,
+                    last_updated_by)
+                VALUES (
+                    @ApplicationId,
+                    @ApplicantUserId,
+                    @StatusId,
+                    @CurrentStatusCode,
+                    @AssignedRole,
+                    NOW(),
+                    @CreatedBy,
+                    @ApplicationNumber,
+                    NOW(),
+                    @CreatedBy)
+                ON CONFLICT (application_id)
+                DO UPDATE SET
+                    last_updated_on = NOW(),
+                    last_updated_by = EXCLUDED.last_updated_by;";
 
-            if (!applicationExists)
+            await connection.ExecuteAsync(upsertApplicationSql, new
             {
-                const string insertApplicationSql = @"
-                    INSERT INTO application_registration (
-                        application_id,
-                        applicant_user_id,
-                        status_id,
-                        current_status_code,
-                        assigned_role,
-                        created_on,
-                        created_by,
-                        application_number,
-                        last_updated_on,
-                        last_updated_by)
-                    VALUES (
-                        @ApplicationId,
-                        @ApplicantUserId,
-                        @StatusId,
-                        @CurrentStatusCode,
-                        @AssignedRole,
-                        NOW(),
-                        @CreatedBy,
-                        @ApplicationNumber,
-                        NOW(),
-                        @CreatedBy);";
-
-                await connection.ExecuteAsync(insertApplicationSql, new
-                {
-                    ApplicationId = applicationId,
-                    ApplicantUserId = applicantUserId,
-                    StatusId = ApplicationStatusConstants.Draft,
-                    CurrentStatusCode = WorkflowStatusCodes.Draft,
-                    AssignedRole = WorkflowActorRoles.Applicant,
-                    CreatedBy = createdByUserId,
-                    ApplicationNumber = applicationNumber
-                }, transaction);
-            }
-            else
-            {
-                const string updateApplicationAuditSql = @"
-                    UPDATE application_registration
-                       SET last_updated_on = NOW(),        last_updated_by = @UpdatedBy
-                     WHERE application_id = @ApplicationId;";
-
-                await connection.ExecuteAsync(updateApplicationAuditSql, new
-                {
-                    ApplicationId = applicationId, 
-                    UpdatedBy = createdByUserId
-                }, transaction);
-            }
+                ApplicationId = applicationId,
+                ApplicantUserId = applicantUserId,
+                StatusId = ApplicationStatusConstants.Draft,
+                CurrentStatusCode = WorkflowStatusCodes.Draft,
+                AssignedRole = WorkflowActorRoles.Applicant,
+                CreatedBy = createdByUserId,
+                ApplicationNumber = applicationNumber
+            }, transaction);
 
             const string upsertContactSql = @"
                 INSERT INTO society_contact_details (
@@ -142,31 +130,71 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
                 UpdatedBy = updatedByUserId
             }, transaction);
 
-            const string upsertMemberSql = @"
+            const string upsertMembersSql = @"
                 INSERT INTO members_details (
-                    member_id, application_id, full_name, aadhaar, full_address, share_capital, designation_id, created_on, created_by, updated_on, updated_by)
-                VALUES (
-                    @MemberId, @ApplicationId, @FullName, @Aadhaar, @FullAddress, @ShareCapital, @DesignationId, COALESCE(@CreatedOn, NOW()), @CreatedBy, NOW(), @UpdatedBy)
+                    member_id, application_id, full_name, aadhaar, full_address, share_capital, designation_id, fathers_name, age, occupation, gender, created_on, created_by, updated_on, updated_by)
+                SELECT  
+                    (x.member_id)::uuid, 
+                    (x.application_id)::uuid, 
+                    x.full_name, 
+                    x.aadhaar, 
+                    x.full_address, 
+                    x.share_capital, 
+                    x.designation_id, 
+                    x.fathers_name,
+                    x.age,
+                    x.occupation,
+                    x.gender, 
+                    COALESCE((x.created_on)::timestamp, NOW()), 
+                    (x.created_by)::uuid, 
+                    NOW(), 
+                    @UpdatedBy
+                FROM jsonb_to_recordset(@Json::jsonb) AS x(
+                    member_id text, 
+                    application_id text, 
+                    full_name text, 
+                    aadhaar text, 
+                    full_address text, 
+                    share_capital numeric, 
+                    designation_id int, 
+                    fathers_name text,
+                    age int,
+                    occupation text,
+                    gender text,
+                    created_on text, 
+                    created_by text)
                 ON CONFLICT (member_id)
                 DO UPDATE SET
-                    full_name = EXCLUDED.full_name, aadhaar = EXCLUDED.aadhaar, full_address = EXCLUDED.full_address, share_capital = EXCLUDED.share_capital, designation_id = EXCLUDED.designation_id, updated_on = NOW(), updated_by = EXCLUDED.updated_by;";
+                    full_name = EXCLUDED.full_name, 
+                    aadhaar = EXCLUDED.aadhaar, 
+                    full_address = EXCLUDED.full_address, 
+                    share_capital = EXCLUDED.share_capital, 
+                    designation_id = EXCLUDED.designation_id, 
+                    fathers_name = EXCLUDED.fathers_name,
+                    age = EXCLUDED.age,
+                    occupation = EXCLUDED.occupation,
+                    gender = EXCLUDED.gender,
+                    updated_on = NOW(), 
+                    updated_by = EXCLUDED.updated_by;";
 
-            foreach (var member in members)
+            var jsonMembers = JsonSerializer.Serialize(members.Select(m => new
             {
-                var memberId = member.MemberId == Guid.Empty ? Guid.NewGuid() : member.MemberId;
-                await connection.ExecuteAsync(upsertMemberSql, new
-                {
-                    MemberId = memberId, 
-                    member.ApplicationId, 
-                    member.FullName, 
-                    member.Aadhaar, 
-                    member.FullAddress, 
-                    member.ShareCapital, 
-                    member.DesignationId, 
-                    CreatedOn = member.CreatedOn == default ? (DateTime?)null : member.CreatedOn, 
-                    member.CreatedBy, UpdatedBy = updatedByUserId
-                }, transaction);
-            }
+                member_id = m.MemberId == Guid.Empty ? Guid.NewGuid() : m.MemberId,
+                application_id = m.ApplicationId,
+                full_name = m.FullName,
+                aadhaar = m.Aadhaar,
+                full_address = m.FullAddress,
+                share_capital = m.ShareCapital,
+                designation_id = m.DesignationId,
+                fathers_name = m.FathersName,
+                age = m.Age,
+                occupation = m.Occupation,
+                gender = m.Gender,
+                created_on = m.CreatedOn == default ? (DateTime?)null : m.CreatedOn,
+                created_by = m.CreatedBy
+            }));
+
+            await connection.ExecuteAsync(upsertMembersSql, new { Json = jsonMembers, UpdatedBy = updatedByUserId }, transaction);
 
             if (!string.IsNullOrWhiteSpace(memberCsvFileUrl))
             {
@@ -214,30 +242,49 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
                 UpdatedBy = updatedByUserId
             }, transaction);
 
-            const string upsertDocumentSql = @"
+            const string upsertDocumentsSql = @"
                 INSERT INTO document_uploads_fee_details (
                     document_id, application_id, document_type_id, original_file_name, storage_path, file_size_bytes, uploaded_on, uploaded_by)
-                VALUES (
-                    @DocumentId, @ApplicationId, @DocumentTypeId, @OriginalFileName, @StoragePath, @FileSizeBytes, COALESCE(@UploadedOn, NOW()), @UploadedBy)
+                SELECT 
+                    (x.document_id)::uuid, 
+                    (x.application_id)::uuid, 
+                    x.document_type_id, 
+                    x.original_file_name, 
+                    x.storage_path, 
+                    x.file_size_bytes, 
+                    COALESCE((x.uploaded_on)::timestamp, NOW()), 
+                    (x.uploaded_by)::uuid
+                FROM jsonb_to_recordset(@Json::jsonb) AS x(
+                    document_id text, 
+                    application_id text, 
+                    document_type_id int, 
+                    original_file_name text, 
+                    storage_path text, 
+                    file_size_bytes bigint, 
+                    uploaded_on text, 
+                    uploaded_by text)
                 ON CONFLICT (document_id)
                 DO UPDATE SET
-                    document_type_id = EXCLUDED.document_type_id, original_file_name = EXCLUDED.original_file_name, storage_path = EXCLUDED.storage_path, file_size_bytes = EXCLUDED.file_size_bytes, uploaded_on = NOW(), uploaded_by = EXCLUDED.uploaded_by;";
+                    document_type_id = EXCLUDED.document_type_id, 
+                    original_file_name = EXCLUDED.original_file_name, 
+                    storage_path = EXCLUDED.storage_path, 
+                    file_size_bytes = EXCLUDED.file_size_bytes, 
+                    uploaded_on = NOW(), 
+                    uploaded_by = EXCLUDED.uploaded_by;";
 
-            foreach (var document in documents)
+            var jsonDocuments = JsonSerializer.Serialize(documents.Select(d => new
             {
-                var documentId = document.DocumentId == Guid.Empty ? Guid.NewGuid() : document.DocumentId;
-                await connection.ExecuteAsync(upsertDocumentSql, new
-                {
-                    DocumentId = documentId, 
-                    document.ApplicationId, 
-                    document.DocumentTypeId, 
-                    document.OriginalFileName, 
-                    document.StoragePath, 
-                    document.FileSizeBytes, 
-                    UploadedOn = document.UploadedOn == default ? (DateTime?)null : document.UploadedOn, 
-                    document.UploadedBy
-                }, transaction);
-            }
+                document_id = d.DocumentId == Guid.Empty ? Guid.NewGuid() : d.DocumentId,
+                application_id = d.ApplicationId,
+                document_type_id = d.DocumentTypeId,
+                original_file_name = d.OriginalFileName,
+                storage_path = d.StoragePath,
+                file_size_bytes = d.FileSizeBytes,
+                uploaded_on = d.UploadedOn == default ? (DateTime?)null : d.UploadedOn,
+                uploaded_by = d.UploadedBy
+            }));
+
+            await connection.ExecuteAsync(upsertDocumentsSql, new { Json = jsonDocuments }, transaction);
 
             const string upsertFeeSql = @"
                 INSERT INTO fees_details (
@@ -892,6 +939,10 @@ WHERE ur.user_id = au.user_id
                 md.full_address AS FullAddress,
                 md.share_capital AS ShareCapital,
                 md.designation_id AS DesignationId,
+                md.fathers_name AS FathersName,
+                md.age AS Age,
+                md.occupation AS Occupation,
+                md.gender AS Gender,
                 COALESCE(desg.designation_name, '') AS DesignationName,
                 md.created_on AS CreatedOn,
                 md.created_by AS CreatedBy

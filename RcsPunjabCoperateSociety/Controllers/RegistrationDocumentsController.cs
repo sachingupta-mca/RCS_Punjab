@@ -48,8 +48,29 @@ public class RegistrationDocumentsController : ControllerBase
             return NotFound();
         }
 
-        var (fileName, content, contentType) = document.Value;
-        return File(content, contentType, fileName);
+        try
+        {
+            var (fileName, content, contentType) = document.Value;
+
+            try 
+            {
+                var contentDisposition = new Microsoft.Net.Http.Headers.ContentDispositionHeaderValue("inline");
+                contentDisposition.SetHttpFileName(fileName);
+                Response.Headers[Microsoft.Net.Http.Headers.HeaderNames.ContentDisposition] = contentDisposition.ToString();
+            }
+            catch (Exception ex)
+            {
+                 // Fallback if header generation fails
+                 Response.Headers["Content-Disposition"] = "inline";
+                 Console.WriteLine($"Header setting failed: {ex}");
+            }
+
+            return File(content, contentType);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { error = ex.Message, stack = ex.StackTrace });
+        }
     }
 
     [HttpDelete("{documentId:guid}")]

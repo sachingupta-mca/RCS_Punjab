@@ -280,6 +280,15 @@ export class ApplicationReviewComponent implements OnInit {
       .slice()
       .sort((a, b) => a.actionOn.localeCompare(b.actionOn)),
   );
+  readonly isApproved = computed(() => {
+    const status = this.caseDetail()?.currentStatus;
+    return (
+      status === 'APPROVED_PENDING_SIGNING' ||
+      status === 'APPROVED' ||
+      status === 'AMEND_APPROVED' ||
+      status === 'AC_APPROVED'
+    );
+  });
   readonly documents = computed(() => this.buildDocumentList());
   readonly checklistStatusOptions: {
     value: WorkflowChecklistItem['status'];
@@ -481,6 +490,7 @@ export class ApplicationReviewComponent implements OnInit {
 
     const payload: WorkflowActionRequest = {
       action: action.key,
+      module: detail.module,
       remarks: this.actionRemarks().trim(),
       payload: { targetStatus: action.toStatus },
     };
@@ -637,6 +647,7 @@ export class ApplicationReviewComponent implements OnInit {
     const attachments = await this.readFilesAsBase64(this.queryAttachments());
     const payload: WorkflowActionRequest = {
       action: action.key,
+      module: detail.module,
       remarks: message,
       payload: {
         targetStatus: action.toStatus,

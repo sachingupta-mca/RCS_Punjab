@@ -70,7 +70,7 @@ export class AuditCalendarService {
       financialYear: data.financialYear,
       ScheduledMonth: data.scheduledMonth,
       actualAuditDate: data.actualAuditDate,
-      status : data.status
+      actionCode : data.actionCode
     });
   }
 
