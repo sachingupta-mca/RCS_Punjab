@@ -382,6 +382,7 @@
           <div class="mt-4 flex flex-wrap gap-3">
             @for (action of availableActions(); track action.key) {
               @if(action.enabled){
+                <!-- <pre>{{ action | json }}</pre> -->
                 <button
                   type="button"
                   class="border px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"

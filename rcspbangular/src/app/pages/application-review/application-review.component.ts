@@ -241,20 +241,11 @@ export class ApplicationReviewComponent implements OnInit {
     }
 
     const actions = this.actionConfigs();
-    console.log('Available Actions computation:', {
-      detail: !!detail,
-      hasAccess: this.hasCaseAccess(),
-      totalActions: actions.length,
-      permissionIdsCount: this.permissionIds().size,
-    });
 
     return actions
       .filter((action) => action.key !== 'RETURN_PREVIOUS')
       .filter((action) => {
         const can = this.canPerformAction(action);
-        if (!can && action.key === 'FORWARD_DR_APPROVAL') {
-          console.log('Action filtered out:', action.key, action.permissionIds);
-        }
         return can;
       })
       .map((action) => ({
