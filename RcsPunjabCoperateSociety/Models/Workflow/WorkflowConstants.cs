@@ -16,6 +16,7 @@ public static class WorkflowStatusCodes
     public const string Rejected = "REJECTED";
 
     // --- NEW: AMENDMENT STATUSES ---
+    public const string AmendStart = "WF_START";
     public const string AmendDraft = "AMEND_DRAFT";
     public const string AmendSubmitted = "AMEND_SUBMITTED";
     public const string AmendArPending = "AMEND_AR_PENDING";
@@ -36,6 +37,7 @@ public static class WorkflowStatusCodes
 public static class WorkflowActorRoles
 {
     public const string Applicant = "APPLICANT";
+    public const string Society_user = "SOCIETY_USER";
     public const string DealingHand = "DEALING_HAND";
     public const string AccountOfficer = "ACCOUNT_OFFICER";
     public const string DeputyRegistrar = "DEPUTY_REGISTRAR";
