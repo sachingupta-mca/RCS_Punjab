@@ -414,14 +414,7 @@ ORDER BY application_id, created_on DESC;";
                         updated_at = NOW(),
                         updated_by = @UpdatedBy
                     WHERE amendment_id = @AmendmentId;";
-
-                // Determine is_locked based on to_status
-                // RETURNED_SOCIETY = unlocked (false)
-                // All other statuses = locked (true)
-                // bool isLocked = !plan.ToStatus.Equals("AMEND_RETURNED_SOCIETY", StringComparison.OrdinalIgnoreCase);
-                
-                // Use resolved business status passed from service
-                // string businessStatus = targetBusinessStatus ?? plan.ToStatus;
+                    
                 var amendmentUpdatedRows = await connection.ExecuteAsync(
                     updateAmendmentSql,
                     new
