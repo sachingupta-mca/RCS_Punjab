@@ -69,7 +69,8 @@ public class WorkflowMasterSeeder
         new("RETURN_APPLICANT", "Return to Applicant", "PENDING_AR_APPROVAL", "RETURNED_APPLICANT", "actions:pending_ar_approval", "Returns the application to the applicant with objections.", RemarksRequired: true),
         new("RETURN_APPLICANT", "Return to Applicant", "PENDING_DR_APPROVAL", "RETURNED_APPLICANT", "actions:pending_dr_approval", "Returns the application to the applicant with objections.", RemarksRequired: true),
         
-        new("AMEND_SUBMIT", "Submit Amendment", "AMEND_DRAFT", "AMEND_AR_PENDING", "amendment:society:save", "Submit amendment from draft to AR pending"),
+        // new("AMEND_SUBMIT", "Submit Amendment", "AMEND_DRAFT", "AMEND_AR_PENDING", "amendment:society:save", "Submit amendment from draft to AR pending"),
+         new("AMEND_SUBMIT", "Submit Amendment", null, "AMEND_AR_PENDING", "amendment:society:save", "Submit amendment from draft to AR pending"),
         new("AMEND_RESUBMIT", "Resubmit Amendment", "AMEND_RETURNED_SOCIETY", "AMEND_AR_PENDING", "amendment:society:save", "Resubmit amendment after corrections", RemarksRequired: false),
         new("AMEND_RETURN", "Return to Society", "AMEND_AR_PENDING", "AMEND_RETURNED_SOCIETY", "amendment:ar:return", "Return amendment to society for correction", RemarksRequired: true),
         new("AMEND_APPROVE", "Approve Amendment", "AMEND_AR_PENDING", "AMEND_APPROVED", "amendment:ar:approve", "Approve amendment", RemarksRequired: false),

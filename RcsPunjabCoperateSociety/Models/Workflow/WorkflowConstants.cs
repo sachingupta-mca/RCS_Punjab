@@ -23,6 +23,12 @@ public static class WorkflowStatusCodes
     public const string AuditPendingAuditOfficer = "AC_PENDING_AUDIT_OFFICER";
     public const string AuditApproved = "AC_APPROVED";
     public const string AuditRejected = "AC_REJECTED";
+
+    // --- NEW: AMENDMENT STATUSES ---
+    public const string AmendArPending = "AMEND_AR_PENDING";
+    public const string AmendReturnedSociety = "AMEND_RETURNED_SOCIETY";
+    public const string AmendApproved = "AMEND_APPROVED";
+    public const string AmendRejected = "AMEND_REJECTED";
 }
 
 public static class WorkflowActorRoles
@@ -60,4 +66,11 @@ public static class WorkflowActionKeys
     public const string AuditForwardToAO = "AC_FORWARD_AO";
     public const string AuditApprove = "AC_APPROVED";
     public const string AuditReject = "AC_REJECTED";
+
+    // --- NEW: AMENDMENT ACTIONS ---
+    public const string AmendSubmit = "AMEND_SUBMIT";
+    public const string AmendResubmit = "AMEND_RESUBMIT";
+    public const string AmendReturn = "AMEND_RETURN";
+    public const string AmendApprove = "AMEND_APPROVE";
+    public const string AmendReject = "AMEND_REJECT";
 }

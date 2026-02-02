@@ -167,6 +167,30 @@ namespace RcsPunjabCoperateSociety.Repositories
             }
         }
 
+        public async Task UpdateDraftStatusAsync(Guid calendarId, string status, IDbTransaction transaction)
+        {
+            const string updateAuditCalendarSql = @"
+                UPDATE audit_calendar SET status = @Status 
+                where calendar_id = @CalendarId;";
+
+                var auditCalendarUpdatedRows = await _db.ExecuteAsync(
+                    updateAuditCalendarSql,
+                    new
+                    {
+                        Status = status,
+                        CalendarId = calendarId
+                    },
+                    transaction
+                );
+
+                if (auditCalendarUpdatedRows == 0)
+                {
+                    throw new InvalidOperationException(
+                        $"Audit Calendar {calendarId} not found while updating workflow status.");
+                }
+                transaction.Commit();
+        }
+
         public async Task DeleteAsync(long id)
         {
             try

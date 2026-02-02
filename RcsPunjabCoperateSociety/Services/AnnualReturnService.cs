@@ -40,16 +40,25 @@ namespace RcsPunjabCoperateSociety.Services.AnnualReturn
         
         public async Task<Guid> SaveAndExecuteAsync(
             SaveAnnualReturnRequestDto dto,
-            Guid userId,
-            Guid societyId)
+            Guid userId)
         {
             if (_connection.State != ConnectionState.Open)
                 _connection.Open();
+
+            // Validation: Fetch existing documents before transaction to avoid conflicts
+            var existingDocs = dto.AnnualReturnId.HasValue
+                ? await GetDocumentsAsync(dto.AnnualReturnId.Value)
+                : Enumerable.Empty<AnnualReturnDocumentResponseDto>();
 
             using var tx = _connection.BeginTransaction();
 
             try
             {
+                var societyId = await _repository.GetSocietyIDByUserID(dto);
+                if(societyId == Guid.Empty)
+                {
+                    throw new InvalidOperationException("Society not found");
+                }
                 // 1. Always save the draft first (creates or updates the record)
                 var annualReturnId = await SaveDraftInternalAsync(dto, userId, societyId);
 
@@ -57,6 +66,22 @@ namespace RcsPunjabCoperateSociety.Services.AnnualReturn
                 if (!string.IsNullOrWhiteSpace(dto.ActionCode) && 
                     dto.ActionCode.ToUpper() == "SUBMIT")
                 {
+                    // Validation: Check for required documents
+                    var required = new Dictionary<string, bool> {
+                        { "ANNUAL_RETURN", dto.AnnualReturnPdf != null },
+                        { "AUDITED_STATEMENT", dto.AuditedStatementPdf != null },
+                        { "SURPLUS_DISPOSAL", dto.SurplusDisposalPdf != null },
+                        { "LIST_OF_AMENDMENTS", dto.ListOfAmendmentsPdf != null },
+                        { "DECLARATION_MEETING_AND_CONDUCT_OF_ELECTIONS", dto.DeclarationMeetingAndConductOfElectionsPdf != null },
+                        { "MISAPPROPRIATION_OR_EMBEZZLEMENT_OF_FUNDS", dto.MisappropriationOrEmbezzlementOfFundsPdf != null },
+                        { "ADMISSION_AND_TERMINATION_OF_MEMBERS", dto.AdmissionAndTerminationOfMembersPdf != null },
+                        { "OTHER_INFORMATION", dto.OtherInformationPdf != null }
+                    };
+                    
+                    var missing = required.Where(r => !r.Value && !existingDocs.Any(d => d.DocumentType == r.Key && d.IsActive))
+                                          .Select(r => r.Key);
+                    
+                    if (missing.Any()) throw new InvalidOperationException($"Missing documents: {string.Join(", ", missing)}");
                     await _repository.UpdateStatusAsync(
                         annualReturnId,
                         "FILED", // Status

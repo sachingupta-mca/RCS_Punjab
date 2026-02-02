@@ -7,8 +7,7 @@ namespace RcsPunjabCoperateSociety.Services.AnnualReturn
     {
         Task<Guid> SaveAndExecuteAsync(
             SaveAnnualReturnRequestDto dto,
-            Guid userId,
-            Guid societyId);
+            Guid userId);
 
         Task<AnnualReturnResponseDto> GetByIdAsync(Guid annualReturnId);
 

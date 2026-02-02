@@ -9,6 +9,8 @@ namespace RcsPunjabCoperateSociety.DTOs.AnnualReturn
 
         public string ActionCode { get; set; } = "SAVE"; // SAVE | SUBMIT | Resubmit ...
 
+        public Guid UserId { get; set; }
+
         // files
         public IFormFile? AnnualReturnPdf { get; set; }
         public IFormFile? AuditedStatementPdf { get; set; }

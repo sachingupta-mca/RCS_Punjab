@@ -36,9 +36,15 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
 
         Task<string?> GetStatusForUpdateAsync(Guid amendmentId, IDbTransaction tx);
 
+    //    Task UpdateDraftStatusAsync(Guid amendmentId, string status, bool isLocked, Guid userId, IDbTransaction transaction);
         // ================= WORKFLOW =================
 
-        Task<int?> GetCurrentWorkflowStatusIdAsync(Guid amendmentId, IDbTransaction tx);
+        // Task<int?> GetCurrentWorkflowStatusIdAsync(Guid amendmentId, IDbTransaction tx);
+
+        Task<int?> GetCurrentWorkflowStatusIdAsync(Guid amendmentId, IDbTransaction? tx = null);
+
+        // New method to fetch status *code* directly from history
+        Task<string?> GetLatestWorkflowStatusCodeAsync(Guid amendmentId);
 
         Task<int> GetWorkflowStatusIdByCodeAsync(string statusCode, IDbTransaction tx);
 
@@ -46,7 +52,7 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
 
         Task InsertWorkflowHistoryAsync(Guid amendmentId, int? fromStatusId, int toStatusId, int actionId, Guid userId, string? remarks, IDbTransaction tx);
 
-        Task UpdateStatusAsync(Guid amendmentId, string status, bool isLocked, Guid userId, DateTime? submittedAt, IDbTransaction tx);
+        Task UpdateStatusAsync(Guid amendmentId, string status, Guid userId, DateTime? submittedAt, IDbTransaction tx);
 
         // Get latest remarks from workflow history
         Task<string?> GetLatestRemarksAsync(Guid amendmentId);

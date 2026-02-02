@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using Microsoft.Extensions.Logging;
+using RcsPunjabCoperateSociety.DTOs.AnnualReturn;
 
 using AnnualReturnModel =
     RcsPunjabCoperateSociety.Models.AnnualReturn.AnnualReturn;
@@ -151,6 +152,15 @@ namespace RcsPunjabCoperateSociety.Repositories.AnnualReturn
                   FOR UPDATE",
                 new { AnnualReturnId = annualReturnId },
                 tx);
+        }
+
+        public async Task<Guid> GetSocietyIDByUserID(SaveAnnualReturnRequestDto dto)
+        {
+            return await _connection.QueryFirstOrDefaultAsync<Guid>(
+                @"SELECT society_id
+                  FROM society_user_map
+                  WHERE user_id = @UserId",
+                new { UserId = dto.UserId });
         }
 
     }
