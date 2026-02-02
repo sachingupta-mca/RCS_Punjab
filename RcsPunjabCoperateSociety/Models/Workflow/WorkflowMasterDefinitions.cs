@@ -43,9 +43,9 @@ public static class WorkflowMasterDefinitions
                 [WorkflowStatusCodes.PendingArApproval] = new(WorkflowStatusCodes.PendingArApproval, "Pending AR Approval", WorkflowActorRoles.AssistantRegistrar, "Assistant Registrar checks inspector report."),
                 [WorkflowStatusCodes.PendingDrApproval] = new(WorkflowStatusCodes.PendingDrApproval, "Pending DR Approval", WorkflowActorRoles.DeputyRegistrar, "Deputy Registrar final approval stage."),
                 [WorkflowStatusCodes.ApprovedPendingSigning] = new(WorkflowStatusCodes.ApprovedPendingSigning, "Approved - Pending Signing", WorkflowActorRoles.AssistantRegistrar, "Awaiting Assistant Registrar digital signing."),
-                [WorkflowStatusCodes.Approved] = new(WorkflowStatusCodes.Approved, "Approved", WorkflowActorRoles.JointRegistrar, "Approved by Joint Registrar."),
+                [WorkflowStatusCodes.Approved] = new(WorkflowStatusCodes.Approved, "Approved", WorkflowActorRoles.AssistantRegistrar, "Approved by Assistant Registrar."),
                 [WorkflowStatusCodes.ReturnedApplicant] = new(WorkflowStatusCodes.ReturnedApplicant, "Returned to Applicant", WorkflowActorRoles.Applicant, "Applicant must address objections and resubmit."),
-                [WorkflowStatusCodes.Rejected] = new(WorkflowStatusCodes.Rejected, "Rejected", WorkflowActorRoles.JointRegistrar, "Application rejected with speaking order."),
+                [WorkflowStatusCodes.Rejected] = new(WorkflowStatusCodes.Rejected, "Rejected", WorkflowActorRoles.AssistantRegistrar, "Application rejected by Assistant Registrar."),
 
                 //Audit Calendar Statuses
 
