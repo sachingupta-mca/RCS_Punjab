@@ -49,59 +49,29 @@ public static class WorkflowMasterDefinitions
                 [WorkflowStatusCodes.PendingArApproval] = new(WorkflowStatusCodes.PendingArApproval, "Pending AR Approval", WorkflowActorRoles.AssistantRegistrar, "Assistant Registrar checks inspector report."),
                 [WorkflowStatusCodes.PendingDrApproval] = new(WorkflowStatusCodes.PendingDrApproval, "Pending DR Approval", WorkflowActorRoles.DeputyRegistrar, "Deputy Registrar final approval stage."),
                 [WorkflowStatusCodes.ApprovedPendingSigning] = new(WorkflowStatusCodes.ApprovedPendingSigning, "Approved - Pending Signing", WorkflowActorRoles.AssistantRegistrar, "Awaiting Assistant Registrar digital signing."),
+                [WorkflowStatusCodes.Approved] = new(WorkflowStatusCodes.Approved, "Approved", WorkflowActorRoles.AssistantRegistrar, "Approved by Assistant Registrar."),
                 [WorkflowStatusCodes.ReturnedApplicant] = new(WorkflowStatusCodes.ReturnedApplicant, "Returned to Applicant", WorkflowActorRoles.Applicant, "Applicant must address objections and resubmit."),
-                [WorkflowStatusCodes.Rejected] = new(WorkflowStatusCodes.Rejected, "Rejected", WorkflowActorRoles.JointRegistrar, "Application rejected with speaking order."),
+                [WorkflowStatusCodes.Rejected] = new(WorkflowStatusCodes.Rejected, "Rejected", WorkflowActorRoles.AssistantRegistrar, "Application rejected by Assistant Registrar."),
 
                 //Audit Calendar Statuses
 
-                [WorkflowStatusCodes.AuditCalendarDraft] = new(WorkflowStatusCodes.AuditCalendarDraft, "Audit Calendar Draft", WorkflowActorRoles.AuditInspector, "Application is saved as DRAFT"),
-                [WorkflowStatusCodes.AuditCalendarSubmitted] = new(WorkflowStatusCodes.AuditCalendarSubmitted, "Audit Calendar Submitted", WorkflowActorRoles.AuditInspector, "Application is Submitted"),
-                [WorkflowStatusCodes.AuditPendingSrAuditor] = new(WorkflowStatusCodes.AuditPendingSrAuditor, "Audit Calendar sent to Sr. Auditor", WorkflowActorRoles.SrAuditor, "Sr. Auditor to review Audit Calendar"),
-                [WorkflowStatusCodes.AuditReturnedToInspector] = new(WorkflowStatusCodes.AuditReturnedToInspector, "Audit Calendar Returned to Inspector", WorkflowActorRoles.Inspector, "Sr. Auditor returned Audit Calendar to Inspector"),
-                [WorkflowStatusCodes.AuditPendingAuditOfficer] = new(WorkflowStatusCodes.AuditPendingAuditOfficer, "Audit Calendar sent to Audit Officer", WorkflowActorRoles.AuditOfficer, "Audit Officer takes the final call whether to accept or reject"),
-                [WorkflowStatusCodes.AuditApproved] = new(WorkflowStatusCodes.AuditApproved, "Audit Calendar Approved", WorkflowActorRoles.AuditOfficer, "Audit Officer Approves"),
-                [WorkflowStatusCodes.AuditRejected] = new(WorkflowStatusCodes.AuditRejected, "Audit Calendar Rejected", WorkflowActorRoles.AuditOfficer, "Audit Officer Rejected"),
-
-
+                [WorkflowStatusCodes.AuditCalendarDraft] = new(WorkflowStatusCodes.AuditCalendarDraft,"Audit Calendar Draft",WorkflowActorRoles.AuditInspector, "Application is saved as DRAFT"),
+                [WorkflowStatusCodes.AuditCalendarSubmitted] = new(WorkflowStatusCodes.AuditCalendarSubmitted,"Audit Calendar Submitted",WorkflowActorRoles.AuditInspector,"Application is Submitted"),
+                [WorkflowStatusCodes.AuditPendingSrAuditor] = new(WorkflowStatusCodes.AuditPendingSrAuditor,"Audit Calendar sent to Sr. Auditor",WorkflowActorRoles.SrAuditor, "Sr. Auditor to review Audit Calendar"),
+                [WorkflowStatusCodes.AuditReturnedToInspector] = new(WorkflowStatusCodes.AuditReturnedToInspector,"Audit Calendar Returned to Inspector",WorkflowActorRoles.Inspector,"Sr. Auditor returned Audit Calendar to Inspector"),
+                [WorkflowStatusCodes.AuditPendingAuditOfficer] = new(WorkflowStatusCodes.AuditPendingAuditOfficer,"Audit Calendar sent to Audit Officer",WorkflowActorRoles.AuditOfficer, "Audit Officer takes the final call whether to accept or reject"),
+                [WorkflowStatusCodes.AuditApproved] = new(WorkflowStatusCodes.AuditApproved,"Audit Calendar Approved",WorkflowActorRoles.AuditOfficer,"Audit Officer Approves"),
+                [WorkflowStatusCodes.AuditRejected] = new(WorkflowStatusCodes.AuditRejected,"Audit Calendar Rejected",WorkflowActorRoles.AuditOfficer,"Audit Officer Rejected"),
+                
                 // AMENDMENT WORKFLOW STATUSES
+                [WorkflowStatusCodes.AmendDraft] = new WorkflowStatusDefinition(WorkflowStatusCodes.AmendDraft,"Amendment Draft",WorkflowActorRoles.Society_user,"Draft amendment saved by society."),
+                [WorkflowStatusCodes.AmendSubmitted] = new WorkflowStatusDefinition(WorkflowStatusCodes.AmendSubmitted,"Amendment Submitted",WorkflowActorRoles.Society_user,"Amendment Submitted by society."),
+                [WorkflowStatusCodes.AmendArPending] = new WorkflowStatusDefinition(WorkflowStatusCodes.AmendArPending,"Pending with Assistant Registrar",WorkflowActorRoles.AssistantRegistrar,"Amendment pending with Assistant Registrar for scrutiny."),
+                [WorkflowStatusCodes.AmendReturnedSociety] = new WorkflowStatusDefinition(WorkflowStatusCodes.AmendReturnedSociety,"Returned to Society",WorkflowActorRoles.Society_user,"Returned to society for correction."),
+                [WorkflowStatusCodes.AmendApproved] = new WorkflowStatusDefinition(WorkflowStatusCodes.AmendApproved,"Approved",WorkflowActorRoles.AssistantRegistrar,"Amendment approved."),
+                [WorkflowStatusCodes.AmendRejected] = new WorkflowStatusDefinition(WorkflowStatusCodes.AmendRejected,"Rejected",WorkflowActorRoles.AssistantRegistrar,"Amendment rejected."),
 
-
-                [WorkflowStatusCodes.Draft] = new WorkflowStatusDefinition(
-    WorkflowStatusCodes.Draft,
-    "Draft",
-    WorkflowActorRoles.Applicant,
-    "Draft amendment saved by society.",
-    BusinessStatus: "DRAFT"),
-
-                [WorkflowStatusCodes.AmendArPending] = new WorkflowStatusDefinition(
-    WorkflowStatusCodes.AmendArPending,
-    "Pending with Assistant Registrar",
-    WorkflowActorRoles.AssistantRegistrar,
-    "Amendment pending with Assistant Registrar for scrutiny.",
-    BusinessStatus: "SUBMITTED"),
-
-                [WorkflowStatusCodes.AmendReturnedSociety] = new WorkflowStatusDefinition(
-    WorkflowStatusCodes.AmendReturnedSociety,
-    "Returned to Society",
-    WorkflowActorRoles.Applicant,
-    "Returned to society for correction.",
-    BusinessStatus: "DRAFT"),
-
-                [WorkflowStatusCodes.AmendApproved] = new WorkflowStatusDefinition(
-    WorkflowStatusCodes.AmendApproved,
-    "Approved",
-    WorkflowActorRoles.AssistantRegistrar,
-    "Amendment approved.",
-    BusinessStatus: "APPROVED"),
-
-                [WorkflowStatusCodes.AmendRejected] = new WorkflowStatusDefinition(
-    WorkflowStatusCodes.AmendRejected,
-    "Rejected",
-    WorkflowActorRoles.AssistantRegistrar,
-    "Amendment rejected.",
-    BusinessStatus: "REJECTED"),
-
-            });
+    });
 
     public static readonly IReadOnlyDictionary<string, WorkflowActionDefinition> Actions =
         new ReadOnlyDictionary<string, WorkflowActionDefinition>(
@@ -232,10 +202,10 @@ public static class WorkflowMasterDefinitions
                     },
                     StatusMessage = "Inspector report submitted."
                 },
-                [WorkflowActionKeys.ForwardDrApproval] = new WorkflowActionDefinition
+                [WorkflowActionKeys.ForwardArApproval] = new WorkflowActionDefinition
                 {
-                    Key = WorkflowActionKeys.ForwardDrApproval,
-                    Label = "Forward for DR Approval",
+                    Key = WorkflowActionKeys.ForwardArApproval,
+                    Label = "Forward for AR Approval",
                     ToStatus = WorkflowStatusCodes.PendingDrApproval,
                     FromStatuses = new[] { WorkflowStatusCodes.PendingArApproval },
                     ActorRoles = new Dictionary<string, string>
@@ -254,6 +224,18 @@ public static class WorkflowMasterDefinitions
                     ActorRoles = new Dictionary<string, string>
                     {
                         [WorkflowStatusCodes.PendingDrApproval] = WorkflowActorRoles.DeputyRegistrar
+                    },
+                    StatusMessage = "Final approval granted. Pending digital signing."
+                },
+                [WorkflowActionKeys.ArDigitalSignature] = new WorkflowActionDefinition
+                {
+                    Key = WorkflowActionKeys.ArDigitalSignature,
+                    Label = "Final Approval",
+                    ToStatus = WorkflowStatusCodes.Approved,
+                    FromStatuses = new [] { WorkflowStatusCodes.ApprovedPendingSigning },
+                    ActorRoles = new Dictionary<string, string>
+                    {
+                        [WorkflowStatusCodes.ApprovedPendingSigning] = WorkflowActorRoles.AssistantRegistrar
                     },
                     StatusMessage = "Final approval granted. Pending digital signing."
                 },
@@ -278,10 +260,10 @@ public static class WorkflowMasterDefinitions
                     Key = WorkflowActionKeys.AuditSubmit,
                     Label = "Audit Calendar Submission",
                     ToStatus = WorkflowStatusCodes.AuditPendingSrAuditor,
-                    FromStatuses = new[] { WorkflowStatusCodes.AuditCalendarDraft },
+                    FromStatuses = new[] { WorkflowStatusCodes.AuditCalendarSubmitted },
                     ActorRoles = new Dictionary<string, string>
                     {
-                        [WorkflowStatusCodes.AuditCalendarDraft] = WorkflowActorRoles.AuditInspector
+                        [WorkflowStatusCodes.AuditCalendarSubmitted] = WorkflowActorRoles.AuditInspector
                     },
                     StatusMessage = "Audit Inspector Creates and Submits Audit Calendar Application"
                 },
@@ -354,6 +336,24 @@ public static class WorkflowMasterDefinitions
                     StatusMessage = "Audit Officer Verifies and Reject the Audit Calendar"
                 },
 
+                // --- AMENDMENT ACTIONS ---
+                [WorkflowActionKeys.AmendSubmit] = new WorkflowActionDefinition
+                {
+                    Key = WorkflowActionKeys.AmendSubmit,
+                    Label = "Submit Amendment",
+                    ToStatus = WorkflowStatusCodes.AmendArPending,
+                    FromStatuses = new[]
+                    {
+                        WorkflowStatusCodes.AmendDraft,
+                        WorkflowStatusCodes.AmendReturnedSociety
+                    },
+                    ActorRoles = new Dictionary<string, string>
+                    {
+                        [WorkflowStatusCodes.AmendDraft] = WorkflowActorRoles.Society_user,
+                        [WorkflowStatusCodes.AmendReturnedSociety] = WorkflowActorRoles.Society_user
+                    },
+                    StatusMessage = "Amendment submitted and moved to Assistant Registrar."
+                },
 
                 // --- AMENDMENT ACTIONS ---  
                 [WorkflowActionKeys.AmendSubmit] = new WorkflowActionDefinition
@@ -466,8 +466,6 @@ public static class WorkflowMasterDefinitions
                     RemarksRequired = true,
                     StatusMessage = "Amendment rejected."
                 },
-
-
             });
 
     public static bool TryGetStatus(string status, out WorkflowStatusDefinition definition)
@@ -477,11 +475,11 @@ public static class WorkflowMasterDefinitions
 
     public static WorkflowStatusDefinition GetStatus(string status)
     {
-        if (TryGetStatus(status, out var definition))
-        {
-            return definition;
-        }
+    if (TryGetStatus(status, out var definition))
+    {
+        return definition;
+    }
 
-        throw new InvalidOperationException($"Unknown workflow status: {status}");
+    throw new InvalidOperationException($"Unknown workflow status: {status}");
     }
 }

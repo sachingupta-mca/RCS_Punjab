@@ -12,8 +12,18 @@ public static class WorkflowStatusCodes
     public const string PendingArApproval = "PENDING_AR_APPROVAL";
     public const string PendingDrApproval = "PENDING_DR_APPROVAL";
     public const string ApprovedPendingSigning = "APPROVED_PENDING_SIGNING";
+    public const string Approved = "APPROVED";
     public const string ReturnedApplicant = "RETURNED_APPLICANT";
     public const string Rejected = "REJECTED";
+
+    // --- NEW: AMENDMENT STATUSES ---
+    public const string AmendStart = "WF_START";
+    public const string AmendDraft = "AMEND_DRAFT";
+    public const string AmendSubmitted = "AMEND_SUBMITTED";
+    public const string AmendArPending = "AMEND_AR_PENDING";
+    public const string AmendReturnedSociety = "AMEND_RETURNED_SOCIETY";
+    public const string AmendApproved = "AMEND_APPROVED";
+    public const string AmendRejected = "AMEND_REJECTED";
 
     // --- NEW: AUDIT CALENDAR STATUSES ---
     public const string AuditCalendarDraft = "AC_DRAFT";
@@ -34,6 +44,7 @@ public static class WorkflowStatusCodes
 public static class WorkflowActorRoles
 {
     public const string Applicant = "APPLICANT";
+    public const string Society_user = "SOCIETY_USER";
     public const string DealingHand = "DEALING_HAND";
     public const string AccountOfficer = "ACCOUNT_OFFICER";
     public const string DeputyRegistrar = "DEPUTY_REGISTRAR";
@@ -52,12 +63,20 @@ public static class WorkflowActionKeys
     public const string ForwardAr = "FORWARD_AR";
     public const string AssignInspector = "ASSIGN_INSPECTOR";
     public const string InspectorSubmit = "INSPECTOR_SUBMIT";
-    public const string ForwardDrApproval = "FORWARD_DR_APPROVAL";
+    public const string ForwardArApproval = "FORWARD_AR_APPROVAL";
     public const string DrFinalApproval = "DR_FINAL_APPROVAL";
+    public const string ArDigitalSignature = "AR_DIGITAL_SIGNATURE";
     public const string JointReject = "JOINT_REJECT";
     public const string ReturnApplicant = "RETURN_APPLICANT";
     public const string ReturnPrevious = "RETURN_PREVIOUS";
     public const string Resubmit = "RESUBMIT";
+
+    // --- NEW: AMENDMENT ACTIONS ---
+    public const string AmendSubmit = "AMEND_SUBMIT";
+    public const string AmendResubmit = "AMEND_RESUBMIT";
+    public const string AmendReturn = "AMEND_RETURN";
+    public const string AmendApprove = "AMEND_APPROVE";
+    public const string AmendReject = "AMEND_REJECT";
 
     // --- NEW: AUDIT CALENDAR ACTIONS ---
     public const string AuditSubmit = "AC_SUBMIT";

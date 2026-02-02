@@ -23,7 +23,10 @@ public class WorkflowMasterSeeder
         new("PENDING_AR_APPROVAL", "Pending Assistant Registrar Approval", 80, "Assistant Registrar to review inspector report."),
         new("PENDING_DR_APPROVAL", "Pending Deputy Registrar Approval", 90, "Deputy Registrar final approval pending."),
         new("APPROVED_PENDING_SIGNING", "Approved - Pending Signing", 100, "Approved by DR, awaiting AR digital signing."),
-        new("REJECTED", "Rejected", 110, "Application rejected with speaking order."),
+        new("APPROVED", "Approved", 110, "Approved by DR, awaiting AR digital signing."),
+        new("REJECTED", "Rejected", 120, "Application rejected with speaking order."),
+
+        // Amendmend Module
         new("WF_START", "Workflow Start", 0, "Virtual start state before first submit"),
         new("AMEND_DRAFT", "Amendment Draft", 120, "Amendment is saved as DRAFT"),
         new("AMEND_SUBMITTED", "Amendment Submitted", 10, "Submitted by society"),
@@ -40,7 +43,6 @@ public class WorkflowMasterSeeder
         new("AC_PENDING_AUDIT_OFFICER", "Audit Calendar send to Audit Officer", 150, "Audit Officer takes the final call whether to accept or reject"),
 		new("AC_APPROVED", "Audit Calendar Approved", 160, "Audit Officer Approves"),
         new("AC_REJECTED", "Audit Calendar Rejected", 170, "Audit Officer Rejected")
-
     };
 
     private static readonly WorkflowActionSeed[] ActionSeeds =
@@ -52,22 +54,17 @@ public class WorkflowMasterSeeder
         new("FORWARD_DR", "Forward to Deputy Registrar", "PENDING_ACCOUNT_VERIFY", "PENDING_DR_REVIEW", "actions:pending_account_verify", "Account Officer forwards to Deputy Registrar after fee verification."),
         new("FORWARD_AR", "Forward to Assistant Registrar", "PENDING_DR_REVIEW", "PENDING_AR_REVIEW", "actions:pending_dr_review", "Deputy Registrar forwards case to jurisdictional Assistant Registrar."),
         new("ASSIGN_INSPECTOR", "Assign Inspector", "PENDING_AR_REVIEW", "PENDING_INSPECTOR_VERIFY", "actions:pending_ar_review", "Assistant Registrar assigns inspector for field verification."),
-        new("INSPECTOR_SUBMIT", "Submit Field Report", "PENDING_INSPECTOR_VERIFY", "PENDING_AR_APPROVAL", "actions:pending_inspector_verify", "Inspector submits verification report to Assistant Registrar."),
-        new("FORWARD_DR_APPROVAL", "Forward for Deputy Registrar Approval", "PENDING_AR_APPROVAL", "PENDING_DR_APPROVAL", "actions:pending_ar_approval", "Assistant Registrar forwards with inspector report for final approval.", RequiresChecklist: true),
-        new("DR_FINAL_APPROVAL", "Deputy Registrar Final Approval", "PENDING_DR_APPROVAL", "APPROVED_PENDING_SIGNING", "actions:pending_dr_approval", "Deputy Registrar grants final approval and routes to AR for signing."),
-        new("JOINT_REJECT", "Reject Application", "PENDING_DR_APPROVAL", "REJECTED", "actions:pending_dr_approval", "Deputy Registrar / Joint Registrar rejects the application with speaking order.", RemarksRequired: true),
-        new("RETURN_PREVIOUS", "Send Back to Previous Officer", "PENDING_ACCOUNT_VERIFY", "SUBMITTED_NEW", "actions:pending_account_verify", "Send back to the previous officer for correction or review.", RemarksRequired: true),
-        new("RETURN_PREVIOUS", "Send Back to Previous Officer", "PENDING_DR_REVIEW", "PENDING_ACCOUNT_VERIFY", "actions:pending_dr_review", "Send back to the previous officer for correction or review.", RemarksRequired: true),
-        new("RETURN_PREVIOUS", "Send Back to Previous Officer", "PENDING_AR_REVIEW", "PENDING_DR_REVIEW", "actions:pending_ar_review", "Send back to the previous officer for correction or review.", RemarksRequired: true),
-        new("RETURN_PREVIOUS", "Send Back to Previous Officer", "PENDING_INSPECTOR_VERIFY", "PENDING_AR_REVIEW", "actions:pending_inspector_verify", "Send back to the previous officer for correction or review.", RemarksRequired: true),
-        new("RETURN_PREVIOUS", "Send Back to Previous Officer", "PENDING_AR_APPROVAL", "PENDING_INSPECTOR_VERIFY", "actions:pending_ar_approval", "Send back to the previous officer for correction or review.", RemarksRequired: true),
-        new("RETURN_PREVIOUS", "Send Back to Previous Officer", "PENDING_DR_APPROVAL", "PENDING_AR_APPROVAL", "actions:pending_dr_approval", "Send back to the previous officer for correction or review.", RemarksRequired: true),
-        new("RETURN_APPLICANT", "Return to Applicant", "SUBMITTED_NEW", "RETURNED_APPLICANT", "actions:submitted_new", "Returns the application to the applicant with objections.", RemarksRequired: true),
-        new("RETURN_APPLICANT", "Return to Applicant", "SUBMITTED_RESUBMIT", "RETURNED_APPLICANT", "actions:submitted_resubmit", "Returns the application to the applicant with objections.", RemarksRequired: true),
-        new("RETURN_APPLICANT", "Return to Applicant", "PENDING_DR_REVIEW", "RETURNED_APPLICANT", "actions:pending_dr_review", "Returns the application to the applicant with objections.", RemarksRequired: true),
-        new("RETURN_APPLICANT", "Return to Applicant", "PENDING_AR_REVIEW", "RETURNED_APPLICANT", "actions:pending_ar_review", "Returns the application to the applicant with objections.", RemarksRequired: true),
-        new("RETURN_APPLICANT", "Return to Applicant", "PENDING_AR_APPROVAL", "RETURNED_APPLICANT", "actions:pending_ar_approval", "Returns the application to the applicant with objections.", RemarksRequired: true),
-        new("RETURN_APPLICANT", "Return to Applicant", "PENDING_DR_APPROVAL", "RETURNED_APPLICANT", "actions:pending_dr_approval", "Returns the application to the applicant with objections.", RemarksRequired: true),
+        new("INSPECTOR_SUBMIT", "Submit Field Report and Forward to Assistant Registrar for Approval", "PENDING_INSPECTOR_VERIFY", "PENDING_AR_APPROVAL", "actions:pending_inspector_verify", "Inspector submits verification report to Assistant Registrar."),
+        new("FORWARD_AR_APPROVAL", "Forward to Deputy Registrar for Approval", "PENDING_AR_APPROVAL", "PENDING_DR_APPROVAL", "actions:pending_dr_approval", "Assistant Registrar forwards with inspector report for DR approval."),
+        new("JOINT_REJECT", "Reject Application", "PENDING_AR_APPROVAL", "REJECTED", "actions:pending_ar_approval", "Deputy Registrar / Joint Registrar rejects the application with speaking order."),       
+        new("DR_FINAL_APPROVAL", "Deputy Registrar Final Approval and forword for Assistant Registrar Digital Signature", "PENDING_DR_APPROVAL", "APPROVED_PENDING_SIGNING", "actions:pending_dr_approval", "Deputy Registrar grants final approval and routes to AR for signing."),
+        new("AR_DIGITAL_SIGNATURE", "Assistant Registrar Digital Signature", "APPROVED_PENDING_SIGNING", "APPROVED", "actions:pending_dr_approval", "Assistant Registrar signs the document digitally."),
+        new("RETURN_APPLICANT", "Return to Applicant by Dealing Hand", "SUBMITTED_NEW", "RETURNED_APPLICANT", "actions:submitted_new", "Returns the application to the applicant with objections."),
+        new("RETURN_APPLICANT", "Return to Applicant by Dealing Hand", "SUBMITTED_RESUBMIT", "RETURNED_APPLICANT", "actions:submitted_resubmit", "Returns the application to the applicant with objections."),
+        new("RETURN_APPLICANT", "Return to Applicant by DR(Review)", "PENDING_DR_REVIEW", "RETURNED_APPLICANT", "actions:pending_dr_review", "Returns the application to the applicant with objections."),
+        new("RETURN_APPLICANT", "Return to Applicant by AR(Review)", "PENDING_AR_REVIEW", "RETURNED_APPLICANT", "actions:pending_ar_review", "Returns the application to the applicant with objections."),
+        new("RETURN_APPLICANT", "Return to Applicant by AR(Approval)", "PENDING_AR_APPROVAL", "RETURNED_APPLICANT", "actions:pending_ar_approval", "Returns the application to the applicant with objections."),
+        new("RETURN_APPLICANT", "Return to Applicant by DR(Approval)", "PENDING_DR_APPROVAL", "RETURNED_APPLICANT", "actions:pending_dr_approval", "Returns the application to the applicant with objections."),
         
         // new("AMEND_SUBMIT", "Submit Amendment", "AMEND_DRAFT", "AMEND_AR_PENDING", "amendment:society:save", "Submit amendment from draft to AR pending"),
          new("AMEND_SUBMIT", "Submit Amendment", null, "AMEND_AR_PENDING", "amendment:society:save", "Submit amendment from draft to AR pending"),
@@ -79,10 +76,10 @@ public class WorkflowMasterSeeder
         // Audit Calendar Module
         new("AC_SUBMIT", "Audit Calendar Submission", "AC_DRAFT", "AC_PENDING_SR_AUDITOR", "actions:audit_calendar_submit", "Audit Inspector Creates and Submits Audit Calendar Application"),
         new("AC_RESUBMIT", "Audit Calendar Re Submission", "AC_RETURNED_TO_INSPECTOR", "AC_PENDING_SR_AUDITOR", "actions:audit_calendar_submit", "Audit Inspector Re Submits Returned Calendar"),
-        new("AC_RETURN", "Audit Calendar Returned", "AC_PENDING_SR_AUDITOR", "AC_RETURNED_TO_INSPECTOR", "actions:audit_calendar_return", "Sr. Auditor Returns the Audit Calendar to Audit Inspector", RemarksRequired: true),
+        new("AC_RETURN", "Audit Calendar Returned", "AC_PENDING_SR_AUDITOR", "AC_RETURNED_TO_INSPECTOR", "actions:audit_calendar_return", "Sr. Auditor Returns the Audit Calendar to Audit Inspector"),
         new("AC_FORWARD_AO", "Forward to Audit Inspector", "AC_PENDING_SR_AUDITOR", "AC_PENDING_AUDIT_OFFICER", "actions:audit_calendar_forward_to_ao", "Sr. Auditor verifies and forward it to AO for approval"),
-        new("AC_APPROVED", "Audit Officer Approves", "AC_PENDING_AUDIT_OFFICER", "AC_APPROVED", "actions:audit_calendar_approval", "Audit Officer Verifies and Approves the Audit Calendar", RemarksRequired: true),
-        new("AC_REJECTED", "Audit Officer Rejected", "AC_PENDING_AUDIT_OFFICER", "AC_REJECTED", "actions:audit_calendar_approval", "Audit Officer Verifies and Reject the Audit Calendar", RemarksRequired: true)
+        new("AC_APPROVED", "Audit Officer Approves", "AC_PENDING_AUDIT_OFFICER", "AC_APPROVED", "actions:audit_calendar_approval", "Audit Officer Verifies and Approves the Audit Calendar"),
+        new("AC_REJECTED", "Audit Officer Rejected", "AC_PENDING_AUDIT_OFFICER", "AC_REJECTED", "actions:audit_calendar_approval", "Audit Officer Verifies and Reject the Audit Calendar")
 };
 
     private const string StatusUpsertSql = @"
@@ -144,6 +141,9 @@ public class WorkflowMasterSeeder
             });
             _statusCache.Remove(status.StatusCode);
         }
+
+        // Cleanup: Remove "Send Back to Previous Officer" actions
+        await _db.ExecuteAsync("DELETE FROM application_workflow_action_master WHERE action_code = 'RETURN_PREVIOUS'");
 
         foreach (var action in ActionSeeds)
         {

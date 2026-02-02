@@ -31,6 +31,8 @@ public class WorkflowCasesService : IWorkflowCasesService
     private readonly ILogger<WorkflowCasesService> _logger;
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly string _forwardFilesRoot;
+    private readonly string _documentsRoot;
+    private readonly string _fieldReportsRoot;
     private readonly SemaphoreSlim _initializationLock = new(1, 1);
     private readonly ConcurrentDictionary<string, int> _workflowStatusIdCache = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<(string ActionCode, int FromStatusId), int> _workflowActionIdCache = new();
@@ -73,6 +75,12 @@ public class WorkflowCasesService : IWorkflowCasesService
 
     _forwardFilesRoot = ResolveForwardFilesRoot(fileStorageOptions?.Value);
     Directory.CreateDirectory(_forwardFilesRoot);
+
+    _documentsRoot = ResolveDocumentsRoot(fileStorageOptions?.Value);
+    Directory.CreateDirectory(_documentsRoot);
+
+    _fieldReportsRoot = Path.Combine(AppContext.BaseDirectory, "uploads", "field-reports");
+    Directory.CreateDirectory(_fieldReportsRoot);
 }
 
     public async Task<IReadOnlyCollection<WorkflowCaseSummaryDto>> GetInboxAsync(string? status, string? role, string? module, CancellationToken cancellationToken)
@@ -531,16 +539,20 @@ public class WorkflowCasesService : IWorkflowCasesService
                       if (Guid.TryParse(documentId, out var docGuid) && Guid.TryParse(state.Detail.CaseId.ToString(), out var appGuid))
                       {
                            var dbDoc = await appRepo.GetDocumentAsync(appGuid, docGuid, cancellationToken);
-                           if (dbDoc != null && File.Exists(dbDoc.StoragePath))
+                           if (dbDoc != null)
                            {
-                                var bytes = await File.ReadAllBytesAsync(dbDoc.StoragePath, cancellationToken);
-                                // Simple MIME type detection or default
-                                var contentType = "application/octet-stream";
-                                if (dbDoc.OriginalFileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)) contentType = "application/pdf";
-                                else if (dbDoc.OriginalFileName.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)) contentType = "image/jpeg";
-                                else if (dbDoc.OriginalFileName.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) contentType = "image/png";
-                                
-                                return (dbDoc.OriginalFileName, bytes, contentType);
+                                var fullPath = ResolveDocumentPath(dbDoc.StoragePath);
+                                if (fullPath != null)
+                                {
+                                    var bytes = await File.ReadAllBytesAsync(fullPath, cancellationToken);
+                                    // Simple MIME type detection or default
+                                    var contentType = "application/octet-stream";
+                                    if (dbDoc.OriginalFileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)) contentType = "application/pdf";
+                                    else if (dbDoc.OriginalFileName.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)) contentType = "image/jpeg";
+                                    else if (dbDoc.OriginalFileName.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) contentType = "image/png";
+                                    
+                                    return (dbDoc.OriginalFileName, bytes, contentType);
+                                }
                            }
                       }
                  }
@@ -749,12 +761,10 @@ public class WorkflowCasesService : IWorkflowCasesService
         var inspectorId = userId.ToString();
         var safeFileName = SanitizeFileName(request.FileName);
         
-        // Determine root path for field reports
-        var fieldReportsRoot = Path.Combine(AppContext.BaseDirectory, "uploads", "field-reports");
-        
+        // Use configured root path for field reports
         // Relative path: {ApplicationId}/{InspectorId}/{FileName}
         var relativePath = Path.Combine(caseId.ToString(), inspectorId, safeFileName);
-        var absolutePath = Path.Combine(fieldReportsRoot, relativePath);
+        var absolutePath = Path.Combine(_fieldReportsRoot, relativePath);
         
         var directory = Path.GetDirectoryName(absolutePath);
         if (!string.IsNullOrWhiteSpace(directory))
@@ -851,35 +861,6 @@ public class WorkflowCasesService : IWorkflowCasesService
                 ? $"Status updated to {targetStatus}."
                 : actionDefinition.StatusMessage;
 
-            //  var currentStatus = state.Detail.CurrentStatus; 
-            // if (!actionDefinition.FromStatuses.Contains(currentStatus, StringComparer.OrdinalIgnoreCase))
-            // {
-            //     throw new WorkflowActionValidationException($"Action '{request.Action}' is not allowed from status '{currentStatus}'.");
-            // }
-            // if (actionDefinition.RequiresChecklist &&
-            //     state.Detail.Checklist.Any(item => !string.Equals(item.Status, "verified", StringComparison.OrdinalIgnoreCase)))
-            // {
-            //     throw new WorkflowActionValidationException("All checklist items must be verified before performing this action.");
-            // }
-            // string actorRole;
-            // try
-            // {
-            //     actorRole = actionDefinition.GetActorRoleForStatus(currentStatus);
-            // }
-            // catch (InvalidOperationException ex)
-            // {
-            //     throw new WorkflowActionValidationException(ex.Message);
-            // }
-            // var targetStatus = actionDefinition.ToStatus;
-            // if (string.Equals(actionDefinition.Key, WorkflowActionKeys.ReturnPrevious, StringComparison.OrdinalIgnoreCase))
-            // {
-            //     targetStatus = ResolvePreviousStatus(state, currentStatus);
-            // }
-            // var assignedRole = WorkflowMasterDefinitions.GetStatus(targetStatus).AssignedRole;
-            // var actorDisplayName = GetActorDisplayName(actorRole);
-            // var statusMessage = string.IsNullOrWhiteSpace(actionDefinition.StatusMessage)
-            //     ? $"Status updated to {targetStatus}."
-            //     : actionDefinition.StatusMessage;
             // [NEW] Calculate Business Logic Here
             // bool isAmendment = targetStatus.StartsWith("AMEND_", StringComparison.OrdinalIgnoreCase);
             // bool isLocked = true;
@@ -972,6 +953,46 @@ public class WorkflowCasesService : IWorkflowCasesService
                 StatusMessage = plan.StatusMessage
             };
         }
+    }
+
+    private string? ResolveDocumentPath(string storagePath)
+    {
+        if (string.IsNullOrWhiteSpace(storagePath)) return null;
+        if (Path.IsPathRooted(storagePath) && File.Exists(storagePath)) return storagePath;
+
+        var normalized = storagePath.Replace('\\', '/').TrimStart('/');
+        var sanitized = normalized.Replace('/', Path.DirectorySeparatorChar);
+
+        // Try Field Reports Root
+        var fieldReportPath = Path.Combine(_fieldReportsRoot, sanitized);
+        if (File.Exists(fieldReportPath)) return fieldReportPath;
+
+        // Try Documents Root
+        var docPath = Path.Combine(_documentsRoot, sanitized);
+        if (File.Exists(docPath)) return docPath;
+
+        // Try Base Directory
+        var basePath = Path.Combine(AppContext.BaseDirectory, sanitized);
+        if (File.Exists(basePath)) return basePath;
+
+        // Try Current Directory (Legacy/Fallback)
+        var currentPath = Path.GetFullPath(normalized);
+        if (File.Exists(currentPath)) return currentPath;
+
+        return null;
+    }
+
+    private static string ResolveDocumentsRoot(FileStorageOptions? options)
+    {
+        var configured = options?.DocumentsRoot;
+        if (string.IsNullOrWhiteSpace(configured))
+        {
+            configured = Path.Combine("uploads", "documents");
+        }
+
+        return Path.IsPathRooted(configured)
+            ? configured
+            : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, configured));
     }
 
     private static string ResolveForwardFilesRoot(FileStorageOptions? options)
@@ -1255,14 +1276,7 @@ public class WorkflowCasesService : IWorkflowCasesService
     {
         var rows = (await _workflowRepository.GetRecentApplicationsAsync(200, cancellationToken)).ToList();
 
-        if (rows.Count == 0 && _cases.IsEmpty)
-        {
-            foreach (var seed in BuildSeedCases())
-            {
-                _cases.TryAdd(seed.Case.CaseId, new WorkflowCaseState(seed.Case, seed.Documents));
-            }
-            return;
-        }
+
 
         var historyLookup = new Dictionary<Guid, IReadOnlyList<WorkflowHistoryRow>>();
         var noteLookup = new Dictionary<Guid, IReadOnlyList<WorkflowNoteRecord>>();
@@ -1404,119 +1418,6 @@ public class WorkflowCasesService : IWorkflowCasesService
             new Dictionary<string, WorkflowDocumentDownload>(StringComparer.OrdinalIgnoreCase));
         _cases[caseId] = state;
         return state;
-    }
-
-    private static IEnumerable<(WorkflowCaseDetailDto Case, IReadOnlyDictionary<string, WorkflowDocumentDownload> Documents)> BuildSeedCases()
-    {
-        var caseId = Guid.Parse("6DFBC491-9570-4017-9B1F-B0F3C86FE915");
-        var submitted = DateTime.SpecifyKind(DateTime.Parse("2024-07-25T09:15:00Z", CultureInfo.InvariantCulture), DateTimeKind.Utc);
-        var detail = new WorkflowCaseDetailDto
-        {
-            CaseId = caseId,
-            Module = "Registration",
-            SocietyName = "Sunrise Agro Society",
-            ProposedSocietyName = "Sunrise Agro Society (Proposed)",
-            TypeOfSociety = "Agriculture",
-            AreaOfOperations = "Ludhiana Block A, Vill. Sunet",
-            District = "Ludhiana",
-            ApplicantName = "Applicant User Singh",
-            ApplicantMobile = "9876543210",
-            ApplicantEmail = "society@example.com",
-            ContactAddress = "Sunet Village, Ludhiana District, Punjab",
-            SubmittedOn = submitted,
-            CurrentStatus = WorkflowStatusCodes.PendingArReview,
-            ForwardedBy = "Deputy Registrar",
-            AssignedRole = WorkflowActorRoles.AssistantRegistrar,
-            FeeAmount = 2100,
-            FeeVerified = false,
-            MemberSnapshot = new WorkflowMemberSnapshotDto
-            {
-                TotalMembers = 21,
-                TotalShareCapital = 21000
-            },
-            Documents = new List<WorkflowDocumentDto>
-            {
-                new()
-                {
-                    Id = "doc-addr",
-                    Name = "Office_Address.pdf",
-                    Category = "Address Proof",
-                    Status = "Uploaded",
-                    UploadedOn = DateTime.UtcNow,
-                    UploadedBy = "Applicant"
-                },
-                new()
-                {
-                    Id = "doc-bye",
-                    Name = "Draft_Byelaws.pdf",
-                    Category = "Bye-laws",
-                    Status = "Uploaded",
-                    UploadedOn = DateTime.UtcNow,
-                    UploadedBy = "Applicant"
-                }
-            },
-            Timeline = new List<WorkflowHistoryEventDto>
-            {
-                new()
-                {
-                    Id = "evt-1",
-                    FromStatus = null,
-                    ToStatus = WorkflowStatusCodes.SubmittedNew,
-                    ActionBy = "Applicant",
-                    ActionRole = WorkflowActorRoles.Applicant,
-                    ActionOn = submitted,
-                    Remarks = "New registration submitted"
-                },
-                new()
-                {
-                    Id = "evt-2",
-                    FromStatus = WorkflowStatusCodes.SubmittedNew,
-                    ToStatus = WorkflowStatusCodes.PendingAccountVerify,
-                    ActionBy = "Dealing Hand",
-                    ActionRole = WorkflowActorRoles.DealingHand,
-                    ActionOn = submitted.AddMinutes(30),
-                    Remarks = "Forwarded for fee verification"
-                },
-                new()
-                {
-                    Id = "evt-3",
-                    FromStatus = WorkflowStatusCodes.PendingAccountVerify,
-                    ToStatus = WorkflowStatusCodes.PendingDrReview,
-                    ActionBy = "Account Officer",
-                    ActionRole = WorkflowActorRoles.AccountOfficer,
-                    ActionOn = submitted.AddHours(23),
-                    Remarks = "Fee verified"
-                },
-                new()
-                {
-                    Id = "evt-4",
-                    FromStatus = WorkflowStatusCodes.PendingDrReview,
-                    ToStatus = WorkflowStatusCodes.PendingArReview,
-                    ActionBy = "Deputy Registrar",
-                    ActionRole = WorkflowActorRoles.DeputyRegistrar,
-                    ActionOn = submitted.AddHours(30),
-                    Remarks = "Forwarded to AR jurisdiction"
-                }
-            },
-            Checklist = new List<WorkflowChecklistItemDto>
-            {
-                new() { Id = "chk-1", Label = "All document copies legible & correct", Status = "pending" },
-                new() { Id = "chk-2", Label = "Field verification of office address complete", Status = "pending" },
-                new() { Id = "chk-3", Label = "Random member authenticity check (2 members)", Status = "pending" },
-                new() { Id = "chk-4", Label = "No conflict with existing societies in area", Status = "pending" }
-            },
-            Notes = new List<WorkflowNoteDto>()
-        };
-
-        var documents = detail.Documents.ToDictionary(
-            doc => doc.Id,
-            doc => new WorkflowDocumentDownload(doc.Id, doc.Name, "application/pdf", Encoding.UTF8.GetBytes($"Sample document body for {doc.Name}")),
-            StringComparer.OrdinalIgnoreCase);
-
-        return new[]
-        {
-            (detail, (IReadOnlyDictionary<string, WorkflowDocumentDownload>)documents)
-        };
     }
 
     private static WorkflowCaseDetailDto BuildCaseDetailFromRow(

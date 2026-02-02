@@ -29,6 +29,23 @@ namespace RcsPunjabCoperateSociety.Services
             };
         }
 
+        public async Task<PagedResult<InspectorAuditCalendar>> GetPagedList(int pageNumber, int pageSize, string? search, Guid? societyId, string? financialYear, int? scheduledMonth, string? status, DateTime? fromDate, DateTime? toDate)
+        {
+            var result = await _repo.GetCalendarListPaged(pageNumber, pageSize, search, societyId, financialYear, scheduledMonth, status, fromDate, toDate);
+
+            var items = result.Data.ToList();
+            
+            var totalCount = result.TotalCount;
+
+            return new PagedResult<InspectorAuditCalendar>
+            {
+                Items = items,
+                TotalCount = totalCount,
+                PageNumber = pageNumber,
+                PageSize = pageSize
+            };
+        }
+
 
         public async Task SubmitDraft(AuditCalendarDto dto)
         {
@@ -40,11 +57,7 @@ namespace RcsPunjabCoperateSociety.Services
                 throw new InvalidOperationException("Society is not in the same block as the Inspector");
             }
 
-            string status = dto.ActionCode == "AC_DRAFT" 
-                ? "DRAFT" 
-                : "SUBMITTED";
-
-            Guid newCalendarId = await _repo.InsertDraftAsync(dto, status);
+            Guid newCalendarId = await _repo.InsertDraftAsync(dto);
 
             if (dto.ActionCode == "AC_SUBMIT")
             {
@@ -55,13 +68,35 @@ namespace RcsPunjabCoperateSociety.Services
                 await _repo.InsertWorkflowAsync(newCalendarId, dto.UserId, fromStatusId, toStatusId, actionId);
             }
         }
+
+        public async Task UpdateDraft(AuditCalendarDto dto)
+        {
+
+            bool isMatch = await _repo.CheckForBlockId(dto.UserId, dto.SocietyId);
+
+            if (!isMatch)
+            {
+                throw new InvalidOperationException("Society is not in the same block as the Inspector");
+            }
+            
+            await _repo.UpdateDraftAsync(dto);
+
+            if (dto.ActionCode == "AC_SUBMIT")
+            {
+                string? fromStatusId = null;
+                string actionId = dto.ActionCode;
+                string toStatusId = "AC_PENDING_SR_AUDITOR";                
+                
+                await _repo.InsertWorkflowAsync(dto.CalendarId, dto.UserId, fromStatusId, toStatusId, actionId);
+            }
+        }
         
 
         // public async Task UpdateDraft(AuditCalendarDto dto)
         //    => await _repo.UpdateDraftAsync(dto);
         
-        public async Task Delete(long id)
-            => await _repo.DeleteAsync(id);
+        public async Task Delete(Guid CalendarId)
+            => await _repo.DeleteAsync(CalendarId);
 
         // public async Task StatusUpdateDraft(StatusAuditCalendarDto dto)
         //    => await _repo.UpdateDraftStatusAsync(dto);

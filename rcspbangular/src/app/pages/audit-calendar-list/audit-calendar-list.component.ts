@@ -47,11 +47,31 @@ export class AuditCalendarListComponent implements OnInit {
     Math.ceil(this.totalCount() / this.pageSize()),
   );
 
+  readonly pageStart = computed(() => {
+    const total = this.totalCount();
+    if (!total) {
+      return 0;
+    }
+    return (this.currentPage() - 1) * this.pageSize() + 1;
+  });
+
+  readonly pageEnd = computed(() => {
+    const total = this.totalCount();
+    if (!total) {
+      return 0;
+    }
+    return Math.min(
+      total,
+      (this.currentPage() - 1) * this.pageSize() + this.calendars().length,
+    );
+  });
+
   readonly filteredCalendars = computed(() => this.calendars());
 
   ngOnInit(): void {
 
     this.loadCalendars();
+
   }
 
   async loadCalendars(): Promise<void> {
@@ -67,16 +87,30 @@ export class AuditCalendarListComponent implements OnInit {
           pageSize: this.pageSize(),
           search: this.searchText() || undefined,
           societyId: societyId ? societyId : undefined,
-
-          // srAuditorStatus: this.srAuditorStatusFilter() || undefined,
-          // auditOfficerStatus: this.auditOfficerStatusFilter() || undefined,
           fromDate: this.fromDateFilter() || undefined,
           toDate: this.toDateFilter() || undefined,
         }),
       );
 
+      // --- START CHANGED PART ---
+      const totalCount = response.totalCount || 0;
+      console.log("total count : ", totalCount);
+      const pageSize = this.pageSize();
+      console.log("total size : ",pageSize);
+      const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+
+      console.log("total pages : ", totalPages);
+
+      console.log(response);
+
+      if (totalCount > 0 && this.currentPage() > totalPages) {
+        this.currentPage.set(totalPages);
+        this.loadCalendars(); // Recursive call to load correct page
+        return;
+      }
+
       this.calendars.set(response.items || []);
-      this.totalCount.set(response.totalCount || 0);
+      this.totalCount.set(totalCount);
     } catch (err: any) {
       console.error('Failed to load audit calendars', err);
       this.error.set(
@@ -89,10 +123,36 @@ export class AuditCalendarListComponent implements OnInit {
     }
   }
 
-  onPageChange(page: number): void {
-    this.currentPage.set(page);
-    this.loadCalendars();
+  previousPage(): void {
+    this.setPage(this.currentPage() - 1);
   }
+
+  nextPage(): void {
+    this.setPage(this.currentPage() + 1);
+  }
+
+  setPage(page: number): void {
+    const total = this.totalPages();
+    // Ensures page is never less than 1 and never more than total pages
+    const safePage = Math.min(Math.max(page, 1), total);
+    
+    // Only load if the page actually changed
+    if (safePage !== this.currentPage()) {
+        this.currentPage.set(safePage);
+        this.loadCalendars();
+    }
+  }
+
+  isDraft(status: any): boolean {
+    if (!status) return false;
+    const cleanStatus = String(status).trim().toUpperCase();
+    return cleanStatus === 'AC_DRAFT' || cleanStatus === 'DRAFT';
+  }
+
+  // onPageChange(page: number): void {
+  //   this.currentPage.set(page);
+  //   this.loadCalendars();
+  // }
 
   applyFilters(): void {
     this.currentPage.set(1);
@@ -145,33 +205,40 @@ export class AuditCalendarListComponent implements OnInit {
   }
 
   readonly statusConfig: Record<string, { label: string; classes: string }> = {
-    DRAFT: {
+    'AC_DRAFT': {
       label: 'Draft',
-      classes: 'bg-slate-100 text-slate-1000 text-xs font-semibold px-3 py-1 ',
+      classes: 'bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-1',
     },
-    PENDING_SR_AUDITOR: {
+    'AC_SUBMIT': { 
+      label: 'Submitted',
+      classes: 'bg-yellow-100 text-yellow-800 text-xs font-semibold px-3 py-1',
+    },
+    'AC_PENDING_SR_AUDITOR': {
       label: 'Pending Sr. Auditor',
-      classes: 'bg-orange-100 text-orange-700 text-xs font-semibold px-3 py-1 ',
+      classes: 'bg-orange-100 text-orange-700 text-xs font-semibold px-3 py-1',
     },
-    PENDING_AUDIT_OFFICER: {
+    'AC_PENDING_AUDIT_OFFICER': {
       label: 'Pending Audit Officer',
-      classes: 'bg-indigo-100 text-indigo-700 text-xs font-semibold px-3 py-1 ',
+      classes: 'bg-indigo-100 text-indigo-700 text-xs font-semibold px-3 py-1',
     },
-    APPROVED: {
+    'AC_APPROVED': {
       label: 'Approved',
-      classes: 'bg-green-100 text-green-700 text-xs font-semibold px-3 py-1 ',
+      classes: 'bg-green-100 text-green-700 text-xs font-semibold px-3 py-1',
     },
-    REJECTED: {
+    'AC_REJECTED': {
       label: 'Rejected',
-      classes: 'bg-red-100 text-red-700 text-xs font-semibold px-3 py-1 ',
+      classes: 'bg-red-100 text-red-700 text-xs font-semibold px-3 py-1',
     },
   };
 
   getStatusConfig(status?: string): { label: string; classes: string } {
+    const safeStatus = (status || '').trim();
     return (
-      this.statusConfig[status || 'DRAFT'] || {
-        label: status || 'Unknown',
-        classes: 'bg-gray-100 text-gray-600',
+      this.statusConfig[safeStatus] || 
+      this.statusConfig['AC_DRAFT'] || 
+      {
+        label: safeStatus || 'Unknown',
+        classes: 'bg-gray-100 text-gray-600 text-xs font-semibold px-3 py-1',
       }
     );
   }
