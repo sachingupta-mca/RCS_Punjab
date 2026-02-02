@@ -4,6 +4,12 @@ export interface RegistrationApplication {
   type: string;
   submittedOn: string; // ISO date string
   lastUpdatedOn: string; // ISO date string
-  status: 'DRAFT' | 'SUBMITTED' | 'QUERY_RAISED' | 'APPROVED';
+  status:
+    | 'DRAFT'
+    | 'SUBMITTED'
+    | 'QUERY_RAISED'
+    | 'APPROVED'
+    | 'REJECTED'
+    | 'CANCELLED';
   backendId?: string;
 }

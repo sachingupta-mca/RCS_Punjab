@@ -352,7 +352,7 @@
               {{ enabledActionCount() }} available
             </span>
           </div>
-          <div class="mt-4 overflow-x-auto">
+          <!-- <div class="mt-4 overflow-x-auto">
             <div class="flex min-w-max flex-wrap gap-3">
               @for (button of quickActionButtons(); track button.key) {
               <button
@@ -373,7 +373,7 @@
               </button>
               }
             </div>
-          </div>
+          </div> -->
           @if (!availableActions().length) {
           <p class="mt-3 text-sm text-slate-1000">
             No actions are available for your role at this stage.
@@ -382,20 +382,21 @@
           <div class="mt-4 flex flex-wrap gap-3">
             @for (action of availableActions(); track action.key) {
               @if(action.enabled){
-            <button
-              type="button"
-              class="border px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
-              [ngClass]="{
-                'border-[#c7def8] bg-[#e7f1ff] text-[#1a4c86]': action.type === 'forward',
-                'border-rose-200 bg-rose-50 text-rose-700': action.type === 'reject',
-                'border-[#ffe5b5] bg-[#fff8eb] text-[#b46900]': action.type === 'return'
-              }"
-              [disabled]="!action.enabled || actionProcessing()"
-              (click)="selectAction(action)"
-            >
-              {{ action.label }}
-            </button>
-            }
+                <!-- <pre>{{ action | json }}</pre> -->
+                <button
+                  type="button"
+                  class="border px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
+                  [ngClass]="{
+                    'border-[#c7def8] bg-[#e7f1ff] text-[#1a4c86]': action.type === 'forward',
+                    'border-rose-200 bg-rose-50 text-rose-700': action.type === 'reject',
+                    'border-[#ffe5b5] bg-[#fff8eb] text-[#b46900]': action.type === 'return'
+                  }"
+                  [disabled]="!action.enabled || actionProcessing()"
+                  (click)="selectAction(action)"
+                >
+                  {{ action.label }}
+                </button>
+              }
             }
           </div>
           }

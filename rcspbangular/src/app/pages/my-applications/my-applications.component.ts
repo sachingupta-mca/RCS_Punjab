@@ -94,6 +94,14 @@ export class MyApplicationsComponent implements OnInit {
       label: 'Approved',
       classes: 'bg-blue-100 text-blue-700 text-xs font-semibold px-3 py-1 ',
     },
+    REJECTED: {
+      label: 'Rejected',
+      classes: 'bg-red-100 text-red-700 text-xs font-semibold px-3 py-1 ',
+    },
+    CANCELLED: {
+      label: 'Cancelled',
+      classes: 'bg-red-100 text-red-700 text-xs font-semibold px-3 py-1 ',
+    },
   };
 
   ngOnInit(): void {
