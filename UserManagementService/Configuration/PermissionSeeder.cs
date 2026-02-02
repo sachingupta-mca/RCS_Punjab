@@ -63,7 +63,13 @@ namespace UserManagementService.Configuration
                     AppPermissions.AmendmentArView,
                     AppPermissions.AmendmentArApprove,
                     AppPermissions.AmendmentArReject,
-                    AppPermissions.AmendmentArReturn
+                    AppPermissions.AmendmentArReturn,
+                    
+                    // Registration Workflow
+                    AppPermissions.WorkflowActionsPendingArReview,
+                    AppPermissions.WorkflowActionsPendingArApproval,
+                    AppPermissions.ApprovalsInboxViewArReview,
+                    AppPermissions.ApprovalsInboxViewPendingApproval
                 }
             };
 

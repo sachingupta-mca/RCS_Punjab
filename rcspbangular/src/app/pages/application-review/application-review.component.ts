@@ -46,12 +46,7 @@ type WorkflowActionConfig = WorkflowActionConfigDto & {
   type: 'forward' | 'return' | 'reject';
 };
 
-type QuickActionKey =
-  | 'approve'
-  | 'reject'
-  | 'send-file'
-  | 'raise-query'
-  | 'send-back';
+type QuickActionKey = 'approve' | 'reject' | 'send-file' | 'raise-query';
 
 type QuickActionDescriptor = {
   key: QuickActionKey;
@@ -183,13 +178,6 @@ export class ApplicationReviewComponent implements OnInit {
       accentClasses:
         'border-[#ffe5b5] bg-[#fff8eb] text-[#b46900] hover:bg-[#ffeccd]',
     },
-    {
-      key: 'send-back',
-      label: 'Send Back',
-      icon: 'undo',
-      accentClasses:
-        'border-[#d4cfeb] bg-[#f5f3ff] text-[#5b36a4] hover:bg-[#ebe7ff]',
-    },
   ];
 
   readonly loading = signal(true);
@@ -252,8 +240,14 @@ export class ApplicationReviewComponent implements OnInit {
       return [];
     }
 
-    return this.actionConfigs()
-      .filter((action) => this.canPerformAction(action))
+    const actions = this.actionConfigs();
+
+    return actions
+      .filter((action) => action.key !== 'RETURN_PREVIOUS')
+      .filter((action) => {
+        const can = this.canPerformAction(action);
+        return can;
+      })
       .map((action) => ({
         ...action,
         enabled: this.isActionEnabledForCase(action, detail),
@@ -1006,8 +1000,6 @@ export class ApplicationReviewComponent implements OnInit {
           status.includes('RETURNED_APPLICANT') ||
           actionKey.includes('RETURN_APPLICANT')
         );
-      case 'send-back':
-        return actionKey.includes('RETURN_PREVIOUS');
     }
   }
 
@@ -1203,17 +1195,28 @@ export class ApplicationReviewComponent implements OnInit {
       const roles = await firstValueFrom(
         this.userRolesService.getRolesForUser(user.id),
       );
-      const roleId = this.parseRoleId(roles?.[0]?.id);
-      if (roleId == null) {
+
+      const validRoleIds = (roles ?? [])
+        .map((r) => this.parseRoleId(r.id))
+        .filter((id): id is number => id != null);
+
+      if (!validRoleIds.length) {
         this.permissionKeys.set(new Set());
         this.permissionIds.set(new Set());
         return;
       }
-      const permissions = await firstValueFrom(
-        this.rolePermissionsService.getPermissionsForRole(roleId),
+
+      const permissionRequests = validRoleIds.map((roleId) =>
+        firstValueFrom(
+          this.rolePermissionsService.getPermissionsForRole(roleId),
+        ),
       );
-      this.permissionKeys.set(this.buildPermissionKeySet(permissions));
-      this.permissionIds.set(this.buildPermissionIdSet(permissions));
+
+      const permissionsArrays = await Promise.all(permissionRequests);
+      const allPermissions = permissionsArrays.flat();
+
+      this.permissionKeys.set(this.buildPermissionKeySet(allPermissions));
+      this.permissionIds.set(this.buildPermissionIdSet(allPermissions));
     } catch (error) {
       console.error('Failed to load case permissions', error);
       this.permissionKeys.set(new Set());
