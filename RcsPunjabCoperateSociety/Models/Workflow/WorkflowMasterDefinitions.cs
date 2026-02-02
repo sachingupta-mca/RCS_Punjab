@@ -43,6 +43,7 @@ public static class WorkflowMasterDefinitions
                 [WorkflowStatusCodes.PendingArApproval] = new(WorkflowStatusCodes.PendingArApproval, "Pending AR Approval", WorkflowActorRoles.AssistantRegistrar, "Assistant Registrar checks inspector report."),
                 [WorkflowStatusCodes.PendingDrApproval] = new(WorkflowStatusCodes.PendingDrApproval, "Pending DR Approval", WorkflowActorRoles.DeputyRegistrar, "Deputy Registrar final approval stage."),
                 [WorkflowStatusCodes.ApprovedPendingSigning] = new(WorkflowStatusCodes.ApprovedPendingSigning, "Approved - Pending Signing", WorkflowActorRoles.AssistantRegistrar, "Awaiting Assistant Registrar digital signing."),
+                [WorkflowStatusCodes.Approved] = new(WorkflowStatusCodes.Approved, "Approved", WorkflowActorRoles.JointRegistrar, "Approved by Joint Registrar."),
                 [WorkflowStatusCodes.ReturnedApplicant] = new(WorkflowStatusCodes.ReturnedApplicant, "Returned to Applicant", WorkflowActorRoles.Applicant, "Applicant must address objections and resubmit."),
                 [WorkflowStatusCodes.Rejected] = new(WorkflowStatusCodes.Rejected, "Rejected", WorkflowActorRoles.JointRegistrar, "Application rejected with speaking order."),
 
@@ -195,10 +196,10 @@ public static class WorkflowMasterDefinitions
                     },
                     StatusMessage = "Inspector report submitted."
                 },
-                [WorkflowActionKeys.ForwardDrApproval] = new WorkflowActionDefinition
+                [WorkflowActionKeys.ForwardArApproval] = new WorkflowActionDefinition
                 {
-                    Key = WorkflowActionKeys.ForwardDrApproval,
-                    Label = "Forward for DR Approval",
+                    Key = WorkflowActionKeys.ForwardArApproval,
+                    Label = "Forward for AR Approval",
                     ToStatus = WorkflowStatusCodes.PendingDrApproval,
                     FromStatuses = new [] { WorkflowStatusCodes.PendingArApproval },
                     ActorRoles = new Dictionary<string, string>
@@ -217,6 +218,18 @@ public static class WorkflowMasterDefinitions
                     ActorRoles = new Dictionary<string, string>
                     {
                         [WorkflowStatusCodes.PendingDrApproval] = WorkflowActorRoles.DeputyRegistrar
+                    },
+                    StatusMessage = "Final approval granted. Pending digital signing."
+                },
+                [WorkflowActionKeys.ArDigitalSignature] = new WorkflowActionDefinition
+                {
+                    Key = WorkflowActionKeys.ArDigitalSignature,
+                    Label = "Final Approval",
+                    ToStatus = WorkflowStatusCodes.Approved,
+                    FromStatuses = new [] { WorkflowStatusCodes.ApprovedPendingSigning },
+                    ActorRoles = new Dictionary<string, string>
+                    {
+                        [WorkflowStatusCodes.ApprovedPendingSigning] = WorkflowActorRoles.AssistantRegistrar
                     },
                     StatusMessage = "Final approval granted. Pending digital signing."
                 },

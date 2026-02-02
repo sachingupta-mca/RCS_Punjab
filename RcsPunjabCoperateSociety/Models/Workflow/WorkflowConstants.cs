@@ -12,6 +12,7 @@ public static class WorkflowStatusCodes
     public const string PendingArApproval = "PENDING_AR_APPROVAL";
     public const string PendingDrApproval = "PENDING_DR_APPROVAL";
     public const string ApprovedPendingSigning = "APPROVED_PENDING_SIGNING";
+    public const string Approved = "APPROVED";
     public const string ReturnedApplicant = "RETURNED_APPLICANT";
     public const string Rejected = "REJECTED";
 
@@ -56,8 +57,9 @@ public static class WorkflowActionKeys
     public const string ForwardAr = "FORWARD_AR";
     public const string AssignInspector = "ASSIGN_INSPECTOR";
     public const string InspectorSubmit = "INSPECTOR_SUBMIT";
-    public const string ForwardDrApproval = "FORWARD_DR_APPROVAL";
+    public const string ForwardArApproval = "FORWARD_AR_APPROVAL";
     public const string DrFinalApproval = "DR_FINAL_APPROVAL";
+    public const string ArDigitalSignature = "AR_DIGITAL_SIGNATURE";
     public const string JointReject = "JOINT_REJECT";
     public const string ReturnApplicant = "RETURN_APPLICANT";
     public const string ReturnPrevious = "RETURN_PREVIOUS";
