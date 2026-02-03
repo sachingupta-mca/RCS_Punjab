@@ -9,10 +9,12 @@ namespace RcsPunjabCoperateSociety.Repositories
     public class AuditCalendarRepository : IAuditCalendarRepository
     {
         private readonly IDbConnection _db;
+        private readonly IWorkflowCasesRepository _workflowCasesRepository;
 
-        public AuditCalendarRepository(IDbConnection db)
+        public AuditCalendarRepository(IDbConnection db, IWorkflowCasesRepository workflowCasesRepository)
         {
             _db = db;
+            _workflowCasesRepository = workflowCasesRepository;
         }
 
         public async Task<IEnumerable<InspectorAuditCalendar>> GetCalendarList(int page, int size, string? search, Guid? societyId, string? financialYear, int? scheduledMonth, string? status, DateTime? fromDate, DateTime? toDate)
@@ -229,43 +231,15 @@ namespace RcsPunjabCoperateSociety.Repositories
         {
             try
             {
-                string sql = @"
-                    INSERT INTO application_workflow_history 
-                    (
-                        application_id, 
-                        from_status_id, 
-                        to_status_id, 
-                        action_id,
-                        from_user_id, 
-                        to_user_id,
-                        action_comments,
-                        created_on,
-                        created_by,
-                        module_code
-                    )
-                    VALUES 
-                    (
-                        @CalendarId, 
-                        (SELECT status_id FROM application_workflow_status_master WHERE status_code = @FromStatusCode), 
-                        (SELECT status_id FROM application_workflow_status_master WHERE status_code = @ToStatusCode), 
-                        (SELECT action_id FROM application_workflow_action_master WHERE action_code = @ActionCode),
-                        @UserId,
-                        null,
-                        'Audit Calendar Submitted',
-                        CURRENT_TIMESTAMP,
-                        @UserID,
-                        'AUDIT_CALENDAR'
-                    );
-                ";
-
-                await _db.ExecuteAsync(sql, new
-                {
-                    CalendarId = calendarId,
-                    UserId = userId,
-                    FromStatusCode = fromStatusId,
-                    ToStatusCode = toStatusId,
-                    ActionCode = actionId
-                });
+                await _workflowCasesRepository.RecordWorkflowHistoryAsync(
+                    _db,
+                    null,
+                    calendarId,
+                    fromStatusId,
+                    toStatusId,
+                    userId,
+                    "Audit Calendar Submitted",
+                    "AUDIT_CALENDAR");
             }
             catch (Exception Ex)
             {
@@ -419,7 +393,7 @@ namespace RcsPunjabCoperateSociety.Repositories
         //     }
         // }
 
-        public async Task<CalendarStatus> GetStatusAsync(long calendarId)
+        public async Task<CalendarStatus> GetStatusAsync(Guid calendarId)
         {
             try
             {
@@ -436,7 +410,7 @@ namespace RcsPunjabCoperateSociety.Repositories
             }
         }
 
-        public async Task<Guid> GetSocietyIdByCalendarIdAsync(long calendarId)
+        public async Task<Guid> GetSocietyIdByCalendarIdAsync(Guid calendarId)
         {
             try
             {

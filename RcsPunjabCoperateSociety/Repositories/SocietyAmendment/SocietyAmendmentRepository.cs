@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using Microsoft.Extensions.Logging;
+using RcsPunjabCoperateSociety.Repositories.Interfaces;
 
 using SocietyAmendmentModel =
     RcsPunjabCoperateSociety.Models.SocietyAmendment.SocietyAmendment;
@@ -13,13 +14,16 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
     {
         private readonly IDbConnection _connection;
         private readonly ILogger<SocietyAmendmentRepository> _logger;
+        private readonly IWorkflowCasesRepository _workflowCasesRepository;
 
         public SocietyAmendmentRepository(
             IDbConnection connection,
-            ILogger<SocietyAmendmentRepository> logger)
+            ILogger<SocietyAmendmentRepository> logger,
+            IWorkflowCasesRepository workflowCasesRepository)
         {
             _connection = connection;
             _logger = logger;
+            _workflowCasesRepository = workflowCasesRepository;
         }
 
         public async Task<Guid> InsertAmendmentAsync(SocietyAmendmentModel amendment)
@@ -265,13 +269,15 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
                 @"SELECT a.action_id AS ActionId,
                          a.from_status_id AS FromStatusId,
                          a.to_status_id AS ToStatusId,
+                         ts.status_code AS ToStatusCode,
                          a.assigned_permissions_id AS PermissionId,
                          a.remarks_required AS RemarksRequired,
                          p.permission_key AS PermissionKey
                   FROM application_workflow_action_master a
                   LEFT JOIN permissions p ON a.assigned_permissions_id = p.id
+                  JOIN application_workflow_status_master ts ON ts.status_id = a.to_status_id
                   WHERE a.action_code = @ActionCode
-                    AND (a.from_status_id = @FromStatusId OR a.from_status_id IS NULL)
+                    AND (a.from_status_id = @FromStatusId)
                     AND a.is_active = TRUE",
                 new { ActionCode = actionCode, FromStatusId = fromStatusId },
                 tx);
@@ -284,44 +290,21 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
 
         public async Task InsertWorkflowHistoryAsync(
             Guid amendmentId,
-            int? fromStatusId,
-            int toStatusId,
-            int actionId,
+            string fromStatusCode,
+            string toStatusCode,
             Guid userId,
             string? remarks,
             IDbTransaction tx)
         {
-            await tx.Connection.ExecuteAsync(
-                @"INSERT INTO application_workflow_history (
-                    application_id,
-                    from_status_id,
-                    to_status_id,
-                    action_id,
-                    from_user_id,
-                    action_comments,
-                    created_by,
-                    module_code
-                )
-                VALUES (
-                    @AmendmentId,
-                    @FromStatusId,
-                    @ToStatusId,
-                    @ActionId,
-                    @UserId,
-                    @Remarks,
-                    @UserId,
-                    'SOCIETY_AMENDMENT'
-                )",
-                new
-                {
-                    AmendmentId = amendmentId,
-                    FromStatusId = fromStatusId,
-                    ToStatusId = toStatusId,
-                    ActionId = actionId,
-                    UserId = userId,
-                    Remarks = remarks
-                },
-                tx);
+            await _workflowCasesRepository.RecordWorkflowHistoryAsync(
+                tx.Connection,
+                tx,
+                amendmentId,
+                fromStatusCode,
+                toStatusCode,
+                userId,
+                remarks,
+                "SOCIETY_AMENDMENT");
         }
 
         public async Task<string?> GetLatestRemarksAsync(Guid amendmentId)
@@ -345,6 +328,7 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
         public int ActionId { get; init; }
         public int? FromStatusId { get; init; }
         public int ToStatusId { get; init; }
+        public string ToStatusCode { get; init; } = string.Empty;
         public Guid PermissionId { get; init; }
         public bool RemarksRequired { get; init; }
         public string? PermissionKey { get; init; }

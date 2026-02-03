@@ -11,7 +11,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, Validators, NonNullableFormBuilder } from '@angular/forms';
 import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
 import { TypeOfSocietyService } from '../../core/services/type-of-society.service';
-import { TypeOfSociety } from '../../core/models/type-of-society.models';
+import { TypeOfAudit, TypeOfSociety, TypeOfSocietyPayload } from '../../core/models/type-of-society.models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -28,6 +28,7 @@ export class TypeOfSocietyComponent implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
 
   readonly societies = signal<TypeOfSociety[]>([]);
+  readonly auditTypes = signal<TypeOfAudit[]>([]);
   readonly loading = signal(true);
   readonly errorMessage = signal('');
   readonly lastUpdatedAt = signal<Date | null>(null);
@@ -50,12 +51,23 @@ export class TypeOfSocietyComponent implements OnInit {
 
   readonly societyForm = this.fb.group({
     typeName: ['', [Validators.required, Validators.maxLength(150)]],
+    typeOfAudit: [null as number | null, [Validators.required]],
     description: ['', [Validators.maxLength(500)]],
     isActive: [true],
   });
 
   ngOnInit(): void {
     this.loadSocieties();
+    this.loadAuditTypes();
+  }
+
+  private loadAuditTypes(): void {
+    this.typeOfSocietyService.getAllAuditType().subscribe({
+      next: (data) => {
+        this.auditTypes.set(data);
+      },
+      error: (err) => console.error('Failed to load audit types', err),
+    });
   }
 
   loadSocieties(): void {
@@ -93,7 +105,15 @@ export class TypeOfSocietyComponent implements OnInit {
       return;
     }
 
-    const payload = this.societyForm.getRawValue();
+    const formValue = this.societyForm.getRawValue();
+
+    const payload: TypeOfSocietyPayload = {
+      typeName: formValue.typeName,
+      auditTypeId: Number(formValue.typeOfAudit), 
+      description: formValue.description,
+      isActive: formValue.isActive,
+    };
+
     const editingId = this.editingSocietyId();
     this.saving.set(true);
 
@@ -134,6 +154,7 @@ export class TypeOfSocietyComponent implements OnInit {
       typeName: society.typeName,
       description: society.description ?? '',
       isActive: society.isActive,
+      typeOfAudit: society.auditTypeId,
     });
     this.saveErrorMessage.set('');
     this.saveStatusMessage.set('');
@@ -184,6 +205,7 @@ export class TypeOfSocietyComponent implements OnInit {
   private resetForm(): void {
     this.societyForm.reset({
       typeName: '',
+      typeOfAudit: null,
       description: '',
       isActive: true,
     });
