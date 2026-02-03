@@ -356,7 +356,7 @@ ORDER BY application_id, created_on DESC;";
         await OpenConnectionAsync(connection, cancellationToken);
         using var transaction = connection.BeginTransaction();
 
-        var moduleCode = !string.IsNullOrEmpty(plan.Module) ? plan.Module.ToUpper() : "REGISTRATION";
+        var moduleCode = !string.IsNullOrEmpty(plan.Module) ? plan.Module.ToUpper() : "SOCIETY AMENDMENT";
 
         // _logger.LogCritical($"[DD DEBUG] Target Business Status: '{moduleCode}'");
 

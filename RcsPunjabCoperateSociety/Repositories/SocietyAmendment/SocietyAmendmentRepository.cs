@@ -98,8 +98,7 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
             const string sql = @"
                 UPDATE society_amendments
                 SET
-                    status = @Status,
-                  
+                    status = @Status,                  
                     submitted_at = COALESCE(@SubmittedAt, submitted_at),
                     updated_at = NOW(),
                     updated_by = @UserId

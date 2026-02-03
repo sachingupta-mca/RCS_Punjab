@@ -297,7 +297,7 @@ namespace RcsPunjabCoperateSociety.Repositories
                 transaction.Commit();
         }
 
-        public async Task DeleteAsync(long id)
+        public async Task DeleteAsync(Guid id)
         {
             try
             {
