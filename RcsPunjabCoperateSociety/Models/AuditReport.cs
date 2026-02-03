@@ -5,7 +5,7 @@ namespace RcsPunjabCoperateSociety.Models
     public class AuditReport
     {
         public long ReportId { get; set; }
-        public long CalendarId { get; set; }
+        public Guid CalendarId { get; set; }
         public string ReportType { get; set; } = null!;
         public string? NormalAuditType { get; set; }
         public string? SpecialAuditType { get; set; }
