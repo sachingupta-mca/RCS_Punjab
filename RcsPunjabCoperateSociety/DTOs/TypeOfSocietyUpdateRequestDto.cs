@@ -12,4 +12,6 @@ public class TypeOfSocietyUpdateRequestDto
     public string? Description { get; set; }
 
     public bool IsActive { get; set; } = true;
+
+    public int AuditTypeId { get; set; }
 }

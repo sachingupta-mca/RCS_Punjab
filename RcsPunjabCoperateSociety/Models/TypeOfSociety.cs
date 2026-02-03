@@ -6,4 +6,5 @@ public class TypeOfSociety
     public string TypeName { get; set; } = string.Empty;
     public string? Description { get; set; }
     public bool IsActive { get; set; }
+    public int AuditTypeId { get; set; }
 }

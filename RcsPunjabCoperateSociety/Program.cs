@@ -163,6 +163,9 @@ builder.Services.AddScoped<IAnnualReturnRepository, AnnualReturnRepository>();
 builder.Services.AddScoped<IAnnualReturnDocumentRepository, AnnualReturnDocumentRepository>();
 builder.Services.AddScoped<IAnnualReturnService, AnnualReturnService>();
 
+builder.Services.AddScoped<ITypeOfAuditRepository, TypeOfAuditRepository>();
+builder.Services.AddScoped<ITypeOfAuditService, TypeOfAuditService>();
+
 
 var app = builder.Build();
 
