@@ -470,5 +470,27 @@ namespace RcsPunjabCoperateSociety.Repositories
                 throw;
             }
         }
+
+        public async Task<bool> CheckForSocietyId(Guid societyId)
+        {
+            try
+            {
+                string sql = @"
+                    SELECT EXISTS (
+                        SELECT 1
+                        FROM audit_calendar ac
+                        WHERE ac.society_id = @SocietyId 
+                    );
+                ";
+
+                return await _db.ExecuteScalarAsync<bool>(sql, new { SocietyId = societyId });
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+        }
+
+
     }
 }

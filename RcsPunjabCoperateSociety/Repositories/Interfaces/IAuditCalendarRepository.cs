@@ -20,7 +20,7 @@ namespace RcsPunjabCoperateSociety.Repositories.Interfaces
         Task<CalendarStatus> GetStatusAsync(long calendarId);
         Task<Guid> GetSocietyIdByCalendarIdAsync(long calendarId);
         Task<bool> CheckForBlockId(Guid userId, Guid societyId);
-
+        Task<bool> CheckForSocietyId(Guid societyId);
     }
 
 }

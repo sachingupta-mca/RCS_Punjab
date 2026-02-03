@@ -51,6 +51,14 @@ namespace RcsPunjabCoperateSociety.Services
         {
 
             bool isMatch = await _repo.CheckForBlockId(dto.UserId, dto.SocietyId);
+            bool isSocietySelected = await _repo.CheckForSocietyId(dto.SocietyId);
+
+            // throw new InvalidOperationException($"Value is: {isSocietySelected}");
+
+            if(isSocietySelected)
+            {
+                throw new InvalidOperationException("Already selected Society cannot be selected again.");
+            }
 
             if (!isMatch)
             {

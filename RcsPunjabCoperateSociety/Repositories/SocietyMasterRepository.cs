@@ -269,6 +269,11 @@ ORDER BY sm.society_name;";
             FROM society_master sm
             INNER JOIN users usr ON sm.block_id = usr.block::integer
             WHERE usr.id = @UserId
+            AND NOT EXISTS (
+                SELECT 1 
+                FROM audit_calendar ac 
+                WHERE ac.society_id = sm.society_id
+            )
             ORDER BY sm.society_name;";
 
         var rows = await connection.QueryAsync<SocietySummaryDto>(new CommandDefinition(
