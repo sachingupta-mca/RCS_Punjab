@@ -213,7 +213,7 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
                   FROM application_workflow_action_master a
                   LEFT JOIN permissions p ON a.assigned_permissions_id = p.id
                   WHERE a.action_code = @ActionCode
-                    AND (a.from_status_id = @FromStatusId OR a.from_status_id IS NULL)
+                    AND (a.from_status_id = @FromStatusId)
                     AND a.is_active = TRUE",
                 new { ActionCode = actionCode, FromStatusId = fromStatusId },
                 tx);

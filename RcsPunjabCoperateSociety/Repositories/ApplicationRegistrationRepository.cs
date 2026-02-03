@@ -503,8 +503,7 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
 
             if (fromStatusId.HasValue && toStatusId.HasValue)
             {
-                // Find Action ID (Try to find a matching action, or fallback to ANY action connecting these two, or a specific 'SUBMIT'/'RESUBMIT' action)
-                // We'll search for an action connecting these two statuses.
+                
                 const string getActionIdSql = @"
                     SELECT action_id 
                     FROM application_workflow_action_master 
@@ -515,12 +514,6 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
                 
                 var actionId = await connection.ExecuteScalarAsync<int?>(getActionIdSql, new { FromStatusId = fromStatusId.Value, ToStatusId = toStatusId.Value }, transaction);
 
-                // If no direct link found (unlikely if workflow is well-formed, but possible if initial submission is special), 
-                // we might want to log it or skip action_id (if nullable). 
-                // However, let's assume valid workflow. If actionId is null, we try to proceed with a nullable actionId if the DB allows, or default to something?
-                // For now, allow nullable action_id if that's the table schema. But looking at WorkflowCasesRepository, it passes a non-nullable int usually? 
-                // Wait, ReceiveWorkflowActionRequest passes actionId.
-                // If actionId is null, let's try to lookup by code 'SUBMIT' or 'RESUBMIT' independent of status if necessary? No, strict workflow is better.
                 
                 if (actionId.HasValue)
                 {

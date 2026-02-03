@@ -263,7 +263,7 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
             // 2. Resolve Status ID (Source of Truth)
             // If status is "DRAFT" or "RETURNED", we treat it as null (start of workflow) or specific start ID if needed.
             // For workflow actions, we need the ID of the current status to find valid transitions.
-            int? fromStatusId = null;
+            int? fromStatusId = 2220;
             if (currentStatus != AmendmentStatus.Draft.ToDbString())
             {
                  

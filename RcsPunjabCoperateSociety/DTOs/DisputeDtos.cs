@@ -1,0 +1,58 @@
+using System;
+using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
+
+namespace RcsPunjabCoperateSociety.DTOs
+{
+    public class DisputeCaseRegistrationDto
+    {
+        [Required]
+        public RcsPunjabCoperateSociety.Enums.CourtLevel CourtLevel { get; set; }
+        
+        [Required]
+        public RcsPunjabCoperateSociety.Enums.DisputeCategory DisputeCategory { get; set; }
+        
+        [Required]
+        public RcsPunjabCoperateSociety.Enums.DisputeType DisputeType { get; set; }
+        
+        [Required]
+        public object PetitionerDetails { get; set; } = new();
+        
+        [Required]
+        public object RespondentDetails { get; set; } = new();
+        
+        public string? Subject { get; set; }
+        
+        [Required]
+        public string DescriptionOfDispute { get; set; } = string.Empty;
+        
+        [Required]
+        public string CauseOfAction { get; set; } = string.Empty;
+        
+        [Required]
+        public string ReliefClaimed { get; set; } = string.Empty;
+
+        [Required]
+        [Range(typeof(bool), "true", "true", ErrorMessage = "You must accept the verification.")]
+        public bool IsVerified { get; set; }
+        
+        public Guid? ApplicantUserId { get; set; } 
+    }
+
+    public class DisputeCaseSummaryDto
+    {
+        public Guid CaseId { get; set; }
+        public string? CaseNumber { get; set; }
+        public string Status { get; set; } = string.Empty;
+        public string? CourtLevel { get; set; }
+        public string? Subject { get; set; }
+        public DateTime CreatedOn { get; set; }
+    }
+    
+    public class DisputeDocumentUploadDto
+    {
+        [Required]
+        public IFormFile File { get; set; } = null!;
+        public int? DocumentTypeId { get; set; }
+    }
+}

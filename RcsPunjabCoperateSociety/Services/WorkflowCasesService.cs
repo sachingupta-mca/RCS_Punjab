@@ -388,7 +388,7 @@ public class WorkflowCasesService : IWorkflowCasesService
     }
 
     // Resolve FromStatusId (Generic Lookup)
-    int? fromStatusId = null;
+    int? fromStatusId = 2222;
     if (!string.IsNullOrWhiteSpace(pCurrentStatus))
     {
         var statusDef = WorkflowMasterDefinitions.Statuses.Values
