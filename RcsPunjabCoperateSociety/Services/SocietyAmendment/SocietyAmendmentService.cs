@@ -270,37 +270,26 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
             // 2. Resolve Status ID (Source of Truth)
             // If status is "DRAFT" or "RETURNED", we treat it as null (start of workflow) or specific start ID if needed.
             // For workflow actions, we need the ID of the current status to find valid transitions.
-            // 2. Resolve Status ID (Source of Truth)
-            // If status is "DRAFT" or "RETURNED", we treat it as null (start of workflow) or specific start ID if needed.
-            // For workflow actions, we need the ID of the current status to find valid transitions.
-            
-            // PRIORITY: Check Workflow History first (The "Smart" Status)
-            int? fromStatusId = await _repository.GetCurrentWorkflowStatusIdAsync(amendmentId, tx);
-            
-            if (fromStatusId == null || fromStatusId == 0)
+            string fromStatusCode = currentStatus;
+            int? fromStatusId = 2220; // Default fallback, but we should rely on DB lookup where possible
+
+            if (currentStatus != AmendmentStatus.Draft.ToDbString())
             {
-                // Fallback: If no history (Fresh DRAFT), use status string mapping
-                if (currentStatus == AmendmentStatus.Draft.ToDbString())
-                {
-                    // Explicitly map DRAFT for fresh applications so they aren't "NULL" (Start)
-                    // This allows differentiating DRAFT (Submit) vs RETURNED (Resubmit)
-                     _logger.LogInformation("[ExecuteWorkflow] Mapping Fresh DRAFT status to workflow status 'DRAFT'");
-                     fromStatusId = await _repository.GetWorkflowStatusIdByCodeAsync("DRAFT", tx);
-                }
-                else
-                {
-                     var lookupStatus = currentStatus switch
-                     {
-                         "RETURNED" => "AMEND_RETURNED_SOCIETY",
-                         "SUBMITTED" => "AMEND_AR_PENDING", 
-                         _ => currentStatus 
-                     };
-    
-                     _logger.LogInformation("[ExecuteWorkflow] Mapping status '{CurrentStatus}' to workflow status '{LookupStatus}'", 
-                         currentStatus, lookupStatus);
-    
-                     fromStatusId = await _repository.GetWorkflowStatusIdByCodeAsync(lookupStatus, tx);
-                }
+                 fromStatusCode = currentStatus switch
+                 {
+                     "RETURNED" => "AMEND_RETURNED_SOCIETY",
+                     "SUBMITTED" => "AMEND_AR_PENDING", 
+                     _ => currentStatus 
+                 };
+
+                 _logger.LogInformation("[ExecuteWorkflow] Mapping status '{CurrentStatus}' to workflow status '{LookupStatus}'", 
+                     currentStatus, fromStatusCode);
+
+                 fromStatusId = await _repository.GetWorkflowStatusIdByCodeAsync(fromStatusCode, tx);
+            }
+            else
+            {
+                fromStatusCode = "AMEND_DRAFT"; 
             }
 
             // 3. Get Valid Action for this Transition
@@ -367,9 +356,8 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
 
             await _repository.InsertWorkflowHistoryAsync(
                 amendmentId,
-                fromStatusId,
-                action.ToStatusId,
-                action.ActionId,
+                fromStatusCode,
+                action.ToStatusCode,
                 userId,
                 remarks,
                 tx);

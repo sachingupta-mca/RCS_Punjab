@@ -4,7 +4,7 @@ namespace RcsPunjabCoperateSociety.DTOs
 {
     public class AuditReportCreateDto
     {
-        public long CalendarId { get; set; }
+        public Guid CalendarId { get; set; }
         public string ReportType { get; set; } = null!;
         public string? NormalAuditType { get; set; }
         public string? SpecialAuditType { get; set; }
