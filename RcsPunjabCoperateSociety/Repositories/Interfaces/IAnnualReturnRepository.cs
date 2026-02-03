@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Threading.Tasks;
+using RcsPunjabCoperateSociety.DTOs.AnnualReturn;
 
 // TYPE ALIAS (MANDATORY)
 using AnnualReturnModel =
@@ -34,6 +35,8 @@ namespace RcsPunjabCoperateSociety.Repositories.AnnualReturn
         Task<IEnumerable<AnnualReturnModel>> GetAnnualReturnBySocietyIdAsync(Guid societyId);
 
         Task<IEnumerable<AnnualReturnModel>> GetAllSubmittedAsync();
+
+        Task<Guid> GetSocietyIDByUserID(SaveAnnualReturnRequestDto dto);
 
 
     }

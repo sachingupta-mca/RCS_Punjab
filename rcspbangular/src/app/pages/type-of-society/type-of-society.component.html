@@ -53,6 +53,23 @@
           </label>
           <label class="text-sm font-semibold text-slate-1000">
             <span class="mb-1 block text-xs uppercase text-slate-1000">
+              Type of Audit
+            </span>
+            <select
+              formControlName="typeOfAudit"
+              class="w-full border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
+            >
+              <option value="" disabled>Select Audit Type</option>
+              
+              @for (type of auditTypes(); track type.typeId) {
+                <option [value]="type.typeId">
+                  {{ type.typeName }}
+                </option>
+              }
+            </select>
+          </label>
+          <label class="text-sm font-semibold text-slate-1000">
+            <span class="mb-1 block text-xs uppercase text-slate-1000">
               Status
             </span>
             <select

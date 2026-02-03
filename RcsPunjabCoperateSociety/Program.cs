@@ -174,6 +174,9 @@ builder.Services.AddHttpClient("PaymentGateway", client =>
     client.BaseAddress = new Uri(builder.Configuration["Services:PaymentGatewayServiceBaseUrl"] ?? "http://127.0.0.1:55150");
 });
 
+builder.Services.AddScoped<ITypeOfAuditRepository, TypeOfAuditRepository>();
+builder.Services.AddScoped<ITypeOfAuditService, TypeOfAuditService>();
+
 
 var app = builder.Build();
 

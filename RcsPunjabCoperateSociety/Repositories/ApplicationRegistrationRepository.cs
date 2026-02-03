@@ -322,6 +322,43 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
         }
     }
 
+
+    public async Task UpdateApplicationStatusAsync(Guid applicationId, string status, string assignedRole, int registrationStatusId, Guid actorUserId, IDbTransaction transaction)
+    {
+         using var connection = _connectionFactory.CreateConnection();
+        // await OpenConnectionAsync(connection, cancellationToken);
+        // using var transaction = connection.BeginTransaction();
+        
+        const string updateRegistrationSql = @"
+                    UPDATE application_registration
+                    SET current_status_code = @ToStatusCode,
+                        assigned_role = @AssignedRole,
+                        status_id = @RegistrationStatusId,
+                        last_updated_on = NOW(),
+                        last_updated_by = @UpdatedBy
+                    WHERE application_id = @ApplicationId;";
+                // var registrationStatusId = MapRegistrationStatusId(plan.ToStatus);
+                var updatedRows = await connection.ExecuteAsync(
+                    updateRegistrationSql,
+                    new
+                    {
+                        ApplicationId = applicationId,
+                        ToStatusCode = status,
+                        AssignedRole = assignedRole,
+                        RegistrationStatusId = registrationStatusId,
+                        UpdatedBy = actorUserId 
+                    },
+                    transaction);
+                if (updatedRows == 0)
+                {
+                    throw new InvalidOperationException(
+                        $"Application {applicationId} not found while updating workflow status.");
+                }
+                transaction.Commit();
+            }
+    
+    
+
     public async Task<IReadOnlyCollection<DocumentRequirementStatus>> GetDocumentRequirementsAsync(Guid applicationId, CancellationToken cancellationToken)
     {
         const string sql = @"

@@ -17,8 +17,8 @@ public sealed record WorkflowTransitionPlan(
     bool UpdateSubmittedOn,
 
     // adding fields to this for moving service logic from repository to service
-    bool IsAmendment =false,
-    bool IsLocked =true,
+    // bool IsAmendment =false,
+    // bool IsLocked =true,
     int RegistrationStatusId =0,
     string Module = "");
     

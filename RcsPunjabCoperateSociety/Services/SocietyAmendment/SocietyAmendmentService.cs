@@ -259,6 +259,13 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
                  ?? throw new InvalidOperationException("Amendment not found.");
             
             _logger.LogInformation("[ExecuteWorkflow] Current status: {CurrentStatus}", currentStatus);
+
+            // [VALIDATION] Returned amendments must be RESUBMITTED, not SUBMITTED
+            if (currentStatus == AmendmentStatus.Returned.ToDbString() 
+                && actionCode == AmendmentAction.Submit.ToDbString())
+            {
+                throw new InvalidOperationException("Returned amendments must be resubmitted using the Resubmit action.");
+            }
             
             // 2. Resolve Status ID (Source of Truth)
             // If status is "DRAFT" or "RETURNED", we treat it as null (start of workflow) or specific start ID if needed.
@@ -340,7 +347,7 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
             await _repository.UpdateStatusAsync(
                 amendmentId,
                 businessStatus,
-                isLocked,
+                // isLocked,
                 userId,
                 submittedAt,
                 tx);
@@ -361,7 +368,7 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
             {
                 var code when code == AmendmentAction.Submit.ToDbString() => AmendmentStatus.Submitted.ToDbString(),
                 var code when code == AmendmentAction.Resubmit.ToDbString() => AmendmentStatus.Submitted.ToDbString(),
-                var code when code == AmendmentAction.Return.ToDbString() => AmendmentStatus.Returned.ToDbString(),
+                var code when code == AmendmentAction.Return.ToDbString() => AmendmentStatus.Draft.ToDbString(),
                 var code when code == AmendmentAction.Approve.ToDbString() => AmendmentStatus.Approved.ToDbString(),
                 var code when code == AmendmentAction.Reject.ToDbString() => AmendmentStatus.Rejected.ToDbString(),
                 _ => throw new InvalidOperationException($"No business status mapped for action '{actionCode}'")
@@ -380,7 +387,7 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
             // Get latest remarks from workflow history
             var remarks = await _repository.GetLatestRemarksAsync(amendmentId);
 
-            return new AmendmentDetailResponseDto
+            var response = new AmendmentDetailResponseDto
             {
                 AmendmentId = a.AmendmentId,
                 SocietyId = a.SocietyId,
@@ -394,6 +401,21 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
                 CreatedAt = a.CreatedAt,
                 SubmittedAt = a.SubmittedAt
             };
+
+            // [Virtual Status Fix]
+            // If the status is DRAFT (storage), but history implies RETURNED, tell the UI it is RETURNED.
+            if (a.Status == AmendmentStatus.Draft.ToDbString())
+            {
+                // [Refactored] Use Repository method instead of inline SQL.
+                var statusCode = await _repository.GetLatestWorkflowStatusCodeAsync(a.AmendmentId);
+
+                if (statusCode == "AMEND_RETURNED_SOCIETY")
+                {
+                    response.Status = "RETURNED";
+                }
+            }
+
+            return response;
         }
 
         public async Task<IEnumerable<AmendmentDetailResponseDto>> GetBySocietyAsync(Guid societyId)

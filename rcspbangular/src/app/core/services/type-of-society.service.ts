@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
+  TypeOfAudit,
   TypeOfSociety,
   TypeOfSocietyPayload,
 } from '../models/type-of-society.models';
@@ -15,6 +16,11 @@ export class TypeOfSocietyService {
   getAll(): Observable<TypeOfSociety[]> {
     return this.http.get<TypeOfSociety[]>(`${this.apiBase}/TypeOfSociety`);
   }
+
+  getAllAuditType(): Observable<TypeOfAudit[]> {
+    return this.http.get<TypeOfAudit[]>(`${this.apiBase}/TypeOfAudit`);
+  }
+
 
   create(payload: TypeOfSocietyPayload): Observable<TypeOfSociety> {
     return this.http.post<TypeOfSociety>(
