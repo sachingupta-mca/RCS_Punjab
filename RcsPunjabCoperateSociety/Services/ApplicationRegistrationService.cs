@@ -21,6 +21,7 @@ public class ApplicationRegistrationService : IApplicationRegistrationService
     private readonly IApplicableActRepository _applicableActRepository;
     private readonly IMapper _mapper;
     private readonly ILogger<ApplicationRegistrationService> _logger;
+    private readonly IWorkflowCasesRepository _workflowCasesRepository;
     private readonly string _documentsRoot;
     private const string RegistrationDocumentsFolder = "registrations";
 
@@ -29,12 +30,14 @@ public class ApplicationRegistrationService : IApplicationRegistrationService
         IApplicableActRepository applicableActRepository,
         IMapper mapper,
         IOptions<FileStorageOptions> fileStorageOptions,
-        ILogger<ApplicationRegistrationService> logger)
+        ILogger<ApplicationRegistrationService> logger,
+        IWorkflowCasesRepository workflowCasesRepository)
     {
         _repository = repository;
         _applicableActRepository = applicableActRepository;
         _mapper = mapper;
         _logger = logger;
+        _workflowCasesRepository = workflowCasesRepository;
         _documentsRoot = ResolveDocumentsRoot(fileStorageOptions?.Value);
     }
 
@@ -298,7 +301,23 @@ public class ApplicationRegistrationService : IApplicationRegistrationService
 
     public async Task<ApplicationRegistrationSummaryDto> SubmitApplicationAsync(ApplicationSubmissionRequestDto request, CancellationToken cancellationToken)
     {
+        var existingApp = await _repository.GetAsync(request.ApplicationId, cancellationToken);
+        if (existingApp == null)
+        {
+            throw new InvalidOperationException($"Application {request.ApplicationId} was not found.");
+        }
+        var oldStatusCode = existingApp.CurrentStatusCode;
+
         var application = await _repository.SubmitApplicationAsync(request.ApplicationId, request.SubmittedByUserId, request.Remarks, cancellationToken);
+        
+        await _workflowCasesRepository.RecordWorkflowHistoryAsync(
+            request.ApplicationId,
+            oldStatusCode,
+            application.CurrentStatusCode,
+            request.SubmittedByUserId,
+            request.Remarks,
+            "REGISTRATION");
+
         _logger.LogInformation("Application {ApplicationId} submitted by {UserId}", application.ApplicationId, request.SubmittedByUserId);
         return _mapper.Map<ApplicationRegistrationSummaryDto>(application);
     }

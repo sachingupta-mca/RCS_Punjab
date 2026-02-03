@@ -19,6 +19,8 @@ using RcsPunjabCoperateSociety.Models.Workflow;
 using RcsPunjabCoperateSociety.Repositories.Interfaces;
 using RcsPunjabCoperateSociety.Services.Interfaces;
 using RcsPunjabCoperateSociety.Repositories.SocietyAmendment;
+using System.Data;
+using RcsPunjabCoperateSociety.Helpers;
 
 
 namespace RcsPunjabCoperateSociety.Services;
@@ -39,6 +41,9 @@ public class WorkflowCasesService : IWorkflowCasesService
     private bool _initialized;
     private readonly ISocietyAmendmentRepository _societyAmendmentRepository;
     private readonly Authorization.Common.Authorization.IPermissionApiClient _permissionClient;
+    private readonly IDbConnectionFactory _connectionFactory;
+    private readonly IApplicationRegistrationRepository _applicationRegistrationRepository;
+    private readonly IAuditCalendarRepository _auditCalendarRepository;
 
     private static readonly HashSet<string> AllowedChecklistStatuses = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -64,6 +69,9 @@ public class WorkflowCasesService : IWorkflowCasesService
     IHttpContextAccessor httpContextAccessor,
     ISocietyAmendmentRepository societyAmendmentRepository,
     Authorization.Common.Authorization.IPermissionApiClient permissionClient,
+    IDbConnectionFactory connectionFactory,
+    IApplicationRegistrationRepository applicationRegistrationRepository,
+    IAuditCalendarRepository auditCalendarRepository,
     IOptions<FileStorageOptions>? fileStorageOptions = null)
 {
     _workflowRepository = workflowRepository;
@@ -72,6 +80,9 @@ public class WorkflowCasesService : IWorkflowCasesService
     _httpContextAccessor = httpContextAccessor;
     _societyAmendmentRepository = societyAmendmentRepository;
     _permissionClient = permissionClient;
+    _connectionFactory = connectionFactory;
+    _applicationRegistrationRepository = applicationRegistrationRepository;
+    _auditCalendarRepository = auditCalendarRepository;
 
     _forwardFilesRoot = ResolveForwardFilesRoot(fileStorageOptions?.Value);
     Directory.CreateDirectory(_forwardFilesRoot);
@@ -475,15 +486,66 @@ public class WorkflowCasesService : IWorkflowCasesService
     }
 
     // 7. Persist (Generic)
-    await _workflowRepository.PersistWorkflowTransitionAsync(
-        caseId, 
-        transitionPlan, 
-        fromStatusId ?? 0, // Should be resolved if persisting history
-        await GetWorkflowStatusIdAsync(transitionPlan.ToStatus, cancellationToken),
-        actionFromDb.ActionId,
-        userId,
-        targetBusinessStatus,
-        cancellationToken);
+    using var connection = _connectionFactory.CreateConnection();
+    if (connection is System.Data.Common.DbConnection dbConnection) await dbConnection.OpenAsync(cancellationToken); else connection.Open();
+    using var transaction = connection.BeginTransaction();
+
+    var moduleCode = !string.IsNullOrEmpty(transitionPlan.Module) ? transitionPlan.Module.ToUpper() : "REGISTRATION";
+    
+    try 
+    {
+        await _workflowRepository.RecordWorkflowHistoryAsync(
+            connection,
+            transaction,
+            caseId,
+            transitionPlan.FromStatus,
+            transitionPlan.ToStatus,
+            userId,
+            transitionPlan.Remarks,
+            moduleCode);
+
+        switch(moduleCode)
+        {
+            case "SOCIETY AMENDMENT":
+            case "AMENDMENT":
+                 // Using "SOCIETY_AMENDMENT" as the standard code for history, checking both for safety if plan uses different
+                 // Actually logic below depends on what plan.Module is set to.
+                 // Assuming "SOCIETY AMENDMENT" or "AMENDMENT" maps to society amendment logic.
+                 // Let's stick to strict check if possible or strict normalize.
+                 // plan.Module comes from state.Detail.Module often.
+                 // In repository we had: case "SOCIETY AMENDMENT":
+                 if (moduleCode == "SOCIETY AMENDMENT" || moduleCode == "AMENDMENT")
+                 {
+                    await _societyAmendmentRepository.UpdateStatusAsync(caseId, transitionPlan.ToStatus, userId, DateTime.UtcNow, transaction);
+                 }
+                 break;
+            case "APPLICATION REGISTRATION":
+            case "REGISTRATION":
+                 await _applicationRegistrationRepository.UpdateApplicationStatusAsync(caseId, transitionPlan.ToStatus, transitionPlan.AssignedRole, transitionPlan.RegistrationStatusId, userId, transaction);
+                 break;
+            case "AUDIT CALENDAR":
+            case "AUDIT_CALENDAR":
+                 await _auditCalendarRepository.UpdateDraftStatusAsync(caseId, transitionPlan.ToStatus, transaction);
+                 break;
+            default:
+                 // Default to registration if unknown or generic? 
+                 // Or log warning? 
+                 // Legacy behavior was defaulting to Registration if not matches, but let's be safe.
+                 if (moduleCode == "REGISTRATION") 
+                 {
+                      await _applicationRegistrationRepository.UpdateApplicationStatusAsync(caseId, transitionPlan.ToStatus, transitionPlan.AssignedRole, transitionPlan.RegistrationStatusId, userId, transaction);
+                 }
+                 break;
+        }
+
+        transaction.Commit();
+    }
+    catch (Exception ex)
+    {
+        transaction.Rollback();
+         _logger.LogError(ex, "Error persisting workflow action {Action} for case {CaseId}", request.Action, caseId);
+         throw;
+    }
 
     _logger.LogInformation(
         "Workflow action '{Action}' executed for case {CaseId}",

@@ -9,12 +9,9 @@ namespace RcsPunjabCoperateSociety.Repositories
     public class AuditCalendarRepository : IAuditCalendarRepository
     {
         private readonly IDbConnection _db;
-        private readonly IWorkflowCasesRepository _workflowCasesRepository;
-
-        public AuditCalendarRepository(IDbConnection db, IWorkflowCasesRepository workflowCasesRepository)
+        public AuditCalendarRepository(IDbConnection db)
         {
             _db = db;
-            _workflowCasesRepository = workflowCasesRepository;
         }
 
         public async Task<IEnumerable<InspectorAuditCalendar>> GetCalendarList(int page, int size, string? search, Guid? societyId, string? financialYear, int? scheduledMonth, string? status, DateTime? fromDate, DateTime? toDate)
@@ -227,25 +224,7 @@ namespace RcsPunjabCoperateSociety.Repositories
             }
         }
 
-        public async Task InsertWorkflowAsync(Guid calendarId, Guid userId,string fromStatusId,string toStatusId,string actionId)
-        {
-            try
-            {
-                await _workflowCasesRepository.RecordWorkflowHistoryAsync(
-                    _db,
-                    null,
-                    calendarId,
-                    fromStatusId,
-                    toStatusId,
-                    userId,
-                    "Audit Calendar Submitted",
-                    "AUDIT_CALENDAR");
-            }
-            catch (Exception Ex)
-            {
-                throw;
-            }
-        }
+
 
         public async Task UpdateDraftStatusAsync(Guid calendarId, string status, IDbTransaction transaction)
         {
@@ -271,7 +250,7 @@ namespace RcsPunjabCoperateSociety.Repositories
                 transaction.Commit();
         }
 
-        public async Task DeleteAsync(long id)
+        public async Task DeleteAsync(Guid id)
         {
             try
             {

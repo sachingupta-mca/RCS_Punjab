@@ -17,16 +17,12 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
 {
     private readonly IDbConnectionFactory _connectionFactory;
     private readonly ILogger<ApplicationRegistrationRepository> _logger;
-    private readonly IWorkflowCasesRepository _workflowCasesRepository;
-
     public ApplicationRegistrationRepository(
         IDbConnectionFactory connectionFactory, 
-        ILogger<ApplicationRegistrationRepository> logger,
-        IWorkflowCasesRepository workflowCasesRepository)
+        ILogger<ApplicationRegistrationRepository> logger)
     {
         _connectionFactory = connectionFactory;
         _logger = logger;
-        _workflowCasesRepository = workflowCasesRepository;
     }
 
     public async Task<ApplicationRegistration> UpsertSocietyContactDetailsAsync(SocietyContactDetails contactDetails, Guid applicantUserId, Guid createdByUserId, CancellationToken cancellationToken)
@@ -538,15 +534,7 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
             }
 
             // 3. Record Workflow History
-            await _workflowCasesRepository.RecordWorkflowHistoryAsync(
-                connection,
-                transaction,
-                applicationId,
-                oldStatusCode,
-                newStatusCode,
-                submittedByUserId,
-                remarks,
-                "REGISTRATION");
+            // 3. Record Workflow History - MOVED TO SERVICE LAYER
 
             const string insertTimelineSql = @"
                 INSERT INTO application_registration_timeline (

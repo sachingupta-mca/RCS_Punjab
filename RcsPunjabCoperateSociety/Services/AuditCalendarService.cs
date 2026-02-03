@@ -8,10 +8,12 @@ namespace RcsPunjabCoperateSociety.Services
     public class AuditCalendarService : IAuditCalendarService
     {
         private readonly IAuditCalendarRepository _repo;
+        private readonly IWorkflowCasesRepository _workflowCasesRepository;
 
-        public AuditCalendarService(IAuditCalendarRepository repo)
+        public AuditCalendarService(IAuditCalendarRepository repo, IWorkflowCasesRepository workflowCasesRepository)
         {
             _repo = repo;
+            _workflowCasesRepository = workflowCasesRepository;
         }
 
         public async Task<PagedResult<InspectorAuditCalendar>> GetList(int pageNumber, int pageSize, string? search, Guid? societyId, string? financialYear,  int? scheduledMonth, string? status, DateTime? fromDate, DateTime? toDate)
@@ -73,7 +75,7 @@ namespace RcsPunjabCoperateSociety.Services
                 string actionId = dto.ActionCode;
                 string toStatusId = "AC_PENDING_SR_AUDITOR";                
                 
-                await _repo.InsertWorkflowAsync(newCalendarId, dto.UserId, fromStatusId, toStatusId, actionId);
+                await _workflowCasesRepository.RecordWorkflowHistoryAsync(newCalendarId, fromStatusId, toStatusId, dto.UserId, "Audit Calendar Submitted", "AUDIT_CALENDAR");
             }
         }
 
@@ -109,7 +111,7 @@ namespace RcsPunjabCoperateSociety.Services
                 string actionId = dto.ActionCode;
                 string toStatusId = "AC_PENDING_SR_AUDITOR";                
                 
-                await _repo.InsertWorkflowAsync(dto.CalendarId, dto.UserId, fromStatusId, toStatusId, actionId);
+                await _workflowCasesRepository.RecordWorkflowHistoryAsync(dto.CalendarId, fromStatusId, toStatusId, dto.UserId, "Audit Calendar Submitted", "AUDIT_CALENDAR");
             }
         }
         

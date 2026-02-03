@@ -2,6 +2,7 @@ using System.Data;
 using RcsPunjabCoperateSociety.DTOs.SocietyAmendment.Requests;
 using RcsPunjabCoperateSociety.DTOs.SocietyAmendment.Responses;
 using RcsPunjabCoperateSociety.Repositories.SocietyAmendment;
+using RcsPunjabCoperateSociety.Repositories.Interfaces;
 using RcsPunjabCoperateSociety.Models.SocietyAmendment;
 using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Http;
@@ -18,19 +19,23 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
         private readonly ISocietyAmendmentDocumentRepository _documentRepository;
         private readonly Authorization.Common.Authorization.IPermissionApiClient _permissionClient;
         private readonly ILogger<SocietyAmendmentService> _logger;
+        private readonly IWorkflowCasesRepository _workflowCasesRepository;
 
         public SocietyAmendmentService(
             IDbConnection connection,
             ISocietyAmendmentRepository repository,
             ISocietyAmendmentDocumentRepository documentRepository,
+
             Authorization.Common.Authorization.IPermissionApiClient permissionClient,
-            ILogger<SocietyAmendmentService> logger)
+            ILogger<SocietyAmendmentService> logger,
+            IWorkflowCasesRepository workflowCasesRepository)
         {
             _connection = connection;
             _repository = repository;
             _documentRepository = documentRepository;
             _permissionClient = permissionClient;
             _logger = logger;
+            _workflowCasesRepository = workflowCasesRepository;
         }
 
        
@@ -354,13 +359,15 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
 
             _logger.LogInformation("[ExecuteWorkflow] UpdateStatusAsync completed for amendment {AmendmentId}", amendmentId);
 
-            await _repository.InsertWorkflowHistoryAsync(
+            await _workflowCasesRepository.RecordWorkflowHistoryAsync(
+                tx.Connection,
+                tx,
                 amendmentId,
                 fromStatusCode,
                 action.ToStatusCode,
                 userId,
                 remarks,
-                tx);
+                "SOCIETY_AMENDMENT");
         }
 
         private static string ResolveBusinessStatus(string actionCode) =>
