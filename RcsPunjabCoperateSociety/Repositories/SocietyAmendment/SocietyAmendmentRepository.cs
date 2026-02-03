@@ -14,16 +14,12 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
     {
         private readonly IDbConnection _connection;
         private readonly ILogger<SocietyAmendmentRepository> _logger;
-        private readonly IWorkflowCasesRepository _workflowCasesRepository;
-
         public SocietyAmendmentRepository(
             IDbConnection connection,
-            ILogger<SocietyAmendmentRepository> logger,
-            IWorkflowCasesRepository workflowCasesRepository)
+            ILogger<SocietyAmendmentRepository> logger)
         {
             _connection = connection;
             _logger = logger;
-            _workflowCasesRepository = workflowCasesRepository;
         }
 
         public async Task<Guid> InsertAmendmentAsync(SocietyAmendmentModel amendment)
@@ -288,24 +284,7 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
             return action;
         }
 
-        public async Task InsertWorkflowHistoryAsync(
-            Guid amendmentId,
-            string fromStatusCode,
-            string toStatusCode,
-            Guid userId,
-            string? remarks,
-            IDbTransaction tx)
-        {
-            await _workflowCasesRepository.RecordWorkflowHistoryAsync(
-                tx.Connection,
-                tx,
-                amendmentId,
-                fromStatusCode,
-                toStatusCode,
-                userId,
-                remarks,
-                "SOCIETY_AMENDMENT");
-        }
+
 
         public async Task<string?> GetLatestRemarksAsync(Guid amendmentId)
         {
