@@ -506,17 +506,12 @@ public class WorkflowCasesService : IWorkflowCasesService
 
         switch(moduleCode)
         {
-            case "SOCIETY AMENDMENT":
+            case "SOCIETY_AMENDMENT":
             case "AMENDMENT":
-                 // Using "SOCIETY_AMENDMENT" as the standard code for history, checking both for safety if plan uses different
-                 // Actually logic below depends on what plan.Module is set to.
-                 // Assuming "SOCIETY AMENDMENT" or "AMENDMENT" maps to society amendment logic.
-                 // Let's stick to strict check if possible or strict normalize.
-                 // plan.Module comes from state.Detail.Module often.
-                 // In repository we had: case "SOCIETY AMENDMENT":
-                 if (moduleCode == "SOCIETY AMENDMENT" || moduleCode == "AMENDMENT")
+                 if (moduleCode == "SOCIETY_AMENDMENT" || moduleCode == "AMENDMENT")
                  {
-                    await _societyAmendmentRepository.UpdateStatusAsync(caseId, transitionPlan.ToStatus, userId, DateTime.UtcNow, transaction);
+                    var statusToUpdate = targetBusinessStatus ?? transitionPlan.ToStatus;
+                    await _societyAmendmentRepository.UpdateStatusAsync(caseId, statusToUpdate, userId, DateTime.UtcNow, transaction);
                  }
                  break;
             case "APPLICATION REGISTRATION":

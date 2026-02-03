@@ -64,12 +64,12 @@ public static class WorkflowMasterDefinitions
                 [WorkflowStatusCodes.AuditRejected] = new(WorkflowStatusCodes.AuditRejected,"Audit Calendar Rejected",WorkflowActorRoles.AuditOfficer,"Audit Officer Rejected"),
                 
                 // AMENDMENT WORKFLOW STATUSES
-                [WorkflowStatusCodes.AmendDraft] = new WorkflowStatusDefinition(WorkflowStatusCodes.AmendDraft,"Amendment Draft",WorkflowActorRoles.Society_user,"Draft amendment saved by society."),
-                [WorkflowStatusCodes.AmendSubmitted] = new WorkflowStatusDefinition(WorkflowStatusCodes.AmendSubmitted,"Amendment Submitted",WorkflowActorRoles.Society_user,"Amendment Submitted by society."),
-                [WorkflowStatusCodes.AmendArPending] = new WorkflowStatusDefinition(WorkflowStatusCodes.AmendArPending,"Pending with Assistant Registrar",WorkflowActorRoles.AssistantRegistrar,"Amendment pending with Assistant Registrar for scrutiny."),
-                [WorkflowStatusCodes.AmendReturnedSociety] = new WorkflowStatusDefinition(WorkflowStatusCodes.AmendReturnedSociety,"Returned to Society",WorkflowActorRoles.Society_user,"Returned to society for correction."),
-                [WorkflowStatusCodes.AmendApproved] = new WorkflowStatusDefinition(WorkflowStatusCodes.AmendApproved,"Approved",WorkflowActorRoles.AssistantRegistrar,"Amendment approved."),
-                [WorkflowStatusCodes.AmendRejected] = new WorkflowStatusDefinition(WorkflowStatusCodes.AmendRejected,"Rejected",WorkflowActorRoles.AssistantRegistrar,"Amendment rejected."),
+                [WorkflowStatusCodes.AmendDraft] = new WorkflowStatusDefinition(WorkflowStatusCodes.AmendDraft,"Amendment Draft",WorkflowActorRoles.Society_user,"Draft amendment saved by society.", "DRAFT"),
+                [WorkflowStatusCodes.AmendSubmitted] = new WorkflowStatusDefinition(WorkflowStatusCodes.AmendSubmitted,"Amendment Submitted",WorkflowActorRoles.Society_user,"Amendment Submitted by society.", "SUBMITTED"),
+                [WorkflowStatusCodes.AmendArPending] = new WorkflowStatusDefinition(WorkflowStatusCodes.AmendArPending,"Pending with Assistant Registrar",WorkflowActorRoles.AssistantRegistrar,"Amendment pending with Assistant Registrar for scrutiny.", "SUBMITTED"),
+                [WorkflowStatusCodes.AmendReturnedSociety] = new WorkflowStatusDefinition(WorkflowStatusCodes.AmendReturnedSociety,"Returned to Society",WorkflowActorRoles.Society_user,"Returned to society for correction.", "RETURNED"),
+                [WorkflowStatusCodes.AmendApproved] = new WorkflowStatusDefinition(WorkflowStatusCodes.AmendApproved,"Approved",WorkflowActorRoles.AssistantRegistrar,"Amendment approved.", "APPROVED"),
+                [WorkflowStatusCodes.AmendRejected] = new WorkflowStatusDefinition(WorkflowStatusCodes.AmendRejected,"Rejected",WorkflowActorRoles.AssistantRegistrar,"Amendment rejected.", "REJECTED"),
 
     });
 
