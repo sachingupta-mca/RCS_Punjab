@@ -37,25 +37,9 @@ namespace RcsPunjabCoperateSociety.Controllers.AnnualReturn
                 return Unauthorized();
             }
 
-            var societyIdClaim = User.FindFirst("society_id");
-            Guid societyId;
-            if (societyIdClaim != null && Guid.TryParse(societyIdClaim.Value, out var sid))
-            {
-                societyId = sid;
-            }
-            else
-            {
-                // Fallback: fetch from DB
-                var societies = await _societyMasterRepository.GetSocietiesForUserAsync(userId, default);
-                var society = societies.FirstOrDefault();
-                if (society == null)
-                {
-                    return Unauthorized("User is not linked to any society.");
-                }
-                societyId = society.SocietyId;
-            }
+            dto.UserId = userId;
 
-            var annualReturnId = await _service.SaveAndExecuteAsync(dto, userId, societyId);
+            var annualReturnId = await _service.SaveAndExecuteAsync(dto, userId);
 
             return Ok(new
             {
@@ -86,6 +70,14 @@ namespace RcsPunjabCoperateSociety.Controllers.AnnualReturn
         public async Task<IActionResult> GetMyAnnualReturns()
         {
             var userId = GetCurrentUserId();
+            
+            if (userId == Guid.Empty)
+            {
+                return Unauthorized();
+            }
+
+            // dto.UserId = userId;
+
             if (userId == Guid.Empty) return Unauthorized();
 
             // Resolve society ID (same logic as Save)
@@ -113,32 +105,6 @@ namespace RcsPunjabCoperateSociety.Controllers.AnnualReturn
             var result = await _service.GetDocumentsAsync(annualReturnId);
             return Ok(result);
         }
-
-        // [HttpGet("documents/{annualReturnId}/{documentType}/view")]
-        // public async Task<IActionResult> GetDocumentContent(Guid annualReturnId, string documentType)
-        // {
-        //     var docs = await _service.GetDocumentsAsync(annualReturnId);
-        //     var doc = docs.FirstOrDefault(d => d.DocumentType.Equals(documentType, StringComparison.OrdinalIgnoreCase));
-
-        //     if (doc == null) return NotFound("Document not found.");
-
-        //     // Construct physical path - Assuming Service stores relative path or we can reconstruct it.
-        //     // In Service: var filePath = Path.Combine(uploadDirectory, storedFileName);
-        //     // We need the full path. The DTO currently doesn't expose the full path, only properties.
-        //     // I should probably add a method in Service to get the Physical Path or Stream.
-        //     // But for now, let's assume valid access.
-            
-        //     // To properly serve, I need the file path. 
-        //     // The `GetDocumentsAsync` returns `AmendmentDocumentResponseDto` which might not have the path.
-        //     // I'll check the service implementation again.
-        //     // Wait, I can't access the file path from here if it's not in the DTO.
-        //     // I will add a new method in Service `GetDocumentFileAsync`.
-            
-        //     var fileBytes = await _service.GetDocumentBytesAsync(annualReturnId, documentType);
-        //     if (fileBytes.Bytes == null) return NotFound();
-
-        //     return File(fileBytes.Bytes, fileBytes.ContentType, fileBytes.FileName);
-        // }
 
         [HttpGet("all-submitted")]
         // [Authorize(Policy = AppPermissions.AmendmentArView)]

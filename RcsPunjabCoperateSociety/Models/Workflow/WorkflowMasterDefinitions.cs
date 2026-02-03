@@ -4,7 +4,13 @@ using System.Collections.ObjectModel;
 
 namespace RcsPunjabCoperateSociety.Models.Workflow;
 
-public record WorkflowStatusDefinition(string Status, string DisplayName, string AssignedRole, string Description);
+public record WorkflowStatusDefinition(
+    string Status,
+    string DisplayName,
+    string AssignedRole,
+    string Description,
+    string? BusinessStatus = null // Optional: Business-level status code (e.g., "APPROVED")
+);
 
 public sealed record WorkflowActionDefinition
 {
@@ -76,7 +82,7 @@ public static class WorkflowMasterDefinitions
                     Key = WorkflowActionKeys.ForwardAccount,
                     Label = "Forward to Accounts",
                     ToStatus = WorkflowStatusCodes.PendingAccountVerify,
-                    FromStatuses = new [] { WorkflowStatusCodes.SubmittedNew, WorkflowStatusCodes.SubmittedResubmit },
+                    FromStatuses = new[] { WorkflowStatusCodes.SubmittedNew, WorkflowStatusCodes.SubmittedResubmit },
                     ActorRoles = new Dictionary<string, string>
                     {
                         [WorkflowStatusCodes.SubmittedNew] = WorkflowActorRoles.DealingHand,
@@ -89,7 +95,7 @@ public static class WorkflowMasterDefinitions
                     Key = WorkflowActionKeys.ReturnApplicant,
                     Label = "Return to Applicant",
                     ToStatus = WorkflowStatusCodes.ReturnedApplicant,
-                    FromStatuses = new []
+                    FromStatuses = new[]
                     {
                         WorkflowStatusCodes.SubmittedNew,
                         WorkflowStatusCodes.SubmittedResubmit,
@@ -115,7 +121,7 @@ public static class WorkflowMasterDefinitions
                     Key = WorkflowActionKeys.ReturnPrevious,
                     Label = "Send Back",
                     ToStatus = WorkflowStatusCodes.PendingAccountVerify,
-                    FromStatuses = new []
+                    FromStatuses = new[]
                     {
                         WorkflowStatusCodes.PendingAccountVerify,
                         WorkflowStatusCodes.PendingDrReview,
@@ -141,7 +147,7 @@ public static class WorkflowMasterDefinitions
                     Key = WorkflowActionKeys.Resubmit,
                     Label = "Applicant Resubmission",
                     ToStatus = WorkflowStatusCodes.SubmittedResubmit,
-                    FromStatuses = new [] { WorkflowStatusCodes.ReturnedApplicant },
+                    FromStatuses = new[] { WorkflowStatusCodes.ReturnedApplicant },
                     ActorRoles = new Dictionary<string, string>
                     {
                         [WorkflowStatusCodes.ReturnedApplicant] = WorkflowActorRoles.Applicant
@@ -153,7 +159,7 @@ public static class WorkflowMasterDefinitions
                     Key = WorkflowActionKeys.ForwardDr,
                     Label = "Forward to Deputy Registrar",
                     ToStatus = WorkflowStatusCodes.PendingDrReview,
-                    FromStatuses = new [] { WorkflowStatusCodes.PendingAccountVerify },
+                    FromStatuses = new[] { WorkflowStatusCodes.PendingAccountVerify },
                     ActorRoles = new Dictionary<string, string>
                     {
                         [WorkflowStatusCodes.PendingAccountVerify] = WorkflowActorRoles.AccountOfficer
@@ -165,7 +171,7 @@ public static class WorkflowMasterDefinitions
                     Key = WorkflowActionKeys.ForwardAr,
                     Label = "Forward to Assistant Registrar",
                     ToStatus = WorkflowStatusCodes.PendingArReview,
-                    FromStatuses = new [] { WorkflowStatusCodes.PendingDrReview },
+                    FromStatuses = new[] { WorkflowStatusCodes.PendingDrReview },
                     ActorRoles = new Dictionary<string, string>
                     {
                         [WorkflowStatusCodes.PendingDrReview] = WorkflowActorRoles.DeputyRegistrar
@@ -177,7 +183,7 @@ public static class WorkflowMasterDefinitions
                     Key = WorkflowActionKeys.AssignInspector,
                     Label = "Assign Inspector",
                     ToStatus = WorkflowStatusCodes.PendingInspectorVerify,
-                    FromStatuses = new [] { WorkflowStatusCodes.PendingArReview },
+                    FromStatuses = new[] { WorkflowStatusCodes.PendingArReview },
                     ActorRoles = new Dictionary<string, string>
                     {
                         [WorkflowStatusCodes.PendingArReview] = WorkflowActorRoles.AssistantRegistrar
@@ -189,7 +195,7 @@ public static class WorkflowMasterDefinitions
                     Key = WorkflowActionKeys.InspectorSubmit,
                     Label = "Submit Field Report",
                     ToStatus = WorkflowStatusCodes.PendingArApproval,
-                    FromStatuses = new [] { WorkflowStatusCodes.PendingInspectorVerify },
+                    FromStatuses = new[] { WorkflowStatusCodes.PendingInspectorVerify },
                     ActorRoles = new Dictionary<string, string>
                     {
                         [WorkflowStatusCodes.PendingInspectorVerify] = WorkflowActorRoles.Inspector
@@ -201,7 +207,7 @@ public static class WorkflowMasterDefinitions
                     Key = WorkflowActionKeys.ForwardArApproval,
                     Label = "Forward for AR Approval",
                     ToStatus = WorkflowStatusCodes.PendingDrApproval,
-                    FromStatuses = new [] { WorkflowStatusCodes.PendingArApproval },
+                    FromStatuses = new[] { WorkflowStatusCodes.PendingArApproval },
                     ActorRoles = new Dictionary<string, string>
                     {
                         [WorkflowStatusCodes.PendingArApproval] = WorkflowActorRoles.AssistantRegistrar
@@ -214,7 +220,7 @@ public static class WorkflowMasterDefinitions
                     Key = WorkflowActionKeys.DrFinalApproval,
                     Label = "Final Approval",
                     ToStatus = WorkflowStatusCodes.ApprovedPendingSigning,
-                    FromStatuses = new [] { WorkflowStatusCodes.PendingDrApproval },
+                    FromStatuses = new[] { WorkflowStatusCodes.PendingDrApproval },
                     ActorRoles = new Dictionary<string, string>
                     {
                         [WorkflowStatusCodes.PendingDrApproval] = WorkflowActorRoles.DeputyRegistrar
@@ -238,7 +244,7 @@ public static class WorkflowMasterDefinitions
                     Key = WorkflowActionKeys.JointReject,
                     Label = "Reject Application",
                     ToStatus = WorkflowStatusCodes.Rejected,
-                    FromStatuses = new [] { WorkflowStatusCodes.PendingDrApproval },
+                    FromStatuses = new[] { WorkflowStatusCodes.PendingDrApproval },
                     ActorRoles = new Dictionary<string, string>
                     {
                         [WorkflowStatusCodes.PendingDrApproval] = WorkflowActorRoles.DeputyRegistrar
@@ -347,6 +353,68 @@ public static class WorkflowMasterDefinitions
                         [WorkflowStatusCodes.AmendReturnedSociety] = WorkflowActorRoles.Society_user
                     },
                     StatusMessage = "Amendment submitted and moved to Assistant Registrar."
+                },
+
+                // --- AMENDMENT ACTIONS ---  
+                [WorkflowActionKeys.AmendSubmit] = new WorkflowActionDefinition
+                {
+                    Key = WorkflowActionKeys.AmendSubmit,
+                    Label = "Submit Amendment",
+                    ToStatus = WorkflowStatusCodes.AmendArPending,
+                    FromStatuses = new[]
+    {
+        WorkflowStatusCodes.Draft,
+        // Assuming this status key is also intended to be a constant if it existed, but leaving as string literal if not in our new list or if it was omitted. 
+        // Wait, "AMEND_SUBMITTED" was in the previous file content but I didn't see it in Statuses list. 
+        // Investigating file content in step 40... lines 360-376.
+        // It uses "AMEND_SUBMITTED". This status wasn't defined in lines 69-102 of the file view.
+        // I will assume for now it stays as string or if I should map it. 
+        // The user didn't ask to define AMEND_SUBMITTED status constant, only action keys and existing status keys. 
+        // But "AMEND_SUBMITTED" looks like a legacy status.
+        // I will check if "AMEND_SUBMITTED" is defined in WorkflowConstants.
+        // Step 81 view showed no "AMEND_SUBMITTED".
+        // I will keep "AMEND_SUBMITTED" string literal for now to avoid breaking unknown dependencies, 
+        // OR replace DRAFT and keep AMEND_SUBMITTED checks.
+        "AMEND_SUBMITTED"
+    },
+                    ActorRoles = new Dictionary<string, string>
+                    {
+                        [WorkflowStatusCodes.Draft] = WorkflowActorRoles.Applicant,
+                        ["AMEND_SUBMITTED"] = WorkflowActorRoles.Applicant
+                    },
+                    StatusMessage = "Amendment submitted and moved to Assistant Registrar."
+                },
+
+                // [WorkflowActionKeys.AmendResubmit] = new WorkflowActionDefinition
+                // {
+                //     Key = WorkflowActionKeys.AmendResubmit,
+                //     Label = "Resubmit Amendment",
+                //     ToStatus = WorkflowStatusCodes.AmendArPending,
+                //     FromStatuses = new[]
+                //     {
+                //         WorkflowStatusCodes.AmendReturnedSociety
+                //     },
+                //     ActorRoles = new Dictionary<string, string>
+                //     {
+                //         [WorkflowStatusCodes.AmendReturnedSociety] = WorkflowActorRoles.Applicant
+                //     },
+                //     StatusMessage = "Amendment resubmitted after corrections."
+                // },
+
+                [WorkflowActionKeys.AmendResubmit] = new WorkflowActionDefinition
+                {
+                    Key = WorkflowActionKeys.AmendResubmit,
+                    Label = "Resubmit Amendment",
+                    ToStatus = WorkflowStatusCodes.AmendArPending,
+                    FromStatuses = new[]
+                    {
+                        WorkflowStatusCodes.AmendReturnedSociety
+                    },
+                    ActorRoles = new Dictionary<string, string>
+                    {
+                        [WorkflowStatusCodes.AmendReturnedSociety] = WorkflowActorRoles.Applicant
+                    },
+                    StatusMessage = "Amendment resubmitted after corrections."
                 },
 
                 [WorkflowActionKeys.AmendReturn] = new WorkflowActionDefinition

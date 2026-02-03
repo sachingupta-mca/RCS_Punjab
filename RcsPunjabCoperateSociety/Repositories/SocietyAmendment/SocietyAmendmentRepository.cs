@@ -87,19 +87,19 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
         public async Task UpdateStatusAsync(
             Guid amendmentId,
             string status,
-            bool isLocked,
+            // bool isLocked,
             Guid userId,
             DateTime? submittedAt,
             IDbTransaction tx)
         {
             // _logger.LogInformation("[UpdateStatusAsync] Updating amendment {AmendmentId}: Status={Status}, IsLocked={IsLocked}", 
                 // amendmentId, status, isLocked);
-            
+            //   is_locked = @IsLocked,
             const string sql = @"
                 UPDATE society_amendments
                 SET
                     status = @Status,
-                    is_locked = @IsLocked,
+                  
                     submitted_at = COALESCE(@SubmittedAt, submitted_at),
                     updated_at = NOW(),
                     updated_by = @UserId
@@ -110,13 +110,57 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
             {
                 AmendmentId = amendmentId,
                 Status = status,
-                IsLocked = isLocked,
+                // IsLocked = isLocked,
                 SubmittedAt = submittedAt,
                 UserId = userId
             }, tx);
             
             // _logger.LogInformation("[UpdateStatusAsync] SQL Update completed. Rows affected: {RowsAffected}", rowsAffected);
         }
+
+        // public async Task UpdateDraftStatusAsync(
+        //     Guid amendmentId,
+        //     string status,
+        //     bool isLocked,
+        //     Guid updatedBy,
+        //     IDbTransaction transaction)
+        // {
+        //     const string updateAmendmentSql = @"
+        //             UPDATE society_amendments
+        //             SET status = @Status,
+        //                 is_locked = @IsLocked,
+        //                 updated_at = NOW(),
+        //                 updated_by = @UpdatedBy
+        //             WHERE amendment_id = @AmendmentId;";
+
+        //         // Determine is_locked based on to_status
+        //         // RETURNED_SOCIETY = unlocked (false)
+        //         // All other statuses = locked (true)
+        //         // bool isLocked = !plan.ToStatus.Equals("AMEND_RETURNED_SOCIETY", StringComparison.OrdinalIgnoreCase);
+                
+        //         // Use resolved business status passed from service
+        //         // string businessStatus = targetBusinessStatus ?? plan.ToStatus;
+        //         var amendmentUpdatedRows = await connection.ExecuteAsync(
+        //             updateAmendmentSql,
+        //             new
+        //             {
+        //                 AmendmentId = applicationId,
+        //                 Status = targetBusinessStatus,
+        //                 IsLocked = plan.IsLocked,
+        //                 UpdatedBy = actorUserId == Guid.Empty ? Guid.Empty : actorUserId
+        //             },
+        //             transaction);
+        //         _logger.LogInformation(
+        //             "Updated amendment {AmendmentId}: Status={Status}, IsLocked={IsLocked}, Rows={Rows}",
+        //             applicationId, targetBusinessStatus, plan.IsLocked, amendmentUpdatedRows);
+        //         if (amendmentUpdatedRows == 0)
+        //         {
+        //             throw new InvalidOperationException(
+        //                 $"Amendment {applicationId} not found while updating workflow status.");
+        //         }
+        //         transaction.Commit();
+        // }
+
 
         public async Task<SocietyAmendmentModel?> GetByIdAsync(Guid amendmentId)
         {
@@ -170,9 +214,10 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
 
         public async Task<int?> GetCurrentWorkflowStatusIdAsync(
             Guid amendmentId,
-            IDbTransaction tx)
+            IDbTransaction? tx = null)
         {
-            return await tx.Connection.ExecuteScalarAsync<int?>(
+            var connection = tx?.Connection ?? _connection;
+            return await connection.ExecuteScalarAsync<int?>(
                 @"SELECT to_status_id
                   FROM application_workflow_history
                   WHERE application_id = @AmendmentId
@@ -180,6 +225,20 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
                   LIMIT 1",
                 new { AmendmentId = amendmentId },
                 tx);
+        }
+
+        public async Task<string?> GetLatestWorkflowStatusCodeAsync(Guid amendmentId)
+        {
+            // Direct query to get the CODE associated with the latest history ID
+            const string sql = @"
+                SELECT m.status_code
+                FROM application_workflow_history h
+                JOIN application_workflow_status_master m ON h.to_status_id = m.status_id
+                WHERE h.application_id = @AmendmentId
+                ORDER BY h.created_on DESC
+                LIMIT 1";
+
+            return await _connection.ExecuteScalarAsync<string?>(sql, new { AmendmentId = amendmentId });
         }
 
         public async Task<int> GetWorkflowStatusIdByCodeAsync(

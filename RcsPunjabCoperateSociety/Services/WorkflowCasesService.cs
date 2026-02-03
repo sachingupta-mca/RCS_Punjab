@@ -468,16 +468,10 @@ public class WorkflowCasesService : IWorkflowCasesService
     if (!string.IsNullOrWhiteSpace(transitionPlan.ToStatus))
     {
          var toStatusDef = WorkflowMasterDefinitions.GetStatus(transitionPlan.ToStatus);
-        //  targetBusinessStatus = toStatusDef?.Status ?? transitionPlan.ToStatus;
-    }
-     else
-    {
-        // Registration workflow: use existing logic or definition
-        if (!string.IsNullOrWhiteSpace(transitionPlan.ToStatus))
-        {
-             var toStatusDef = WorkflowMasterDefinitions.GetStatus(transitionPlan.ToStatus);
-             targetBusinessStatus = toStatusDef?.Status ?? transitionPlan.ToStatus;
-        }
+         
+         // [Best Practice] Use the config property if present, else fallback to status code
+         // This works for Amendment (mapped) and Registration (unmapped/null) dynamically
+         targetBusinessStatus = toStatusDef.BusinessStatus ?? toStatusDef.Status;
     }
 
     // 7. Persist (Generic)
@@ -868,18 +862,18 @@ public class WorkflowCasesService : IWorkflowCasesService
                 : actionDefinition.StatusMessage;
 
             // [NEW] Calculate Business Logic Here
-            bool isAmendment = targetStatus.StartsWith("AMEND_", StringComparison.OrdinalIgnoreCase);
-            bool isLocked = true;
+            // bool isAmendment = targetStatus.StartsWith("AMEND_", StringComparison.OrdinalIgnoreCase);
+            // bool isLocked = true;
             int registrationStatusId = 0;
-            if (isAmendment)
-            {
-                // Logic: Returned to society = unlocked, else locked
-                isLocked = !targetStatus.Equals("AMEND_RETURNED_SOCIETY", StringComparison.OrdinalIgnoreCase);
-            }
-            else
-            {
+            // if (request.Module == "Amendment")
+            // {
+            //     // Logic: Returned to society = unlocked, else locked
+            //     isLocked = !targetStatus.Equals("AMEND_RETURNED_SOCIETY", StringComparison.OrdinalIgnoreCase);
+            // }
+            // else
+            // {
                 registrationStatusId = MapRegistrationStatusId(targetStatus);
-            }
+            // }
 
             return new WorkflowTransitionPlan(
                 request.Action,
@@ -894,8 +888,8 @@ public class WorkflowCasesService : IWorkflowCasesService
                 $"evt-{Guid.NewGuid():N}",
                 string.Equals(targetStatus, WorkflowStatusCodes.ReturnedApplicant, StringComparison.OrdinalIgnoreCase),
                 string.Equals(request.Action, WorkflowActionKeys.Resubmit, StringComparison.OrdinalIgnoreCase), 
-                isAmendment,          // [NEW]
-                isLocked,             // [NEW]
+                // isAmendment,          // [NEW]
+                // isLocked,             // [NEW]
                 registrationStatusId,  // [NEW]
                 request.Module        // [NEW]
                 );

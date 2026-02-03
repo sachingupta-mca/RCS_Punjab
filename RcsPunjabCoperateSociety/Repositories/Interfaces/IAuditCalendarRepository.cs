@@ -1,5 +1,7 @@
 ﻿using RcsPunjabCoperateSociety.DTOs;
 using RcsPunjabCoperateSociety.Models;
+using System.Data;
+
 
 namespace RcsPunjabCoperateSociety.Repositories.Interfaces
 {
@@ -12,6 +14,7 @@ namespace RcsPunjabCoperateSociety.Repositories.Interfaces
         Task InsertWorkflowAsync(Guid calendarId, Guid userId, string fromStatusId,string toStatusId,string actionId);
         // Task UpdateDraftAsync(AuditCalendarDto dto);
         // Task UpdateDraftStatusAsync(StatusAuditCalendarDto dto);
+        Task UpdateDraftStatusAsync(Guid calendarId, string status, IDbTransaction transaction);
         // Task UpdateReportTypeAsync(ReportAuditCalendarDto dto);
         Task DeleteAsync(Guid id);
         Task<CalendarStatus> GetStatusAsync(long calendarId);
