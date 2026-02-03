@@ -17,8 +17,8 @@ namespace RcsPunjabCoperateSociety.Repositories.Interfaces
         Task UpdateDraftStatusAsync(Guid calendarId, string status, IDbTransaction transaction);
         // Task UpdateReportTypeAsync(ReportAuditCalendarDto dto);
         Task DeleteAsync(Guid id);
-        Task<CalendarStatus> GetStatusAsync(long calendarId);
-        Task<Guid> GetSocietyIdByCalendarIdAsync(long calendarId);
+        Task<CalendarStatus> GetStatusAsync(Guid calendarId);
+        Task<Guid> GetSocietyIdByCalendarIdAsync(Guid calendarId);
         Task<bool> CheckForBlockId(Guid userId, Guid societyId);
         Task<bool> CheckForSocietyId(Guid societyId);
     }

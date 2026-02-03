@@ -162,6 +162,17 @@ builder.Services.AddScoped<IModelAmendmentService, ModelAmendmentService>();
 builder.Services.AddScoped<IAnnualReturnRepository, AnnualReturnRepository>();
 builder.Services.AddScoped<IAnnualReturnDocumentRepository, AnnualReturnDocumentRepository>();
 builder.Services.AddScoped<IAnnualReturnService, AnnualReturnService>();
+builder.Services.AddScoped<IAnnualReturnService, AnnualReturnService>();
+
+builder.Services.AddScoped<IDisputeFeeRepository, DisputeFeeRepository>();
+builder.Services.AddScoped<IDisputeDocumentRepository, DisputeDocumentRepository>();
+builder.Services.AddScoped<IDisputeCaseRepository, DisputeCaseRepository>();
+builder.Services.AddScoped<IDisputeCaseService, DisputeCaseService>();
+
+builder.Services.AddHttpClient("PaymentGateway", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["Services:PaymentGatewayServiceBaseUrl"] ?? "http://127.0.0.1:55150");
+});
 
 builder.Services.AddScoped<ITypeOfAuditRepository, TypeOfAuditRepository>();
 builder.Services.AddScoped<ITypeOfAuditService, TypeOfAuditService>();

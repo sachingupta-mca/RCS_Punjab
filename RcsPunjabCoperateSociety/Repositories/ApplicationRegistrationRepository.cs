@@ -17,11 +17,16 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
 {
     private readonly IDbConnectionFactory _connectionFactory;
     private readonly ILogger<ApplicationRegistrationRepository> _logger;
+    private readonly IWorkflowCasesRepository _workflowCasesRepository;
 
-    public ApplicationRegistrationRepository(IDbConnectionFactory connectionFactory, ILogger<ApplicationRegistrationRepository> logger)
+    public ApplicationRegistrationRepository(
+        IDbConnectionFactory connectionFactory, 
+        ILogger<ApplicationRegistrationRepository> logger,
+        IWorkflowCasesRepository workflowCasesRepository)
     {
         _connectionFactory = connectionFactory;
         _logger = logger;
+        _workflowCasesRepository = workflowCasesRepository;
     }
 
     public async Task<ApplicationRegistration> UpsertSocietyContactDetailsAsync(SocietyContactDetails contactDetails, Guid applicantUserId, Guid createdByUserId, CancellationToken cancellationToken)
@@ -533,79 +538,15 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
             }
 
             // 3. Record Workflow History
-            // Find status IDs
-            const string getStatusIdSql = "SELECT status_id FROM application_workflow_status_master WHERE status_code = @StatusCode;";
-            var fromStatusId = await connection.ExecuteScalarAsync<int?>(getStatusIdSql, new { StatusCode = oldStatusCode }, transaction);
-            var toStatusId = await connection.ExecuteScalarAsync<int?>(getStatusIdSql, new { StatusCode = newStatusCode }, transaction);
-
-            if (fromStatusId.HasValue && toStatusId.HasValue)
-            {
-                // Find Action ID (Try to find a matching action, or fallback to ANY action connecting these two, or a specific 'SUBMIT'/'RESUBMIT' action)
-                // We'll search for an action connecting these two statuses.
-                const string getActionIdSql = @"
-                    SELECT action_id 
-                    FROM application_workflow_action_master 
-                    WHERE from_status_id = @FromStatusId 
-                      AND to_status_id = @ToStatusId
-                    ORDER BY action_code -- Deterministic fallback if multiple exist
-                    LIMIT 1;";
-                
-                var actionId = await connection.ExecuteScalarAsync<int?>(getActionIdSql, new { FromStatusId = fromStatusId.Value, ToStatusId = toStatusId.Value }, transaction);
-
-                // If no direct link found (unlikely if workflow is well-formed, but possible if initial submission is special), 
-                // we might want to log it or skip action_id (if nullable). 
-                // However, let's assume valid workflow. If actionId is null, we try to proceed with a nullable actionId if the DB allows, or default to something?
-                // For now, allow nullable action_id if that's the table schema. But looking at WorkflowCasesRepository, it passes a non-nullable int usually? 
-                // Wait, ReceiveWorkflowActionRequest passes actionId.
-                // If actionId is null, let's try to lookup by code 'SUBMIT' or 'RESUBMIT' independent of status if necessary? No, strict workflow is better.
-                
-                if (actionId.HasValue)
-                {
-                    const string insertHistorySql = @"
-                        INSERT INTO application_workflow_history (
-                            history_id,
-                            application_id,
-                            from_status_id,
-                            to_status_id,
-                            action_id,
-                            from_user_id,
-                            to_user_id,
-                            action_comments,
-                            created_on,
-                            created_by,
-                            module_code)
-                        VALUES (
-                            @HistoryId,
-                            @ApplicationId,
-                            @FromStatusId,
-                            @ToStatusId,
-                            @ActionId,
-                            @FromUserId,
-                            @ToUserId,
-                            @Comments,
-                            NOW(),
-                            @CreatedBy,
-                            @ModuleCode);";
-
-                    await connection.ExecuteAsync(insertHistorySql, new
-                    {
-                        HistoryId = Guid.NewGuid(),
-                        ApplicationId = applicationId,
-                        FromStatusId = fromStatusId.Value,
-                        ToStatusId = toStatusId.Value,
-                        ActionId = actionId.Value,
-                        FromUserId = submittedByUserId,
-                        ToUserId = (Guid?)null, // Unknown target user at this stage
-                        Comments = remarks,
-                        CreatedBy = submittedByUserId,
-                        ModuleCode = "REGISTRATION" 
-                    }, transaction);
-                }
-                else
-                {
-                    _logger.LogWarning("No workflow action found for transition {OldStatus} -> {NewStatus}. History skipped.", oldStatusCode, newStatusCode);
-                }
-            }
+            await _workflowCasesRepository.RecordWorkflowHistoryAsync(
+                connection,
+                transaction,
+                applicationId,
+                oldStatusCode,
+                newStatusCode,
+                submittedByUserId,
+                remarks,
+                "REGISTRATION");
 
             const string insertTimelineSql = @"
                 INSERT INTO application_registration_timeline (

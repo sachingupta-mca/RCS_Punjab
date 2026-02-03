@@ -147,6 +147,9 @@ public static class AppPermissions
     public const string SidebarComplianceCommittees = "sidebar:compliance_committees";
  
     // Module 3 : Disputes
+    public const string DisputeUpdate = "dispute:update";
+    public const string DisputeDelete = "dispute:delete";
+    public const string DisputeView   = "dispute:view";
 
     // Module 4 : Appeals
 
