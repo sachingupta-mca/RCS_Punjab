@@ -1,3 +1,4 @@
+using System.Data;
 using RcsPunjabCoperateSociety.Models.Workflow;
 
 namespace RcsPunjabCoperateSociety.Repositories.Interfaces;
@@ -22,4 +23,13 @@ public interface IWorkflowCasesRepository
         CancellationToken cancellationToken);
     Task<WorkflowForwardedFileRecord> SaveForwardedFileAsync(WorkflowForwardedFileRecord record, CancellationToken cancellationToken);
     Task<WorkflowNoteRecord> InsertWorkflowNoteAsync(WorkflowNoteRecord note, CancellationToken cancellationToken);
+    Task RecordWorkflowHistoryAsync(
+        IDbConnection connection,
+        IDbTransaction transaction,
+        Guid applicationId,
+        string oldStatusCode,
+        string newStatusCode,
+        Guid fromUserId,
+        string? comments,
+        string moduleCode);
 }

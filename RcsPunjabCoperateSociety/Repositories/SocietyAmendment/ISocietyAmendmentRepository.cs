@@ -44,7 +44,7 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
 
         Task<WorkflowActionRecord> GetWorkflowActionAsync(string actionCode, int? fromStatusId, IDbTransaction tx);
 
-        Task InsertWorkflowHistoryAsync(Guid amendmentId, int? fromStatusId, int toStatusId, int actionId, Guid userId, string? remarks, IDbTransaction tx);
+        Task InsertWorkflowHistoryAsync(Guid amendmentId, string fromStatusCode, string toStatusCode, Guid userId, string? remarks, IDbTransaction tx);
 
         Task UpdateStatusAsync(Guid amendmentId, string status, bool isLocked, Guid userId, DateTime? submittedAt, IDbTransaction tx);
 

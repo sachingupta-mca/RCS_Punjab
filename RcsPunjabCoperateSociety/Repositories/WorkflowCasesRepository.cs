@@ -624,39 +624,84 @@ ORDER BY application_id, created_on DESC;";
         }
     }
 
-    // private static int MapRegistrationStatusId(string statusCode)
-    // {
-    //     if (string.Equals(statusCode, WorkflowStatusCodes.ReturnedApplicant, StringComparison.OrdinalIgnoreCase))
-    //     {
-    //         return ApplicationStatusConstants.Draft;
-    //     }
+    public async Task RecordWorkflowHistoryAsync(
+        IDbConnection connection,
+        IDbTransaction transaction,
+        Guid applicationId,
+        string oldStatusCode,
+        string newStatusCode,
+        Guid fromUserId,
+        string? comments,
+        string moduleCode)
+    {
+        // 1. Find status IDs
+        const string getStatusIdSql = "SELECT status_id FROM application_workflow_status_master WHERE status_code = @StatusCode;";
+        var fromStatusId = await connection.ExecuteScalarAsync<int?>(getStatusIdSql, new { StatusCode = oldStatusCode }, transaction);
+        var toStatusId = await connection.ExecuteScalarAsync<int?>(getStatusIdSql, new { StatusCode = newStatusCode }, transaction);
 
-    //     if (string.Equals(statusCode, WorkflowStatusCodes.ApprovedPendingSigning, StringComparison.OrdinalIgnoreCase))
-    //     {
-    //         return ApplicationStatusConstants.Approved;
-    //     }
+        if (fromStatusId.HasValue && toStatusId.HasValue)
+        {
+            // 2. Find Action ID (fallback to deterministic choice if multiple exist)
+            const string getActionIdSql = @"
+                SELECT action_id 
+                FROM application_workflow_action_master 
+                WHERE from_status_id = @FromStatusId 
+                  AND to_status_id = @ToStatusId
+                ORDER BY action_code
+                LIMIT 1;";
+            
+            var actionId = await connection.ExecuteScalarAsync<int?>(getActionIdSql, new { FromStatusId = fromStatusId.Value, ToStatusId = toStatusId.Value }, transaction);
 
-    //     if (string.Equals(statusCode, WorkflowStatusCodes.Rejected, StringComparison.OrdinalIgnoreCase))
-    //     {
-    //         return ApplicationStatusConstants.Rejected;
-    //     }
+            if (actionId.HasValue)
+            {
+                const string insertHistorySql = @"
+                    INSERT INTO application_workflow_history (
+                        history_id,
+                        application_id,
+                        from_status_id,
+                        to_status_id,
+                        action_id,
+                        from_user_id,
+                        to_user_id,
+                        action_comments,
+                        created_on,
+                        created_by,
+                        module_code)
+                    VALUES (
+                        @HistoryId,
+                        @ApplicationId,
+                        @FromStatusId,
+                        @ToStatusId,
+                        @ActionId,
+                        @FromUserId,
+                        @ToUserId,
+                        @Comments,
+                        NOW(),
+                        @CreatedBy,
+                        @ModuleCode);";
 
-    //     // Default all other workflow states to Submitted (covers SUBMITTED_* and PENDING_* states)
-    //     return ApplicationStatusConstants.Submitted;
-    // }
-
-    // private static string MapAmendmentBusinessStatus(string workflowStatus)
-    // {
-    //     // Map workflow status codes to business status
-    //     return workflowStatus switch
-    //     {
-    //         "AMEND_AR_PENDING" => "SUBMITTED",
-    //         "AMEND_RETURNED_SOCIETY" => "RETURNED",
-    //         "AMEND_JRAR_PENDING" => "SUBMITTED",
-    //         "AMEND_REGISTRAR_PENDING" => "SUBMITTED",
-    //         "AMEND_APPROVED" => "APPROVED",
-    //         "AMEND_REJECTED" => "REJECTED",
-    //         _ => "SUBMITTED" // Default to SUBMITTED for any unknown status
-    //     };
-    // }
+                await connection.ExecuteAsync(insertHistorySql, new
+                {
+                    HistoryId = Guid.NewGuid(),
+                    ApplicationId = applicationId,
+                    FromStatusId = fromStatusId.Value,
+                    ToStatusId = toStatusId.Value,
+                    ActionId = actionId.Value,
+                    FromUserId = fromUserId,
+                    ToUserId = (Guid?)null,
+                    Comments = comments,
+                    CreatedBy = fromUserId,
+                    ModuleCode = moduleCode
+                }, transaction);
+            }
+            else
+            {
+                _logger.LogWarning("No workflow action found for transition {OldStatus} -> {NewStatus}. History skipped.", oldStatusCode, newStatusCode);
+            }
+        }
+        else
+        {
+            _logger.LogWarning("Status ID not found for {OldStatus} or {NewStatus}. History skipped.", oldStatusCode, newStatusCode);
+        }
+    }
 }

@@ -69,7 +69,7 @@ namespace RcsPunjabCoperateSociety.Services
 
             if (dto.ActionCode == "AC_SUBMIT")
             {
-                string? fromStatusId = null;
+                string fromStatusId = "AC_DRAFT"; 
                 string actionId = dto.ActionCode;
                 string toStatusId = "AC_PENDING_SR_AUDITOR";                
                 
@@ -87,11 +87,25 @@ namespace RcsPunjabCoperateSociety.Services
                 throw new InvalidOperationException("Society is not in the same block as the Inspector");
             }
             
+            // Fix: Fetch status BEFORE update to have correct fromStatusId
+            string fromStatusId = "AC_DRAFT"; 
+            try 
+            {
+                if (dto.CalendarId != Guid.Empty)
+                {
+                    var currentStatus = await _repo.GetStatusAsync(dto.CalendarId);
+                    fromStatusId = currentStatus.ToString();
+                }
+            }
+            catch 
+            {
+                // If not found or error, default to AC_DRAFT is acceptable for robustness
+            }
+
             await _repo.UpdateDraftAsync(dto);
 
             if (dto.ActionCode == "AC_SUBMIT")
             {
-                string? fromStatusId = null;
                 string actionId = dto.ActionCode;
                 string toStatusId = "AC_PENDING_SR_AUDITOR";                
                 

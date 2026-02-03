@@ -263,11 +263,12 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
             // 2. Resolve Status ID (Source of Truth)
             // If status is "DRAFT" or "RETURNED", we treat it as null (start of workflow) or specific start ID if needed.
             // For workflow actions, we need the ID of the current status to find valid transitions.
-            int? fromStatusId = 2220;
+            string fromStatusCode = currentStatus;
+            int? fromStatusId = 2220; // Default fallback, but we should rely on DB lookup where possible
+
             if (currentStatus != AmendmentStatus.Draft.ToDbString())
             {
-                 
-                 var lookupStatus = currentStatus switch
+                 fromStatusCode = currentStatus switch
                  {
                      "RETURNED" => "AMEND_RETURNED_SOCIETY",
                      "SUBMITTED" => "AMEND_AR_PENDING", 
@@ -275,9 +276,13 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
                  };
 
                  _logger.LogInformation("[ExecuteWorkflow] Mapping status '{CurrentStatus}' to workflow status '{LookupStatus}'", 
-                     currentStatus, lookupStatus);
+                     currentStatus, fromStatusCode);
 
-                 fromStatusId = await _repository.GetWorkflowStatusIdByCodeAsync(lookupStatus, tx);
+                 fromStatusId = await _repository.GetWorkflowStatusIdByCodeAsync(fromStatusCode, tx);
+            }
+            else
+            {
+                fromStatusCode = "AMEND_DRAFT"; 
             }
 
             // 3. Get Valid Action for this Transition
@@ -344,9 +349,8 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
 
             await _repository.InsertWorkflowHistoryAsync(
                 amendmentId,
-                fromStatusId,
-                action.ToStatusId,
-                action.ActionId,
+                fromStatusCode,
+                action.ToStatusCode,
                 userId,
                 remarks,
                 tx);
