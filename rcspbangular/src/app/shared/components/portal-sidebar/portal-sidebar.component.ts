@@ -219,6 +219,29 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     ],
   },
   {
+    label: 'Dispute Cases',
+    icon: 'gavel',
+    accent: 'bg-indigo-500/20 text-indigo-100',
+    requiredPermissions: ['workspace:dashboard'],
+    isVisible: false,
+    children: [
+      {
+        label: 'New Dispute',
+        icon: 'add_circle',
+        requiredPermissions: ['workspace:dashboard'],
+        href: '/dashboard/disputes/new',
+        isVisible: false,
+      },
+      {
+        label: 'My Disputes',
+        icon: 'visibility',
+        requiredPermissions: ['workspace:dashboard'],
+        href: '/dashboard/disputes',
+        isVisible: false,
+      },
+    ],
+  },
+  {
     label: 'Liquidation',
     icon: 'science',
     accent: 'bg-fuchsia-500/20 text-fuchsia-100',

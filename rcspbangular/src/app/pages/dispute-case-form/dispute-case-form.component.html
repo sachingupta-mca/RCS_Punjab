@@ -1,0 +1,123 @@
+<app-portal-shell
+  [pageTitle]="isEditMode() ? 'Edit Dispute Case' : 'New Dispute Case'"
+  breadcrumbParentLabel="My Disputes"
+  breadcrumbParentLink="/dashboard/disputes"
+  [breadcrumbLabel]="isEditMode() ? 'Edit Case' : 'New Case'"
+  activeNav="My Disputes"
+>
+  <div class="space-y-6">
+    <section class="bg-white p-6 shadow-sm">
+      <div class="mb-6">
+        <h2 class="text-xl font-semibold text-slate-1000">
+          {{ isEditMode() ? 'Edit Dispute Details' : 'Register New Dispute' }}
+        </h2>
+        <p class="text-sm text-slate-1000">
+          Please fill in the details below to {{ isEditMode() ? 'update the' : 'register a new' }} dispute case.
+        </p>
+      </div>
+
+      @if (error()) {
+        <div class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          {{ error() }}
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-6">
+        <!-- Basic Info -->
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div>
+            <label class="block text-sm font-medium text-slate-1000">Court Level</label>
+            <select formControlName="courtLevel" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 focus:ring-sky-500">
+              @for (level of courtLevels; track level) {
+                <option [value]="level">{{ level }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-1000">Dispute Category</label>
+            <select formControlName="disputeCategory" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 focus:ring-sky-500">
+              @for (cat of disputeCategories; track cat) {
+                <option [value]="cat">{{ cat }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-1000">Dispute Type</label>
+            <select formControlName="disputeType" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 focus:ring-sky-500">
+              @for (type of disputeTypes; track type) {
+                <option [value]="type">{{ type }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-span-1 md:col-span-2">
+            <label class="block text-sm font-medium text-slate-1000">Subject</label>
+            <input type="text" formControlName="subject" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 focus:ring-sky-500">
+          </div>
+        </div>
+
+        <!-- Details -->
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-1000">Description of Dispute</label>
+            <textarea formControlName="descriptionOfDispute" rows="3" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 focus:ring-sky-500"></textarea>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-1000">Cause of Action</label>
+            <textarea formControlName="causeOfAction" rows="2" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 focus:ring-sky-500"></textarea>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-1000">Relief Claimed</label>
+            <textarea formControlName="reliefClaimed" rows="2" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 focus:ring-sky-500"></textarea>
+          </div>
+        </div>
+
+        <!-- Petitioner Details -->
+        <fieldset formGroupName="petitionerDetails" class="border p-4 rounded-md">
+            <legend class="text-sm font-semibold px-2">Petitioner Details</legend>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-1000">Name</label>
+                    <input type="text" formControlName="name" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 focus:ring-sky-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-1000">Address</label>
+                    <input type="text" formControlName="address" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 focus:ring-sky-500">
+                </div>
+            </div>
+        </fieldset>
+
+        <!-- Respondent Details -->
+        <fieldset formGroupName="respondentDetails" class="border p-4 rounded-md">
+            <legend class="text-sm font-semibold px-2">Respondent Details</legend>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-1000">Name</label>
+                    <input type="text" formControlName="name" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 focus:ring-sky-500">
+                </div>
+                 <div>
+                    <label class="block text-sm font-medium text-slate-1000">Address</label>
+                    <input type="text" formControlName="address" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 focus:ring-sky-500">
+                </div>
+            </div>
+        </fieldset>
+
+        <!-- Verification -->
+        <div class="flex items-start">
+          <div class="flex h-5 items-center">
+            <input id="verification" type="checkbox" formControlName="isVerified" class="h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500">
+          </div>
+          <div class="ml-3 text-sm">
+            <label for="verification" class="font-medium text-slate-1000">I hereby verify that the information provided is true and correct.</label>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-4">
+          <a routerLink="/dashboard/disputes" class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-1000 shadow-sm hover:bg-slate-50">Cancel</a>
+          <button type="submit" [disabled]="form.invalid || loading()" class="rounded-md border border-transparent bg-sky-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sky-700 disabled:opacity-60">
+            {{ loading() ? 'Saving...' : (isEditMode() ? 'Update Case' : 'Register Case') }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+</app-portal-shell>
