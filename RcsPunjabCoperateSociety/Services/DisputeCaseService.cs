@@ -36,65 +36,117 @@ namespace RcsPunjabCoperateSociety.Services
             _logger = logger;
         }
 
-        public async Task<DisputeCaseSummaryDto> RegisterDisputeAsync(DisputeCaseRegistrationDto request, Guid userId, CancellationToken cancellationToken)
+        public async Task<DisputeCaseSummaryDto> SaveCaseDetailsAsync(DisputeCaseDetailsDto request, CancellationToken cancellationToken)
         {
-            var disputeCase = new DisputeCase
+            DisputeCase disputeCase;
+            if (request.CaseId.HasValue && request.CaseId.Value != Guid.Empty)
             {
-                CaseId = Guid.NewGuid(),
-                CourtLevel = request.CourtLevel.ToString(),
-                DisputeCategory = request.DisputeCategory.ToString(),
-                DisputeType = request.DisputeType.ToString(),
-                PetitionerDetails = JsonSerializer.Serialize(request.PetitionerDetails),
-                RespondentDetails = JsonSerializer.Serialize(request.RespondentDetails),
-                Subject = request.Subject,
-                DescriptionOfDispute = request.DescriptionOfDispute,
-                CauseOfAction = request.CauseOfAction,
-                ReliefClaimed = request.ReliefClaimed,
-                IsVerified = request.IsVerified,
-                Status = "PENDING_FEE_PAYMENT", // Initial Status
-                CreatedBy = userId,
-                UpdatedBy = userId,
-                CreatedOn = DateTime.UtcNow
-            };
-
-            var savedCase = await _repository.UpsertDisputeCaseAsync(disputeCase, userId, cancellationToken);
-
-            return new DisputeCaseSummaryDto
+                disputeCase = await _repository.GetDisputeCaseAsync(request.CaseId.Value, cancellationToken);
+                if (disputeCase == null) throw new KeyNotFoundException($"Dispute Case {request.CaseId} not found.");
+                
+                disputeCase.CourtLevel = request.CourtLevel.ToString();
+                disputeCase.DisputeCategory = request.DisputeCategory.ToString();
+                disputeCase.DisputeType = request.DisputeType.ToString();
+                disputeCase.UpdatedBy = request.CreatedByUserId ?? Guid.Empty;
+            }
+            else
             {
-                CaseId = savedCase.CaseId,
-                CaseNumber = savedCase.CaseNumber ?? "PENDING",
-                Status = savedCase.Status,
-                CourtLevel = savedCase.CourtLevel,
-                Subject = savedCase.Subject,
-                CreatedOn = savedCase.CreatedOn
-            };
-        }
-
-        public async Task<DisputeCaseSummaryDto> UpdateDisputeCaseAsync(Guid caseId, DisputeCaseRegistrationDto request, Guid userId, CancellationToken cancellationToken)
-        {
-            var existingCase = await _repository.GetDisputeCaseAsync(caseId, cancellationToken);
-            if (existingCase == null)
-            {
-                throw new KeyNotFoundException($"Dispute Case {caseId} not found.");
+                disputeCase = new DisputeCase
+                {
+                    CaseId = Guid.NewGuid(),
+                    CourtLevel = request.CourtLevel.ToString(),
+                    DisputeCategory = request.DisputeCategory.ToString(),
+                    DisputeType = request.DisputeType.ToString(),
+                    Status = "DRAFT",
+                    CreatedBy = request.CreatedByUserId ?? Guid.Empty,
+                    UpdatedBy = request.CreatedByUserId ?? Guid.Empty,
+                    CreatedOn = DateTime.UtcNow,
+                    PetitionerDetails = "{}",
+                    RespondentDetails = "{}"
+                };
             }
 
-            // Ensure only the creator can update (or implement specific role-based logic later)
-            // For now, assuming anyone with ID can update or we rely on Controller to pass correct UserId
-            
-            existingCase.CourtLevel = request.CourtLevel.ToString();
-            existingCase.DisputeCategory = request.DisputeCategory.ToString();
-            existingCase.DisputeType = request.DisputeType.ToString();
+            var savedCase = await _repository.UpsertDisputeCaseAsync(disputeCase, request.CreatedByUserId ?? Guid.Empty, cancellationToken);
+            return MapToSummary(savedCase);
+        }
+
+        public async Task<DisputeCaseSummaryDto> SavePartyDetailsAsync(DisputeCasePartyDetailsDto request, CancellationToken cancellationToken)
+        {
+            var existingCase = await _repository.GetDisputeCaseAsync(request.CaseId, cancellationToken);
+            if (existingCase == null) throw new KeyNotFoundException($"Dispute Case {request.CaseId} not found.");
+
             existingCase.PetitionerDetails = JsonSerializer.Serialize(request.PetitionerDetails);
             existingCase.RespondentDetails = JsonSerializer.Serialize(request.RespondentDetails);
+            existingCase.UpdatedBy = request.UpdatedByUserId;
+
+            var savedCase = await _repository.UpsertDisputeCaseAsync(existingCase, request.UpdatedByUserId, cancellationToken);
+            return MapToSummary(savedCase);
+        }
+
+        public async Task<DisputeCaseSummaryDto> SaveParticularsAsync(DisputeCaseParticularsDto request, CancellationToken cancellationToken)
+        {
+            var existingCase = await _repository.GetDisputeCaseAsync(request.CaseId, cancellationToken);
+            if (existingCase == null) throw new KeyNotFoundException($"Dispute Case {request.CaseId} not found.");
+
             existingCase.Subject = request.Subject;
             existingCase.DescriptionOfDispute = request.DescriptionOfDispute;
             existingCase.CauseOfAction = request.CauseOfAction;
             existingCase.ReliefClaimed = request.ReliefClaimed;
-            existingCase.IsVerified = request.IsVerified;
-            // Status logic: If filed, maybe block update? For now allowing updates.
+            existingCase.ListOfDocumentsReliedUpon = request.ListOfDocumentsReliedUpon;
+            existingCase.UpdatedBy = request.UpdatedByUserId;
 
-            var savedCase = await _repository.UpsertDisputeCaseAsync(existingCase, userId, cancellationToken);
+            var savedCase = await _repository.UpsertDisputeCaseAsync(existingCase, request.UpdatedByUserId, cancellationToken);
+            return MapToSummary(savedCase);
+        }
 
+        public async Task<DisputeCaseSummaryDto> SubmitCaseAsync(DisputeCaseSubmissionDto request, CancellationToken cancellationToken)
+        {
+            var existingCase = await _repository.GetDisputeCaseAsync(request.CaseId, cancellationToken);
+            if (existingCase == null) throw new KeyNotFoundException($"Dispute Case {request.CaseId} not found.");
+
+            if (!request.IsVerified) throw new InvalidOperationException("Case must be verified before submission.");
+
+            existingCase.IsVerified = true;
+            existingCase.Status = "PENDING_FEE_PAYMENT"; 
+            existingCase.UpdatedBy = request.SubmittedByUserId;
+
+            var savedCase = await _repository.UpsertDisputeCaseAsync(existingCase, request.SubmittedByUserId, cancellationToken);
+            return MapToSummary(savedCase);
+        }
+
+        public async Task<bool> DeleteCaseAsync(Guid caseId, Guid userId, CancellationToken cancellationToken)
+        {
+            _logger.LogInformation($"Attempting to delete case {caseId} by user {userId}");
+            
+            var existingCase = await _repository.GetDisputeCaseAsync(caseId, cancellationToken);
+            if (existingCase == null) 
+            {
+                _logger.LogWarning($"Delete failed: Case {caseId} not found.");
+                throw new KeyNotFoundException($"Dispute Case {caseId} not found.");
+            }
+
+            _logger.LogInformation($"Case loaded. Status: {existingCase.Status}, CreatedBy: {existingCase.CreatedBy}");
+
+            if (existingCase.CreatedBy != userId) 
+            {
+                 _logger.LogWarning($"Delete failed: Authorization mismatch. Case Owner: {existingCase.CreatedBy}, Requestor: {userId}");
+                 throw new UnauthorizedAccessException("You are not authorized to delete this case.");
+            }
+
+            if (existingCase.Status != "DRAFT") 
+            {
+                _logger.LogWarning($"Delete failed: Status is {existingCase.Status}, expected DRAFT.");
+                throw new InvalidOperationException("Only DRAFT cases can be deleted.");
+            }
+
+            // Soft delete by updating status
+            var result = await _repository.UpdateStatusAsync(caseId, "DELETED", cancellationToken);
+            _logger.LogInformation($"Delete Status Update Result: {result}");
+            return result;
+        }
+
+        private static DisputeCaseSummaryDto MapToSummary(DisputeCase savedCase)
+        {
             return new DisputeCaseSummaryDto
             {
                 CaseId = savedCase.CaseId,
@@ -106,26 +158,7 @@ namespace RcsPunjabCoperateSociety.Services
             };
         }
 
-        public async Task<bool> DeleteDisputeCaseAsync(Guid caseId, Guid userId, CancellationToken cancellationToken)
-        {
-             var existingCase = await _repository.GetDisputeCaseAsync(caseId, cancellationToken);
-             if (existingCase == null) return false;
 
-             // Optional: Check permissions (e.g. only creator can delete)
-             // if (existingCase.CreatedBy != userId) throw new UnauthorizedAccessException();
-             
-             return await _repository.DeleteDisputeCaseAsync(caseId, cancellationToken);
-        }
-
-        public async Task<DisputeCase> GetDisputeCaseAsync(Guid caseId, CancellationToken cancellationToken)
-        {
-            var disputeCase = await _repository.GetDisputeCaseAsync(caseId, cancellationToken);
-            if (disputeCase == null)
-            {
-                throw new KeyNotFoundException($"Dispute Case {caseId} not found.");
-            }
-            return disputeCase;
-        }
 
         public async Task<object> InitiatePaymentAsync(Guid caseId, Guid userId, string returnUrl, CancellationToken cancellationToken)
         {

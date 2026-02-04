@@ -20,47 +20,66 @@ namespace RcsPunjabCoperateSociety.Controllers
             _service = service;
         }
 
-        [HttpPost("register")]
-        public async Task<IActionResult> Register([FromBody] DisputeCaseRegistrationDto request, CancellationToken cancellationToken)
+        [HttpPost("case-details")]
+        public async Task<IActionResult> SaveCaseDetails([FromBody] DisputeCaseDetailsDto request, CancellationToken cancellationToken)
         {
-            var userId = GetCurrentUserId();
-            var result = await _service.RegisterDisputeAsync(request, userId, cancellationToken);
+            request.CreatedByUserId = GetCurrentUserId();
+            // If updating, check if user is allowed (handled in service or here via UserId check)
+            
+            var result = await _service.SaveCaseDetailsAsync(request, cancellationToken);
             return Ok(result);
         }
 
-        [HttpPut("{caseId}")]
-        public async Task<IActionResult> Update(Guid caseId, [FromBody] DisputeCaseRegistrationDto request, CancellationToken cancellationToken)
+        [HttpPut("party-details")]
+        public async Task<IActionResult> SavePartyDetails([FromBody] DisputeCasePartyDetailsDto request, CancellationToken cancellationToken)
         {
-            var userId = GetCurrentUserId();
-            try
+            request.UpdatedByUserId = GetCurrentUserId();
+            try 
             {
-                var result = await _service.UpdateDisputeCaseAsync(caseId, request, userId, cancellationToken);
+                var result = await _service.SavePartyDetailsAsync(request, cancellationToken);
                 return Ok(result);
             }
-            catch (KeyNotFoundException ex)
+            catch(KeyNotFoundException ex)
             {
                 return NotFound(new { Message = ex.Message });
             }
         }
 
-        [HttpDelete("{caseId}")]
-        public async Task<IActionResult> Delete(Guid caseId, CancellationToken cancellationToken)
+        [HttpPut("particulars")]
+        public async Task<IActionResult> SaveParticulars([FromBody] DisputeCaseParticularsDto request, CancellationToken cancellationToken)
         {
-            var userId = GetCurrentUserId();
-            var success = await _service.DeleteDisputeCaseAsync(caseId, userId, cancellationToken);
-            if (!success)
+            request.UpdatedByUserId = GetCurrentUserId();
+            try
             {
-                return NotFound(new { Message = "Case not found." });
+                var result = await _service.SaveParticularsAsync(request, cancellationToken);
+                return Ok(result);
             }
-            return NoContent();
+            catch(KeyNotFoundException ex)
+            {
+                return NotFound(new { Message = ex.Message });
+            }
         }
 
-        [HttpGet("{caseId}")]
-        public async Task<IActionResult> Get(Guid caseId, CancellationToken cancellationToken)
+        [HttpPost("submit")]
+        public async Task<IActionResult> SubmitCase([FromBody] DisputeCaseSubmissionDto request, CancellationToken cancellationToken)
         {
-            var result = await _service.GetDisputeCaseAsync(caseId, cancellationToken);
-            return Ok(result);
+            request.SubmittedByUserId = GetCurrentUserId();
+             try
+            {
+                var result = await _service.SubmitCaseAsync(request, cancellationToken);
+                return Ok(result);
+            }
+            catch(KeyNotFoundException ex)
+            {
+                return NotFound(new { Message = ex.Message });
+            }
+            catch(InvalidOperationException ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
         }
+
+
 
         [HttpGet("my-disputes")]
         public async Task<IActionResult> GetMyDisputes(CancellationToken cancellationToken)
@@ -102,6 +121,30 @@ namespace RcsPunjabCoperateSociety.Controllers
         {
             var result = await _service.GetDocumentsAsync(caseId, cancellationToken);
             return Ok(result);
+        }
+
+        [HttpDelete("{caseId}")]
+        public async Task<IActionResult> DeleteCase(Guid caseId, CancellationToken cancellationToken)
+        {
+            var userId = GetCurrentUserId();
+            try
+            {
+                var result = await _service.DeleteCaseAsync(caseId, userId, cancellationToken);
+                if (result) return NoContent();
+                return BadRequest("Failed to delete case.");
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new { Message = ex.Message });
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return Forbid(ex.Message);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
         }
 
         private Guid GetCurrentUserId()

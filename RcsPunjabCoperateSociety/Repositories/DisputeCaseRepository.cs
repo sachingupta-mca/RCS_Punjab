@@ -99,7 +99,14 @@ namespace RcsPunjabCoperateSociety.Repositories
 
         public async Task<DisputeCase?> GetDisputeCaseAsync(Guid caseId, CancellationToken cancellationToken)
         {
-            const string sql = "SELECT * FROM disputes_cases WHERE case_id = @CaseId";
+            const string sql = @"
+                SELECT 
+                    case_id as ResultCaseId, *,
+                    case_id as CaseId,
+                    created_by as CreatedBy,
+                    updated_by as UpdatedBy,
+                    status as Status
+                FROM disputes_cases WHERE case_id = @CaseId";
             using var connection = _connectionFactory.CreateConnection();
             return await connection.QuerySingleOrDefaultAsync<DisputeCase>(new CommandDefinition(sql, new { CaseId = caseId }, cancellationToken: cancellationToken));
         }
@@ -152,7 +159,7 @@ namespace RcsPunjabCoperateSociety.Repositories
         {
              // Assuming created_by is the applicant. Ideally, we check petitioner_details->'UserId' or similar if we stored it structurally,
              // but 'created_by' is a safe bet for the filing user.
-             const string sql = "SELECT * FROM disputes_cases WHERE created_by = @ApplicantUserId ORDER BY created_on DESC";
+             const string sql = "SELECT * FROM disputes_cases WHERE created_by = @ApplicantUserId AND status != 'DELETED' ORDER BY created_on DESC";
              using var connection = _connectionFactory.CreateConnection();
              var result = await connection.QueryAsync<DisputeCase>(new CommandDefinition(sql, new { ApplicantUserId = applicantUserId }, cancellationToken: cancellationToken));
              return result.ToList();
