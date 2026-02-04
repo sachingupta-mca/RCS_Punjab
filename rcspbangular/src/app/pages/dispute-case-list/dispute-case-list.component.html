@@ -78,8 +78,11 @@
                   <td class="whitespace-nowrap px-4 py-4 font-medium text-slate-1000">{{ case.caseNumber || 'Pending' }}</td>
                   <td class="px-4 py-4 text-slate-1000">{{ case.subject }}</td>
                   <td class="px-4 py-4">
-                    <span class="inline-flex items-center bg-slate-100 text-slate-1000 text-xs font-semibold px-3 py-1">
-                      {{ case.status }}
+                    <span
+                      class="inline-flex items-center border px-2.5 py-0.5 text-xs font-semibold rounded-full"
+                      [ngClass]="getStatusClass(case.status)"
+                    >
+                      {{ case.status || 'Draft' }}
                     </span>
                   </td>
                   <td class="whitespace-nowrap px-4 py-4 text-slate-1000">{{ case.createdOn | date: 'mediumDate' }}</td>
@@ -90,6 +93,7 @@
                     >
                       Edit
                     </a>
+                    @if (case.status === 'DRAFT') {
                     <button
                       type="button"
                       class="inline-flex items-center gap-1 border border-red-200 px-3 py-1 text-xs font-medium text-red-700 transition hover:bg-red-50"
@@ -97,6 +101,7 @@
                     >
                       Delete
                     </button>
+                    }
                   </td>
                 </tr>
               }

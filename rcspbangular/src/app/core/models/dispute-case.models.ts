@@ -18,12 +18,41 @@ export enum DisputeType {
   Other = 'Other',
 }
 
-export interface DisputeCaseRegistration {
+export interface DisputeCaseDetails {
+  caseId?: string;
   courtLevel: CourtLevel;
   disputeCategory: DisputeCategory;
   disputeType: DisputeType;
-  petitionerDetails: any; // Using any as per backend DTO
-  respondentDetails: any; // Using any as per backend DTO
+  applicantUserId?: string;
+}
+
+export interface DisputeCasePartyDetails {
+  caseId: string;
+  petitionerDetails: any;
+  respondentDetails: any;
+}
+
+export interface DisputeCaseParticulars {
+  caseId: string;
+  subject?: string;
+  descriptionOfDispute: string;
+  causeOfAction: string;
+  reliefClaimed: string;
+  listOfDocumentsReliedUpon?: string;
+}
+
+export interface DisputeCaseSubmission {
+  caseId: string;
+  isVerified: boolean;
+}
+
+export interface DisputeCaseRegistration {
+  // Kept for backward compatibility or if needed for view mapping
+  courtLevel: CourtLevel;
+  disputeCategory: DisputeCategory;
+  disputeType: DisputeType;
+  petitionerDetails: any;
+  respondentDetails: any;
   subject?: string;
   descriptionOfDispute: string;
   causeOfAction: string;
@@ -42,6 +71,22 @@ export interface DisputeCaseSummary {
 }
 
 export interface DisputeDocumentUpload {
-  file: File;
-  documentTypeId?: number;
+  key: string;
+  name: string;
+  type: string;
+  status: 'Uploaded' | 'Pending';
+  sizeBytes: number;
+  file?: File;
+  documentId: string | null;
+  documentTypeId: number | null;
+  storagePath: string | null;
+  url: string | null;
 }
+
+export type DisputeDocumentRequirement = {
+  key: string;
+  label: string;
+  helper?: string;
+  required?: boolean;
+  documentTypeId: number;
+};

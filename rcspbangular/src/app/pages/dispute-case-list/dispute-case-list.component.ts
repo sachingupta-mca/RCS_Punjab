@@ -58,23 +58,52 @@ export class DisputeCaseListComponent implements OnInit {
   }
 
   deleteDispute(caseId: string): void {
-    if (!confirm('Are you sure you want to delete this dispute case?')) {
+    if (
+      !confirm(
+        'Are you sure you want to delete this dispute case? This action cannot be undone.',
+      )
+    ) {
       return;
     }
 
-    this.disputeService
-      .deleteDispute(caseId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.loadDisputes();
-        },
-        error: (err) => {
-          console.error('Failed to delete dispute', err);
-          alert(
-            'Failed to delete dispute: ' + (err?.message || 'Unknown error'),
-          );
-        },
-      });
+    this.loading.set(true);
+    this.disputeService.deleteCase(caseId).subscribe({
+      next: () => {
+        this.loadDisputes(); // Refresh list
+      },
+      error: (err) => {
+        console.error('Delete failed', err);
+        this.loading.set(false);
+        this.error.set(
+          err?.error?.message || err?.message || 'Failed to delete case.',
+        );
+        // Auto-dismiss error after 5 seconds
+        setTimeout(() => this.error.set(''), 5000);
+      },
+    });
+  }
+
+  getStatusClass(status: string): string {
+    const s = (status || '').toLowerCase();
+    if (s.includes('draft') || s.includes('pending')) {
+      return 'bg-slate-100 text-slate-700 border-slate-200';
+    }
+    if (s.includes('submit') || s.includes('process')) {
+      return 'bg-sky-50 text-sky-700 border-sky-200';
+    }
+    if (
+      s.includes('approv') ||
+      s.includes('register') ||
+      s.includes('complet')
+    ) {
+      return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+    }
+    if (s.includes('reject') || s.includes('cancel')) {
+      return 'bg-rose-50 text-rose-700 border-rose-200';
+    }
+    if (s.includes('query') || s.includes('clarification')) {
+      return 'bg-amber-50 text-amber-700 border-amber-200';
+    }
+    return 'bg-slate-100 text-slate-700 border-slate-200';
   }
 }

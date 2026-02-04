@@ -13,29 +13,29 @@ export class DisputeCaseService {
   private readonly http = inject(HttpClient);
   private readonly apiBase = environment.rcsapiBaseUrl.replace(/\/$/, '');
 
-  registerDispute(payload: DisputeCaseRegistration): Observable<any> {
+  saveCaseDetails(payload: any): Observable<any> {
     return this.http.post<any>(
-      `${this.apiBase}/DisputeCases/register`,
+      `${this.apiBase}/DisputeCases/case-details`,
       payload,
     );
   }
 
-  updateDispute(
-    caseId: string,
-    payload: DisputeCaseRegistration,
-  ): Observable<any> {
+  savePartyDetails(payload: any): Observable<any> {
     return this.http.put<any>(
-      `${this.apiBase}/DisputeCases/${caseId}`,
+      `${this.apiBase}/DisputeCases/party-details`,
       payload,
     );
   }
 
-  deleteDispute(caseId: string): Observable<void> {
-    return this.http.delete<void>(`${this.apiBase}/DisputeCases/${caseId}`);
+  saveParticulars(payload: any): Observable<any> {
+    return this.http.put<any>(
+      `${this.apiBase}/DisputeCases/particulars`,
+      payload,
+    );
   }
 
-  getDispute(caseId: string): Observable<any> {
-    return this.http.get<any>(`${this.apiBase}/DisputeCases/${caseId}`);
+  submitCase(payload: any): Observable<any> {
+    return this.http.post<any>(`${this.apiBase}/DisputeCases/submit`, payload);
   }
 
   getMyDisputes(): Observable<DisputeCaseSummary[]> {
@@ -65,7 +65,9 @@ export class DisputeCaseService {
     payload: DisputeDocumentUpload,
   ): Observable<any> {
     const formData = new FormData();
-    formData.append('File', payload.file);
+    if (payload.file) {
+      formData.append('File', payload.file);
+    }
     if (payload.documentTypeId) {
       formData.append('DocumentTypeId', payload.documentTypeId.toString());
     }
@@ -80,5 +82,9 @@ export class DisputeCaseService {
     return this.http.get<any>(
       `${this.apiBase}/DisputeCases/${caseId}/documents`,
     );
+  }
+
+  deleteCase(caseId: string): Observable<any> {
+    return this.http.delete<any>(`${this.apiBase}/DisputeCases/${caseId}`);
   }
 }
