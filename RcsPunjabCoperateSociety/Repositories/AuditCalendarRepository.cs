@@ -3,15 +3,20 @@ using RcsPunjabCoperateSociety.DTOs;
 using RcsPunjabCoperateSociety.Models;
 using RcsPunjabCoperateSociety.Repositories.Interfaces;
 using System.Data;
+using System.Data.Common;
+using RcsPunjabCoperateSociety.Helpers;
 
 namespace RcsPunjabCoperateSociety.Repositories
 {
     public class AuditCalendarRepository : IAuditCalendarRepository
     {
         private readonly IDbConnection _db;
-        public AuditCalendarRepository(IDbConnection db)
+        private readonly IDbConnectionFactory _connectionFactory;
+
+        public AuditCalendarRepository(IDbConnection db, IDbConnectionFactory connectionFactory)
         {
             _db = db;
+            _connectionFactory = connectionFactory;
         }
 
         public async Task<IEnumerable<InspectorAuditCalendar>> GetCalendarList(int page, int size, string? search, Guid? societyId, string? financialYear, int? scheduledMonth, string? status, DateTime? fromDate, DateTime? toDate)
@@ -134,6 +139,43 @@ namespace RcsPunjabCoperateSociety.Repositories
             {
                 throw;
             }
+        }
+
+        public async Task<IReadOnlyCollection<AuditCalendarDto>> GetApprovedListForInspector(Guid userId, CancellationToken cancellationToken)
+        {
+            using var connection = _connectionFactory.CreateConnection();
+            await OpenConnectionAsync(connection, cancellationToken);
+
+            const string sql = @"
+                SELECT 
+                    a.calendar_id AS CalendarId,
+                    a.society_id AS SocietyId,
+                    a.financial_year AS FinancialYear,
+                    a.scheduled_month AS ScheduledMonth,
+                    a.actual_audit_date AS ActualAuditDate,
+                    a.status AS Status,
+                    a.assigned_inspector_id AS AssignedInspectorId,
+                    a.cross_audit_flag AS CrossAuditFlag,
+
+                    sm.society_name AS ProposedSocietyName,
+                    t.type_name AS SocietyTypeName
+
+                        FROM audit_calendar a
+                        INNER JOIN society_master sm ON a.society_id = sm.society_id
+                        LEFT JOIN type_of_society t ON sm.type_of_society_id = t.type_id
+
+                        WHERE a.assigned_inspector_id = @UserId 
+                        AND a.status = 'AC_APPROVED'
+                        
+                        ORDER BY a.actual_audit_date DESC;";
+
+            var result = await connection.QueryAsync<AuditCalendarDto>(new CommandDefinition(
+                sql,
+                new { UserId = userId },
+                cancellationToken: cancellationToken
+            ));
+
+            return result.ToList();
         }
 
         public async Task<Guid> InsertDraftAsync(AuditCalendarDto dto)
@@ -441,6 +483,18 @@ namespace RcsPunjabCoperateSociety.Repositories
             catch (Exception ex)
             {
                 throw;
+            }
+        }
+
+        private static async Task OpenConnectionAsync(IDbConnection connection, CancellationToken cancellationToken)
+        {
+            if (connection is DbConnection dbConnection)
+            {
+                await dbConnection.OpenAsync(cancellationToken);
+            }
+            else
+            {
+                connection.Open();
             }
         }
 

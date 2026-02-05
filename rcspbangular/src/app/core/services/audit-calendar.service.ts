@@ -60,6 +60,12 @@ export class AuditCalendarService {
     }>(`${this.baseUrl}/list/paged`, { params });
   }
 
+  getApprovedListForInspector(userId: string): Observable<AuditCalendar[]> {
+    return this.http.get<AuditCalendar[]>(
+      `${this.baseUrl}/audit-inspector/${userId}/approved`
+    )
+  }
+
   createCalendar(
     data: AuditCalendarCreateRequest,
     userId: string,
