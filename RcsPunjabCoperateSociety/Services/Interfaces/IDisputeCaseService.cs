@@ -16,5 +16,7 @@ namespace RcsPunjabCoperateSociety.Services.Interfaces
         Task<IEnumerable<DisputeDocument>> GetDocumentsAsync(Guid caseId, CancellationToken cancellationToken);
         Task<bool> DeleteCaseAsync(Guid caseId, Guid userId, CancellationToken cancellationToken);
         Task<IReadOnlyCollection<DisputeCaseSummaryDto>> GetMyDisputesAsync(Guid userId, CancellationToken cancellationToken);
+        Task<DisputeCaseViewDto?> GetCaseByIdAsync(Guid caseId, CancellationToken cancellationToken);
+        Task<(string FileName, byte[] Content, string ContentType)?> GetDocumentFileAsync(Guid caseId, Guid documentId, CancellationToken cancellationToken);
     }
 }

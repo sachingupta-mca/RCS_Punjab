@@ -412,7 +412,7 @@ public static class WorkflowMasterDefinitions
                     },
                     ActorRoles = new Dictionary<string, string>
                     {
-                        [WorkflowStatusCodes.AmendReturnedSociety] = WorkflowActorRoles.Applicant
+                        [WorkflowStatusCodes.AmendReturnedSociety] = WorkflowActorRoles.Society_user
                     },
                     StatusMessage = "Amendment resubmitted after corrections."
                 },

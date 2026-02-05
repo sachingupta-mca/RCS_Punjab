@@ -47,6 +47,10 @@ export interface DisputeCaseSubmission {
 }
 
 export interface DisputeCaseRegistration {
+  caseId?: string;
+  caseNumber?: string;
+  status?: string; // Status of the case e.g. DRAFT, SUBMITTED
+  createdOn?: string;
   // Kept for backward compatibility or if needed for view mapping
   courtLevel: CourtLevel;
   disputeCategory: DisputeCategory;
@@ -57,6 +61,7 @@ export interface DisputeCaseRegistration {
   descriptionOfDispute: string;
   causeOfAction: string;
   reliefClaimed: string;
+  listOfDocumentsReliedUpon?: string;
   isVerified: boolean;
   applicantUserId?: string;
 }

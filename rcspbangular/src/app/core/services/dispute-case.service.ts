@@ -44,6 +44,12 @@ export class DisputeCaseService {
     );
   }
 
+  getCaseById(caseId: string): Observable<DisputeCaseRegistration> {
+    return this.http.get<DisputeCaseRegistration>(
+      `${this.apiBase}/DisputeCases/${caseId}`,
+    );
+  }
+
   initiatePayment(caseId: string, returnUrl: string): Observable<any> {
     const params = new HttpParams().set('returnUrl', returnUrl);
     return this.http.post<any>(

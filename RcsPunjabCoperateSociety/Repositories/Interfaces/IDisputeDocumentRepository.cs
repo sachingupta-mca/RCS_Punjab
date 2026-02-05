@@ -10,5 +10,6 @@ namespace RcsPunjabCoperateSociety.Repositories.Interfaces
     {
         Task<DisputeDocument> CreateAsync(DisputeDocument document, CancellationToken cancellationToken);
         Task<IEnumerable<DisputeDocument>> GetByCaseIdAsync(Guid caseId, CancellationToken cancellationToken);
+        Task<DisputeDocument?> GetByIdAsync(Guid documentId, CancellationToken cancellationToken);
     }
 }

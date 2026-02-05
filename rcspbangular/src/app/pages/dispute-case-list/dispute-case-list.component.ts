@@ -57,32 +57,6 @@ export class DisputeCaseListComponent implements OnInit {
       });
   }
 
-  deleteDispute(caseId: string): void {
-    if (
-      !confirm(
-        'Are you sure you want to delete this dispute case? This action cannot be undone.',
-      )
-    ) {
-      return;
-    }
-
-    this.loading.set(true);
-    this.disputeService.deleteCase(caseId).subscribe({
-      next: () => {
-        this.loadDisputes(); // Refresh list
-      },
-      error: (err) => {
-        console.error('Delete failed', err);
-        this.loading.set(false);
-        this.error.set(
-          err?.error?.message || err?.message || 'Failed to delete case.',
-        );
-        // Auto-dismiss error after 5 seconds
-        setTimeout(() => this.error.set(''), 5000);
-      },
-    });
-  }
-
   getStatusClass(status: string): string {
     const s = (status || '').toLowerCase();
     if (s.includes('draft') || s.includes('pending')) {

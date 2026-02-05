@@ -36,7 +36,7 @@
 
     <!-- Stepper Header -->
     <div class="border border-slate-200 bg-white">
-      <div class="grid grid-cols-1 md:grid-cols-5 divide-y md:divide-x md:divide-y-0 divide-slate-200">
+      <div class="grid grid-cols-1 md:grid-cols-6 divide-y md:divide-x md:divide-y-0 divide-slate-200">
         @for (step of steps; track step.key; let idx = $index) {
         <div
           class="relative px-4 py-4 transition-colors"
@@ -45,7 +45,6 @@
             'bg-white': idx !== currentStepIndex()
           }"
         >
-          <!-- Active Indicator Bar -->
            @if(idx === currentStepIndex()) {
             <div class="absolute top-0 left-0 w-1 h-full bg-sky-500 md:w-full md:h-0.5 md:top-0 md:left-0"></div>
            }
@@ -71,7 +70,6 @@
               </p>
             </div>
             
-             <!-- Chevron or Check -->
             @if (idx < currentStepIndex()) {
                <span class="ux-icon text-emerald-600 text-lg">check_circle</span>
             } @else {
@@ -203,11 +201,6 @@
              <span>Relief Claimed <span class="text-rose-500">*</span></span>
             <textarea formControlName="reliefClaimed" rows="3" class="form-input"></textarea>
           </label>
-          <label class="form-field">
-             <span>List of Documents Relied Upon</span>
-             <p class="text-xs text-slate-1000 mb-2">Please list the titles/descriptions of all documents you are submitting.</p>
-            <textarea formControlName="listOfDocumentsReliedUpon" rows="4" class="form-input" placeholder="1. Copy of Deed&#10;2. Resolution dated..."></textarea>
-          </label>
         </div>
       </section>
       }
@@ -261,42 +254,189 @@
       </section>
       }
 
-      <!-- Step 5: Verification -->
+      <!-- Step 5: Verification & Payment -->
       @if (currentStep().key === 'verification') {
       <section class="border border-slate-200 bg-white shadow-[0_20px_45px_rgba(15,23,42,0.08)]">
         <div class="border-b border-slate-100 px-6 py-5">
            <div class="flex items-center gap-3 text-slate-1000">
             <span class="ux-icon text-lg text-sky-600" aria-hidden="true">verified_user</span>
             <div>
-              <h2 class="text-xl font-semibold">Verification</h2>
-              <p class="text-sm text-slate-1000">Review your details and submit.</p>
+              <h2 class="text-xl font-semibold">Verification & Payment</h2>
+              <p class="text-sm text-slate-1000">Review fee details, verify and pay to submit.</p>
             </div>
           </div>
         </div>
 
-        <div [formGroup]="verificationForm" class="px-6 py-6 space-y-6">
-          <div class="rounded-md bg-sky-50 p-4 border border-sky-200">
-             <h3 class="font-semibold text-sky-900">Important</h3>
-             <ul class="list-disc pl-5 mt-2 text-sm text-sky-800 space-y-1">
-                 <li>Ensure all details provided are accurate.</li>
-                 <li>Uploaded documents must be legible.</li>
-                 <li>Upon submission, you will be redirected to the payment gateway for fee payment.</li>
-             </ul>
+        <div class="px-6 py-6 space-y-6">
+           <!-- Fee Summary -->
+           <div class="border border-slate-200 bg-slate-50 px-5 py-5 space-y-4">
+              <div class="flex flex-wrap items-start justify-between gap-4 text-slate-1000">
+                 <div>
+                    <p class="text-xs uppercase text-slate-1000">Estimated Total Payment</p>
+                    <p class="mt-2 text-3xl font-semibold">₹500.00</p>
+                    <p class="text-sm text-slate-1000">Fixed dispute filing fee.</p>
+                 </div>
+              </div>
+              <div class="border border-slate-200 bg-white px-4 py-3">
+                 <p class="text-xs uppercase text-slate-1000">Dispute Filing Fee</p>
+                 <p class="mt-2 text-xl font-semibold text-slate-1000">₹500.00</p>
+                 <p class="text-xs text-slate-1000">Standard fee for dispute resolution.</p>
+              </div>
+           </div>
+
+           <div [formGroup]="verificationForm" class="space-y-6">
+              <div class="rounded-md bg-sky-50 p-4 border border-sky-200">
+                 <h3 class="font-semibold text-sky-900">Important</h3>
+                 <ul class="list-disc pl-5 mt-2 text-sm text-sky-800 space-y-1">
+                     <li>Ensure all details provided are accurate.</li>
+                     <li>Uploaded documents must be legible.</li>
+                     <li>You will be redirected to the payment gateway after clicking Proceed to Pay Online.</li>
+                 </ul>
+              </div>
+
+              <div class="flex items-start">
+                <div class="flex h-5 items-center">
+                  <input id="verification" type="checkbox" formControlName="isVerified" class="h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500">
+                </div>
+                <div class="ml-3 text-sm">
+                  <label for="verification" class="font-medium text-slate-1000">I hereby verify that the information provided is true and correct to the best of my knowledge.</label>
+                </div>
+               </div>
+             
+             <div class="mt-8 rounded-lg bg-slate-50 p-6 border border-slate-200">
+                <h4 class="text-lg font-semibold text-slate-1000">Payment Required</h4>
+                <p class="mt-1 text-sm text-slate-1000">A fixed fee of ₹500 is applicable for dispute case registration.</p>
+                
+                <div class="mt-4">
+                  @if (!paymentDetails()) {
+                  <button
+                    type="button"
+                    class="rounded-md bg-emerald-600 px-5 py-2 font-semibold text-white shadow disabled:cursor-not-allowed disabled:bg-slate-300"
+                    [disabled]="!canInitiatePayment()"
+                    (click)="initiateOnlinePayment()"
+                  >
+                    {{
+                      paymentProcessing()
+                        ? 'Processing...'
+                        : 'Proceed to Pay Online'
+                    }}
+                  </button>
+                  } @else {
+                  <div class="flex items-center gap-2 text-emerald-700 font-semibold">
+                    <span class="ux-icon">check_circle</span>
+                    <span>Payment Completed</span>
+                  </div>
+                  }
+                </div>
+
+                 <!-- Payment Status Messages -->
+                 @if (paymentMessage()) {
+                 <div class="mt-4 rounded-md bg-emerald-50 p-4 border border-emerald-200">
+                   <p class="font-semibold text-emerald-800">{{ paymentMessage() }}</p>
+                 </div>
+                 }
+                 @if (error() && error().includes('Payment')) {
+                 <div class="mt-4 rounded-md bg-rose-50 p-4 border border-rose-200">
+                   <p class="font-semibold text-rose-800">{{ error() }}</p>
+                 </div>
+                 }
+                 @if (paymentDetails()) {
+                 <div class="mt-4 bg-white px-4 py-3 border border-slate-200 text-sm text-slate-1000">
+                   <p>
+                     Gateway Reference:
+                     <span class="font-semibold text-slate-1000">{{
+                       paymentDetails()?.transactionId
+                     }}</span>
+                   </p>
+                   <p>Share the reference above if support requests it.</p>
+                 </div>
+                 }
+            </div>
+
+           </div>
+        </div>
+      </section>
+
+      <!-- Step 6: Final Submit -->
+      <section
+        [hidden]="currentStep().key !== 'submit'"
+        aria-labelledby="submit-heading"
+        class="border border-slate-200 bg-white shadow-[0_20px_45px_rgba(15,23,42,0.08)]"
+      >
+        <div class="border-b border-slate-100 px-6 py-5">
+          <div class="flex items-center gap-3">
+            <span class="ux-icon text-2xl text-emerald-600" aria-hidden="true">check_circle</span>
+            <div>
+              <h2 id="submit-heading" class="text-xl font-semibold text-slate-1000">
+                Ready to submit
+              </h2>
+              <p class="text-sm text-slate-600">
+                Society, members, and documents are captured. Submit to finalize.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-6 py-6">
+          <!-- Summary Cards -->
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-4">
+              <h4 class="text-xs font-medium uppercase text-slate-600">Case ID</h4>
+              <p class="mt-2 font-mono text-sm font-semibold text-slate-900">{{ caseId() || 'N/A' }}</p>
+            </div>
+
+            <div class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-4">
+              <h4 class="text-xs font-medium uppercase text-slate-600">Documents Uploaded</h4>
+              <p class="mt-2 text-sm font-semibold text-slate-900">{{ uploadedDocumentsCount() }} / {{ documentRequirements.length }}</p>
+            </div>
+
+            <div class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-4">
+              <h4 class="text-xs font-medium uppercase text-slate-600">Total Court Fee</h4>
+              <p class="mt-2 text-sm font-semibold text-slate-900">₹500.00</p>
+            </div>
+
+            <div class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-4">
+              <h4 class="text-xs font-medium uppercase text-slate-600">Payment Status</h4>
+              @if (paymentDetails()) {
+                <p class="mt-2 flex items-center gap-1 text-sm font-semibold text-emerald-600">
+                  <span class="ux-icon text-base">check_circle</span>
+                  Paid
+                </p>
+              } @else {
+                <p class="mt-2 text-sm font-semibold text-amber-600">Pending</p>
+              }
+            </div>
           </div>
 
-          <div class="flex items-start">
-            <div class="flex h-5 items-center">
-              <input id="verification" type="checkbox" formControlName="isVerified" class="h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500">
-            </div>
-            <div class="ml-3 text-sm">
-              <label for="verification" class="font-medium text-slate-1000">I hereby verify that the information provided is true and correct to the best of my knowledge.</label>
+          <!-- What happens next -->
+          <div class="mt-6 rounded-md bg-sky-50 p-4 border border-sky-200">
+            <h4 class="font-semibold text-sky-900">What happens next?</h4>
+            <ul class="mt-2 list-disc pl-5 text-sm text-sky-800 space-y-1">
+              <li>Your dispute case will be officially filed with status "FILED"</li>
+              <li>A unique dispute case number will be generated</li>
+              <li>You'll receive confirmation on your dashboard</li>
+              <li>You won't be able to edit case details after submission</li>
+            </ul>
+          </div>
+
+          <!-- Important Notice -->
+          <div class="mt-4 rounded-md bg-amber-50 p-4 border border-amber-200">
+            <div class="flex items-start gap-3">
+              <span class="ux-icon text-amber-600 flex-shrink-0">info</span>
+              <div>
+                <h4 class="font-semibold text-amber-900">Important</h4>
+                <p class="mt-1 text-sm text-amber-800">
+                  Once submitted, you won't be able to edit your case details, documents, or party information. 
+                  Please ensure all information is accurate before proceeding.
+                </p>
+              </div>
             </div>
           </div>
         </div>
       </section>
       }
 
-      <!-- Inline Footer (Matching Registration Form) -->
+      <!-- Inline Footer (Navigation) -->
       <div class="flex flex-wrap items-center justify-between gap-3 border border-slate-200 bg-white px-6 py-5 shadow-sm">
         <div>
           <p class="text-sm font-semibold text-slate-1000">
@@ -318,20 +458,127 @@
           </button>
           }
           
-          <button
-            type="button"
-            (click)="nextStep()"
-            [disabled]="loading()"
-            class="rounded-md bg-sky-600 px-6 py-2 text-sm font-semibold text-white shadow hover:bg-sky-700 disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            @if (loading()) {
-               {{ currentStep().key === 'verification' ? 'Submitting...' : 'Saving...' }}
-            } @else {
-               {{ currentStep().key === 'verification' ? 'Submit Application' : 'Save & Continue' }}
-            }
-          </button>
+          @if (currentStep().key === 'submit') {
+            <button
+              type="button"
+              class="rounded-md bg-emerald-600 px-5 py-2 font-semibold text-white shadow hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+              [disabled]="isSubmitting()"
+              (click)="openSubmitConfirmation()"
+            >
+              {{ isSubmitting() ? 'Submitting...' : 'Submit Application' }}
+            </button>
+          } @else {
+            <button
+              type="button"
+              (click)="nextStep()"
+              [disabled]="loading()"
+              class="rounded-md bg-sky-600 px-6 py-2 text-sm font-semibold text-white shadow hover:bg-sky-700 disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {{ loading() ? 'Saving...' : 'Save & Continue' }}
+            </button>
+          }
         </div>
       </div>
     </form>
   </div>
 </app-portal-shell>
+
+
+
+@if (submitConfirmationOpen()) {
+<div
+  class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4"
+  role="dialog"
+  aria-modal="true"
+>
+  <div
+    class="relative w-full max-w-md rounded-lg bg-white p-6 shadow-xl"
+  >
+    <button
+      type="button"
+      class="absolute right-4 top-4 text-slate-400 hover:text-slate-500"
+      (click)="closeSubmitConfirmation()"
+    >
+      <span class="ux-icon text-2xl" aria-hidden="true">close</span>
+      <span class="sr-only">Close</span>
+    </button>
+
+    <div class="flex flex-col items-center text-center">
+      <div class="bg-amber-50 p-3 rounded-full mb-4">
+        <span class="ux-icon text-3xl text-amber-600" aria-hidden="true">help</span>
+      </div>
+      
+      <h3 class="text-xl font-semibold text-slate-900">
+        Confirm and Pay?
+      </h3>
+      
+      <p class="mt-2 text-sm text-slate-500">
+        You'll be redirected to the payment gateway to deposit the court fee. Once payment is successful, your case will be filed with status FILED and assigned a unique dispute number.
+      </p>
+
+      <div class="mt-6 flex w-full gap-3">
+        <button
+          type="button"
+          class="flex-1 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50"
+          (click)="closeSubmitConfirmation()"
+        >
+          Keep Editing
+        </button>
+        <button
+          type="button"
+          class="flex-1 rounded-md bg-sky-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-sky-700"
+          [disabled]="isSubmitting()"
+          (click)="confirmSubmit()"
+        >
+          {{ isSubmitting() ? 'Processing...' : 'Confirm & Pay' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+}
+
+@if (submitSuccessOpen()) {
+<div
+  class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 px-4"
+  role="dialog"
+  aria-modal="true"
+>
+  <div
+    class="relative w-full max-w-md bg-white p-8 text-center shadow-[0_25px_60px_rgba(15,23,42,0.2)]"
+  >
+    <button
+      type="button"
+      class="absolute right-4 top-4 p-1 text-slate-1000 hover:text-slate-1000"
+      (click)="closeSubmitSuccess()"
+    >
+      <span class="ux-icon" aria-hidden="true">close</span>
+      <span class="sr-only">Close</span>
+    </button>
+    <div
+      class="mx-auto flex h-20 w-20 items-center justify-center bg-emerald-50 text-emerald-600"
+    >
+      <span class="ux-icon text-4xl" aria-hidden="true">task_alt</span>
+    </div>
+    <h3 class="mt-4 text-2xl font-semibold text-slate-1000">
+      Case Filed Successfully
+    </h3>
+    <p class="mt-2 text-sm text-slate-1000">
+      Your dispute case
+      <span class="font-semibold text-slate-1000"
+        >{{ submittedCaseNumber() || '—' }}</span
+      >
+      has been submitted. You can track its status from your dashboard.
+    </p>
+    <div class="mt-6 flex flex-col gap-3 sm:flex-row justify-center">
+      <button
+        type="button"
+        class="bg-sky-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-sky-700"
+        (click)="closeSubmitSuccess()"
+      >
+        Go to Dashboard
+      </button>
+    </div>
+  </div>
+</div>
+}

@@ -62,6 +62,7 @@ namespace RcsPunjabCoperateSociety.Repositories
                     @UpdatedBy
                 )
                 ON CONFLICT (case_id) DO UPDATE SET
+                    status = EXCLUDED.status,
                     court_level = EXCLUDED.court_level,
                     dispute_category = EXCLUDED.dispute_category,
                     dispute_type = EXCLUDED.dispute_type,
@@ -84,8 +85,8 @@ namespace RcsPunjabCoperateSociety.Repositories
                 disputeCase.CourtLevel,
                 disputeCase.DisputeCategory,
                 disputeCase.DisputeType,
-                disputeCase.PetitionerDetails, // Passed as JSON string
-                disputeCase.RespondentDetails, // Passed as JSON string
+                disputeCase.PetitionerDetails, 
+                disputeCase.RespondentDetails, 
                 disputeCase.Subject,
                 disputeCase.DescriptionOfDispute,
                 disputeCase.CauseOfAction,
@@ -157,8 +158,6 @@ namespace RcsPunjabCoperateSociety.Repositories
 
         public async Task<IReadOnlyCollection<DisputeCase>> GetByApplicantAsync(Guid applicantUserId, CancellationToken cancellationToken)
         {
-             // Assuming created_by is the applicant. Ideally, we check petitioner_details->'UserId' or similar if we stored it structurally,
-             // but 'created_by' is a safe bet for the filing user.
              const string sql = "SELECT * FROM disputes_cases WHERE created_by = @ApplicantUserId AND status != 'DELETED' ORDER BY created_on DESC";
              using var connection = _connectionFactory.CreateConnection();
              var result = await connection.QueryAsync<DisputeCase>(new CommandDefinition(sql, new { ApplicantUserId = applicantUserId }, cancellationToken: cancellationToken));

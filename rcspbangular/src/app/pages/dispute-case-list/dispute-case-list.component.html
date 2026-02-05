@@ -73,35 +73,26 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-              @for (case of disputes(); track case.caseId) {
+              @for (dispute of disputes(); track dispute.caseId) {
                 <tr class="text-sm text-slate-1000 transition hover:bg-slate-50">
-                  <td class="whitespace-nowrap px-4 py-4 font-medium text-slate-1000">{{ case.caseNumber || 'Pending' }}</td>
-                  <td class="px-4 py-4 text-slate-1000">{{ case.subject }}</td>
+                  <td class="whitespace-nowrap px-4 py-4 font-medium text-slate-1000">{{ dispute.caseNumber || 'Pending' }}</td>
+                  <td class="px-4 py-4 text-slate-1000">{{ dispute.subject }}</td>
                   <td class="px-4 py-4">
                     <span
                       class="inline-flex items-center border px-2.5 py-0.5 text-xs font-semibold rounded-full"
-                      [ngClass]="getStatusClass(case.status)"
+                      [ngClass]="getStatusClass(dispute.status)"
                     >
-                      {{ case.status || 'Draft' }}
+                      {{ dispute.status || 'Draft' }}
                     </span>
                   </td>
-                  <td class="whitespace-nowrap px-4 py-4 text-slate-1000">{{ case.createdOn | date: 'mediumDate' }}</td>
+                  <td class="whitespace-nowrap px-4 py-4 text-slate-1000">{{ dispute.createdOn | date: 'mediumDate' }}</td>
                   <td class="px-4 py-4 flex gap-2">
-                    <a
-                      [routerLink]="['/dashboard/disputes', case.caseId, 'edit']"
+                    <button
+                      [routerLink]="['/dashboard/disputes', dispute.caseId]"
                       class="inline-flex items-center gap-1 border border-sky-200 px-3 py-1 text-xs font-medium text-sky-700 transition hover:bg-sky-50"
                     >
-                      Edit
-                    </a>
-                    @if (case.status === 'DRAFT') {
-                    <button
-                      type="button"
-                      class="inline-flex items-center gap-1 border border-red-200 px-3 py-1 text-xs font-medium text-red-700 transition hover:bg-red-50"
-                      (click)="deleteDispute(case.caseId)"
-                    >
-                      Delete
+                      View
                     </button>
-                    }
                   </td>
                 </tr>
               }

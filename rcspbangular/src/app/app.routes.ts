@@ -347,6 +347,17 @@ export const routes: Routes = [
     },
   },
   {
+    path: 'dashboard/disputes/:caseId',
+    loadComponent: () =>
+      import('./pages/dispute-case-detail/dispute-case-detail.component').then(
+        (m) => m.DisputeCaseDetailComponent,
+      ),
+    canActivate: [authGuard, roleGuard],
+    data: {
+      permissions: ['workspace:dashboard'],
+    },
+  },
+  {
     path: 'dashboard/disputes/:caseId/edit',
     loadComponent: () =>
       import('./pages/dispute-case-form/dispute-case-form.component').then(

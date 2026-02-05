@@ -15,7 +15,13 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { finalize } from 'rxjs';
+import { finalize, forkJoin, firstValueFrom } from 'rxjs';
+import { AuthService } from '../../core/services/auth.service';
+import { PaymentGatewayService } from '../../core/services/payment-gateway.service';
+import {
+  CreatePaymentRequest,
+  CreatePaymentResponse,
+} from '../../core/models/payment-gateway.models';
 
 import { DisputeCaseService } from '../../core/services/dispute-case.service';
 import {
@@ -44,12 +50,21 @@ import { PortalShellComponent } from '../../shared/components/portal-shell/porta
 export class DisputeCaseFormComponent implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly disputeService = inject(DisputeCaseService);
+  private readonly paymentGatewayService = inject(PaymentGatewayService);
+  private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly loading = signal(false);
   readonly error = signal('');
+  readonly paymentDetails = signal<CreatePaymentResponse | null>(null);
+  readonly paymentMessage = signal('');
+  readonly paymentProcessing = signal(false);
+  readonly submitSuccessOpen = signal(false);
+  readonly submitConfirmationOpen = signal(false);
+  readonly submittedCaseNumber = signal<string | null>(null);
+  readonly isSubmitting = signal(false);
   readonly isEditMode = signal(false);
   readonly caseId = signal<string | null>(null);
 
@@ -81,8 +96,13 @@ export class DisputeCaseFormComponent implements OnInit {
     },
     {
       key: 'verification',
-      title: 'Review & Submit',
-      caption: 'Verify and finalize application',
+      title: 'Verification & Payment',
+      caption: 'Verify details and pay fee',
+    },
+    {
+      key: 'submit',
+      title: 'Submit Case',
+      caption: 'Finalize submission',
     },
   ];
   readonly currentStepIndex = signal(0);
@@ -123,8 +143,167 @@ export class DisputeCaseFormComponent implements OnInit {
     if (id) {
       this.isEditMode.set(true);
       this.caseId.set(id);
-      // Logic to load case details will be added here once the endpoint is ready
+      this.tryResumeDraft(id);
     }
+  }
+
+  private tryResumeDraft(id: string): void {
+    this.loading.set(true);
+    forkJoin({
+      details: this.disputeService.getCaseById(id),
+      documents: this.disputeService.getDocuments(id),
+    })
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.loading.set(false)),
+      )
+      .subscribe({
+        next: ({ details, documents }) => {
+          if (!details) {
+            this.error.set('Unable to load the requested dispute case.');
+            return;
+          }
+          this.prefillDraft(details, documents);
+        },
+        error: (err) => {
+          console.error('Failed to load draft', err);
+          this.error.set('Failed to load draft case. Please try again.');
+        },
+      });
+  }
+
+  private prefillDraft(
+    details: DisputeCaseRegistration,
+    documents: any[],
+  ): void {
+    // 1. Patch Forms
+    this.patchForms(details);
+
+    // 2. Map Documents
+    this.documents.set(this.mapDocuments(documents));
+
+    // 3. Determine Step
+    const stepIndex = this.determineResumeStep(details, this.documents());
+    this.currentStepIndex.set(stepIndex);
+  }
+
+  private patchForms(details: DisputeCaseRegistration): void {
+    this.detailsForm.patchValue({
+      courtLevel: details.courtLevel,
+      disputeCategory: details.disputeCategory,
+      disputeType: details.disputeType,
+    });
+
+    if (details.petitionerDetails) {
+      this.partiesForm
+        .get('petitionerDetails')
+        ?.patchValue(details.petitionerDetails);
+    }
+    if (details.respondentDetails) {
+      this.partiesForm
+        .get('respondentDetails')
+        ?.patchValue(details.respondentDetails);
+    }
+
+    this.particularsForm.patchValue({
+      subject: details.subject || '',
+      descriptionOfDispute: details.descriptionOfDispute || '',
+      causeOfAction: details.causeOfAction || '',
+      reliefClaimed: details.reliefClaimed || '',
+      listOfDocumentsReliedUpon: details.listOfDocumentsReliedUpon || '',
+    });
+
+    this.verificationForm.patchValue({
+      isVerified: details.isVerified,
+    });
+  }
+
+  private mapDocuments(
+    docs: any[],
+  ): Record<string, DisputeDocumentUpload | null> {
+    const docMap: Record<string, DisputeDocumentUpload | null> = {};
+    if (!docs || docs.length === 0) {
+      return docMap;
+    }
+
+    const assignedIds = new Set<string>();
+
+    for (const req of this.documentRequirements) {
+      // Find a document matching the type ID
+      const match = docs.find(
+        (d) =>
+          d.documentTypeId === req.documentTypeId &&
+          !assignedIds.has(d.documentId),
+      );
+
+      if (match) {
+        docMap[req.key] = {
+          key: req.key,
+          name: match.originalFileName || match.fileName || 'Document',
+          type: match.contentType || 'application/octet-stream',
+          status: 'Uploaded',
+          sizeBytes: match.fileSizeBytes || 0,
+          documentId: match.documentId,
+          documentTypeId: match.documentTypeId,
+          storagePath: match.storagePath,
+          url: null, // Ensure URL logic if needed
+        };
+        assignedIds.add(match.documentId);
+      }
+    }
+    return docMap;
+  }
+
+  private determineResumeStep(
+    details: DisputeCaseRegistration,
+    docMap: Record<string, DisputeDocumentUpload | null>,
+  ): number {
+    // Step 0: Details
+    // Check if critical details are present.
+    // Assuming defaults (AR, New, Other) might be prefilled, so maybe check validity?
+    // But since we just patched, form validity check is better but we don't want to show errors immediately.
+    // Let's check for Petitioner Name as indicator of Step 1 started.
+    // Actually, let's use the explicit checks.
+
+    // If details are completely empty/default, stay at 0?
+    // But this is "Resume", so assume user wants to go to the first INCOMPLETE step.
+
+    // 1. Details
+    // If we have an ID, we assume details were saved at least once (since saveDetails creates the case).
+    // So go to at least Step 1.
+
+    // 2. Parties
+    const petitionerName = details.petitionerDetails?.name;
+    const respondentName = details.respondentDetails?.name;
+    if (!petitionerName || !respondentName) {
+      return 1;
+    }
+
+    // 3. Particulars
+    if (
+      !details.subject ||
+      !details.descriptionOfDispute ||
+      !details.causeOfAction ||
+      !details.reliefClaimed
+    ) {
+      return 2;
+    }
+
+    // 4. Documents
+    const missingDocs = this.documentRequirements.filter(
+      (req) => req.required && !docMap[req.key],
+    );
+    if (missingDocs.length > 0) {
+      return 3;
+    }
+
+    // 5. Verification
+    if (!details.isVerified) {
+      return 4;
+    }
+
+    // 6. Submit
+    return 5;
   }
 
   // Document Signals
@@ -168,6 +347,13 @@ export class DisputeCaseFormComponent implements OnInit {
       ).length,
   );
 
+  readonly canInitiatePayment = computed(
+    () =>
+      !!this.caseId() &&
+      this.pendingDocumentsCount() === 0 &&
+      this.verificationForm.valid,
+  );
+
   handleDocumentChange(key: string, event: Event): void {
     const target = event.target as HTMLInputElement;
     const file = target.files?.[0] ?? null;
@@ -180,7 +366,7 @@ export class DisputeCaseFormComponent implements OnInit {
             key,
             name: file.name,
             type: file.type || 'document',
-            status: 'Uploaded',
+            status: 'Pending',
             sizeBytes: file.size,
             file,
             documentId: null,
@@ -235,7 +421,16 @@ export class DisputeCaseFormComponent implements OnInit {
         this.goNext();
       }
     } else if (this.currentStep().key === 'verification') {
-      this.submitCase();
+      if (this.verificationForm.invalid) {
+        this.verificationForm.markAllAsTouched();
+        this.error.set('Please complete the verification step.');
+        return;
+      }
+      // Allow proceeding to submit step without payment
+      // Payment can be initiated via "Proceed to Pay Online" button or at final submission
+      this.goNext();
+    } else if (this.currentStep().key === 'submit') {
+      this.openSubmitConfirmation();
     } else {
       this.goNext();
     }
@@ -344,47 +539,144 @@ export class DisputeCaseFormComponent implements OnInit {
     this.nextStep();
   }
 
-  submitCase(): void {
+  openSubmitConfirmation(): void {
+    this.submitConfirmationOpen.set(true);
+  }
+
+  closeSubmitConfirmation(): void {
+    this.submitConfirmationOpen.set(false);
+  }
+
+  confirmSubmit(): void {
+    this.closeSubmitConfirmation();
+
     if (this.verificationForm.invalid) {
       this.verificationForm.markAllAsTouched();
       return;
     }
 
-    this.loading.set(true);
-    const payload = {
-      ...this.verificationForm.getRawValue(),
-      caseId: this.caseId(),
+    const caseId = this.caseId();
+    if (!caseId) {
+      this.error.set('Case ID is missing.');
+      return;
+    }
+
+    const currentUserId =
+      this.authService.currentUser?.id ?? this.authService.userId;
+    if (!currentUserId) {
+      this.error.set(
+        'Unable to identify the logged-in user. Please sign in again.',
+      );
+      return;
+    }
+
+    // Prepare submission payload matching DisputeCaseSubmissionDto
+    const submissionPayload = {
+      caseId: caseId,
+      isVerified: this.verificationForm.get('isVerified')?.value === true,
+      submittedByUserId: currentUserId,
     };
 
+    this.isSubmitting.set(true);
+
     this.disputeService
-      .submitCase(payload)
+      .submitCase(submissionPayload)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.loading.set(false)),
+        finalize(() => this.isSubmitting.set(false)),
       )
       .subscribe({
         next: (res) => {
-          this.router.navigate(['/dashboard/disputes']);
-          if (this.caseId()) {
-            this.initiatePayment(this.caseId()!);
-          }
+          // Show success message with case number
+          this.submittedCaseNumber.set(
+            res.caseNumber || res.disputeNumber || caseId,
+          );
+          this.submitSuccessOpen.set(true);
         },
-        error: (err) =>
-          this.error.set(err?.error?.message || 'Failed to submit case.'),
+        error: (err) => {
+          this.error.set(
+            err?.error?.message || 'Failed to submit case. Please try again.',
+          );
+        },
       });
   }
 
-  initiatePayment(caseId: string): void {
-    this.disputeService
-      .initiatePayment(caseId, window.location.origin + '/dashboard/disputes')
-      .subscribe({
-        next: (res) => {
-          if (res.redirectUrl) {
-            window.location.href = res.redirectUrl;
-          } else {
-            alert('Payment Initiated: ' + JSON.stringify(res));
-          }
-        },
-      });
+  closeSubmitSuccess(): void {
+    this.submitSuccessOpen.set(false);
+    this.router.navigate(['/dashboard/disputes']);
+  }
+
+  async initiateOnlinePayment(): Promise<void> {
+    this.error.set('');
+    this.paymentMessage.set('');
+
+    const caseId = this.caseId();
+    if (!caseId) {
+      this.error.set('Case ID is missing. Please save details first.');
+      return;
+    }
+
+    if (this.pendingDocumentsCount() > 0) {
+      this.error.set(
+        'Upload all mandatory documents before continuing to payment.',
+      );
+      return;
+    }
+
+    if (this.verificationForm.invalid) {
+      this.verificationForm.markAllAsTouched();
+      this.error.set('Please complete the verification step.');
+      return;
+    }
+
+    const currentUserId =
+      this.authService.currentUser?.id ?? this.authService.userId;
+    if (!currentUserId) {
+      this.error.set(
+        'Unable to identify the logged-in user. Please sign in again.',
+      );
+      return;
+    }
+
+    // Fixed fee for dispute
+    const amount = 500;
+
+    const paymentPayload: CreatePaymentRequest = {
+      orderId: caseId,
+      userId: currentUserId,
+      amount,
+      paymentMethod: 'ONLINE',
+      gateway: 'Razorpay',
+    };
+
+    this.paymentProcessing.set(true);
+    try {
+      const response = await firstValueFrom(
+        this.paymentGatewayService.createPayment(paymentPayload),
+      );
+      this.paymentDetails.set(response);
+      this.paymentMessage.set(
+        `Payment initiated via ${response.gateway}. Transaction reference ${response.transactionId}. Complete the payment in the gateway popup.`,
+      );
+    } catch (error: any) {
+      const invalidResponse =
+        error instanceof Error &&
+        error.message === 'PAYMENT_GATEWAY_INVALID_RESPONSE';
+      let message =
+        error?.error?.message ||
+        error?.error ||
+        error?.message ||
+        'Unable to initiate payment. Please try again.';
+      if (invalidResponse) {
+        message =
+          'Payment gateway responded with unexpected data. Ensure the PaymentGatewayService is running and reachable.';
+      } else if (error?.status === 0) {
+        message =
+          'Unable to reach the payment gateway service. Check your network or backend.';
+      }
+      this.error.set(message);
+    } finally {
+      this.paymentProcessing.set(false);
+    }
   }
 }

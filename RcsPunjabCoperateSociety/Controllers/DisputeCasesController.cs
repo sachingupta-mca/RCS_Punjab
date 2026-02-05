@@ -24,7 +24,6 @@ namespace RcsPunjabCoperateSociety.Controllers
         public async Task<IActionResult> SaveCaseDetails([FromBody] DisputeCaseDetailsDto request, CancellationToken cancellationToken)
         {
             request.CreatedByUserId = GetCurrentUserId();
-            // If updating, check if user is allowed (handled in service or here via UserId check)
             
             var result = await _service.SaveCaseDetailsAsync(request, cancellationToken);
             return Ok(result);
@@ -123,6 +122,24 @@ namespace RcsPunjabCoperateSociety.Controllers
             return Ok(result);
         }
 
+        [HttpGet("{caseId}/documents/{documentId}/download")]
+        public async Task<IActionResult> DownloadDocument(Guid caseId, Guid documentId, CancellationToken cancellationToken)
+        {
+            var result = await _service.GetDocumentFileAsync(caseId, documentId, cancellationToken);
+            if (!result.HasValue) return NotFound();
+
+            var (fileName, content, contentType) = result.Value;
+            
+            // For PDFs, display them inline in the browser instead of forcing download
+            if (contentType == "application/pdf")
+            {
+                Response.Headers.Add("Content-Disposition", $"inline; filename=\"{fileName}\"");
+                return File(content, contentType);
+            }
+            
+            return File(content, contentType, fileName);
+        }
+
         [HttpDelete("{caseId}")]
         public async Task<IActionResult> DeleteCase(Guid caseId, CancellationToken cancellationToken)
         {
@@ -145,6 +162,24 @@ namespace RcsPunjabCoperateSociety.Controllers
             {
                 return BadRequest(new { Message = ex.Message });
             }
+        }
+
+        [HttpGet("{caseId}")]
+        public async Task<IActionResult> GetCaseById(Guid caseId, CancellationToken cancellationToken)
+        {
+            var result = await _service.GetCaseByIdAsync(caseId, cancellationToken);
+            if (result == null) return NotFound();
+            
+            var userId = GetCurrentUserId();
+            if (result.CreatedByUserId != userId && result.ApplicantUserId != userId) // ApplicantUserId might be null in DB/Model if not mapped, using CreatedBy
+            {
+                 if (result.CreatedByUserId != Guid.Empty && result.CreatedByUserId != userId)
+                 {
+                     return Forbid();
+                 }
+            }
+
+            return Ok(result);
         }
 
         private Guid GetCurrentUserId()

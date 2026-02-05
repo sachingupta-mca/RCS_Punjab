@@ -2,6 +2,8 @@ using System;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.Logging;
 using RcsPunjabCoperateSociety.DTOs;
 using RcsPunjabCoperateSociety.Enums;
@@ -34,6 +36,36 @@ namespace RcsPunjabCoperateSociety.Services
             _httpClientFactory = httpClientFactory;
             _configuration = configuration;
             _logger = logger;
+        }
+
+        public async Task<DisputeCaseViewDto?> GetCaseByIdAsync(Guid caseId, CancellationToken cancellationToken)
+        {
+            var disputeCase = await _repository.GetDisputeCaseAsync(caseId, cancellationToken);
+            if (disputeCase == null) return null;
+
+            return new DisputeCaseViewDto
+            {
+                CaseId = disputeCase.CaseId,
+                CaseNumber = disputeCase.CaseNumber,
+                Status = disputeCase.Status,
+                CreatedOn = disputeCase.CreatedOn,
+                CourtLevel = disputeCase.CourtLevel,
+                DisputeCategory = disputeCase.DisputeCategory,
+                DisputeType = disputeCase.DisputeType,
+                PetitionerDetails = !string.IsNullOrEmpty(disputeCase.PetitionerDetails) 
+                    ? JsonSerializer.Deserialize<object>(disputeCase.PetitionerDetails) ?? new() 
+                    : new(),
+                RespondentDetails = !string.IsNullOrEmpty(disputeCase.RespondentDetails) 
+                    ? JsonSerializer.Deserialize<object>(disputeCase.RespondentDetails) ?? new() 
+                    : new(),
+                Subject = disputeCase.Subject,
+                DescriptionOfDispute = disputeCase.DescriptionOfDispute,
+                CauseOfAction = disputeCase.CauseOfAction,
+                ReliefClaimed = disputeCase.ReliefClaimed,
+                ListOfDocumentsReliedUpon = disputeCase.ListOfDocumentsReliedUpon,
+                IsVerified = disputeCase.IsVerified,
+                CreatedByUserId = disputeCase.CreatedBy
+            };
         }
 
         public async Task<DisputeCaseSummaryDto> SaveCaseDetailsAsync(DisputeCaseDetailsDto request, CancellationToken cancellationToken)
@@ -107,7 +139,7 @@ namespace RcsPunjabCoperateSociety.Services
             if (!request.IsVerified) throw new InvalidOperationException("Case must be verified before submission.");
 
             existingCase.IsVerified = true;
-            existingCase.Status = "PENDING_FEE_PAYMENT"; 
+            existingCase.Status = "FILED"; 
             existingCase.UpdatedBy = request.SubmittedByUserId;
 
             var savedCase = await _repository.UpsertDisputeCaseAsync(existingCase, request.SubmittedByUserId, cancellationToken);
@@ -165,23 +197,21 @@ namespace RcsPunjabCoperateSociety.Services
             var disputeCase = await _repository.GetDisputeCaseAsync(caseId, cancellationToken);
             if (disputeCase == null) throw new KeyNotFoundException("Case not found");
 
-            decimal feeAmount = 500.00m; // This could be dynamic based on dispute type
+            decimal feeAmount = 500.00m; 
             string orderId = $"DIS-{caseId}-{DateTime.UtcNow.Ticks}";
 
-            // 1. Log Intention in our system
             var disputeFee = new DisputeFee
             {
                 FeeId = Guid.NewGuid(),
                 CaseId = caseId,
                 CalculatedAmount = feeAmount,
-                TransactionId = null, // Will get from Gateway
+                TransactionId = null, 
                 PaymentStatus = "PENDING",
                 PaymentDate = null,
                 CreatedBy = userId
             };
             await _feeRepository.CreateAsync(disputeFee, cancellationToken);
 
-            // 2. Call Payment Gateway Service
             var client = _httpClientFactory.CreateClient("PaymentGateway");
             var requestDto = new PaymentInitiateRequestDto
             {
@@ -190,7 +220,7 @@ namespace RcsPunjabCoperateSociety.Services
                 OrderId = orderId,
                 Gateway = PaymentGateway.SBIEpay, 
                 PaymentMethod = "NetBanking",
-                SocietyID = 0 // Dispute fee might not be tied to a society ID in the same way, using 0 for now
+                SocietyID = 0
             };
 
             var response = await client.PostAsJsonAsync("api/Payments/CreatePayment", requestDto, cancellationToken);
@@ -198,11 +228,9 @@ namespace RcsPunjabCoperateSociety.Services
 
             var paymentResponse = await response.Content.ReadFromJsonAsync<PaymentInitiateResponseDto>(cancellationToken: cancellationToken);
 
-            // 3. Update our record with Gateway Transaction ID if needed (optional since we have OrderId)
              if (paymentResponse != null)
              {
-                 disputeFee.TransactionId = paymentResponse.TransactionId; // This is the Gateway's transaction ID
-                 // Update if we want to store it immediately, but status is still PENDING
+                 disputeFee.TransactionId = paymentResponse.TransactionId; 
              }
 
             return new 
@@ -221,12 +249,8 @@ namespace RcsPunjabCoperateSociety.Services
             bool isSuccess = false;
             string? transactionId = null;
 
-            // paymentData is the payload coming back from the Gateway call or redirect
-            // We need to verify it with the Payment Gateway Service
-            
             var client = _httpClientFactory.CreateClient("PaymentGateway");
             
-            // Assume gateway is SBIEpay for now
             var response = await client.PostAsJsonAsync("api/Payments/verify/SBIEpay", paymentData, cancellationToken);
             
             if (response.IsSuccessStatusCode)
@@ -240,18 +264,11 @@ namespace RcsPunjabCoperateSociety.Services
 
             if (isSuccess)
             {
-                // We need to find which Fee record this corresponds to. 
-                // Ideally, the paymentData contains our OrderId or TransactionId.
-                // For this implementation, we might need to rely on the latest PENDING fee for this case 
-                // OR extract ID from paymentData if possible.
-                // Let's assume we update the latest PENDING fee for the case.
-                
                 var fee = await _feeRepository.GetByCaseIdAsync(caseId, cancellationToken);
                 if (fee != null && fee.PaymentStatus != "SUCCESS")
                 {
                     fee.PaymentStatus = "SUCCESS";
                     fee.PaymentDate = DateTime.UtcNow;
-                    // Extract transaction ID from payload if possible, or leave as is
                     await _feeRepository.UpdateAsync(fee, cancellationToken);
                 }
 
@@ -335,6 +352,43 @@ namespace RcsPunjabCoperateSociety.Services
         public async Task<IEnumerable<DisputeDocument>> GetDocumentsAsync(Guid caseId, CancellationToken cancellationToken)
         {
             return await _documentRepository.GetByCaseIdAsync(caseId, cancellationToken);
+        }
+
+        public async Task<(string FileName, byte[] Content, string ContentType)?> GetDocumentFileAsync(Guid caseId, Guid documentId, CancellationToken cancellationToken)
+        {
+            var document = await _documentRepository.GetByIdAsync(documentId, cancellationToken);
+            if (document == null || document.CaseId != caseId)
+            {
+                return null;
+            }
+
+            if (string.IsNullOrWhiteSpace(document.StoragePath))
+            {
+                return null;
+            }
+            
+            // Resolve absolute path
+            // The StoragePath is stored as relative to the application root (e.g. App_Data/uploads/disputes/...)
+            var absolutePath = Path.IsPathRooted(document.StoragePath) 
+                ? document.StoragePath 
+                : Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), document.StoragePath));
+             
+            if (!File.Exists(absolutePath))
+            {
+                _logger.LogWarning($"File not found for DocumentId {documentId} at {absolutePath}");
+                return null;
+            }
+
+            var content = await File.ReadAllBytesAsync(absolutePath, cancellationToken);
+            
+            var contentType = "application/octet-stream";
+            var provider = new FileExtensionContentTypeProvider();
+            if (provider.TryGetContentType(document.OriginalFileName ?? "file", out var detectedType))
+            {
+                contentType = detectedType;
+            }
+
+            return (document.OriginalFileName ?? "document", content, contentType);
         }
     }
 }

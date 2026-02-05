@@ -122,4 +122,28 @@ namespace RcsPunjabCoperateSociety.DTOs
         public IFormFile File { get; set; } = null!;
         public int? DocumentTypeId { get; set; }
     }
+    public class DisputeCaseViewDto
+    {
+        public Guid CaseId { get; set; }
+        public string? CaseNumber { get; set; }
+        public string Status { get; set; } = string.Empty;
+        public DateTime CreatedOn { get; set; }
+        
+        public string? CourtLevel { get; set; }
+        public string? DisputeCategory { get; set; }
+        public string? DisputeType { get; set; }
+        
+        public object PetitionerDetails { get; set; } = new();
+        public object RespondentDetails { get; set; } = new();
+        
+        public string? Subject { get; set; }
+        public string? DescriptionOfDispute { get; set; }
+        public string? CauseOfAction { get; set; }
+        public string? ReliefClaimed { get; set; }
+        public string? ListOfDocumentsReliedUpon { get; set; }
+        
+        public bool IsVerified { get; set; }
+        public Guid? ApplicantUserId { get; set; }
+        public Guid? CreatedByUserId { get; set; }
+    }
 }
