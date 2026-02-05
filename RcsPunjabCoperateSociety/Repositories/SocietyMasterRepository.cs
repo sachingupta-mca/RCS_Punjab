@@ -270,9 +270,10 @@ ORDER BY sm.society_name;";
             INNER JOIN users usr ON sm.block_id = usr.block::integer
             WHERE usr.id = @UserId
             AND NOT EXISTS (
-                SELECT 1 
-                FROM audit_calendar ac 
+                SELECT 1
+                FROM audit_calendar ac
                 WHERE ac.society_id = sm.society_id
+                AND ac.status <> 'AC_DRAFT'
             )
             ORDER BY sm.society_name;";
 
