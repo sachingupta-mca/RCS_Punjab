@@ -10,7 +10,7 @@ namespace RcsPunjabCoperateSociety.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize] // Require Auth for all endpoints
+    [Authorize]
     public class DisputeCasesController : ControllerBase
     {
         private readonly IDisputeCaseService _service;
@@ -19,23 +19,22 @@ namespace RcsPunjabCoperateSociety.Controllers
         {
             _service = service;
         }
-
         [HttpPost("case-details")]
-        public async Task<IActionResult> SaveCaseDetails([FromBody] DisputeCaseDetailsDto request, CancellationToken cancellationToken)
+        public async Task<ActionResult<DisputeCaseSummaryDto>> SaveCaseDetails([FromBody] DisputeCaseDetailsDto request, CancellationToken cancellationToken)
         {
-            request.CreatedByUserId = GetCurrentUserId();
-            
-            var result = await _service.SaveCaseDetailsAsync(request, cancellationToken);
-            return Ok(result);
+            var userId = GetCurrentUserId();
+            var result = await _service.SaveCaseDetailsAsync(request, userId, cancellationToken);
+            return CreatedAtRoute("GetDisputeCaseById", new { caseId = result.CaseId }, result);
         }
 
         [HttpPut("party-details")]
-        public async Task<IActionResult> SavePartyDetails([FromBody] DisputeCasePartyDetailsDto request, CancellationToken cancellationToken)
+        public async Task<ActionResult<DisputeCaseSummaryDto>> SavePartyDetails([FromBody] DisputeCasePartyDetailsDto request, CancellationToken cancellationToken)
         {
-            request.UpdatedByUserId = GetCurrentUserId();
+            var userId = GetCurrentUserId();
+            
             try 
             {
-                var result = await _service.SavePartyDetailsAsync(request, cancellationToken);
+                var result = await _service.SavePartyDetailsAsync(request, userId, cancellationToken);
                 return Ok(result);
             }
             catch(KeyNotFoundException ex)
@@ -45,12 +44,13 @@ namespace RcsPunjabCoperateSociety.Controllers
         }
 
         [HttpPut("particulars")]
-        public async Task<IActionResult> SaveParticulars([FromBody] DisputeCaseParticularsDto request, CancellationToken cancellationToken)
+        public async Task<ActionResult<DisputeCaseSummaryDto>> SaveParticulars([FromBody] DisputeCaseParticularsDto request, CancellationToken cancellationToken)
         {
-            request.UpdatedByUserId = GetCurrentUserId();
+            var userId = GetCurrentUserId();
+            
             try
             {
-                var result = await _service.SaveParticularsAsync(request, cancellationToken);
+                var result = await _service.SaveParticularsAsync(request, userId, cancellationToken);
                 return Ok(result);
             }
             catch(KeyNotFoundException ex)
@@ -60,12 +60,13 @@ namespace RcsPunjabCoperateSociety.Controllers
         }
 
         [HttpPost("submit")]
-        public async Task<IActionResult> SubmitCase([FromBody] DisputeCaseSubmissionDto request, CancellationToken cancellationToken)
+        public async Task<ActionResult<DisputeCaseSummaryDto>> SubmitCase([FromBody] DisputeCaseSubmissionDto request, CancellationToken cancellationToken)
         {
-            request.SubmittedByUserId = GetCurrentUserId();
+            var userId = GetCurrentUserId();
+            
              try
             {
-                var result = await _service.SubmitCaseAsync(request, cancellationToken);
+                var result = await _service.SubmitCaseAsync(request, userId, cancellationToken);
                 return Ok(result);
             }
             catch(KeyNotFoundException ex)
@@ -164,8 +165,8 @@ namespace RcsPunjabCoperateSociety.Controllers
             }
         }
 
-        [HttpGet("{caseId}")]
-        public async Task<IActionResult> GetCaseById(Guid caseId, CancellationToken cancellationToken)
+        [HttpGet("{caseId}", Name = "GetDisputeCaseById")]
+        public async Task<ActionResult<DisputeCaseViewDto>> GetCaseById(Guid caseId, CancellationToken cancellationToken)
         {
             var result = await _service.GetCaseByIdAsync(caseId, cancellationToken);
             if (result == null) return NotFound();

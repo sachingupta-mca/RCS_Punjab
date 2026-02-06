@@ -16,9 +16,6 @@ namespace RcsPunjabCoperateSociety.DTOs
         
         [Required]
         public RcsPunjabCoperateSociety.Enums.DisputeType DisputeType { get; set; }
-        
-        public Guid? ApplicantUserId { get; set; }
-        public Guid? CreatedByUserId { get; set; }
     }
 
     public class DisputeCasePartyDetailsDto
@@ -31,8 +28,6 @@ namespace RcsPunjabCoperateSociety.DTOs
         
         [Required]
         public object RespondentDetails { get; set; } = new();
-        
-        public Guid UpdatedByUserId { get; set; }
     }
 
     public class DisputeCaseParticularsDto
@@ -52,8 +47,6 @@ namespace RcsPunjabCoperateSociety.DTOs
         public string ReliefClaimed { get; set; } = string.Empty;
         
         public string? ListOfDocumentsReliedUpon { get; set; }
-
-        public Guid UpdatedByUserId { get; set; }
     }
 
     public class DisputeCaseSubmissionDto
@@ -64,8 +57,6 @@ namespace RcsPunjabCoperateSociety.DTOs
         [Required]
         [Range(typeof(bool), "true", "true", ErrorMessage = "You must accept the verification.")]
         public bool IsVerified { get; set; }
-        
-        public Guid SubmittedByUserId { get; set; }
     }
     
     // Kept for backward compatibility if needed, or can be removed if full migration is done.

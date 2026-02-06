@@ -561,20 +561,10 @@ export class DisputeCaseFormComponent implements OnInit {
       return;
     }
 
-    const currentUserId =
-      this.authService.currentUser?.id ?? this.authService.userId;
-    if (!currentUserId) {
-      this.error.set(
-        'Unable to identify the logged-in user. Please sign in again.',
-      );
-      return;
-    }
-
     // Prepare submission payload matching DisputeCaseSubmissionDto
     const submissionPayload = {
       caseId: caseId,
       isVerified: this.verificationForm.get('isVerified')?.value === true,
-      submittedByUserId: currentUserId,
     };
 
     this.isSubmitting.set(true);

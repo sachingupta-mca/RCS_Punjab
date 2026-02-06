@@ -6,10 +6,10 @@ namespace RcsPunjabCoperateSociety.Services.Interfaces
     public interface IDisputeCaseService
     {
         // Granular methods for multipart flow
-        Task<DisputeCaseSummaryDto> SaveCaseDetailsAsync(DisputeCaseDetailsDto request, CancellationToken cancellationToken);
-        Task<DisputeCaseSummaryDto> SavePartyDetailsAsync(DisputeCasePartyDetailsDto request, CancellationToken cancellationToken);
-        Task<DisputeCaseSummaryDto> SaveParticularsAsync(DisputeCaseParticularsDto request, CancellationToken cancellationToken);
-        Task<DisputeCaseSummaryDto> SubmitCaseAsync(DisputeCaseSubmissionDto request, CancellationToken cancellationToken);
+        Task<DisputeCaseSummaryDto> SaveCaseDetailsAsync(DisputeCaseDetailsDto request, Guid createdByUserId, CancellationToken cancellationToken);
+        Task<DisputeCaseSummaryDto> SavePartyDetailsAsync(DisputeCasePartyDetailsDto request, Guid updatedByUserId, CancellationToken cancellationToken);
+        Task<DisputeCaseSummaryDto> SaveParticularsAsync(DisputeCaseParticularsDto request, Guid updatedByUserId, CancellationToken cancellationToken);
+        Task<DisputeCaseSummaryDto> SubmitCaseAsync(DisputeCaseSubmissionDto request, Guid submittedByUserId, CancellationToken cancellationToken);
         Task<object> InitiatePaymentAsync(Guid caseId, Guid userId, string returnUrl, CancellationToken cancellationToken);
         Task<bool> VerifyPaymentAsync(Guid caseId, object paymentData, CancellationToken cancellationToken);
         Task<DisputeDocument> UploadDocumentAsync(Guid caseId, Microsoft.AspNetCore.Http.IFormFile file, int? documentTypeId, Guid userId, CancellationToken cancellationToken);

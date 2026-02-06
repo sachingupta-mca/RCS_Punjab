@@ -62,13 +62,12 @@ namespace RcsPunjabCoperateSociety.Services
                 DescriptionOfDispute = disputeCase.DescriptionOfDispute,
                 CauseOfAction = disputeCase.CauseOfAction,
                 ReliefClaimed = disputeCase.ReliefClaimed,
-                ListOfDocumentsReliedUpon = disputeCase.ListOfDocumentsReliedUpon,
                 IsVerified = disputeCase.IsVerified,
                 CreatedByUserId = disputeCase.CreatedBy
             };
         }
 
-        public async Task<DisputeCaseSummaryDto> SaveCaseDetailsAsync(DisputeCaseDetailsDto request, CancellationToken cancellationToken)
+        public async Task<DisputeCaseSummaryDto> SaveCaseDetailsAsync(DisputeCaseDetailsDto request, Guid createdByUserId, CancellationToken cancellationToken)
         {
             DisputeCase disputeCase;
             if (request.CaseId.HasValue && request.CaseId.Value != Guid.Empty)
@@ -79,7 +78,7 @@ namespace RcsPunjabCoperateSociety.Services
                 disputeCase.CourtLevel = request.CourtLevel.ToString();
                 disputeCase.DisputeCategory = request.DisputeCategory.ToString();
                 disputeCase.DisputeType = request.DisputeType.ToString();
-                disputeCase.UpdatedBy = request.CreatedByUserId ?? Guid.Empty;
+                disputeCase.UpdatedBy = createdByUserId;
             }
             else
             {
@@ -90,32 +89,32 @@ namespace RcsPunjabCoperateSociety.Services
                     DisputeCategory = request.DisputeCategory.ToString(),
                     DisputeType = request.DisputeType.ToString(),
                     Status = "DRAFT",
-                    CreatedBy = request.CreatedByUserId ?? Guid.Empty,
-                    UpdatedBy = request.CreatedByUserId ?? Guid.Empty,
+                    CreatedBy = createdByUserId,
+                    UpdatedBy = createdByUserId,
                     CreatedOn = DateTime.UtcNow,
                     PetitionerDetails = "{}",
                     RespondentDetails = "{}"
                 };
             }
 
-            var savedCase = await _repository.UpsertDisputeCaseAsync(disputeCase, request.CreatedByUserId ?? Guid.Empty, cancellationToken);
+            var savedCase = await _repository.UpsertDisputeCaseAsync(disputeCase, createdByUserId, cancellationToken);
             return MapToSummary(savedCase);
         }
 
-        public async Task<DisputeCaseSummaryDto> SavePartyDetailsAsync(DisputeCasePartyDetailsDto request, CancellationToken cancellationToken)
+        public async Task<DisputeCaseSummaryDto> SavePartyDetailsAsync(DisputeCasePartyDetailsDto request, Guid updatedByUserId, CancellationToken cancellationToken)
         {
             var existingCase = await _repository.GetDisputeCaseAsync(request.CaseId, cancellationToken);
             if (existingCase == null) throw new KeyNotFoundException($"Dispute Case {request.CaseId} not found.");
 
             existingCase.PetitionerDetails = JsonSerializer.Serialize(request.PetitionerDetails);
             existingCase.RespondentDetails = JsonSerializer.Serialize(request.RespondentDetails);
-            existingCase.UpdatedBy = request.UpdatedByUserId;
+            existingCase.UpdatedBy = updatedByUserId;
 
-            var savedCase = await _repository.UpsertDisputeCaseAsync(existingCase, request.UpdatedByUserId, cancellationToken);
+            var savedCase = await _repository.UpsertDisputeCaseAsync(existingCase, updatedByUserId, cancellationToken);
             return MapToSummary(savedCase);
         }
 
-        public async Task<DisputeCaseSummaryDto> SaveParticularsAsync(DisputeCaseParticularsDto request, CancellationToken cancellationToken)
+        public async Task<DisputeCaseSummaryDto> SaveParticularsAsync(DisputeCaseParticularsDto request, Guid updatedByUserId, CancellationToken cancellationToken)
         {
             var existingCase = await _repository.GetDisputeCaseAsync(request.CaseId, cancellationToken);
             if (existingCase == null) throw new KeyNotFoundException($"Dispute Case {request.CaseId} not found.");
@@ -124,14 +123,13 @@ namespace RcsPunjabCoperateSociety.Services
             existingCase.DescriptionOfDispute = request.DescriptionOfDispute;
             existingCase.CauseOfAction = request.CauseOfAction;
             existingCase.ReliefClaimed = request.ReliefClaimed;
-            existingCase.ListOfDocumentsReliedUpon = request.ListOfDocumentsReliedUpon;
-            existingCase.UpdatedBy = request.UpdatedByUserId;
+            existingCase.UpdatedBy = updatedByUserId;
 
-            var savedCase = await _repository.UpsertDisputeCaseAsync(existingCase, request.UpdatedByUserId, cancellationToken);
+            var savedCase = await _repository.UpsertDisputeCaseAsync(existingCase, updatedByUserId, cancellationToken);
             return MapToSummary(savedCase);
         }
 
-        public async Task<DisputeCaseSummaryDto> SubmitCaseAsync(DisputeCaseSubmissionDto request, CancellationToken cancellationToken)
+        public async Task<DisputeCaseSummaryDto> SubmitCaseAsync(DisputeCaseSubmissionDto request, Guid submittedByUserId, CancellationToken cancellationToken)
         {
             var existingCase = await _repository.GetDisputeCaseAsync(request.CaseId, cancellationToken);
             if (existingCase == null) throw new KeyNotFoundException($"Dispute Case {request.CaseId} not found.");
@@ -140,9 +138,9 @@ namespace RcsPunjabCoperateSociety.Services
 
             existingCase.IsVerified = true;
             existingCase.Status = "FILED"; 
-            existingCase.UpdatedBy = request.SubmittedByUserId;
+            existingCase.UpdatedBy = submittedByUserId;
 
-            var savedCase = await _repository.UpsertDisputeCaseAsync(existingCase, request.SubmittedByUserId, cancellationToken);
+            var savedCase = await _repository.UpsertDisputeCaseAsync(existingCase, submittedByUserId, cancellationToken);
             return MapToSummary(savedCase);
         }
 
@@ -270,6 +268,19 @@ namespace RcsPunjabCoperateSociety.Services
                     fee.PaymentStatus = "SUCCESS";
                     fee.PaymentDate = DateTime.UtcNow;
                     await _feeRepository.UpdateAsync(fee, cancellationToken);
+                }
+
+                // Get dispute case to retrieve court level
+                var disputeCase = await _repository.GetDisputeCaseAsync(caseId, cancellationToken);
+                if (disputeCase != null && string.IsNullOrEmpty(disputeCase.CaseNumber))
+                {
+                    // Generate case number
+                    var caseNumber = await _repository.GenerateNextCaseNumberAsync(disputeCase.CourtLevel ?? "AR", cancellationToken);
+                    
+                    // Update case number and filing date
+                    await _repository.UpdateCaseNumberAndFilingDateAsync(caseId, caseNumber, DateTime.UtcNow, cancellationToken);
+                    
+                    _logger.LogInformation($"Generated case number {caseNumber} for Case {caseId}");
                 }
 
                 await _repository.UpdateStatusAsync(caseId, "FILED", cancellationToken);
