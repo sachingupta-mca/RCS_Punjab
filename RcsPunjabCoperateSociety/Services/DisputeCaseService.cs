@@ -2,7 +2,7 @@ using System;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Threading.Tasks;
+using AutoMapper;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.Logging;
 using RcsPunjabCoperateSociety.DTOs;
@@ -20,6 +20,7 @@ namespace RcsPunjabCoperateSociety.Services
         private readonly IDisputeDocumentRepository _documentRepository;
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly IConfiguration _configuration;
+        private readonly IMapper _mapper;
         private readonly ILogger<DisputeCaseService> _logger;
 
         public DisputeCaseService(
@@ -28,6 +29,7 @@ namespace RcsPunjabCoperateSociety.Services
             IDisputeDocumentRepository documentRepository,
             IHttpClientFactory httpClientFactory,
             IConfiguration configuration,
+            IMapper mapper,
             ILogger<DisputeCaseService> logger)
         {
             _repository = repository;
@@ -35,6 +37,7 @@ namespace RcsPunjabCoperateSociety.Services
             _documentRepository = documentRepository;
             _httpClientFactory = httpClientFactory;
             _configuration = configuration;
+            _mapper = mapper;
             _logger = logger;
         }
 
@@ -43,35 +46,30 @@ namespace RcsPunjabCoperateSociety.Services
             var disputeCase = await _repository.GetDisputeCaseAsync(caseId, cancellationToken);
             if (disputeCase == null) return null;
 
-            return new DisputeCaseViewDto
-            {
-                CaseId = disputeCase.CaseId,
-                CaseNumber = disputeCase.CaseNumber,
-                Status = disputeCase.Status,
-                CreatedOn = disputeCase.CreatedOn,
-                CourtLevel = disputeCase.CourtLevel,
-                DisputeCategory = disputeCase.DisputeCategory,
-                DisputeType = disputeCase.DisputeType,
-                PetitionerDetails = !string.IsNullOrEmpty(disputeCase.PetitionerDetails) 
-                    ? JsonSerializer.Deserialize<object>(disputeCase.PetitionerDetails) ?? new() 
-                    : new(),
-                RespondentDetails = !string.IsNullOrEmpty(disputeCase.RespondentDetails) 
-                    ? JsonSerializer.Deserialize<object>(disputeCase.RespondentDetails) ?? new() 
-                    : new(),
-                Subject = disputeCase.Subject,
-                DescriptionOfDispute = disputeCase.DescriptionOfDispute,
-                CauseOfAction = disputeCase.CauseOfAction,
-                ReliefClaimed = disputeCase.ReliefClaimed,
-                IsVerified = disputeCase.IsVerified,
-                CreatedByUserId = disputeCase.CreatedBy
-            };
+            var viewDto = _mapper.Map<DisputeCaseViewDto>(disputeCase);
+            
+            // Manually deserialize JSON fields (AutoMapper can't handle this in expression trees)
+            viewDto.PetitionerDetails = !string.IsNullOrEmpty(disputeCase.PetitionerDetails)
+                ? JsonSerializer.Deserialize<object>(disputeCase.PetitionerDetails) ?? new()
+                : new();
+            viewDto.RespondentDetails = !string.IsNullOrEmpty(disputeCase.RespondentDetails)
+                ? JsonSerializer.Deserialize<object>(disputeCase.RespondentDetails) ?? new()
+                : new();
+
+            return viewDto;
+        }
+
+        private DisputeCaseSummaryDto MapToSummary(DisputeCase disputeCase)
+        {
+            return _mapper.Map<DisputeCaseSummaryDto>(disputeCase);
         }
 
         public async Task<DisputeCaseSummaryDto> SaveCaseDetailsAsync(DisputeCaseDetailsDto request, Guid createdByUserId, CancellationToken cancellationToken)
         {
-            DisputeCase disputeCase;
+            DisputeCase? disputeCase;
             if (request.CaseId.HasValue && request.CaseId.Value != Guid.Empty)
             {
+                // Update existing case
                 disputeCase = await _repository.GetDisputeCaseAsync(request.CaseId.Value, cancellationToken);
                 if (disputeCase == null) throw new KeyNotFoundException($"Dispute Case {request.CaseId} not found.");
                 
@@ -82,6 +80,7 @@ namespace RcsPunjabCoperateSociety.Services
             }
             else
             {
+                // Create new case
                 disputeCase = new DisputeCase
                 {
                     CaseId = Guid.NewGuid(),
@@ -175,18 +174,8 @@ namespace RcsPunjabCoperateSociety.Services
             return result;
         }
 
-        private static DisputeCaseSummaryDto MapToSummary(DisputeCase savedCase)
-        {
-            return new DisputeCaseSummaryDto
-            {
-                CaseId = savedCase.CaseId,
-                CaseNumber = savedCase.CaseNumber ?? "PENDING",
-                Status = savedCase.Status,
-                CourtLevel = savedCase.CourtLevel,
-                Subject = savedCase.Subject,
-                CreatedOn = savedCase.CreatedOn
-            };
-        }
+
+        // Document management methods below
 
 
 
