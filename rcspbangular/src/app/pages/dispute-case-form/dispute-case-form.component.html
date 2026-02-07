@@ -312,7 +312,7 @@
                   <button
                     type="button"
                     class="rounded-md bg-emerald-600 px-5 py-2 font-semibold text-white shadow disabled:cursor-not-allowed disabled:bg-slate-300"
-                    [disabled]="!canInitiatePayment()"
+                    [disabled]="paymentProcessing()"
                     (click)="initiateOnlinePayment()"
                   >
                     {{

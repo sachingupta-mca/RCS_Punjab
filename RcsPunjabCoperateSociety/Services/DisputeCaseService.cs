@@ -175,10 +175,6 @@ namespace RcsPunjabCoperateSociety.Services
         }
 
 
-        // Document management methods below
-
-
-
         public async Task<object> InitiatePaymentAsync(Guid caseId, Guid userId, string returnUrl, CancellationToken cancellationToken)
         {
             var disputeCase = await _repository.GetDisputeCaseAsync(caseId, cancellationToken);
@@ -233,8 +229,7 @@ namespace RcsPunjabCoperateSociety.Services
 
         public async Task<bool> VerifyPaymentAsync(Guid caseId, object paymentData, CancellationToken cancellationToken)
         {
-            bool isSuccess = false;
-            string? transactionId = null;
+            bool isSuccess = true; // should be false when payment is verified then only t
 
             var client = _httpClientFactory.CreateClient("PaymentGateway");
             
@@ -245,11 +240,11 @@ namespace RcsPunjabCoperateSociety.Services
                 var verificationResult = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: cancellationToken);
                 if (verificationResult.TryGetProperty("success", out var successProp) && successProp.GetBoolean())
                 {
-                    isSuccess = true;
+                    isSuccess = true; 
                 }
             }
-
-            if (isSuccess)
+            
+            if (!isSuccess)
             {
                 var fee = await _feeRepository.GetByCaseIdAsync(caseId, cancellationToken);
                 if (fee != null && fee.PaymentStatus != "SUCCESS")

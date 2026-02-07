@@ -60,12 +60,18 @@ namespace RcsPunjabCoperateSociety.Controllers
         }
 
         [HttpPost("submit")]
-        public async Task<ActionResult<DisputeCaseSummaryDto>> SubmitCase([FromBody] DisputeCaseSubmissionDto request, CancellationToken cancellationToken)
+        public async Task<ActionResult<DisputeCaseSummaryDto>> SubmitCase([FromBody] DisputeCaseSubmissionDto request,[FromBody] object paymentData, CancellationToken cancellationToken)
         {
             var userId = GetCurrentUserId();
             
              try
-            {
+            {   
+                var success = await _service.VerifyPaymentAsync(request.CaseId, paymentData, cancellationToken);
+                if (success)
+                {
+                    return Ok(new { Message = "Payment Verified and Case Filed." });
+                }
+                return BadRequest(new { Message = "Payment Verification Failed." });
                 var result = await _service.SubmitCaseAsync(request, userId, cancellationToken);
                 return Ok(result);
             }
@@ -78,8 +84,6 @@ namespace RcsPunjabCoperateSociety.Controllers
                 return BadRequest(new { Message = ex.Message });
             }
         }
-
-
 
         [HttpGet("my-disputes")]
         public async Task<IActionResult> GetMyDisputes(CancellationToken cancellationToken)
@@ -97,16 +101,16 @@ namespace RcsPunjabCoperateSociety.Controllers
             return Ok(paymentPayload);
         }
 
-        [HttpPost("{caseId}/verify-payment")]
-        public async Task<IActionResult> VerifyPayment(Guid caseId, [FromBody] object paymentData, CancellationToken cancellationToken)
-        {
-            var success = await _service.VerifyPaymentAsync(caseId, paymentData, cancellationToken);
-            if (success)
-            {
-                return Ok(new { Message = "Payment Verified and Case Filed." });
-            }
-            return BadRequest(new { Message = "Payment Verification Failed." });
-        }
+        // [HttpPost("{caseId}/verify-payment")]
+        // public async Task<IActionResult> VerifyPayment(Guid caseId, [FromBody] object paymentData, CancellationToken cancellationToken)
+        // {
+        //     var success = await _service.VerifyPaymentAsync(caseId, paymentData, cancellationToken);
+        //     if (success)
+        //     {
+        //         return Ok(new { Message = "Payment Verified and Case Filed." });
+        //     }
+        //     return BadRequest(new { Message = "Payment Verification Failed." });
+        // }
 
         [HttpPost("{caseId}/documents")]
         public async Task<IActionResult> UploadDocument(Guid caseId, [FromForm] DisputeDocumentUploadDto request, CancellationToken cancellationToken)

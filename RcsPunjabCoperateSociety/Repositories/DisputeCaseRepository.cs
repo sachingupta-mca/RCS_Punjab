@@ -142,34 +142,6 @@ namespace RcsPunjabCoperateSociety.Repositories
             return rows > 0;
         }
         
-        // public async Task<DisputeDocument> UpsertDocumentAsync(DisputeDocument document, CancellationToken cancellationToken)
-        // {
-        //      const string sql = @"
-        //         INSERT INTO dispute_documents (
-        //             document_id,
-        //             case_id,
-        //             document_type_id,
-        //             original_file_name,
-        //             storage_path,
-        //             file_size_bytes,
-        //             uploaded_on,
-        //             uploaded_by
-        //         ) VALUES (
-        //             @DocumentId,
-        //             @CaseId,
-        //             @DocumentTypeId,
-        //             @OriginalFileName,
-        //             @StoragePath,
-        //             @FileSizeBytes,
-        //             NOW(),
-        //             @UploadedBy
-        //         )
-        //         RETURNING *;";
-
-        //     using var connection = _connectionFactory.CreateConnection();
-        //     return await connection.QuerySingleAsync<DisputeDocument>(new CommandDefinition(sql, document, cancellationToken: cancellationToken));
-        // }
-
         public async Task<string> GenerateNextCaseNumberAsync(string courtLevel, CancellationToken cancellationToken)
         {
             var currentYear = DateTime.UtcNow.Year;

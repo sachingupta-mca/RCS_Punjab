@@ -18,10 +18,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, forkJoin, firstValueFrom } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { PaymentGatewayService } from '../../core/services/payment-gateway.service';
-import {
-  CreatePaymentRequest,
-  CreatePaymentResponse,
-} from '../../core/models/payment-gateway.models';
+import { CreatePaymentResponse } from '../../core/models/payment-gateway.models';
 
 import { DisputeCaseService } from '../../core/services/dispute-case.service';
 import {
@@ -347,12 +344,13 @@ export class DisputeCaseFormComponent implements OnInit {
       ).length,
   );
 
-  readonly canInitiatePayment = computed(
-    () =>
+  readonly canInitiatePayment = computed(() => {
+    return (
       !!this.caseId() &&
       this.pendingDocumentsCount() === 0 &&
-      this.verificationForm.valid,
-  );
+      this.verificationForm.valid
+    );
+  });
 
   handleDocumentChange(key: string, event: Event): void {
     const target = event.target as HTMLInputElement;
@@ -619,30 +617,10 @@ export class DisputeCaseFormComponent implements OnInit {
       return;
     }
 
-    const currentUserId =
-      this.authService.currentUser?.id ?? this.authService.userId;
-    if (!currentUserId) {
-      this.error.set(
-        'Unable to identify the logged-in user. Please sign in again.',
-      );
-      return;
-    }
-
-    // Fixed fee for dispute
-    const amount = 500;
-
-    const paymentPayload: CreatePaymentRequest = {
-      orderId: caseId,
-      userId: currentUserId,
-      amount,
-      paymentMethod: 'ONLINE',
-      gateway: 'Razorpay',
-    };
-
     this.paymentProcessing.set(true);
     try {
       const response = await firstValueFrom(
-        this.paymentGatewayService.createPayment(paymentPayload),
+        this.disputeService.initiatePayment(caseId, 'initiate-payment'),
       );
       this.paymentDetails.set(response);
       this.paymentMessage.set(
