@@ -60,18 +60,12 @@ namespace RcsPunjabCoperateSociety.Controllers
         }
 
         [HttpPost("submit")]
-        public async Task<ActionResult<DisputeCaseSummaryDto>> SubmitCase([FromBody] DisputeCaseSubmissionDto request,[FromBody] object paymentData, CancellationToken cancellationToken)
+        public async Task<ActionResult<DisputeCaseSummaryDto>> SubmitCase([FromBody] DisputeCaseSubmissionDto request, CancellationToken cancellationToken)
         {
             var userId = GetCurrentUserId();
             
-             try
-            {   
-                var success = await _service.VerifyPaymentAsync(request.CaseId, paymentData, cancellationToken);
-                if (success)
-                {
-                    return Ok(new { Message = "Payment Verified and Case Filed." });
-                }
-                return BadRequest(new { Message = "Payment Verification Failed." });
+            try
+            {
                 var result = await _service.SubmitCaseAsync(request, userId, cancellationToken);
                 return Ok(result);
             }
@@ -96,9 +90,20 @@ namespace RcsPunjabCoperateSociety.Controllers
         [HttpPost("{caseId}/initiate-payment")]
         public async Task<IActionResult> InitiatePayment(Guid caseId, [FromQuery] string returnUrl, CancellationToken cancellationToken)
         {
-            var userId = GetCurrentUserId();
-            var paymentPayload = await _service.InitiatePaymentAsync(caseId, userId, returnUrl, cancellationToken);
-            return Ok(paymentPayload);
+            try
+            {
+                var userId = GetCurrentUserId();
+                var paymentPayload = await _service.InitiatePaymentAsync(caseId, userId, returnUrl, cancellationToken);
+                return Ok(paymentPayload);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new { Message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { Message = "An error occurred while initiating payment", Error = ex.Message });
+            }
         }
 
         // [HttpPost("{caseId}/verify-payment")]

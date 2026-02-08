@@ -175,57 +175,167 @@ namespace RcsPunjabCoperateSociety.Services
         }
 
 
+        // ========== TESTING VERSION (ACTIVE) - Generates case number immediately ==========
         public async Task<object> InitiatePaymentAsync(Guid caseId, Guid userId, string returnUrl, CancellationToken cancellationToken)
         {
-            var disputeCase = await _repository.GetDisputeCaseAsync(caseId, cancellationToken);
-            if (disputeCase == null) throw new KeyNotFoundException("Case not found");
-
-            decimal feeAmount = 500.00m; 
-            string orderId = $"DIS-{caseId}-{DateTime.UtcNow.Ticks}";
-
-            var disputeFee = new DisputeFee
+            try
             {
-                FeeId = Guid.NewGuid(),
-                CaseId = caseId,
-                CalculatedAmount = feeAmount,
-                TransactionId = null, 
-                PaymentStatus = "PENDING",
-                PaymentDate = null,
-                CreatedBy = userId
-            };
-            await _feeRepository.CreateAsync(disputeFee, cancellationToken);
+                var disputeCase = await _repository.GetDisputeCaseAsync(caseId, cancellationToken);
+                if (disputeCase == null) throw new KeyNotFoundException("Case not found");
 
-            var client = _httpClientFactory.CreateClient("PaymentGateway");
-            var requestDto = new PaymentInitiateRequestDto
+                // Generate case number immediately (for testing without payment)
+                if (string.IsNullOrEmpty(disputeCase.CaseNumber))
+                {
+                    var caseNumber = await _repository.GenerateNextCaseNumberAsync(disputeCase.CourtLevel ?? "AR", cancellationToken);
+                    await _repository.UpdateCaseNumberAndFilingDateAsync(caseId, caseNumber, DateTime.UtcNow, cancellationToken);
+                    _logger.LogInformation($"Generated case number {caseNumber} for Case {caseId}");
+                }
+
+                // Update status to FILED immediately (for testing without payment)
+                await _repository.UpdateStatusAsync(caseId, "FILED", cancellationToken);
+
+                decimal feeAmount = 500.00m; 
+                string orderId = $"DIS-{caseId}-{DateTime.UtcNow.Ticks}";
+
+                // Create fee record
+                var disputeFee = new DisputeFee
+                {
+                    FeeId = Guid.NewGuid(),
+                    CaseId = caseId,
+                    CalculatedAmount = feeAmount,
+                    TransactionId = orderId,
+                    PaymentStatus = "SUCCESS", // Mark as success for testing
+                    PaymentDate = DateTime.UtcNow,
+                    CreatedBy = userId
+                };
+                await _feeRepository.CreateAsync(disputeFee, cancellationToken);
+
+                _logger.LogInformation($"Case {caseId} filed successfully with fee record created");
+
+                // Optional: Try to call payment gateway (but don't fail if it errors)
+                string? redirectUrl = null;
+                string? transactionId = orderId;
+
+                try
+                {
+                    var client = _httpClientFactory.CreateClient("PaymentGateway");
+                    var requestDto = new PaymentInitiateRequestDto
+                    {
+                        UserId = userId,
+                        Amount = feeAmount,
+                        OrderId = orderId,
+                        Gateway = PaymentGateway.SBIEpay, 
+                        PaymentMethod = "NetBanking",
+                        SocietyID = 0
+                    };
+
+                    var response = await client.PostAsJsonAsync("api/Payments/CreatePayment", requestDto, cancellationToken);
+                    
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var paymentResponse = await response.Content.ReadFromJsonAsync<PaymentInitiateResponseDto>(cancellationToken: cancellationToken);
+                        if (paymentResponse != null)
+                        {
+                            redirectUrl = paymentResponse.RedirectUrl;
+                            transactionId = paymentResponse.TransactionId;
+                            
+                            // Update transaction ID if payment gateway responded
+                            disputeFee.TransactionId = paymentResponse.TransactionId;
+                            await _feeRepository.UpdateAsync(disputeFee, cancellationToken);
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning($"Payment gateway call failed, but case is already filed. Error: {ex.Message}");
+                    // Continue anyway since case is already filed
+                }
+
+                return new 
+                {
+                    CaseId = caseId,
+                    Amount = feeAmount,
+                    FeeType = "DISPUTE_FILING",
+                    UserId = userId,
+                    RedirectUrl = redirectUrl,
+                    TransactionId = transactionId,
+                    Message = "Case filed successfully"
+                };
+            }
+            catch (Exception ex)
             {
-                UserId = userId,
-                Amount = feeAmount,
-                OrderId = orderId,
-                Gateway = PaymentGateway.SBIEpay, 
-                PaymentMethod = "NetBanking",
-                SocietyID = 0
-            };
-
-            var response = await client.PostAsJsonAsync("api/Payments/CreatePayment", requestDto, cancellationToken);
-            response.EnsureSuccessStatusCode();
-
-            var paymentResponse = await response.Content.ReadFromJsonAsync<PaymentInitiateResponseDto>(cancellationToken: cancellationToken);
-
-             if (paymentResponse != null)
-             {
-                 disputeFee.TransactionId = paymentResponse.TransactionId; 
-             }
-
-            return new 
-            {
-                CaseId = caseId,
-                Amount = feeAmount,
-                FeeType = "DISPUTE_FILING",
-                UserId = userId,
-                RedirectUrl = paymentResponse?.RedirectUrl,
-                TransactionId = paymentResponse?.TransactionId
-            };
+                _logger.LogError($"Error in InitiatePaymentAsync for case {caseId}: {ex.Message}", ex);
+                throw;
+            }
         }
+
+        /* //  ========== PRODUCTION VERSION (COMMENTED) - Generate case number after payment verification ==========
+        //  * Uncomment this version and comment out the testing version above when ready for production
+        //  * 
+        public async Task<object> InitiatePaymentAsync(Guid caseId, Guid userId, string returnUrl, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var disputeCase = await _repository.GetDisputeCaseAsync(caseId, cancellationToken);
+                if (disputeCase == null) throw new KeyNotFoundException("Case not found");
+
+                decimal feeAmount = 500.00m; 
+                string orderId = $"DIS-{caseId}-{DateTime.UtcNow.Ticks}";
+
+                // Create PENDING fee record (will be updated after payment verification)
+                var disputeFee = new DisputeFee
+                {
+                    FeeId = Guid.NewGuid(),
+                    CaseId = caseId,
+                    CalculatedAmount = feeAmount,
+                    TransactionId = null, 
+                    PaymentStatus = "PENDING",
+                    PaymentDate = null,
+                    CreatedBy = userId
+                };
+                await _feeRepository.CreateAsync(disputeFee, cancellationToken);
+
+                // Call payment gateway
+                var client = _httpClientFactory.CreateClient("PaymentGateway");
+                var requestDto = new PaymentInitiateRequestDto
+                {
+                    UserId = userId,
+                    Amount = feeAmount,
+                    OrderId = orderId,
+                    Gateway = PaymentGateway.SBIEpay, 
+                    PaymentMethod = "NetBanking",
+                    SocietyID = 0
+                };
+
+                var response = await client.PostAsJsonAsync("api/Payments/CreatePayment", requestDto, cancellationToken);
+                response.EnsureSuccessStatusCode();
+
+                var paymentResponse = await response.Content.ReadFromJsonAsync<PaymentInitiateResponseDto>(cancellationToken: cancellationToken);
+
+                if (paymentResponse != null)
+                {
+                    disputeFee.TransactionId = paymentResponse.TransactionId;
+                    await _feeRepository.UpdateAsync(disputeFee, cancellationToken);
+                }
+
+                return new 
+                {
+                    CaseId = caseId,
+                    Amount = feeAmount,
+                    FeeType = "DISPUTE_FILING",
+                    UserId = userId,
+                    RedirectUrl = paymentResponse?.RedirectUrl,
+                    TransactionId = paymentResponse?.TransactionId,
+                    Message = "Payment initiated. Please complete payment to file case."
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error in InitiatePaymentAsync for case {caseId}: {ex.Message}", ex);
+                throw;
+            }
+        }
+        */
 
         public async Task<bool> VerifyPaymentAsync(Guid caseId, object paymentData, CancellationToken cancellationToken)
         {
