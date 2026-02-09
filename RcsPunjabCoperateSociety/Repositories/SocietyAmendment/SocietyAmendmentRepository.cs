@@ -93,13 +93,24 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
             IDbTransaction tx)
         {
             // _logger.LogInformation("[UpdateStatusAsync] Updating amendment {AmendmentId}: Status={Status}, IsLocked={IsLocked}", 
-                // amendmentId, status, isLocked);
+            // amendmentId, status, isLocked);
             //   is_locked = @IsLocked,
+            var isLocked = false;
+            if (status == "DRAFT" || status == "RETURNED_SOCIETY" || status == "RETURNED")
+            {
+                isLocked = false;
+            }
+            else
+            {
+                isLocked = true;
+            }
+
             const string sql = @"
                 UPDATE society_amendments
                 SET
                     status = @Status,                  
                     submitted_at = COALESCE(@SubmittedAt, submitted_at),
+                    is_locked = @IsLocked,
                     updated_at = NOW(),
                     updated_by = @UserId
                 WHERE amendment_id = @AmendmentId;
@@ -109,12 +120,12 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
             {
                 AmendmentId = amendmentId,
                 Status = status,
-                // IsLocked = isLocked,
+                IsLocked = isLocked,
                 SubmittedAt = submittedAt,
                 UserId = userId
             }, tx);
-            
-            // _logger.LogInformation("[UpdateStatusAsync] SQL Update completed. Rows affected: {RowsAffected}", rowsAffected);
+
+            _logger.LogInformation("[UpdateStatusAsync] SQL Update completed. Rows affected: {RowsAffected}", rowsAffected);
         }
 
         // public async Task UpdateDraftStatusAsync(
@@ -136,7 +147,7 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
         //         // RETURNED_SOCIETY = unlocked (false)
         //         // All other statuses = locked (true)
         //         // bool isLocked = !plan.ToStatus.Equals("AMEND_RETURNED_SOCIETY", StringComparison.OrdinalIgnoreCase);
-                
+
         //         // Use resolved business status passed from service
         //         // string businessStatus = targetBusinessStatus ?? plan.ToStatus;
         //         var amendmentUpdatedRows = await connection.ExecuteAsync(
@@ -260,7 +271,7 @@ namespace RcsPunjabCoperateSociety.Repositories.SocietyAmendment
         {
             // Use transaction's connection if available, otherwise use repository's connection
             var connection = tx?.Connection ?? _connection;
-            
+
             var action = await connection.QueryFirstOrDefaultAsync<WorkflowActionRecord>(
                 @"SELECT a.action_id AS ActionId,
                          a.from_status_id AS FromStatusId,

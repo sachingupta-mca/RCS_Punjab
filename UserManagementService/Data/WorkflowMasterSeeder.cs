@@ -41,8 +41,17 @@ public class WorkflowMasterSeeder
         new("AC_PENDING_SR_AUDITOR", "Audit Calendar send to Sr. Auditor", 140, "Sr. Auditor to review Audit Calendar"),
         new("AC_RETURNED_TO_INSPECTOR", "Audit Calendar Returned to Inspector", 150, "Sr. Auditor returned Audit Calendar to Inspector"),
         new("AC_PENDING_AUDIT_OFFICER", "Audit Calendar send to Audit Officer", 150, "Audit Officer takes the final call whether to accept or reject"),
-		new("AC_APPROVED", "Audit Calendar Approved", 160, "Audit Officer Approves"),
-        new("AC_REJECTED", "Audit Calendar Rejected", 170, "Audit Officer Rejected")
+        new("AC_APPROVED", "Audit Calendar Approved", 160, "Audit Officer Approves"),
+        new("AC_REJECTED", "Audit Calendar Rejected", 170, "Audit Officer Rejected"),
+
+        // --- Annual Return Module ---
+        new("AR_DRAFT", "Draft", 200, "Draft Annual Return"),
+        new("FILED", "Filed", 210, "Filed by Society"),
+        new("PENDING_AUDIT", "Pending Audit", 215, "Pending Audit/Verification by Dealing Hand"),
+        new("RETURNED_FOR_CORRECTION", "Returned For Correction", 220, "Returned to Society for corrections"),
+        new("PENDING_APPROVAL", "Pending Approval", 230, "Pending Approval with Assistant Registrar"),
+        new("RETURNED_FOR_RE_EXAMINATION", "Returned For Re-Examination", 240, "Returned to Dealing Hand for re-examination"),
+        new("ACCEPTED", "Accepted", 250, "Annual Return Accepted")
     };
 
     private static readonly WorkflowActionSeed[] ActionSeeds =
@@ -56,7 +65,7 @@ public class WorkflowMasterSeeder
         new("ASSIGN_INSPECTOR", "Assign Inspector", "PENDING_AR_REVIEW", "PENDING_INSPECTOR_VERIFY", "actions:pending_ar_review", "Assistant Registrar assigns inspector for field verification."),
         new("INSPECTOR_SUBMIT", "Submit Field Report and Forward to Assistant Registrar for Approval", "PENDING_INSPECTOR_VERIFY", "PENDING_AR_APPROVAL", "actions:pending_inspector_verify", "Inspector submits verification report to Assistant Registrar."),
         new("FORWARD_AR_APPROVAL", "Forward to Deputy Registrar for Approval", "PENDING_AR_APPROVAL", "PENDING_DR_APPROVAL", "actions:pending_dr_approval", "Assistant Registrar forwards with inspector report for DR approval."),
-        new("JOINT_REJECT", "Reject Application", "PENDING_AR_APPROVAL", "REJECTED", "actions:pending_ar_approval", "Assistant Registrar rejects the application with speaking order."),       
+        new("JOINT_REJECT", "Reject Application", "PENDING_AR_APPROVAL", "REJECTED", "actions:pending_ar_approval", "Assistant Registrar rejects the application with speaking order."),
         new("DR_FINAL_APPROVAL", "Deputy Registrar Final Approval and forword for Assistant Registrar Digital Signature", "PENDING_DR_APPROVAL", "APPROVED_PENDING_SIGNING", "actions:pending_dr_approval", "Deputy Registrar grants final approval and routes to AR for signing."),
         new("AR_DIGITAL_SIGNATURE", "Assistant Registrar Digital Signature", "APPROVED_PENDING_SIGNING", "APPROVED", "actions:pending_dr_approval", "Assistant Registrar signs the document digitally."),
         new("RETURN_APPLICANT", "Return to Applicant by Dealing Hand", "SUBMITTED_NEW", "RETURNED_APPLICANT", "actions:submitted_new", "Returns the application to the applicant with objections."),
@@ -79,7 +88,26 @@ public class WorkflowMasterSeeder
         new("AC_RETURN", "Audit Calendar Returned", "AC_PENDING_SR_AUDITOR", "AC_RETURNED_TO_INSPECTOR", "actions:audit_calendar_return", "Sr. Auditor Returns the Audit Calendar to Audit Inspector"),
         new("AC_FORWARD_AO", "Forward to Audit Inspector", "AC_PENDING_SR_AUDITOR", "AC_PENDING_AUDIT_OFFICER", "actions:audit_calendar_forward_to_ao", "Sr. Auditor verifies and forward it to AO for approval"),
         new("AC_APPROVED", "Audit Officer Approves", "AC_PENDING_AUDIT_OFFICER", "AC_APPROVED", "actions:audit_calendar_approval", "Audit Officer Verifies and Approves the Audit Calendar"),
-        new("AC_REJECTED", "Audit Officer Rejected", "AC_PENDING_AUDIT_OFFICER", "AC_REJECTED", "actions:audit_calendar_approval", "Audit Officer Verifies and Reject the Audit Calendar")
+        new("AC_REJECTED", "Audit Officer Rejected", "AC_PENDING_AUDIT_OFFICER", "AC_REJECTED", "actions:audit_calendar_approval", "Audit Officer Verifies and Reject the Audit Calendar"),
+
+        // --- Annual Return Module ---
+        // 1. Society: Draft -> FILED (Submit)
+        new("AR_SUBMIT", "Submit Annual Return", "AR_DRAFT", "FILED", "annual_return:society:submit", "Society submits Annual Return"),
+        
+        // 2. Society: RETURNED_FOR_CORRECTION -> FILED (Resubmit)
+        new("AR_RESUBMIT", "Resubmit Annual Return", "RETURNED_FOR_CORRECTION", "FILED", "annual_return:society:resubmit", "Society resubmits Annual Return"),
+        // 3. Dealing Hand: FILED -> PENDING_APPROVAL (Processing/Forward)
+        new("AR_FORWARD_AR", "Forward Annual Return to AR", "FILED", "PENDING_APPROVAL", "annual_return:dh:process", "Dealing Hand verifies and forwards to AR"),
+        // 4. Dealing Hand: FILED -> RETURNED_FOR_CORRECTION (Return to Society)
+        new("AR_RETURN_SOCIETY", "Return Annual Return to Society", "FILED", "RETURNED_FOR_CORRECTION", "annual_return:dh:return", "Dealing Hand returns query to society", RemarksRequired: true),
+        
+        // 5. Dealing Hand: RETURNED_FOR_RE_EXAMINATION -> PENDING_APPROVAL (Re-Process)
+        new("AR_FORWARD_AR", "Forward Annual Return to AR", "RETURNED_FOR_RE_EXAMINATION", "PENDING_APPROVAL", "annual_return:dh:process", "Dealing Hand re-forwards to AR"),
+        // 6. AR: PENDING_APPROVAL -> ACCEPTED (Approve)
+        new("AR_APPROVE", "Approve Annual Return", "PENDING_APPROVAL", "ACCEPTED", "annual_return:ar:approve", "Assistant Registrar approves the Annual Return"),
+        // 7. AR: PENDING_APPROVAL -> RETURNED_FOR_RE_EXAMINATION (Return to Dealing Hand)
+        new("AR_RETURN_DH", "Return Annual Return to Dealing Hand", "PENDING_APPROVAL", "RETURNED_FOR_RE_EXAMINATION", "annual_return:ar:return", "AR returns to Dealing Hand", RemarksRequired: true),
+
 };
 
     private const string StatusUpsertSql = @"
@@ -150,10 +178,10 @@ public class WorkflowMasterSeeder
             // var fromStatusId = await GetStatusIdAsync(action.FromStatus);
             int? fromStatusId = null;
 
-if (!string.IsNullOrWhiteSpace(action.FromStatus))
-{
-    fromStatusId = await GetStatusIdAsync(action.FromStatus);
-}
+            if (!string.IsNullOrWhiteSpace(action.FromStatus))
+            {
+                fromStatusId = await GetStatusIdAsync(action.FromStatus);
+            }
 
             var toStatusId = await GetStatusIdAsync(action.ToStatus);
             var permissionId = await GetPermissionIdAsync(action.PermissionKey);
@@ -171,8 +199,11 @@ if (!string.IsNullOrWhiteSpace(action.FromStatus))
             };
 
             var rowsAffected = await _db.ExecuteAsync(ActionUpdateSql, param);
+            Console.WriteLine($"[Seeder] Action {action.ActionCode} (From {action.FromStatus} ID:{fromStatusId}) -> Update Rows: {rowsAffected}");
+
             if (rowsAffected == 0)
             {
+                Console.WriteLine($"[Seeder] Action {action.ActionCode} (From {action.FromStatus}) -> INSERTING");
                 await _db.ExecuteAsync(ActionInsertSql, param);
             }
         }

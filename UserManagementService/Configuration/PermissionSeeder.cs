@@ -41,14 +41,15 @@ namespace UserManagementService.Configuration
 
             // We need to resolve Role IDs and Permission IDs.
             // Re-using the logic from the deleted seeder but inside this static method.
-            
+
             var db = scope.ServiceProvider.GetRequiredService<System.Data.IDbConnection>();
 
             // 1. Get Role IDs
             var societyUserRoleId = await Dapper.SqlMapper.ExecuteScalarAsync<int?>(db, "SELECT id FROM roles WHERE role_key = 'societyuser'");
             var assistantRegistrarRoleId = await Dapper.SqlMapper.ExecuteScalarAsync<int?>(db, "SELECT id FROM roles WHERE role_key = 'assistantregistrar'");
+            var dealingHandRoleId = await Dapper.SqlMapper.ExecuteScalarAsync<int?>(db, "SELECT id FROM roles WHERE role_key = 'dealinghand'");
 
-            if (!societyUserRoleId.HasValue && !assistantRegistrarRoleId.HasValue) return;
+            if (!societyUserRoleId.HasValue && !assistantRegistrarRoleId.HasValue && !dealingHandRoleId.HasValue) return;
 
             // 2. Define Mappings
             var mappings = new Dictionary<string, string[]>
@@ -56,7 +57,11 @@ namespace UserManagementService.Configuration
                 ["societyuser"] = new[]
                 {
                     AppPermissions.AmendmentSocietySave,
-                    AppPermissions.AmendmentSocietyView
+                    AppPermissions.AmendmentSocietyView,
+                    // Annual Return
+                    AppPermissions.AnnualReturnSubmit,
+                    AppPermissions.AnnualReturnResubmit,
+                    AppPermissions.AnnualReturnView
                 },
                 ["assistantregistrar"] = new[]
                 {
@@ -69,14 +74,30 @@ namespace UserManagementService.Configuration
                     AppPermissions.WorkflowActionsPendingArReview,
                     AppPermissions.WorkflowActionsPendingArApproval,
                     AppPermissions.ApprovalsInboxViewArReview,
-                    AppPermissions.ApprovalsInboxViewPendingApproval
+                    AppPermissions.ApprovalsInboxViewPendingApproval,
+
+                    // Annual Return
+                    AppPermissions.AnnualReturnApprove,
+                    AppPermissions.AnnualReturnReturnToDh,
+                    AppPermissions.AnnualReturnView
+                },
+                ["dealinghand"] = new[]
+                {
+                    // Annual Return
+                    AppPermissions.AnnualReturnForwardAr,
+                    AppPermissions.AnnualReturnReturnToSociety,
+                    AppPermissions.AnnualReturnView
                 }
             };
 
             // 3. Assign
             foreach (var (roleKey, permissions) in mappings)
             {
-                int? roleId = roleKey == "societyuser" ? societyUserRoleId : assistantRegistrarRoleId;
+                int? roleId = null;
+                if (roleKey == "societyuser") roleId = societyUserRoleId;
+                else if (roleKey == "assistantregistrar") roleId = assistantRegistrarRoleId;
+                else if (roleKey == "dealinghand") roleId = dealingHandRoleId;
+
                 if (!roleId.HasValue) continue;
 
                 foreach (var permKey in permissions)
@@ -84,9 +105,9 @@ namespace UserManagementService.Configuration
                     var permissionId = await Dapper.SqlMapper.ExecuteScalarAsync<Guid?>(db, "SELECT id FROM permissions WHERE permission_key = @Key", new { Key = permKey });
                     if (permissionId.HasValue)
                     {
-                         var exists = await Dapper.SqlMapper.ExecuteScalarAsync<bool>(db, 
-                            "SELECT EXISTS(SELECT 1 FROM role_permissions WHERE role_id = @RoleId AND permission_id = @PermissionId)",
-                            new { RoleId = roleId.Value, PermissionId = permissionId.Value });
+                        var exists = await Dapper.SqlMapper.ExecuteScalarAsync<bool>(db,
+                           "SELECT EXISTS(SELECT 1 FROM role_permissions WHERE role_id = @RoleId AND permission_id = @PermissionId)",
+                           new { RoleId = roleId.Value, PermissionId = permissionId.Value });
 
                         if (!exists)
                         {

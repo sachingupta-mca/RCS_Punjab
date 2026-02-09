@@ -91,7 +91,8 @@ namespace RcsPunjabCoperateSociety.Repositories.AnnualReturn
                 UPDATE annual_returns
                 SET
                     status = @Status,
-                    is_locked = @IsLocked,
+                    is_locked = CASE WHEN @Status = 'RETURNED_FOR_CORRECTION' OR @Status = 'AR_DRAFT' THEN FALSE ELSE TRUE END,
+                    filed_at = COALESCE(@SubmittedAt, filed_at),
                     updated_at = NOW()
                 WHERE annual_return_id = @AnnualReturnId;
             ";
@@ -100,7 +101,7 @@ namespace RcsPunjabCoperateSociety.Repositories.AnnualReturn
             {
                 AnnualReturnId = annualReturnId,
                 Status = status,
-                IsLocked = isLocked
+                SubmittedAt = submittedAt
             }, tx);
         }
 

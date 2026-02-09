@@ -107,6 +107,34 @@ SELECT ac.calendar_id            AS ApplicationId,
        'Audit Calendar'                AS Module
   FROM audit_calendar ac
        LEFT JOIN society_master sm ON sm.society_id = ac.society_id
+UNION ALL
+SELECT ar.annual_return_id       AS ApplicationId,
+       CAST(ar.annual_return_id AS VARCHAR) AS ApplicationNumber,
+       0                          AS StatusId,
+       COALESCE(
+        (SELECT asm.status_code 
+           FROM application_workflow_history h
+           JOIN application_workflow_status_master asm ON asm.status_id = h.to_status_id
+          WHERE h.application_id = ar.annual_return_id
+          ORDER BY h.created_on DESC
+          LIMIT 1),
+        ar.status
+       )                          AS CurrentStatusCode,
+       NULL                       AS AssignedRole,
+       ar.filed_at                AS CreatedOn,
+       ar.updated_at            AS SubmittedOn,
+       sm.society_name            AS ProposedSocietyName,
+       NULL                       AS AreaOfOperations,
+       NULL                       AS PrimaryContactPersonName,
+       NULL                       AS ContactMobile,
+       NULL                       AS SocietyEmail,
+       NULL                       AS ProposedRegisteredAddress,
+       NULL                       AS FeeAmount,
+       NULL                       AS TotalMembers,
+       NULL                       AS TotalShareCapital,
+       'ANNUAL_RETURN'            AS Module
+  FROM annual_returns ar
+       LEFT JOIN society_master sm ON sm.society_id = ar.society_id
  ORDER BY CreatedOn DESC
  LIMIT @Limit;";
 
@@ -173,6 +201,35 @@ SELECT * FROM (
        'Amendment'                AS Module
       FROM society_amendments sa
            LEFT JOIN society_master sm ON sm.society_id = sa.society_id
+           LEFT JOIN society_contact_details scd ON scd.society_id = sa.society_id
+     UNION ALL
+    SELECT ar.annual_return_id       AS ApplicationId,
+           CAST(ar.annual_return_id AS VARCHAR) AS ApplicationNumber,
+           0                          AS StatusId,
+       COALESCE(
+        (SELECT asm.status_code 
+           FROM application_workflow_history h
+           JOIN application_workflow_status_master asm ON asm.status_id = h.to_status_id
+          WHERE h.application_id = ar.annual_return_id
+          ORDER BY h.created_on DESC
+          LIMIT 1),
+        ar.status
+       )                          AS CurrentStatusCode,
+       NULL                       AS AssignedRole,
+       ar.filed_at                AS CreatedOn,
+       ar.updated_at            AS SubmittedOn,
+       sm.society_name            AS ProposedSocietyName,
+       NULL                       AS AreaOfOperations,
+       NULL                       AS PrimaryContactPersonName,
+       NULL                       AS ContactMobile,
+       NULL                       AS SocietyEmail,
+       NULL                       AS ProposedRegisteredAddress,
+       NULL                       AS FeeAmount,
+       NULL                       AS TotalMembers,
+       NULL                       AS TotalShareCapital,
+       'ANNUAL_RETURN'            AS Module
+      FROM annual_returns ar
+           LEFT JOIN society_master sm ON sm.society_id = ar.society_id
 ) AS CombinedCases
  WHERE ApplicationId = @ApplicationId
  LIMIT 1;";
@@ -492,7 +549,7 @@ ORDER BY application_id, created_on DESC;";
                   AND to_status_id = @ToStatusId
                 ORDER BY action_code
                 LIMIT 1;";
-            
+
             var actionId = await connection.ExecuteScalarAsync<int?>(getActionIdSql, new { FromStatusId = fromStatusId.Value, ToStatusId = toStatusId.Value }, transaction);
 
             if (actionId.HasValue)
@@ -558,7 +615,7 @@ ORDER BY application_id, created_on DESC;";
     {
         using var connection = _connectionFactory.CreateConnection();
         await OpenConnectionAsync(connection, CancellationToken.None);
-        
+
         await RecordWorkflowHistoryAsync(connection, null, applicationId, oldStatusCode, newStatusCode, fromUserId, comments, moduleCode);
     }
 }
