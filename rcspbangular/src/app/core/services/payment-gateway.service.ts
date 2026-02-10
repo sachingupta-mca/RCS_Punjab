@@ -14,7 +14,7 @@ export class PaymentGatewayService {
   private readonly http = inject(HttpClient);
   private readonly apiBase = environment.paymentGatewayApiBaseUrl.replace(
     /\/$/,
-    ''
+    '',
   );
 
   createPayment(payload: CreatePaymentRequest) {
@@ -22,7 +22,7 @@ export class PaymentGatewayService {
       .post(
         this.buildUrl('/Payments/CreatePayment'),
         payload,
-        this.textResponseOptions
+        this.textResponseOptions,
       )
       .pipe(map((raw) => this.parseResponse<CreatePaymentResponse>(raw)));
   }
@@ -32,7 +32,7 @@ export class PaymentGatewayService {
       .post(
         this.buildUrl(`/Payments/verify/${gateway}`),
         payload,
-        this.textResponseOptions
+        this.textResponseOptions,
       )
       .pipe(map((raw) => this.parseResponse<VerifyPaymentResponse>(raw)));
   }

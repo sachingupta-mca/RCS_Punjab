@@ -20,19 +20,15 @@ public class ApplicationRegistrationController : ControllerBase
     }
     [Authorize(Policy = AppPermissions.RegistrationSaveSocietyContactDetails)]
     [HttpPost("society-contact-details")]
-    public async Task<ActionResult<ApplicationRegistrationSummaryDto>> SaveSocietyContactDetailsAsync(
-        [FromBody] SocietyContactDetailsRequestDto request,
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<ApplicationRegistrationSummaryDto>> SaveSocietyContactDetailsAsync([FromBody] SocietyContactDetailsRequestDto request,CancellationToken cancellationToken)
     {
         var result = await _applicationRegistrationService.SaveSocietyContactDetailsAsync(request, cancellationToken);
         return CreatedAtRoute("GetApplicationRegistrationById", new { applicationId = result.ApplicationId }, result);
     }
+    
     [Authorize(Policy = AppPermissions.RegistrationUpdateSocietyContactDetails)]
     [HttpPut("society-contact-details/{applicationId:guid}")]
-    public async Task<ActionResult<ApplicationRegistrationSummaryDto>> UpdateSocietyContactDetailsAsync(
-        Guid applicationId,
-        [FromBody] SocietyContactDetailsRequestDto request,
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<ApplicationRegistrationSummaryDto>> UpdateSocietyContactDetailsAsync(Guid applicationId,[FromBody] SocietyContactDetailsRequestDto request,CancellationToken cancellationToken)
     {
         if (request.ApplicationId.HasValue && request.ApplicationId.Value != applicationId)
         {
@@ -46,9 +42,7 @@ public class ApplicationRegistrationController : ControllerBase
 
     [Authorize(Policy = AppPermissions.RegistrationSaveMembers)]
     [HttpPut("members")]
-    public async Task<ActionResult<ApplicationRegistrationSummaryDto>> SaveMembersAsync(
-        [FromBody] MembersUpsertRequestDto request,
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<ApplicationRegistrationSummaryDto>> SaveMembersAsync([FromBody] MembersUpsertRequestDto request,CancellationToken cancellationToken)
     {
         var result = await _applicationRegistrationService.SaveMembersAsync(request, cancellationToken);
         return Ok(result);
@@ -56,9 +50,7 @@ public class ApplicationRegistrationController : ControllerBase
 
     [Authorize(Policy = AppPermissions.RegistrationSaveDocumentsAndFees)]
     [HttpPut("documents-and-fees")]
-    public async Task<ActionResult<ApplicationRegistrationSummaryDto>> SaveDocumentsAndFeesAsync(
-        [FromBody] DocumentsAndFeeRequestDto request,
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<ApplicationRegistrationSummaryDto>> SaveDocumentsAndFeesAsync([FromBody] DocumentsAndFeeRequestDto request,CancellationToken cancellationToken)
     {
         var result = await _applicationRegistrationService.SaveDocumentsAndFeesAsync(request, cancellationToken);
         return Ok(result);
@@ -66,9 +58,7 @@ public class ApplicationRegistrationController : ControllerBase
     
     [Authorize(Policy = AppPermissions.RegistrationSubmitApplication)]
     [HttpPost("submit")]
-    public async Task<ActionResult<ApplicationRegistrationSummaryDto>> SubmitApplicationAsync(
-        [FromBody] ApplicationSubmissionRequestDto request,
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<ApplicationRegistrationSummaryDto>> SubmitApplicationAsync([FromBody] ApplicationSubmissionRequestDto request,CancellationToken cancellationToken)
     {
         var result = await _applicationRegistrationService.SubmitApplicationAsync(request, cancellationToken);
         return Ok(result);
@@ -97,12 +87,7 @@ public class ApplicationRegistrationController : ControllerBase
 
     [Authorize(Policy = AppPermissions.RegistrationViewByApplicant)]
     [HttpGet("applicant/{applicantUserId:guid}/paged")]
-    public async Task<ActionResult<PagedResult<ApplicationRegistrationSummaryDto>>> GetByApplicantPagedAsync(
-        Guid applicantUserId,
-        [FromQuery] int pageNumber = 1,
-        [FromQuery] int pageSize = 10,
-        [FromQuery] string? search = null,
-        CancellationToken cancellationToken = default)
+    public async Task<ActionResult<PagedResult<ApplicationRegistrationSummaryDto>>> GetByApplicantPagedAsync(Guid applicantUserId,[FromQuery] int pageNumber = 1,[FromQuery] int pageSize = 10,[FromQuery] string? search = null,CancellationToken cancellationToken = default)
     {
         pageNumber = NormalizePage(pageNumber);
         pageSize = NormalizePageSize(pageSize);
@@ -118,10 +103,7 @@ public class ApplicationRegistrationController : ControllerBase
 
     [Authorize(Policy = AppPermissions.RegistrationIssueCertificate)]
     [HttpPost("{applicationId:guid}/issue-certificate")]
-    public async Task<ActionResult<IssueCertificateResponseDto>> IssueCertificateAsync(
-        Guid applicationId,
-        [FromBody] IssueCertificateRequestDto request,
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<IssueCertificateResponseDto>> IssueCertificateAsync(Guid applicationId,[FromBody] IssueCertificateRequestDto request,CancellationToken cancellationToken)
     {
         var issuedByUserId = GetCurrentUserId();
         if (issuedByUserId == Guid.Empty)

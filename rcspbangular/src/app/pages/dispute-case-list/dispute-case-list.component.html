@@ -1,0 +1,105 @@
+<app-portal-shell
+  pageTitle="My Dispute Cases"
+  breadcrumbParentLabel="Dashboard"
+  breadcrumbParentLink="/dashboard"
+  breadcrumbLabel="My Disputes"
+  activeNav="My Disputes"
+>
+  <div class="space-y-6">
+    <section class="border border-slate-200 bg-sky-50 px-6 py-8 shadow-sm">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase text-slate-1000">
+            Disputes / My Disputes
+          </p>
+          <h1 class="mt-2 text-3xl font-semibold text-slate-1000">
+            My Dispute Cases
+          </h1>
+          <p class="mt-2 text-sm text-slate-1000">
+            View and manage your registered dispute cases.
+          </p>
+        </div>
+        <a
+          routerLink="/dashboard/disputes/new"
+          class="inline-flex items-center justify-center gap-2 border border-sky-200 bg-white px-5 py-2 text-sm font-medium text-sky-700 shadow-sm transition hover:bg-sky-50"
+        >
+          <svg
+            class="h-4 w-4"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 4v12m6-6H4" />
+          </svg>
+          Register New Dispute
+        </a>
+      </div>
+    </section>
+
+    <section class="bg-white p-6 shadow-sm">
+      <div class="flex flex-col gap-1 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 class="text-xl font-semibold text-slate-1000">Dispute History</h2>
+        </div>
+      </div>
+
+      @if (error()) {
+        <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          {{ error() }}
+        </div>
+      }
+
+      @if (loading()) {
+        <div class="mt-6 flex items-center gap-2 text-sm text-slate-1000">
+          <span class="h-2 w-2 animate-pulse bg-sky-500"></span>
+          Loading your disputes...
+        </div>
+      } @else if (disputes().length === 0) {
+        <div class="mt-10 border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center text-sm text-slate-1000">
+          No disputes found. Click "Register New Dispute" to start.
+        </div>
+      } @else {
+        <div class="mt-6 overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200">
+            <thead>
+              <tr>
+                <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">Case No</th>
+                <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">Subject</th>
+                <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">Status</th>
+                <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">Created On</th>
+                <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @for (dispute of disputes(); track dispute.caseId) {
+                <tr class="text-sm text-slate-1000 transition hover:bg-slate-50">
+                  <td class="whitespace-nowrap px-4 py-4 font-medium text-slate-1000">{{ dispute.caseNumber || 'Pending' }}</td>
+                  <td class="px-4 py-4 text-slate-1000">{{ dispute.subject }}</td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center border px-2.5 py-0.5 text-xs font-semibold rounded-full"
+                      [ngClass]="getStatusClass(dispute.status)"
+                    >
+                      {{ dispute.status || 'Draft' }}
+                    </span>
+                  </td>
+                  <td class="whitespace-nowrap px-4 py-4 text-slate-1000">{{ dispute.createdOn | date: 'mediumDate' }}</td>
+                  <td class="px-4 py-4 flex gap-2">
+                    <button
+                      [routerLink]="['/dashboard/disputes', dispute.caseId]"
+                      class="inline-flex items-center gap-1 border border-sky-200 px-3 py-1 text-xs font-medium text-sky-700 transition hover:bg-sky-50"
+                    >
+                      View
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+</app-portal-shell>

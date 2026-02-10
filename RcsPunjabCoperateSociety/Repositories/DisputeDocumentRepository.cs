@@ -41,5 +41,15 @@ namespace RcsPunjabCoperateSociety.Repositories
 
             return await _dbConnection.QueryAsync<DisputeDocument>(sql, new { CaseId = caseId });
         }
+
+        public async Task<DisputeDocument?> GetByIdAsync(Guid documentId, CancellationToken cancellationToken)
+        {
+            const string sql = @"
+                SELECT * FROM dispute_documents 
+                WHERE document_id = @DocumentId;
+            ";
+
+            return await _dbConnection.QuerySingleOrDefaultAsync<DisputeDocument>(sql, new { DocumentId = documentId });
+        }
     }
 }
