@@ -111,16 +111,8 @@ export class AuditReportsComponent implements OnInit {
   }
 
   startAudit(audit: AuditCalendar): void {
-    this.editingReportId.set(null);
-    this.reportForm.reset();
-    
-    this.reportForm.patchValue({
-      calendarId: audit.calendarId as any, 
-      reportType: 'NORMAL',
-      normalAuditType: audit.societyTypeName || 'Annual Audit' 
-    });
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    console.log('Navigating to audit for:', audit.calendarId);
+    this.router.navigate(['/dashboard/audit/report-page', audit.calendarId]);
   }
 
   async loadReports(): Promise<void> {

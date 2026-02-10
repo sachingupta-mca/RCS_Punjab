@@ -31,6 +31,7 @@ import { AuditVerificationWorkflowComponent } from './pages/audit-verification-w
 import { AuditFeeComponent } from './pages/audit-fee/audit-fee.component';
 import { ComplianceCommitteesComponent } from './pages/compliance-committees/compliance-committees.component';
 import { SocietyAmendmentFormComponent } from './pages/society-amendment-form/society-amendment-form.component';
+import { AuditReportPageComponent } from './pages/audit-reports-page/audit-report-page.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -282,6 +283,15 @@ export const routes: Routes = [
   {
     path: 'dashboard/audit/reports',
     component: AuditReportsComponent,
+    canActivate: [authGuard, roleGuard],
+    data: {
+      context: 'staff',
+      permissions: ['sidebar:audit_reports', 'workspace:dashboard'],
+    },
+  },
+  {
+    path: 'dashboard/audit/report-page/:id', 
+    component: AuditReportPageComponent,
     canActivate: [authGuard, roleGuard],
     data: {
       context: 'staff',

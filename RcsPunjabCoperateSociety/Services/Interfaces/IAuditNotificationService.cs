@@ -4,6 +4,6 @@ namespace RcsPunjabCoperateSociety.Services.Interfaces
 {
     public interface IAuditNotificationService
     {
-        Task SendCompletionIntimationsAsync(long reportId, Guid societyId);
+        // Task SendCompletionIntimationsAsync(long reportId, Guid societyId);
     }
 }
