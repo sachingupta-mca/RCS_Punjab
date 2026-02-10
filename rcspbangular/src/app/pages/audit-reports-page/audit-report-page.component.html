@@ -1,0 +1,465 @@
+@if (viewReady()) {
+<app-portal-shell
+  pageTitle="Perform Audit"
+  breadcrumbLabel="Audit Report Workflow"
+  [activeNav]="'Audit of Cooperative Societies'"
+>
+
+  <div class="mx-auto w-full max-w-8xl space-y-6 pb-12">
+    
+    <div class="border border-slate-200 bg-white px-6 py-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+            Audit Reference: {{ auditId() }}
+          </p>
+          <h1 class="text-2xl font-bold text-slate-900">Audit Report Entry</h1>
+          <p class="text-sm text-slate-600 mt-1 max-w-3xl">
+            Complete the 5 sections below. Progress is saved automatically when you click "Save & Continue".
+          </p>
+        </div>
+        <div class="px-3 py-1 bg-amber-50 text-amber-700 text-xs font-bold uppercase border border-amber-200 rounded">
+          Status: DRAFT
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-5 border border-slate-200 bg-white shadow-sm divide-x divide-slate-100">
+      @for (step of steps; track step.key; let idx = $index) {
+        <button
+          type="button"
+          class="px-4 py-4 text-left transition-colors relative group focus:outline-none"
+          [disabled]="loading() || saving()"
+          (click)="currentStepIndex.set(idx)"
+          [ngClass]="{
+            'bg-sky-50': idx === currentStepIndex(),
+            'bg-white hover:bg-slate-50': idx !== currentStepIndex()
+          }"
+        >
+          <div 
+            class="absolute top-0 left-0 w-full h-1"
+            [ngClass]="{
+              'bg-sky-600': idx === currentStepIndex(),
+              'bg-emerald-500': idx < currentStepIndex(),
+              'bg-transparent': idx > currentStepIndex()
+            }"
+          ></div>
+
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold uppercase tracking-wide"
+              [ngClass]="{
+                'text-sky-700': idx === currentStepIndex(),
+                'text-emerald-600': idx < currentStepIndex(),
+                'text-slate-500': idx > currentStepIndex()
+              }"
+            >
+              {{ step.title }}
+            </span>
+          </div>
+          <p class="text-[11px] leading-tight text-slate-500 group-hover:text-slate-700">
+            {{ step.caption }}
+          </p>
+        </button>
+      }
+    </div>
+
+    @if (currentStep() === 'financials') {
+      <form [formGroup]="financialsForm">
+        <section class="border border-slate-200 bg-white shadow-sm rounded-sm overflow-hidden">
+          <div class="border-b border-slate-100 px-8 py-6 bg-white">
+            <div class="flex items-start gap-4">
+              <div class="flex h-10 w-10 items-center justify-center rounded bg-sky-50 text-sky-600">
+                <span class="ux-icon text-xl">account_balance</span>
+              </div>
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Financial Metrics</h2>
+                <p class="text-sm text-slate-500 mt-0.5">Enter the key financial figures from the balance sheet.</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="p-8">
+            <div class="grid gap-x-12 gap-y-8 md:grid-cols-2">
+              
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-semibold text-slate-700">Net Profit (₹) <span class="text-rose-500">*</span></span>
+                <input type="number" formControlName="NetProfit" class="form-input" placeholder="0.00" />
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-semibold text-slate-700">Cash Balance (₹) <span class="text-rose-500">*</span></span>
+                <input type="number" formControlName="CashBalance" class="form-input" placeholder="0.00" />
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-semibold text-slate-700">Previous Losses (₹)</span>
+                <input type="number" formControlName="PreviousLosses" class="form-input" placeholder="0.00" />
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-semibold text-slate-700">Is Society Non-Earning?</span>
+                <select formControlName="AreTheyNonEarning" class="form-select">
+                  <option [ngValue]="false">No (Active/Earning)</option>
+                  <option [ngValue]="true">Yes (Non-Earning)</option>
+                </select>
+              </label>
+
+              <div class="col-span-2 pt-6 pb-2">
+                <h3 class="section-header">Fertilizer Account Details</h3>
+              </div>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-medium text-slate-700">Fertilizer Account Balance (₹)</span>
+                <input type="number" formControlName="FertilizerAccount" class="form-input" placeholder="0.00" />
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-medium text-slate-700">Stock Fertilizer Balance (₹)</span>
+                <input type="number" formControlName="StockFertilizerBalance" class="form-input" placeholder="0.00" />
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-medium text-slate-700">Advances Outstanding (₹)</span>
+                <input type="number" formControlName="AdvancesOutstanding" class="form-input" placeholder="0.00" />
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-medium text-slate-700">Cash Credit Fertilizer Balance (₹)</span>
+                <input type="number" formControlName="CashCreditFertilizerBalance" class="form-input" placeholder="0.00" />
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-medium text-slate-700">Sales During Audit Period (₹)</span>
+                <input type="number" formControlName="SalesDuringAuditPeriod" class="form-input" placeholder="0.00" />
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-medium text-slate-700">Cash Credit Fertilizer Return (₹)</span>
+                <input type="number" formControlName="CashCreditFertilizerReturn" class="form-input" placeholder="0.00" />
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-medium text-slate-700">Interest Paid on Fertilizer (₹)</span>
+                <input type="number" formControlName="InterestPaidFertilizer" class="form-input" placeholder="0.00" />
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-medium text-slate-700">Gross Profit Fertilizer (₹)</span>
+                <input type="number" formControlName="GrossProfitFertilizer" class="form-input" placeholder="0.00" />
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-medium text-slate-700">Expenses (Fertilizer Labor) (₹)</span>
+                <input type="number" formControlName="ExpensesFertilizerLabor" class="form-input" placeholder="0.00" />
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-medium text-slate-700">Difference Para Amount (₹)</span>
+                <input type="number" formControlName="DifferenceParaAmt" class="form-input" placeholder="0.00" />
+              </label>
+
+            </div>
+          </div>
+        </section>
+      </form>
+    }
+
+    @if (currentStep() === 'loans') {
+      <form [formGroup]="loansForm">
+        <section class="border border-slate-200 bg-white shadow-sm rounded-sm overflow-hidden">
+          <div class="border-b border-slate-100 px-8 py-6 bg-white">
+            <div class="flex items-start gap-4">
+              <div class="flex h-10 w-10 items-center justify-center rounded bg-sky-50 text-sky-600">
+                <span class="ux-icon text-xl">table_view</span>
+              </div>
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Loans & Advances</h2>
+                <p class="text-sm text-slate-500 mt-0.5">Enter the specific loan balances and interest figures.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-8">
+            <div class="grid gap-x-12 gap-y-8 md:grid-cols-2">
+              
+              <div class="col-span-2 pb-2">
+                <h3 class="section-header">Loan Types</h3>
+              </div>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-semibold text-slate-700">Short Term (₹)</span>
+                <input type="number" formControlName="ShortTerm" class="form-input" placeholder="0.00" />
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-semibold text-slate-700">Cattle Feed (₹)</span>
+                <input type="number" formControlName="CattleFeed" class="form-input" placeholder="0.00" />
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-semibold text-slate-700">EC (₹)</span>
+                <input type="number" formControlName="Ec" class="form-input" placeholder="0.00" />
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-semibold text-slate-700">MT (Medium Term) (₹)</span>
+                <input type="number" formControlName="Mt" class="form-input" placeholder="0.00" />
+              </label>
+
+              <div class="col-span-2 pt-4 pb-2">
+                <h3 class="section-header">Balances & Receivables</h3>
+              </div>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-semibold text-slate-700">CB Loan Payable (₹)</span>
+                <input type="number" formControlName="CbLoanPayable" class="form-input" placeholder="0.00" />
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-semibold text-slate-700">Members Loan Receivable (₹)</span>
+                <input type="number" formControlName="MembersLoanReceivable" class="form-input" placeholder="0.00" />
+              </label>
+
+              <div class="col-span-2 pt-4 pb-2">
+                <h3 class="section-header">Interest & Other</h3>
+              </div>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-medium text-slate-700">Interest Paid on Loan (₹)</span>
+                <input type="number" formControlName="InterestPaidLoan" class="form-input" placeholder="0.00" />
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-medium text-slate-700">Recovery Interest on Loan (₹)</span>
+                <input type="number" formControlName="RecoveryInterestLoan" class="form-input" placeholder="0.00" />
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-medium text-slate-700">Amount of Doubtful and Bad Debts (₹)</span>
+                <input type="number" formControlName="BadDebts" class="form-input" placeholder="0.00" />
+              </label>
+
+            </div>
+          </div>
+        </section>
+      </form>
+    }
+
+    @if (currentStep() === 'checklist') {
+      <section class="border border-slate-200 bg-white shadow-sm rounded-sm overflow-hidden">
+        <div class="border-b border-slate-100 px-8 py-6 bg-white">
+          <div class="flex items-start gap-4">
+            <div class="flex h-10 w-10 items-center justify-center rounded bg-sky-50 text-sky-600">
+              <span class="ux-icon text-xl">checklist</span>
+            </div>
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Compliance Checklist</h2>
+              <p class="text-sm text-slate-500 mt-0.5">Confirm that all necessary lists and verifications are attached.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-0">
+          <div class="divide-y divide-slate-100">
+            @for (item of checklistItems; track item.key) {
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between px-8 py-5 hover:bg-slate-50 transition-colors gap-4 group">
+                <div class="flex-1">
+                  <p class="text-sm font-medium text-slate-700 group-hover:text-slate-900 transition-colors">
+                    {{ item.label }}
+                  </p>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                  <button type="button" (click)="updateChecklist(item.key, true)" class="checklist-btn"
+                    [ngClass]="checklistState()[item.key] === true ? 'btn-yes-active' : 'btn-inactive'">
+                    <span class="ux-icon text-lg leading-none" *ngIf="checklistState()[item.key] === true">check</span> Yes
+                  </button>
+                  <button type="button" (click)="updateChecklist(item.key, false)" class="checklist-btn"
+                    [ngClass]="checklistState()[item.key] === false ? 'btn-no-active' : 'btn-inactive'">
+                    <span class="ux-icon text-lg leading-none" *ngIf="checklistState()[item.key] === false">close</span> No
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    @if (currentStep() === 'general') {
+      <form [formGroup]="generalForm">
+        <section class="border border-slate-200 bg-white shadow-sm rounded-sm overflow-hidden">
+          <div class="border-b border-slate-100 px-8 py-6 bg-white">
+            <div class="flex items-start gap-4">
+              <div class="flex h-10 w-10 items-center justify-center rounded bg-sky-50 text-sky-600">
+                <span class="ux-icon text-xl">description</span>
+              </div>
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">General Observations</h2>
+                <p class="text-sm text-slate-500 mt-0.5">Physical verification, scheme details, and final remarks.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-8">
+            <div class="grid gap-x-12 gap-y-8 md:grid-cols-2">
+              <div class="col-span-2 pb-2">
+                <h3 class="section-header">Verification & Schemes</h3>
+              </div>
+
+              <label class="flex flex-col gap-1.5 md:col-span-2">
+                <span class="text-sm font-semibold text-slate-700">Was physical verification of Fertilizer and Cash done on the spot? State details. <span class="text-rose-500">*</span></span>
+                <textarea formControlName="PhysicalVerification" rows="2" class="form-input" placeholder="e.g., Yes, verified cash balance of ₹..."></textarea>
+              </label>
+
+              <label class="flex flex-col gap-1.5 md:col-span-2">
+                <span class="text-sm font-semibold text-slate-700">Does the society come under Rural Stores and World Bank Scheme?</span>
+                <div class="flex items-center gap-4 mt-1">
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" formControlName="SchemeRuralWorldBank" [value]="true" class="text-sky-600 focus:ring-sky-500" />
+                    <span class="text-sm text-slate-700">Yes</span>
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" formControlName="SchemeRuralWorldBank" [value]="false" class="text-sky-600 focus:ring-sky-500" />
+                    <span class="text-sm text-slate-700">No</span>
+                  </label>
+                </div>
+              </label>
+
+              <div class="col-span-2 pt-4 pb-2">
+                <h3 class="section-header">Outstanding & Stock (Essential Commodities)</h3>
+              </div>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-semibold text-slate-700">Marginal Money</span>
+                <input type="text" formControlName="OutstandingMarginalMoney" class="form-input bg-slate-50" readonly />
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-semibold text-slate-700">Cash Credit Essential Commodities (₹)</span>
+                <input type="number" formControlName="OutstandingCashCreditEc" class="form-input" placeholder="0.00" />
+              </label>
+
+              <label class="flex flex-col gap-1.5 md:col-span-2">
+                <span class="text-sm font-semibold text-slate-700">Closing Stock Essential Commodities (₹)</span>
+                <input type="number" formControlName="ClosingStockEc" class="form-input" placeholder="0.00" />
+              </label>
+
+              <div class="col-span-2 pt-4 pb-2">
+                <h3 class="section-header">Profit & Loss Status</h3>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <span class="text-sm font-semibold text-slate-700">Is the society in loss?</span>
+                <select formControlName="IsSocietyInLoss" class="form-select">
+                  <option [ngValue]="false">No</option>
+                  <option [ngValue]="true">Yes</option>
+                </select>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <span class="text-sm font-semibold text-slate-700">Is the society in profit?</span>
+                <select formControlName="IsSocietyInProfit" class="form-select">
+                  <option [ngValue]="false">No</option>
+                  <option [ngValue]="true">Yes</option>
+                </select>
+              </div>
+
+              @if (generalForm.get('IsSocietyInLoss')?.value === true) {
+                <label class="flex flex-col gap-1.5 md:col-span-2 animate-fadeIn">
+                  <span class="text-sm font-semibold text-rose-600">Reasons for Loss <span class="text-rose-500">*</span></span>
+                  <textarea formControlName="LossReasons" rows="3" class="form-input border-rose-200 bg-rose-50 focus:border-rose-500 focus:ring-rose-500" placeholder="State the specific reasons for the loss..."></textarea>
+                </label>
+              }
+
+              <label class="flex flex-col gap-1.5 md:col-span-2 pt-4">
+                <span class="text-sm font-semibold text-slate-700">Other Remarks</span>
+                <textarea formControlName="OtherRemarks" rows="3" class="form-input" placeholder="Any additional observations..."></textarea>
+              </label>
+
+            </div>
+          </div>
+        </section>
+      </form>
+    }
+
+    @if (currentStep() === 'questionnaire') {
+      <section class="space-y-6">
+        <div class="flex items-center gap-3 rounded-md border border-sky-100 bg-sky-50 px-4 py-3 text-sky-800">
+          <span class="ux-icon text-xl">info</span>
+          <p class="text-sm font-medium">Please answer all questions below.</p>
+        </div>
+
+        @for (q of questions(); track $index) {
+          <div class="border border-slate-200 bg-white shadow-sm rounded-sm overflow-hidden">
+            <div class="border-b border-slate-100 px-6 py-4 bg-slate-50/50">
+              <h3 class="text-base font-bold text-slate-800">{{ q.title }}</h3>
+            </div>
+            
+            <div class="p-6">
+              <div class="grid gap-x-8 gap-y-6 md:grid-cols-2">
+                @for (sub of q.sub_questions; track sub.key) {
+                  <label class="flex flex-col gap-1.5" [class.md:col-span-2]="sub.input_type === 'textarea'">
+                    <span class="text-sm font-semibold text-slate-700">{{ sub.label }}</span>
+                    
+                    @if (sub.input_type === 'textarea') {
+                      <textarea [value]="sub.value || ''" (input)="updateQuestionValue(q.question_id, sub.key, $event)" [readonly]="sub.readonly" rows="3" class="form-input"></textarea>
+                    } @else if (sub.input_type === 'number') {
+                      <input type="number" [value]="sub.value || ''" (input)="updateQuestionValue(q.question_id, sub.key, $event)" [readonly]="sub.readonly" class="form-input" />
+                    } @else if (sub.input_type === 'date') {
+                      <input type="date" [value]="sub.value || ''" (input)="updateQuestionValue(q.question_id, sub.key, $event)" [readonly]="sub.readonly" class="form-input" />
+                    } @else {
+                      <input type="text" [value]="sub.value || ''" (input)="updateQuestionValue(q.question_id, sub.key, $event)" [readonly]="sub.readonly" class="form-input" />
+                    }
+                  </label>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </section>
+    }
+
+    <div class="flex flex-wrap items-center justify-between gap-3 border border-slate-200 bg-white px-6 py-5 shadow-sm mt-6 sticky bottom-0 z-10">
+      <div>
+        <p class="text-sm font-bold text-slate-800">
+          Step {{ currentStepIndex() + 1 }} of {{ steps.length }}
+        </p>
+        <p class="text-xs text-slate-500">
+          {{ steps[currentStepIndex()]?.caption }}
+        </p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          class="border border-slate-20 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          (click)="goToPreviousStep()"
+          [disabled]="currentStepIndex() === 0 || saving()"
+        >
+          Back
+        </button>
+        
+        <button
+          class="bg-sky-600 px-6 py-2 text-sm font-semibold text-white hover:bg-sky-700 shadow-sm disabled:bg-slate-400 flex items-center gap-2"
+          type="button" 
+          (click)="goToNextStep()"
+          [disabled]="saving()"
+        >
+          @if(saving()) {
+            <span class="ux-icon animate-spin">refresh</span> Saving...
+          } @else {
+            {{ currentStepIndex() === steps.length - 1 ? 'Submit Audit Report' : 'Save & Continue' }}
+          }
+        </button>
+      </div>
+    </div>
+
+  </div>
+</app-portal-shell>
+} @else {
+  <div class="flex h-screen items-center justify-center bg-gray-50">
+    <div class="flex flex-col items-center">
+      <div class="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-sky-600"></div>
+      <p class="mt-2 text-sm text-slate-500">Initializing Audit...</p>
+    </div>
+  </div>
+}
