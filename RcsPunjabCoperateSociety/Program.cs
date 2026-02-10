@@ -169,6 +169,11 @@ builder.Services.AddScoped<IDisputeDocumentRepository, DisputeDocumentRepository
 builder.Services.AddScoped<IDisputeCaseRepository, DisputeCaseRepository>();
 builder.Services.AddScoped<IDisputeCaseService, DisputeCaseService>();
 
+// Dispute Monitoring & Hearings
+builder.Services.AddScoped<IDisputeMonitoringRepository, DisputeMonitoringRepository>();
+builder.Services.AddScoped<IDisputeHearingRepository, DisputeHearingRepository>();
+builder.Services.AddScoped<IDisputeMonitoringService, DisputeMonitoringService>();
+
 builder.Services.AddHttpClient("PaymentGateway", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["Services:PaymentGatewayServiceBaseUrl"] ?? "http://127.0.0.1:55150");

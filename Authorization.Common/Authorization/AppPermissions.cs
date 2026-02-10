@@ -150,6 +150,11 @@ public static class AppPermissions
     public const string DisputeUpdate = "dispute:update";
     public const string DisputeDelete = "dispute:delete";
     public const string DisputeView   = "dispute:view";
+    
+    // Dispute Monitoring - Court Level Access
+    public const string DisputeAccessCourtAr = "dispute:access:court_ar";
+    public const string DisputeAccessCourtJr = "dispute:access:court_jr";
+    public const string DisputeAccessCourtDr = "dispute:access:court_dr";
 
     // Module 4 : Appeals
 

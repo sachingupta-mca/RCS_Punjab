@@ -1,5 +1,4 @@
 ﻿using Authorization.Common.Authorization;
-using System.Linq;
 using System.Reflection;
 using UserManagementService.DTOs;
 using UserManagementService.Services.Interface;
