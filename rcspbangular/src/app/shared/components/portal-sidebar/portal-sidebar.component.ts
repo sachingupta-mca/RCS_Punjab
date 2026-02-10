@@ -39,7 +39,10 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     label: 'Registration',
     icon: 'app_registration',
     accent: 'bg-emerald-500/20 text-emerald-100',
-    requiredPermissions: ['sidebar:registration'],
+    requiredPermissions: [
+      'registration:view_by_id',
+      'registration:view_by_applicant',
+    ],
     isVisible: false,
     children: [
       {
@@ -125,27 +128,27 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     label: 'Settlement of Disputes',
     icon: 'balance',
     accent: 'bg-indigo-500/20 text-indigo-100',
-    requiredPermissions: ['workspace:dashboard'],
+    requiredPermissions: ['dispute:view_dashboard'],
     isVisible: false,
     children: [
       {
         label: 'New Dispute',
         icon: 'add_circle',
-        requiredPermissions: ['workspace:dashboard'],
+        requiredPermissions: ['dispute:submit'],
         href: '/dashboard/disputes/new',
         isVisible: false,
       },
       {
         label: 'My Disputes',
         icon: 'visibility',
-        requiredPermissions: ['workspace:dashboard'],
+        requiredPermissions: ['dispute:view_by_applicant'],
         href: '/dashboard/disputes',
         isVisible: false,
       },
       {
         label: 'Dispute Monitoring',
         icon: 'monitor_heart',
-        requiredPermissions: ['workspace:dashboard'],
+        requiredPermissions: ['dispute:view_dashboard'],
         href: '/dashboard/dispute-monitoring',
         isVisible: false,
       },
@@ -155,20 +158,20 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     label: 'Amendment',
     icon: 'contract_edit',
     accent: 'bg-amber-500/20 text-amber-100',
-    requiredPermissions: ['sidebar:amendment'],
+    requiredPermissions: ['amendment:view'],
     isVisible: false,
     children: [
       {
         label: 'New Amendment',
         icon: 'add_circle',
-        requiredPermissions: ['sidebar:amendment'],
+        requiredPermissions: ['amendment:create'],
         href: '/dashboard/amendment/new',
         isVisible: false,
       },
       {
         label: 'My Amendments',
         icon: 'visibility',
-        requiredPermissions: ['sidebar:amendment'],
+        requiredPermissions: ['amendment:view'],
         href: '/dashboard/amendments',
         isVisible: false,
       },

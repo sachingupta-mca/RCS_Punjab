@@ -98,7 +98,9 @@ public static class AppPermissions
     public const string ApprovalsInboxViewArReview             = "approvals_inbox:view_ar_review";
     public const string ApprovalsInboxViewInspectorFieldWork   = "approvals_inbox:view_inspector_field_work";
     public const string ApprovalsInboxViewPendingApproval      = "approvals_inbox:view_pending_approval";
-
+    public const string ApprovalsInboxViewPendingDrApproval    = "approvals_inbox:view_dr_pending_approval";
+    public const string ApprovalsInboxViewPendingArApproval    = "approvals_inbox:view_ar_pending_approval";
+    public const string ApprovalsInboxViewApprovedPendingSigning = "approvals_inbox:view_approved_pending_signing";
 
     // Workflow action groups (status-based)
     public const string WorkflowActionsSubmittedNew            = "actions:submitted_new";
@@ -149,7 +151,15 @@ public static class AppPermissions
     // Module 3 : Disputes
     public const string DisputeUpdate = "dispute:update";
     public const string DisputeDelete = "dispute:delete";
-    public const string DisputeView   = "dispute:view";
+    public const string DisputeView = "dispute:view";
+    public const string DisputeSubmit = "dispute:submit";
+    public const string DisputeReturn = "dispute:return";
+    public const string DisputeApprove = "dispute:approve";
+    public const string DisputeReject = "dispute:reject";
+    public const string DisputeViewById = "dispute:view_by_id";
+    public const string DisputeViewByApplicant = "dispute:view_by_applicant";
+    public const string DisputeViewDashboard = "dispute:view_dashboard";
+
     
     // Dispute Monitoring - Court Level Access
     public const string DisputeAccessCourtAr = "dispute:access:court_ar";
@@ -176,8 +186,8 @@ public static class AppPermissions
     public const string AmendmentReject   = "amendment:reject";
 
     // Amendments of Bye-Laws (Registrar Initiated / Model Amendments)
-public const string ModelAmendmentCreate = "model_amendment:create";
-public const string ModelAmendmentView   = "model_amendment:view";
+    public const string AmendmentCreate = "amendment:create";
+    public const string AmendmentView   = "amendment:view";
 
     // Module 10 : Liquidation
 
