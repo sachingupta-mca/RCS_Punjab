@@ -16,11 +16,11 @@ namespace RcsPunjabCoperateSociety.Controllers
             _service = service;
         }
 
-        [HttpPost("generate")]
-        public async Task<IActionResult> Generate(CommitteeCreateRequestDto dto)
-        {
-            await _service.ConstituteCommitteeAsync(dto.SocietyId, dto.ReportId);
-            return Ok(new { message = "Committee constituted successfully" });
-        }
+        // [HttpPost("generate")]
+        // public async Task<IActionResult> Generate(CommitteeCreateRequestDto dto)
+        // {
+        //     await _service.ConstituteCommitteeAsync(dto.SocietyId, dto.ReportId);
+        //     return Ok(new { message = "Committee constituted successfully" });
+        // }
     }
 }

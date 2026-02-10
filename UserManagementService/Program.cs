@@ -206,6 +206,9 @@ namespace UserManagementService
 
                 var documentTypeSeeder = new DocumentTypeSeeder(db);
                 await documentTypeSeeder.SeedAsync();
+
+                var auditSocietyQuestionnaireSeeder = new AuditSocietyQuestionnaireSeeder(db);
+                await auditSocietyQuestionnaireSeeder.SeedAsync();
                 
             }
             

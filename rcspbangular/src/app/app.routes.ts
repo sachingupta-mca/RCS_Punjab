@@ -31,6 +31,7 @@ import { AuditVerificationWorkflowComponent } from './pages/audit-verification-w
 import { AuditFeeComponent } from './pages/audit-fee/audit-fee.component';
 import { ComplianceCommitteesComponent } from './pages/compliance-committees/compliance-committees.component';
 import { SocietyAmendmentFormComponent } from './pages/society-amendment-form/society-amendment-form.component';
+import { AuditReportPageComponent } from './pages/audit-reports-page/audit-report-page.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -289,6 +290,15 @@ export const routes: Routes = [
     },
   },
   {
+    path: 'dashboard/audit/report-page/:id', 
+    component: AuditReportPageComponent,
+    canActivate: [authGuard, roleGuard],
+    data: {
+      context: 'staff',
+      permissions: ['sidebar:audit_reports', 'workspace:dashboard'],
+    },
+  },
+  {
     path: 'dashboard/audit/reports/verification',
     component: AuditVerificationWorkflowComponent,
     canActivate: [authGuard, roleGuard],
@@ -322,6 +332,50 @@ export const routes: Routes = [
     data: {
       context: 'nodal',
       permissions: ['workspace:nodal'],
+    },
+  },
+  {
+    path: 'dashboard/disputes',
+    loadComponent: () =>
+      import('./pages/dispute-case-list/dispute-case-list.component').then(
+        (m) => m.DisputeCaseListComponent,
+      ),
+    canActivate: [authGuard, roleGuard],
+    data: {
+      permissions: ['workspace:dashboard'],
+    },
+  },
+  {
+    path: 'dashboard/disputes/new',
+    loadComponent: () =>
+      import('./pages/dispute-case-form/dispute-case-form.component').then(
+        (m) => m.DisputeCaseFormComponent,
+      ),
+    canActivate: [authGuard, roleGuard],
+    data: {
+      permissions: ['workspace:dashboard'],
+    },
+  },
+  {
+    path: 'dashboard/disputes/:caseId',
+    loadComponent: () =>
+      import('./pages/dispute-case-detail/dispute-case-detail.component').then(
+        (m) => m.DisputeCaseDetailComponent,
+      ),
+    canActivate: [authGuard, roleGuard],
+    data: {
+      permissions: ['workspace:dashboard'],
+    },
+  },
+  {
+    path: 'dashboard/disputes/:caseId/edit',
+    loadComponent: () =>
+      import('./pages/dispute-case-form/dispute-case-form.component').then(
+        (m) => m.DisputeCaseFormComponent,
+      ),
+    canActivate: [authGuard, roleGuard],
+    data: {
+      permissions: ['workspace:dashboard'],
     },
   },
   { path: '**', redirectTo: '' },

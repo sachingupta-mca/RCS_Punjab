@@ -20,6 +20,7 @@ namespace RcsPunjabCoperateSociety.Models
         public string? DescriptionOfDispute { get; set; }
         public string? CauseOfAction { get; set; }
         public string? ReliefClaimed { get; set; }
+        public string? ListOfDocumentsReliedUpon { get; set; }
         public bool IsVerified { get; set; }
         
         public DateTime? FilingDate { get; set; }

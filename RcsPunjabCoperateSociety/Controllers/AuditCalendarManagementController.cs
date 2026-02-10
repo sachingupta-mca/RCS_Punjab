@@ -62,6 +62,13 @@ namespace RcsPunjabCoperateSociety.Controllers
                 });
             }
         }
+
+        [HttpGet("audit-inspector/{userId:guid}/approved")]
+        public async Task<ActionResult<IReadOnlyCollection<AuditCalendarDto>>> GetApprovedListForInspector(Guid userId, CancellationToken cancellationToken)
+        {
+            var results = await _service.GetApprovedListForInspector(userId, cancellationToken);
+            return Ok(results);
+        }
         
         [Authorize(Policy = AppPermissions.AuditCalendarCreate)]
         [HttpPost("rows/Create")]

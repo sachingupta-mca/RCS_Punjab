@@ -19,6 +19,8 @@ import { firstValueFrom } from 'rxjs';
 import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
 import { AuditReportService } from '../../core/services/audit-report.service';
 import { AuthService } from '../../core/services/auth.service';
+import { AuditCalendarService } from '../../core/services/audit-calendar.service';
+import { AuditCalendar } from '../../core/models/audit-module.models';
 import {
   AuditReport,
   AuditReportCreateRequest,
@@ -35,7 +37,9 @@ import { Router } from '@angular/router';
   styleUrl: './audit-reports.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
+
 export class AuditReportsComponent implements OnInit {
+  private readonly calendarService = inject(AuditCalendarService);
   private readonly reportService = inject(AuditReportService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
@@ -57,6 +61,16 @@ export class AuditReportsComponent implements OnInit {
     Math.ceil(this.totalCount() / this.pageSize())
   );
 
+  readonly upcomingAudits = signal<AuditCalendar[]>([]);
+  readonly upcomingLoading = signal(false);
+  readonly upcomingReports = computed(() => 
+    this.reports().filter(r => r.status !== 'COMPLETED')
+  );
+  readonly completedReports = computed(() => 
+    this.reports().filter(r => r.status === 'COMPLETED')
+  );
+  
+
   readonly reportForm = this.fb.group({
     calendarId: [0, [Validators.required, Validators.min(1)]],
     reportType: ['NORMAL', [Validators.required]],
@@ -73,6 +87,32 @@ export class AuditReportsComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadReports();
+    this.loadUpcomingAudits();
+  }
+
+  
+  async loadUpcomingAudits(): Promise<void> {
+    const userId = this.authService.currentUser?.id ?? this.authService.userId;
+    if (!userId) return;
+
+    this.upcomingLoading.set(true);
+    try {
+      // 3. FIX: Cast the response to AuditCalendarView[]
+      const data = await firstValueFrom(
+        this.calendarService.getApprovedListForInspector(userId)
+      );
+      // We force cast here because the runtime data has the fields, even if the strict generic doesn't
+      this.upcomingAudits.set((data as unknown) as AuditCalendar[]); 
+    } catch (error) {
+      console.error('Failed to load upcoming audits', error);
+    } finally {
+      this.upcomingLoading.set(false);
+    }
+  }
+
+  startAudit(audit: AuditCalendar): void {
+    console.log('Navigating to audit for:', audit.calendarId);
+    this.router.navigate(['/dashboard/audit/report-page', audit.calendarId]);
   }
 
   async loadReports(): Promise<void> {

@@ -44,450 +44,136 @@
       </div>
     </section>
 
-    <!-- Alert Messages -->
-    @if (statusMessage()) {
-      <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
-        <div class="flex items-center gap-2">
-          <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
-          </svg>
-          <span>{{ statusMessage() }}</span>
-        </div>
-      </div>
-    }
-
-    @if (errorMessage()) {
-      <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-        <div class="flex items-center gap-2">
-          <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" />
-          </svg>
-          <span>{{ errorMessage() }}</span>
-        </div>
-      </div>
-    }
-
-    <!-- Create/Edit Draft Form -->
-    <section class=" bg-white p-6 shadow-sm">
-      <div class="mb-6 flex items-center justify-between">
-        <div>
-          <h2 class="text-xl font-semibold text-slate-1000">
-            {{ editingReportId() ? 'Update Draft' : 'Create Draft' }}
-          </h2>
-          <p class="mt-1 text-sm text-slate-1000">
-            {{ editingReportId() ? 'Make changes to your report draft.' : 'Start a new audit report.' }}
-          </p>
-        </div>
-        <button
-          type="button"
-          (click)="addPara()"
-          class="inline-flex items-center gap-2  border border-sky-200 bg-white px-4 py-2 text-sm font-medium text-sky-700 shadow-sm transition hover:bg-sky-50"
-        >
-          <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-11.25a.75.75 0 00-1.5 0v2.5h-2.5a.75.75 0 000 1.5h2.5v2.5a.75.75 0 001.5 0v-2.5h2.5a.75.75 0 000-1.5h-2.5v-2.5z" clip-rule="evenodd" />
-          </svg>
-          Add Para
-        </button>
-      </div>
-
-      <form [formGroup]="reportForm" (ngSubmit)="submitReport()" class="space-y-6">
-        <!-- Basic Fields -->
-        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <!-- Calendar ID -->
-          <div class="space-y-2">
-            <label for="calendarId" class="block text-sm font-medium text-slate-1000">
-              Calendar ID
-              <span class="text-red-500">*</span>
-            </label>
-            <input
-              id="calendarId"
-              type="number"
-              formControlName="calendarId"
-              min="1"
-              class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-1000 placeholder:text-slate-1000 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
-              placeholder="Enter calendar ID"
-            />
-          </div>
-
-          <!-- Report Type -->
-          <div class="space-y-2">
-            <label for="reportType" class="block text-sm font-medium text-slate-1000">
-              Report Type
-              <span class="text-red-500">*</span>
-            </label>
-            <select
-              id="reportType"
-              formControlName="reportType"
-              class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-1000 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
-            >
-              <option value="NORMAL">Normal</option>
-              <option value="SPECIAL">Special</option>
-            </select>
-          </div>
-
-          <!-- Normal Audit Type -->
-          @if (reportForm.get('reportType')?.value === 'NORMAL') {
-            <div class="space-y-2">
-              <label for="normalAuditType" class="block text-sm font-medium text-slate-1000">
-                Normal Audit Type
-              </label>
-              <input
-                id="normalAuditType"
-                type="text"
-                formControlName="normalAuditType"
-                class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-1000 placeholder:text-slate-1000 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
-                placeholder="e.g., Annual, Quarterly"
-              />
-            </div>
-          }
-
-          <!-- Special Audit Type -->
-          @if (reportForm.get('reportType')?.value === 'SPECIAL') {
-            <div class="space-y-2">
-              <label for="specialAuditType" class="block text-sm font-medium text-slate-1000">
-                Special Audit Type
-              </label>
-              <input
-                id="specialAuditType"
-                type="text"
-                formControlName="specialAuditType"
-                class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-1000 placeholder:text-slate-1000 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
-                placeholder="Specify special audit type"
-              />
-            </div>
-          }
-        </div>
-
-        <!-- Content Fields -->
-        <div class="grid grid-cols-1 gap-6">
-          <!-- Structured Content -->
-          <div class="space-y-2">
-            <label for="structuredContent" class="block text-sm font-medium text-slate-1000">
-              Structured Content (JSON)
-            </label>
-            <textarea
-              id="structuredContent"
-              formControlName="reportContentStructured"
-              rows="4"
-              class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-1000 placeholder:text-slate-1000 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100 font-mono"
-              placeholder='{"summary": "...", "findings": []}'
-            ></textarea>
-          </div>
-
-          <!-- Free Text Content -->
-          <div class="space-y-2">
-            <label for="freeTextContent" class="block text-sm font-medium text-slate-1000">
-              Free Text Content
-            </label>
-            <textarea
-              id="freeTextContent"
-              formControlName="reportContentFreeText"
-              rows="4"
-              class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-1000 placeholder:text-slate-1000 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
-              placeholder="Describe your audit findings..."
-            ></textarea>
-          </div>
-        </div>
-
-        <!-- Paras Section -->
-        <div formArrayName="paras" class="space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="text-lg font-semibold text-slate-1000">Paras</h3>
-            <span class="text-sm text-slate-1000">{{ parasArray.controls.length }} para(s)</span>
-          </div>
-
-          @if (parasArray.controls.length === 0) {
-            <div class="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-6 py-8 text-center">
-              <svg class="mx-auto h-12 w-12 text-slate-1000" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              <p class="mt-2 text-sm text-slate-1000">No paras added yet.</p>
-              <p class="text-xs text-slate-1000">Click "Add Para" to create audit observations.</p>
-            </div>
-          } @else {
-            <div class="space-y-4">
-              @for (para of parasArray.controls; track i; let i = $index) {
-                <div [formGroupName]="i" class="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                  <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-                    <!-- Para Number -->
-                    <div class="space-y-2">
-                      <label [for]="'paraNumber-' + i" class="block text-sm font-medium text-slate-1000">
-                        Para #
-                      </label>
-                      <input
-                        [id]="'paraNumber-' + i"
-                        type="number"
-                        formControlName="paraNumber"
-                        class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-1000 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
-                      />
-                    </div>
-
-                    <!-- Amount Involved -->
-                    <div class="space-y-2">
-                      <label [for]="'amountInvolved-' + i" class="block text-sm font-medium text-slate-1000">
-                        Amount Involved
-                      </label>
-                      <input
-                        [id]="'amountInvolved-' + i"
-                        type="number"
-                        formControlName="amountInvolved"
-                        class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-1000 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
-                        placeholder="₹ 0.00"
-                      />
-                    </div>
-
-                    <!-- Remove Button -->
-                    <div class="flex items-end">
-                      <button
-                        type="button"
-                        (click)="removePara(i)"
-                        class="w-full rounded-lg border border-red-300 bg-white px-4 py-2.5 text-sm font-medium text-red-700 transition hover:bg-red-50 md:w-auto"
-                      >
-                        Remove
-                      </button>
-                    </div>
-
-                    <!-- Para Description (full width) -->
-                    <div class="space-y-2 md:col-span-3">
-                      <label [for]="'paraDescription-' + i" class="block text-sm font-medium text-slate-1000">
-                        Description
-                      </label>
-                      <input
-                        [id]="'paraDescription-' + i"
-                        type="text"
-                        formControlName="paraDescription"
-                        class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-1000 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
-                        placeholder="Describe the audit observation..."
-                      />
-                    </div>
-                  </div>
-                </div>
-              }
-            </div>
-          }
-        </div>
-
-        <!-- Form Actions -->
-        <div class="flex items-center gap-3 border-t border-slate-200 pt-6">
-          <button
-            type="submit"
-            [disabled]="saving() || reportForm.invalid"
-            class="inline-flex items-center justify-center gap-2  bg-sky-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            @if (saving()) {
-              <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-              Saving...
-            } @else {
-              {{ editingReportId() ? 'Update Draft' : 'Save Draft' }}
-            }
-          </button>
-
-          <button
-            type="button"
-            (click)="cancelEditing()"
-            [disabled]="saving()"
-            class="inline-flex items-center justify-center gap-2  border border-slate-300 bg-white px-6 py-2.5 text-sm font-semibold text-slate-1000 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            Reset
-          </button>
-        </div>
-      </form>
-    </section>
-
-    <!-- Report List Section -->
-    <section class=" bg-white p-6 shadow-sm">
+    <section class="mt-8 bg-white p-6 shadow-sm border border-slate-200 rounded-lg">
       <div class="mb-6">
-        <h2 class="text-xl font-semibold text-slate-1000">Report List</h2>
-        <p class="mt-1 text-sm text-slate-1000">Filter and manage your audit report drafts and submissions.</p>
+        <div class="flex items-center gap-2">
+          <svg class="h-5 w-5 text-sky-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+          </svg>
+          <h2 class="text-lg font-bold text-slate-900">Audits Due / Upcoming</h2>
+        </div>
+        <p class="mt-1 text-sm text-slate-500">Societies scheduled for audit in the near future.</p>
       </div>
 
-      <!-- Filters -->
-      <div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div class="space-y-2">
-          <label for="reportIdFilter" class="block text-sm font-medium text-slate-1000">
-            Report ID
-          </label>
-          <input
-            id="reportIdFilter"
-            type="number"
-            [value]="reportIdFilter()"
-            (input)="reportIdFilter.set($any($event.target).value)"
-            class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-1000 placeholder:text-slate-1000 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
-            placeholder="Filter by ID"
-          />
+      @if (upcomingLoading()) {
+        <div class="flex flex-col items-center justify-center py-12">
+          <div class="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-sky-600"></div>
+          <p class="mt-3 text-sm font-medium text-slate-600">Loading audits...</p>
         </div>
+      } 
+      @else if (upcomingAudits().length > 0) {
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500">
+                <th scope="col" class="pb-3 font-medium">Audit ID</th>
+                <th scope="col" class="pb-3 font-medium">Society Name</th>
+                <th scope="col" class="pb-3 font-medium">Due Date</th>
+                <th scope="col" class="pb-3 font-medium">FinancialYear</th>
+                <th scope="col" class="pb-3 font-medium text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @for (audit of upcomingAudits(); track audit.calendarId) {
+                <tr class="group transition hover:bg-slate-50">
+                  <td class="py-4 font-semibold text-slate-900">
+                    <span title="{{ audit.calendarId }}">
+                      {{ audit.calendarId}}
+                    </span>
+                  </td>
 
-        <div class="space-y-2">
-          <label for="statusFilterSelect" class="block text-sm font-medium text-slate-1000">
-            Status
-          </label>
-          <select
-            id="statusFilterSelect"
-            [value]="statusFilter()"
-            (change)="statusFilter.set($any($event.target).value)"
-            class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-1000 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
-          >
-            <option value="">All</option>
-            <option value="DRAFT">Draft</option>
-            <option value="SUBMITTED">Submitted</option>
-            <option value="PENDING">Pending</option>
-            <option value="UNDER_REVIEW">Under Review</option>
-            <option value="COMPLETED">Completed</option>
-          </select>
-        </div>
+                  <td class="py-4 text-slate-700">
+                    {{ audit.proposedSocietyName || 'N/A' }}
+                  </td>
 
-        <div class="flex items-end">
-          <button
-            type="button"
-            (click)="loadReports()"
-            class="w-full rounded-lg bg-sky-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-500"
-          >
-            Apply Filters
-          </button>
-        </div>
-      </div>
+                  <td class="py-4 text-slate-700">
+                    {{ audit.actualAuditDate | date:'mediumDate' }}
+                  </td>
 
-      <!-- Loading State -->
-      @if (loading()) {
-        <div class="flex flex-col items-center justify-center py-12 text-center">
-          <div class="h-10 w-10 animate-spin  border-4 border-slate-200 border-t-sky-500"></div>
-          <p class="mt-4 text-sm font-medium text-slate-1000">Loading reports...</p>
-        </div>
-      }
+                  <td class="py-4 text-slate-700">
+                    {{ audit.financialYear }}
+                  </td>
 
-      <!-- Report Cards -->
-      @if (!loading()) {
-        @if (reports().length === 0) {
-          <div class=" border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center">
-            <svg class="mx-auto h-12 w-12 text-slate-1000" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            <h3 class="mt-2 text-sm font-semibold text-slate-1000">No reports found</h3>
-            <p class="mt-1 text-sm text-slate-1000">Try adjusting your filters or create a new report.</p>
-          </div>
-        } @else {
-          <div class="space-y-4">
-            @for (report of reports(); track report.reportId) {
-              <div class="rounded-lg border border-slate-200 bg-white p-5 transition hover:border-slate-300 hover:shadow-sm">
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                  <div class="flex-1">
-                    <div class="flex items-center gap-3">
-                      <h3 class="text-lg font-semibold text-slate-1000">Report #{{ report.reportId }}</h3>
-                      <span class="inline-flex items-center  bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-700">
-                        {{ report.status }}
-                      </span>
-                    </div>
-                    <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-1000">
-                      <span>Calendar: <span class="font-medium">{{ report.calendarId }}</span></span>
-                      <span>•</span>
-                      <span>Type: <span class="font-medium">{{ report.reportType }}</span></span>
-                      @if (report.normalAuditType) {
-                        <span>•</span>
-                        <span>{{ report.normalAuditType }}</span>
-                      }
-                      @if (report.specialAuditType) {
-                        <span>•</span>
-                        <span>{{ report.specialAuditType }}</span>
-                      }
-                    </div>
-                  </div>
-
-                  <div class="flex flex-wrap gap-2">
+                  <td class="py-4 text-right">
                     <button
                       type="button"
-                      (click)="editReport(report)"
-                      class=" border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-1000 transition hover:bg-slate-50"
+                      (click)="startAudit(audit)"
+                      class="rounded bg-sky-50 px-4 py-1.5 text-xs font-semibold text-sky-900 transition hover:bg-sky-100 border border-sky-100"
                     >
-                      Edit
+                      Start Audit
                     </button>
-                    <button
-                      type="button"
-                      (click)="submitForVerification(report.reportId)"
-                      class=" bg-sky-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-sky-500"
-                    >
-                      Submit
-                    </button>
-                    <button
-                      type="button"
-                      (click)="deleteReport(report.reportId)"
-                      class=" border border-red-300 bg-white px-4 py-2 text-xs font-medium text-red-700 transition hover:bg-red-50"
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              </div>
-            }
-          </div>
-        }
-      }
-
-      <!-- Pagination -->
-      @if (!loading() && totalPages() > 1) {
-        <div class="mt-6 flex items-center justify-between border-t border-slate-200 pt-4">
-          <div class="flex flex-1 justify-between sm:hidden">
-            <button
-              [disabled]="pageNumber() === 1"
-              (click)="onPageChange(pageNumber() - 1)"
-              class="relative inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-1000 hover:bg-slate-50 disabled:opacity-50"
-            >
-              Previous
-            </button>
-            <button
-              [disabled]="pageNumber() === totalPages()"
-              (click)="onPageChange(pageNumber() + 1)"
-              class="relative ml-3 inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-1000 hover:bg-slate-50 disabled:opacity-50"
-            >
-              Next
-            </button>
-          </div>
-          <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
-            <div>
-              <p class="text-sm text-slate-1000">
-                Showing page <span class="font-medium">{{ pageNumber() }}</span> of <span class="font-medium">{{ totalPages() }}</span>
-              </p>
-            </div>
-            <div>
-              <nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
-                <button
-                  [disabled]="pageNumber() === 1"
-                  (click)="onPageChange(pageNumber() - 1)"
-                  class="relative inline-flex items-center rounded-l-md px-2 py-2 text-slate-1000 ring-1 ring-inset ring-slate-300 hover:bg-slate-50 disabled:opacity-50"
-                >
-                  <span class="sr-only">Previous</span>
-                  <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clip-rule="evenodd" />
-                  </svg>
-                </button>
-                @for (page of [].constructor(totalPages()); track i; let i = $index) {
-                  <button
-                    (click)="onPageChange(i + 1)"
-                    [class.bg-sky-600]="pageNumber() === i + 1"
-                    [class.text-white]="pageNumber() === i + 1"
-                    [class.text-slate-1000]="pageNumber() !== i + 1"
-                    class="relative inline-flex items-center px-4 py-2 text-sm font-semibold ring-1 ring-inset ring-slate-300 hover:bg-slate-50"
-                  >
-                    {{ i + 1 }}
-                  </button>
-                }
-                <button
-                  [disabled]="pageNumber() === totalPages()"
-                  (click)="onPageChange(pageNumber() + 1)"
-                  class="relative inline-flex items-center rounded-r-md px-2 py-2 text-slate-1000 ring-1 ring-inset ring-slate-300 hover:bg-slate-50 disabled:opacity-50"
-                >
-                  <span class="sr-only">Next</span>
-                  <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
-                  </svg>
-                </button>
-              </nav>
-            </div>
-          </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } 
+      @else {
+        <div class="py-12 text-center">
+          <p class="text-sm text-slate-500">No upcoming audits found.</p>
         </div>
       }
+      
     </section>
+
+    @if (completedReports().length > 0) {
+    <section class="mt-8 bg-white p-6 shadow-sm border border-slate-200 rounded-lg">
+      <div class="mb-6">
+        <div class="flex items-center gap-2">
+          <svg class="h-5 w-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <h2 class="text-lg font-bold text-slate-900">Completed Audits</h2>
+        </div>
+        <p class="mt-1 text-sm text-slate-500">History of submitted and verified audit reports.</p>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-left text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500">
+              <th scope="col" class="pb-3 font-medium">Audit ID</th>
+              <th scope="col" class="pb-3 font-medium">Society Name</th>
+              <th scope="col" class="pb-3 font-medium">Completed On</th>
+              <th scope="col" class="pb-3 font-medium">Type</th>
+              <th scope="col" class="pb-3 font-medium text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (report of completedReports(); track report.reportId) {
+              <tr class="group transition hover:bg-slate-50">
+                <td class="py-4 font-semibold text-slate-900">
+                  AUD{{ report.reportId | number:'3.0-0' }}
+                </td>
+                <td class="py-4 text-slate-700">
+                  {{ report.calendarId }}
+                </td>
+                <td class="py-4 text-slate-700">
+                  2024-08-15
+                </td>
+                <td class="py-4 text-slate-700">
+                  @if (report.reportType === 'NORMAL') {
+                    {{ report.normalAuditType || 'Annual Audit' }}
+                  } @else {
+                    {{ report.specialAuditType || 'Special Audit' }}
+                  }
+                </td>
+                <td class="py-4 text-right">
+                  <button
+                    type="button"
+                    class="rounded border border-slate-300 bg-white px-4 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                  >
+                    View Report
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    }
+
   </div>
 </app-portal-shell>

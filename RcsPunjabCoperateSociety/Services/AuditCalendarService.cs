@@ -48,6 +48,11 @@ namespace RcsPunjabCoperateSociety.Services
             };
         }
 
+        public Task<IReadOnlyCollection<AuditCalendarDto>> GetApprovedListForInspector(Guid userId, CancellationToken cancellationToken)
+        {
+            return _repo.GetApprovedListForInspector(userId, cancellationToken);
+        }
+
 
         public async Task SubmitDraft(AuditCalendarDto dto)
         {

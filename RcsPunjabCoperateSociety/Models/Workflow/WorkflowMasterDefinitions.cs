@@ -369,21 +369,10 @@ public static class WorkflowMasterDefinitions
                     Label = "Submit Amendment",
                     ToStatus = WorkflowStatusCodes.AmendArPending,
                     FromStatuses = new[]
-    {
-        WorkflowStatusCodes.Draft,
-        // Assuming this status key is also intended to be a constant if it existed, but leaving as string literal if not in our new list or if it was omitted. 
-        // Wait, "AMEND_SUBMITTED" was in the previous file content but I didn't see it in Statuses list. 
-        // Investigating file content in step 40... lines 360-376.
-        // It uses "AMEND_SUBMITTED". This status wasn't defined in lines 69-102 of the file view.
-        // I will assume for now it stays as string or if I should map it. 
-        // The user didn't ask to define AMEND_SUBMITTED status constant, only action keys and existing status keys. 
-        // But "AMEND_SUBMITTED" looks like a legacy status.
-        // I will check if "AMEND_SUBMITTED" is defined in WorkflowConstants.
-        // Step 81 view showed no "AMEND_SUBMITTED".
-        // I will keep "AMEND_SUBMITTED" string literal for now to avoid breaking unknown dependencies, 
-        // OR replace DRAFT and keep AMEND_SUBMITTED checks.
-        "AMEND_SUBMITTED"
-    },
+                    {
+                        WorkflowStatusCodes.Draft,
+                        "AMEND_SUBMITTED"
+                    },
                     ActorRoles = new Dictionary<string, string>
                     {
                         [WorkflowStatusCodes.Draft] = WorkflowActorRoles.Applicant,
@@ -419,7 +408,7 @@ public static class WorkflowMasterDefinitions
                     },
                     ActorRoles = new Dictionary<string, string>
                     {
-                        [WorkflowStatusCodes.AmendReturnedSociety] = WorkflowActorRoles.Applicant
+                        [WorkflowStatusCodes.AmendReturnedSociety] = WorkflowActorRoles.Society_user
                     },
                     StatusMessage = "Amendment resubmitted after corrections."
                 },

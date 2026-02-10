@@ -18,6 +18,14 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Client,
   },
   {
+    path: 'dashboard/amendment/:amendmentId/edit',
+    renderMode: RenderMode.Client,
+  },
+  {
+    path: 'dashboard/disputes/:caseId/edit',
+    renderMode: RenderMode.Client,
+  },
+  {
     path: '**',
     renderMode: RenderMode.Prerender,
   },

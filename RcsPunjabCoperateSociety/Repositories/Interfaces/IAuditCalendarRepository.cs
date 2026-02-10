@@ -9,6 +9,7 @@ namespace RcsPunjabCoperateSociety.Repositories.Interfaces
     {
         Task<IEnumerable<InspectorAuditCalendar>> GetCalendarList(int page, int size, string? search, Guid? societyId, string? financialYear, int? scheduledMonth, string? status, DateTime? fromDate, DateTime? toDate);
         Task<(IEnumerable<InspectorAuditCalendar> Data, int TotalCount)> GetCalendarListPaged(int page, int size, string? search, Guid? societyId, string? financialYear, int? scheduledMonth, string? status, DateTime? fromDate, DateTime? toDate);
+        Task<IReadOnlyCollection<AuditCalendarDto>> GetApprovedListForInspector(Guid userId,CancellationToken cancellationToken);  
         Task<Guid> InsertDraftAsync(AuditCalendarDto dto);
         Task UpdateDraftAsync(AuditCalendarDto dto);
 

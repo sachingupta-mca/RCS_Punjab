@@ -29,68 +29,68 @@ namespace RcsPunjabCoperateSociety.Services
             _notificationService = notificationService;
         }
 
-        public async Task ApprovedAsync(long reportId)
-        {
-            // 1. Mark report as COMPLETED
-            await _repo.ApprovedStatusAsync(reportId, AuditConstants.COMPLETED);
+        // public async Task ApprovedAsync(long reportId)
+        // {
+        //     // 1. Mark report as COMPLETED
+        //     await _repo.ApprovedStatusAsync(reportId, AuditConstants.COMPLETED);
 
-            // 2. Fetch report and calendar to get society ID
-            var report = await _reportRepo.GetByIdAsync(reportId);
-            if (report != null)
-            {
-                var societyId = await _calendarRepo.GetSocietyIdByCalendarIdAsync(report.CalendarId);
+        //     // 2. Fetch report and calendar to get society ID
+        //     var report = await _reportRepo.GetByIdAsync(reportId);
+        //     if (report != null)
+        //     {
+        //         var societyId = await _calendarRepo.GetSocietyIdByCalendarIdAsync(report.CalendarId);
 
-                // 3. Trigger Committee Constitution (FR-AUD-5.0)
-                await _committeeService.ConstituteCommitteeAsync(societyId, reportId);
+        //         // 3. Trigger Committee Constitution (FR-AUD-5.0)
+        //         await _committeeService.ConstituteCommitteeAsync(societyId, reportId);
 
-                // 4. Trigger Audit Fee Task (FR-AUD-3.0)
-                await _feeService.TriggerFeeTaskAsync(societyId, reportId);
+        //         // 4. Trigger Audit Fee Task (FR-AUD-3.0)
+        //         await _feeService.TriggerFeeTaskAsync(societyId, reportId);
 
-                // 5. Send Notifications (FR-AUD-4.0)
-                await _notificationService.SendCompletionIntimationsAsync(reportId, societyId);
-            }
-        }
-        public async Task<PagedResult<AuditReport>> AuditReportSrAuditorView(long? reportId, string? Status, int pageNumber, int pageSize)
-        {
-            var items = (await _repo.GetAuditReportSrAuditor(reportId, Status, pageNumber, pageSize))?.ToList() ?? new List<AuditReport>();
+        //         // 5. Send Notifications (FR-AUD-4.0)
+        //         await _notificationService.SendCompletionIntimationsAsync(reportId, societyId);
+        //     }
+        // }
+        // public async Task<PagedResult<AuditReport>> AuditReportSrAuditorView(long? reportId, string? Status, int pageNumber, int pageSize)
+        // {
+        //     var items = (await _repo.GetAuditReportSrAuditor(reportId, Status, pageNumber, pageSize))?.ToList() ?? new List<AuditReport>();
 
-            var totalCount = items.Count;
+        //     var totalCount = items.Count;
 
-            return new PagedResult<AuditReport>
-            {
-                Items = items,
-                TotalCount = totalCount,
-                PageNumber = pageNumber,
-                PageSize = pageSize
-            };
-        }
-        public async Task<PagedResult<AuditReport>> AuditReportAuditOfficerView(long? reportId, string? Status, int pageNumber, int pageSize)
-        {
-            var items = (await _repo.GetReportAuditOfficer(reportId, Status, pageNumber, pageSize))?.ToList() ?? new List<AuditReport>();
+        //     return new PagedResult<AuditReport>
+        //     {
+        //         Items = items,
+        //         TotalCount = totalCount,
+        //         PageNumber = pageNumber,
+        //         PageSize = pageSize
+        //     };
+        // }
+        // public async Task<PagedResult<AuditReport>> AuditReportAuditOfficerView(long? reportId, string? Status, int pageNumber, int pageSize)
+        // {
+        //     var items = (await _repo.GetReportAuditOfficer(reportId, Status, pageNumber, pageSize))?.ToList() ?? new List<AuditReport>();
 
-            var totalCount = items.Count;
+        //     var totalCount = items.Count;
 
-            return new PagedResult<AuditReport>
-            {
-                Items = items,
-                TotalCount = totalCount,
-                PageNumber = pageNumber,
-                PageSize = pageSize
-            };
-        }
-        public async Task<PagedResult<AuditReport>> AuditReportChiefAuditorView(long? reportId, string? Status, int pageNumber, int pageSize)
-        {
-            var items = (await _repo.GetAuditReportChiefAuditor(reportId, Status, pageNumber, pageSize))?.ToList() ?? new List<AuditReport>();
+        //     return new PagedResult<AuditReport>
+        //     {
+        //         Items = items,
+        //         TotalCount = totalCount,
+        //         PageNumber = pageNumber,
+        //         PageSize = pageSize
+        //     };
+        // }
+        // public async Task<PagedResult<AuditReport>> AuditReportChiefAuditorView(long? reportId, string? Status, int pageNumber, int pageSize)
+        // {
+        //     var items = (await _repo.GetAuditReportChiefAuditor(reportId, Status, pageNumber, pageSize))?.ToList() ?? new List<AuditReport>();
 
-            var totalCount = items.Count;
+        //     var totalCount = items.Count;
 
-            return new PagedResult<AuditReport>
-            {
-                Items = items,
-                TotalCount = totalCount,
-                PageNumber = pageNumber,
-                PageSize = pageSize
-            };
-        }
+        //     return new PagedResult<AuditReport>
+        //     {
+        //         Items = items,
+        //         TotalCount = totalCount,
+        //         PageNumber = pageNumber,
+        //         PageSize = pageSize
+        //     };
+        // }
     }
 }
