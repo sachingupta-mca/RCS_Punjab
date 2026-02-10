@@ -47,9 +47,8 @@ namespace UserManagementService.Configuration
             // 1. Get Role IDs
             var societyUserRoleId = await Dapper.SqlMapper.ExecuteScalarAsync<int?>(db, "SELECT id FROM roles WHERE role_key = 'societyuser'");
             var assistantRegistrarRoleId = await Dapper.SqlMapper.ExecuteScalarAsync<int?>(db, "SELECT id FROM roles WHERE role_key = 'assistantregistrar'");
-            var dealingHandRoleId = await Dapper.SqlMapper.ExecuteScalarAsync<int?>(db, "SELECT id FROM roles WHERE role_key = 'dealinghand'");
 
-            if (!societyUserRoleId.HasValue && !assistantRegistrarRoleId.HasValue && !dealingHandRoleId.HasValue) return;
+            if (!societyUserRoleId.HasValue && !assistantRegistrarRoleId.HasValue) return;
 
             // 2. Define Mappings
             var mappings = new Dictionary<string, string[]>
@@ -57,11 +56,7 @@ namespace UserManagementService.Configuration
                 ["societyuser"] = new[]
                 {
                     AppPermissions.AmendmentSocietySave,
-                    AppPermissions.AmendmentSocietyView,
-                    // Annual Return
-                    AppPermissions.AnnualReturnSubmit,
-                    AppPermissions.AnnualReturnResubmit,
-                    AppPermissions.AnnualReturnView
+                    AppPermissions.AmendmentSocietyView
                 },
                 ["assistantregistrar"] = new[]
                 {
@@ -74,30 +69,14 @@ namespace UserManagementService.Configuration
                     AppPermissions.WorkflowActionsPendingArReview,
                     AppPermissions.WorkflowActionsPendingArApproval,
                     AppPermissions.ApprovalsInboxViewArReview,
-                    AppPermissions.ApprovalsInboxViewPendingApproval,
-
-                    // Annual Return
-                    AppPermissions.AnnualReturnApprove,
-                    AppPermissions.AnnualReturnReturnToDh,
-                    AppPermissions.AnnualReturnView
-                },
-                ["dealinghand"] = new[]
-                {
-                    // Annual Return
-                    AppPermissions.AnnualReturnForwardAr,
-                    AppPermissions.AnnualReturnReturnToSociety,
-                    AppPermissions.AnnualReturnView
+                    AppPermissions.ApprovalsInboxViewPendingApproval
                 }
             };
 
             // 3. Assign
             foreach (var (roleKey, permissions) in mappings)
             {
-                int? roleId = null;
-                if (roleKey == "societyuser") roleId = societyUserRoleId;
-                else if (roleKey == "assistantregistrar") roleId = assistantRegistrarRoleId;
-                else if (roleKey == "dealinghand") roleId = dealingHandRoleId;
-
+                int? roleId = roleKey == "societyuser" ? societyUserRoleId : assistantRegistrarRoleId;
                 if (!roleId.HasValue) continue;
 
                 foreach (var permKey in permissions)
