@@ -272,8 +272,9 @@ export const ADMIN_SIDEBAR_ITEMS: SidebarMenuItem[] = [
         icon: 'fact_check',
       },
       {
-        label: 'Dispute Workflow',
+        label: 'Dispute Monitoring',
         icon: 'balance',
+        href: '/dashboard/dispute-monitoring',
       },
     ],
   },

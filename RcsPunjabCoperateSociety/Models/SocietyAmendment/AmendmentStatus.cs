@@ -17,7 +17,7 @@ namespace RcsPunjabCoperateSociety.Models.SocietyAmendment
             {
                 AmendmentStatus.Draft => "DRAFT",
                 AmendmentStatus.Submitted => "SUBMITTED",
-                AmendmentStatus.Returned => "RETURNED",
+                AmendmentStatus.Returned => "RETURNED_SOCIETY",
                 AmendmentStatus.Approved => "APPROVED",
                 AmendmentStatus.Rejected => "REJECTED",
                 _ => throw new ArgumentException($"Unknown status: {status}")
@@ -30,7 +30,8 @@ namespace RcsPunjabCoperateSociety.Models.SocietyAmendment
             {
                 "DRAFT" => AmendmentStatus.Draft,
                 "SUBMITTED" => AmendmentStatus.Submitted,
-                "RETURNED" => AmendmentStatus.Returned,
+                "RETURNED_SOCIETY" => AmendmentStatus.Returned,
+                "RETURNED" => AmendmentStatus.Returned, // Backwards compatibility
                 "APPROVED" => AmendmentStatus.Approved,
                 "REJECTED" => AmendmentStatus.Rejected,
                 _ => throw new ArgumentException($"Unknown status value: {dbValue}")

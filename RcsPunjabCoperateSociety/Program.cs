@@ -39,7 +39,7 @@ builder.Services.AddCors(options =>
                 .AllowAnyMethod()
                 .AllowCredentials();
     });
-}); 
+});
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -168,6 +168,11 @@ builder.Services.AddScoped<IDisputeFeeRepository, DisputeFeeRepository>();
 builder.Services.AddScoped<IDisputeDocumentRepository, DisputeDocumentRepository>();
 builder.Services.AddScoped<IDisputeCaseRepository, DisputeCaseRepository>();
 builder.Services.AddScoped<IDisputeCaseService, DisputeCaseService>();
+
+// Dispute Monitoring & Hearings
+builder.Services.AddScoped<IDisputeMonitoringRepository, DisputeMonitoringRepository>();
+builder.Services.AddScoped<IDisputeHearingRepository, DisputeHearingRepository>();
+builder.Services.AddScoped<IDisputeMonitoringService, DisputeMonitoringService>();
 
 builder.Services.AddHttpClient("PaymentGateway", client =>
 {
