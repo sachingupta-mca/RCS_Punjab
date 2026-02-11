@@ -554,6 +554,7 @@ ORDER BY application_id, created_on DESC;";
 
             if (actionId.HasValue)
             {
+                // 3. Insert history
                 const string insertHistorySql = @"
                     INSERT INTO application_workflow_history (
                         history_id,

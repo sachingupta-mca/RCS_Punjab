@@ -67,7 +67,7 @@ public class WorkflowMasterSeeder
         new("FORWARD_AR_APPROVAL", "Forward to Deputy Registrar for Approval", "PENDING_AR_APPROVAL", "PENDING_DR_APPROVAL", "actions:pending_dr_approval", "Assistant Registrar forwards with inspector report for DR approval."),
         new("JOINT_REJECT", "Reject Application", "PENDING_AR_APPROVAL", "REJECTED", "actions:pending_ar_approval", "Assistant Registrar rejects the application with speaking order."),
         new("DR_FINAL_APPROVAL", "Deputy Registrar Final Approval and forword for Assistant Registrar Digital Signature", "PENDING_DR_APPROVAL", "APPROVED_PENDING_SIGNING", "actions:pending_dr_approval", "Deputy Registrar grants final approval and routes to AR for signing."),
-        new("AR_DIGITAL_SIGNATURE", "Assistant Registrar Digital Signature", "APPROVED_PENDING_SIGNING", "APPROVED", "actions:pending_dr_approval", "Assistant Registrar signs the document digitally."),
+        new("AR_DIGITAL_SIGNATURE", "Assistant Registrar Digital Signature", "APPROVED_PENDING_SIGNING", "APPROVED", "actions:approved_pending_signing", "Assistant Registrar signs the document digitally."),
         new("RETURN_APPLICANT", "Return to Applicant by Dealing Hand", "SUBMITTED_NEW", "RETURNED_APPLICANT", "actions:submitted_new", "Returns the application to the applicant with objections."),
         new("RETURN_APPLICANT", "Return to Applicant by Dealing Hand", "SUBMITTED_RESUBMIT", "RETURNED_APPLICANT", "actions:submitted_resubmit", "Returns the application to the applicant with objections."),
         new("RETURN_APPLICANT", "Return to Applicant by DR(Review)", "PENDING_DR_REVIEW", "RETURNED_APPLICANT", "actions:pending_dr_review", "Returns the application to the applicant with objections."),

@@ -100,10 +100,22 @@ export class ApprovalsInboxComponent implements OnInit {
       requiredPermissions: ['approvals_inbox:view_inspector_field_work'],
     },
     {
-      label: 'Pending Approval',
+      label: 'DR Approval',
+      value: 'PENDING_DR_APPROVAL',
+      color: 'bg-violet-100 text-violet-700',
+      requiredPermissions: ['approvals_inbox:view_dr_pending_approval'],
+    },
+    {
+      label: 'AR Approval',
       value: 'PENDING_AR_APPROVAL',
       color: 'bg-purple-100 text-purple-700',
-      requiredPermissions: ['approvals_inbox:view_pending_approval'],
+      requiredPermissions: ['approvals_inbox:view_ar_pending_approval'],
+    },
+    {
+      label: 'Approved Pending Signing',
+      value: 'APPROVED_PENDING_SIGNING',
+      color: 'bg-purple-100 text-purple-700',
+      requiredPermissions: ['approvals_inbox:view_approved_pending_signing'],
     },
   ];
   readonly statusFilter = signal<StatusFilterOption>(this.allStatusOptions[0]);

@@ -1,0 +1,123 @@
+<div class="public-tracking-container">
+  <div class="header">
+    <h1>Track Your Dispute Case</h1>
+    <p class="subtitle">Enter your case number to view case status and hearing details</p>
+  </div>
+
+  <!-- Search Form -->
+  <div class="search-card">
+    <div class="search-form">
+      <input 
+        type="text" 
+        [(ngModel)]="caseNumber" 
+        placeholder="Enter Case Number (e.g., AR-LUD/DIS/2026/0001)"
+        class="search-input"
+        (keyup.enter)="searchCase()"
+        [disabled]="isLoading()">
+      
+      <button 
+        (click)="searchCase()" 
+        class="btn-search"
+        [disabled]="isLoading()">
+        {{ isLoading() ? 'Searching...' : 'Search' }}
+      </button>
+
+      <button 
+        *ngIf="caseDetails()" 
+        (click)="reset()" 
+        class="btn-reset">
+        Clear
+      </button>
+    </div>
+
+    <div *ngIf="error()" class="error-message">
+      {{ error() }}
+    </div>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="isLoading()" class="loading-state">
+    <div class="spinner"></div>
+    <p>Retrieving case details...</p>
+  </div>
+
+  <!-- Case Details -->
+  <div *ngIf="caseDetails() && !isLoading()" class="case-details">
+    
+    <!-- Case Info Card -->
+    <div class="info-card">
+      <h2>Case Information</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="label">Case Number:</span>
+          <span class="value bold">{{ caseDetails()!.caseNumber }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">Status:</span>
+          <span class="value">
+            <span class="status-badge status-{{ caseDetails()!.status.toLowerCase() }}">
+              {{ caseDetails()!.status }}
+            </span>
+          </span>
+        </div>
+        <div class="info-item">
+          <span class="label">Subject:</span>
+          <span class="value">{{ caseDetails()!.subject }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">Filing Date:</span>
+          <span class="value">{{ formatDate(caseDetails()!.filingDate) }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">Petitioner:</span>
+          <span class="value">{{ caseDetails()!.petitionerName }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">Respondent:</span>
+          <span class="value">{{ caseDetails()!.respondentName }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Next Hearing -->
+    <div *ngIf="caseDetails()!.nextHearingDate" class="hearing-alert">
+      <div class="alert-icon">📅</div>
+      <div class="alert-content">
+        <strong>Next Hearing Date</strong>
+        <p>{{ formatDate(caseDetails()!.nextHearingDate) }}</p>
+      </div>
+    </div>
+
+    <!-- Hearings Timeline -->
+    <div *ngIf="caseDetails()!.hearings.length > 0" class="hearings-section">
+      <h2>Hearing History</h2>
+      <div class="timeline">
+        <div *ngFor="let hearing of caseDetails()!.hearings" class="timeline-item">
+          <div class="timeline-marker"></div>
+          <div class="timeline-content">
+            <div class="hearing-date">{{ formatDate(hearing.hearingDate) }}</div>
+            <div *ngIf="hearing.proceedings" class="hearing-proceedings">
+              {{ hearing.proceedings }}
+            </div>
+            <div *ngIf="hearing.nextHearingDate" class="next-date">
+              Next: {{ formatDate(hearing.nextHearingDate) }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Final Order -->
+    <div *ngIf="caseDetails()!.finalOrderPath" class="final-order-section">
+      <div class="order-card">
+        <div class="order-icon">📄</div>
+        <div class="order-content">
+          <h3>Final Order Available</h3>
+          <p>The final order for this case is available for download</p>
+          <button class="btn-download">Download Final Order</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

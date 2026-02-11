@@ -378,5 +378,25 @@ export const routes: Routes = [
       permissions: ['workspace:dashboard'],
     },
   },
+  // Dispute Monitoring Routes
+  {
+    path: 'dashboard/dispute-monitoring',
+    loadComponent: () =>
+      import('./pages/dispute-monitoring/dispute-monitoring.component').then(
+        (m) => m.DisputeMonitoringComponent,
+      ),
+    canActivate: [authGuard, roleGuard],
+    data: {
+      context: 'staff',
+      permissions: ['workspace:dashboard'],
+    },
+  },
+  {
+    path: 'track-case',
+    loadComponent: () =>
+      import('./pages/public-case-tracking/public-case-tracking.component').then(
+        (m) => m.PublicCaseTrackingComponent,
+      ),
+  },
   { path: '**', redirectTo: '' },
 ];
