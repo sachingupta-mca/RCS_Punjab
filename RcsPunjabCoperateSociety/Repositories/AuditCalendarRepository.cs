@@ -160,14 +160,21 @@ namespace RcsPunjabCoperateSociety.Repositories
                     sm.society_name AS ProposedSocietyName,
                     t.type_name AS SocietyTypeName
 
-                        FROM audit_calendar a
-                        INNER JOIN society_master sm ON a.society_id = sm.society_id
-                        LEFT JOIN type_of_society t ON sm.type_of_society_id = t.type_id
+                FROM audit_calendar a
+                INNER JOIN society_master sm ON a.society_id = sm.society_id
+                LEFT JOIN type_of_society t ON sm.type_of_society_id = t.type_id
 
-                        WHERE a.assigned_inspector_id = @UserId 
-                        AND a.status = 'AC_APPROVED'
-                        
-                        ORDER BY a.actual_audit_date DESC;";
+                WHERE a.assigned_inspector_id = @UserId 
+                AND a.status = 'AC_APPROVED'
+                
+                AND NOT EXISTS (
+                    SELECT 1 
+                    FROM audit_thrift_credit_cooperative_society r 
+                    WHERE r.calendar_id = a.calendar_id 
+                    AND r.status = 'AR_SUBMITTED'
+                )
+                
+                ORDER BY a.actual_audit_date DESC;";
 
             var result = await connection.QueryAsync<AuditCalendarDto>(new CommandDefinition(
                 sql,

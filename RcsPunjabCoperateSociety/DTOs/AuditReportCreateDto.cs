@@ -2,6 +2,16 @@
 
 namespace RcsPunjabCoperateSociety.DTOs
 {
+    public class AuditReportMasterDto
+    {
+        public Guid AuditId { get; set; }
+        public string Status { get; set; }
+        public AuditFinancialsUpdateDto Financials { get; set; }
+        public AuditLoansUpdateDto Loans { get; set; }
+        public AuditChecklistUpdateDto Checklist { get; set; }
+        public AuditGeneralUpdateDto General { get; set; }
+    }
+
     public class AuditFinancialsUpdateDto
     {
         public Guid AuditId { get; set; }
@@ -49,7 +59,7 @@ namespace RcsPunjabCoperateSociety.DTOs
         public Guid AuditId { get; set; }
         public string? PhysicalVerification { get; set; }
         public bool? SchemeRuralWorldBank { get; set; }
-        public string? OutstandingMarginalMoney { get; set; }
+        public decimal? OutstandingMarginalMoney { get; set; }
         public decimal? OutstandingCashCreditEc { get; set; }
         public decimal? ClosingStockEc { get; set; }
         public bool? IsSocietyInLoss { get; set; }
@@ -58,10 +68,22 @@ namespace RcsPunjabCoperateSociety.DTOs
         public string? OtherRemarks { get; set; }
     }
 
-    public class AuditQuestionnaireUpdateDto
+    public class AuditQuestionnaireSubmitDto
     {
-        public Guid AuditId { get; set; }        
-        public List<AuditSocietyQuestionnaireDto> Questions { get; set; } = new();
+        public Guid AuditId { get; set; }
+        public List<AuditQuestionAnswerDto> Answers { get; set; } = new();
+    }
+
+    public class AuditQuestionAnswerDto
+    {
+        public Guid QuestionId { get; set; }
+        public string AnswerJson { get; set; } = string.Empty;
+    }
+
+    public class AuditQuestionnaireResponseDto
+    {
+        public Guid QuestionId { get; set; } 
+        public string QuestionJson { get; set; } = string.Empty;
     }
 
 }
