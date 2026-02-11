@@ -26,12 +26,29 @@ namespace RcsPunjabCoperateSociety.Repositories
             _logger = logger;
         }
 
-        public async Task<IReadOnlyCollection<DisputeMonitoringInboxItemDto>> GetInboxCasesAsync(
+        public async Task<PaginatedResult<DisputeMonitoringInboxItemDto>> GetInboxCasesAsync(
             List<string>? courtLevels,
             string? status,
+            int page,
+            int pageSize,
+            string? searchTerm,
             CancellationToken cancellationToken)
         {
-            var sql = @"
+            var whereClause = @"
+                WHERE (@CourtLevels IS NULL OR court_level = ANY(@CourtLevels))
+                  AND (@Status IS NULL OR status = @Status)
+                  AND (@SearchTerm IS NULL OR 
+                       case_number ILIKE '%' || @SearchTerm || '%' OR
+                       petitioner_details->>'name' ILIKE '%' || @SearchTerm || '%' OR
+                       respondent_details->>'name' ILIKE '%' || @SearchTerm || '%' OR
+                       subject ILIKE '%' || @SearchTerm || '%')";
+
+            var countSql = $@"
+                SELECT COUNT(*)
+                FROM disputes_cases
+                {whereClause}";
+
+            var dataSql = $@"
                 SELECT 
                     case_id as CaseId,
                     case_number as CaseNumber,
@@ -42,15 +59,34 @@ namespace RcsPunjabCoperateSociety.Repositories
                     status as Status,
                     court_level as CourtLevel
                 FROM disputes_cases
-                WHERE (@CourtLevels IS NULL OR court_level = ANY(@CourtLevels))
-                  AND (@Status IS NULL OR status = @Status)
-                ORDER BY filing_date DESC";
+                {whereClause}
+                ORDER BY filing_date DESC
+                OFFSET @Offset LIMIT @PageSize";
 
             using var connection = _connectionFactory.CreateConnection();
-            var result = await connection.QueryAsync<DisputeMonitoringInboxItemDto>(
-                new CommandDefinition(sql, new { CourtLevels = courtLevels?.ToArray(), Status = status }, cancellationToken: cancellationToken));
             
-            return result.ToList();
+            var parameters = new 
+            { 
+                CourtLevels = courtLevels?.ToArray(), 
+                Status = status, 
+                SearchTerm = searchTerm,
+                Offset = (page - 1) * pageSize,
+                PageSize = pageSize
+            };
+
+            var totalCount = await connection.ExecuteScalarAsync<int>(
+                new CommandDefinition(countSql, parameters, cancellationToken: cancellationToken));
+
+            var items = await connection.QueryAsync<DisputeMonitoringInboxItemDto>(
+                new CommandDefinition(dataSql, parameters, cancellationToken: cancellationToken));
+            
+            return new PaginatedResult<DisputeMonitoringInboxItemDto>
+            {
+                Items = items.ToList(),
+                TotalCount = totalCount,
+                PageNumber = page,
+                PageSize = pageSize
+            };
         }
 
         public async Task<IReadOnlyCollection<DisputeCauselistItemDto>> GetCauselistAsync(
@@ -144,21 +180,21 @@ namespace RcsPunjabCoperateSociety.Repositories
             // Get case basic details
             var caseSql = @"
                 SELECT 
-                    case_number as CaseNumber,
-                    status as Status,
-                    subject as Subject,
-                    petitioner_details->>'name' as PetitionerName,
-                    respondent_details->>'name' as RespondentName,
-                    filing_date as FilingDate,
-                    final_order_path as FinalOrderPath,
-                    case_id as CaseId
+                    case_number as ""CaseNumber"",
+                    status as ""Status"",
+                    subject as ""Subject"",
+                    petitioner_details->>'name' as ""PetitionerName"",
+                    respondent_details->>'name' as ""RespondentName"",
+                    filing_date as ""FilingDate"",
+                    final_order_path as ""FinalOrderPath"",
+                    case_id as ""CaseId""
                 FROM disputes_cases
-                WHERE case_number = @CaseNumber
+                WHERE case_number ILIKE @CaseNumber
                   AND status != 'DELETED'";
 
             using var connection = _connectionFactory.CreateConnection();
             var caseDetails = await connection.QuerySingleOrDefaultAsync<dynamic>(
-                new CommandDefinition(caseSql, new { CaseNumber = caseNumber }, cancellationToken: cancellationToken));
+                new CommandDefinition(caseSql, new { CaseNumber = caseNumber.Trim() }, cancellationToken: cancellationToken));
 
             if (caseDetails == null)
             {
@@ -261,6 +297,112 @@ namespace RcsPunjabCoperateSociety.Repositories
                 _logger.LogError(ex, "Error retrieving court levels from user role permissions. Denying access.");
                 return new List<string>(); // Empty list = no access
             }
+        }
+
+        public async Task<DisputeHearingDto> CreateHearingAsync(
+            CreateHearingDto hearing,
+            CancellationToken cancellationToken)
+        {
+            TimeSpan? parsedTime = null;
+            if (!string.IsNullOrEmpty(hearing.HearingTime) && TimeSpan.TryParse(hearing.HearingTime, out var t))
+            {
+                parsedTime = t;
+            }
+
+            var sql = @"
+                INSERT INTO dispute_hearings (
+                    case_id,
+                    hearing_date,
+                    hearing_time
+                ) VALUES (
+                    @CaseId,
+                    @HearingDate,
+                    @HearingTime
+                ) RETURNING *";
+
+            // Create a dynamic object or a dedicated DTO for the query parameters
+            var queryParams = new
+            {
+                hearing.CaseId,
+                hearing.HearingDate,
+                HearingTime = parsedTime,
+            };
+
+            using var connection = _connectionFactory.CreateConnection();
+            var createdHearing = await connection.QuerySingleAsync<DisputeHearingDto>(
+                new CommandDefinition(sql, queryParams, cancellationToken: cancellationToken));
+
+            // Update case status if hearing is scheduled
+            if (hearing.Status == "SCHEDULED")
+            {
+                var updateCaseSql = @"
+                    UPDATE disputes_cases
+                    SET status = 'HEARING'
+                    WHERE case_id = @CaseId";
+
+                await connection.ExecuteAsync(
+                    new CommandDefinition(updateCaseSql, new { CaseId = hearing.CaseId }, cancellationToken: cancellationToken));
+            }
+
+            return createdHearing;
+        }
+
+        public async Task<DisputeHearingDto> UpdateHearingAsync(
+            UpdateHearingDto hearing,
+            CancellationToken cancellationToken)
+        {
+            TimeSpan? parsedTime = null;
+            if (!string.IsNullOrEmpty(hearing.HearingTime) && TimeSpan.TryParse(hearing.HearingTime, out var t))
+            {
+                parsedTime = t;
+            }
+
+            var sql = @"
+                UPDATE dispute_hearings
+                SET hearing_date = COALESCE(@HearingDate, hearing_date),
+                    hearing_time = COALESCE(@HearingTime, hearing_time),
+                    court_level = COALESCE(@CourtLevel, court_level),
+                    court_name = COALESCE(@CourtName, court_name),
+                    judge_name = COALESCE(@JudgeName, judge_name),
+                    hearing_type = COALESCE(@HearingType, hearing_type),
+                    purpose = COALESCE(@Purpose, purpose),
+                    status = COALESCE(@Status, status),
+                    proceedings = COALESCE(@Proceedings, proceedings),
+                    internal_notes = COALESCE(@InternalNotes, internal_notes),
+                    next_hearing_date = COALESCE(@NextHearingDate, next_hearing_date),
+                    updated_at = NOW()
+                WHERE hearing_id = @HearingId
+                RETURNING *";
+
+            // Map DTO to query parameters
+            var queryParams = new
+            {
+                hearing.HearingId,
+                HearingDate = (DateTime?)null, // Not in DTO currently, assuming null
+                HearingTime = parsedTime,
+                hearing.Status,
+                hearing.Proceedings,
+                hearing.InternalNotes,
+                hearing.NextHearingDate
+            };
+            
+            using var connection = _connectionFactory.CreateConnection();
+            var updatedHearing = await connection.QuerySingleAsync<DisputeHearingDto>(
+                new CommandDefinition(sql, queryParams, cancellationToken: cancellationToken));
+
+            // Update case status if hearing is disposed
+            if (hearing.Status == "DISPOSED")
+            {
+                var updateCaseSql = @"
+                    UPDATE disputes_cases
+                    SET status = 'DISPOSED'
+                    WHERE case_id = @CaseId";
+
+                await connection.ExecuteAsync(
+                    new CommandDefinition(updateCaseSql, new { CaseId = updatedHearing.CaseId }, cancellationToken: cancellationToken));
+            }   
+
+            return updatedHearing;
         }
     }
 }

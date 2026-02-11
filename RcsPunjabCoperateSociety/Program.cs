@@ -182,8 +182,8 @@ builder.Services.AddHttpClient("PaymentGateway", client =>
 builder.Services.AddScoped<ITypeOfAuditRepository, TypeOfAuditRepository>();
 builder.Services.AddScoped<ITypeOfAuditService, TypeOfAuditService>();
 
-builder.Services.AddScoped<IAuditSocietyQuestionnaireRepository, AuditSocietyQuestionnaireRepository>();
-builder.Services.AddScoped<IAuditSocietyQuestionnaireService, AuditSocietyQuestionnaireService>();
+builder.Services.AddScoped<IApplicationRegistrationService, ApplicationRegistrationService>();
+builder.Services.AddScoped<ICertificateGenerationService, CertificateGenerationService>();
 
 var app = builder.Build();
 

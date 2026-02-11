@@ -70,6 +70,14 @@ export class ApplicationRegistrationService {
       this.buildUrl(`/ApplicationRegistration/${applicationId}`),
     );
   }
+  downloadCertificate(applicationId: string) {
+    return this.http.get(
+      this.buildUrl(`/ApplicationRegistration/${applicationId}/certificate`),
+      {
+        responseType: 'blob',
+      },
+    );
+  }
 
   uploadDocument(
     applicationId: string,

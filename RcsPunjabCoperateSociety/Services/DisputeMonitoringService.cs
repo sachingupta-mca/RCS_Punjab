@@ -28,13 +28,16 @@ namespace RcsPunjabCoperateSociety.Services
             _logger = logger;
         }
 
-        public async Task<IReadOnlyCollection<DisputeMonitoringInboxItemDto>> GetInboxAsync(
+        public async Task<PaginatedResult<DisputeMonitoringInboxItemDto>> GetInboxAsync(
             Guid userId,
             string? status,
+            int page,
+            int pageSize,
+            string? searchTerm,
             CancellationToken cancellationToken)
         {
             var courtLevels = await _monitoringRepository.GetUserCourtLevelsAsync(userId, cancellationToken);
-            return await _monitoringRepository.GetInboxCasesAsync(courtLevels, status, cancellationToken);
+            return await _monitoringRepository.GetInboxCasesAsync(courtLevels, status, page, pageSize, searchTerm, cancellationToken);
         }
 
         public async Task<IReadOnlyCollection<DisputeCauselistItemDto>> GetCauselistAsync(
@@ -83,21 +86,11 @@ namespace RcsPunjabCoperateSociety.Services
             Guid userId,
             CancellationToken cancellationToken)
         {
-            var hearing = new DisputeHearing
-            {
-                HearingId = Guid.NewGuid(),
-                CaseId = request.CaseId,
-                HearingDate = request.HearingDate,
-                HearingTime = request.HearingTime,
-                InternalNotes = request.InternalNotes,
-                Status = "SCHEDULED",
-                CreatedBy = userId,
-                CreatedOn = DateTime.UtcNow,
-                UpdatedBy = userId
-            };
-
-            var created = await _hearingRepository.CreateHearingAsync(hearing, cancellationToken);
-            return _mapper.Map<DisputeHearingDto>(created);
+            // Set the CreatedBy field in the DTO
+            request.CreatedBy = userId;
+            
+            // Use the monitoring repository which handles the full hearing creation including court details
+            return await _monitoringRepository.CreateHearingAsync(request, cancellationToken);
         }
 
         public async Task<DisputeHearingDto> UpdateHearingAsync(
@@ -105,22 +98,13 @@ namespace RcsPunjabCoperateSociety.Services
             Guid userId,
             CancellationToken cancellationToken)
         {
-            var existing = await _hearingRepository.GetHearingByIdAsync(request.HearingId, cancellationToken);
-            if (existing == null)
-            {
-                throw new KeyNotFoundException($"Hearing {request.HearingId} not found");
-            }
-
-            existing.Proceedings = request.Proceedings ?? existing.Proceedings;
-            existing.InternalNotes = request.InternalNotes ?? existing.InternalNotes;
-            existing.NextHearingDate = request.NextHearingDate ?? existing.NextHearingDate;
-            existing.Status = request.Status;
-            existing.UpdatedBy = userId;
-            existing.UpdatedOn = DateTime.UtcNow;
-            existing.ConductedBy = userId;
-
-            var updated = await _hearingRepository.UpdateHearingAsync(existing, cancellationToken);
-            return _mapper.Map<DisputeHearingDto>(updated);
+            // Verify hearing exists? 
+            // The repository update will return null or throw if not found depending on implementation.
+            // But DisputeMonitoringRepository.UpdateHearingAsync uses UPDATE RETURNING *, so it might return null if no row updated.
+            // Actually my implementation of UpdateHearingAsync in DisputeMonitoringRepository uses QuerySingleAsync, so it will throw if not found.
+            
+            // We can just forward the request
+            return await _monitoringRepository.UpdateHearingAsync(request, cancellationToken);
         }
     }
 }

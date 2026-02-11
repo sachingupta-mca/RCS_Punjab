@@ -69,6 +69,13 @@ export interface UpdateHearingRequest {
   status: string;
 }
 
+export interface PaginatedResult<T> {
+  items: T[];
+  totalCount: number;
+  pageNumber: number;
+  pageSize: number;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -76,17 +83,34 @@ export class DisputeMonitoringService {
   private readonly http = inject(HttpClient);
   private readonly apiBase = environment.rcsapiBaseUrl.replace(/\/$/, '');
 
-  getInbox(status?: string): Observable<DisputeInboxItem[]> {
-    let params = new HttpParams();
-    if (status) {
-      params = params.set('status', status);
+  getInbox(
+    status: string = 'FILED',
+    page: number = 1,
+    pageSize: number = 10,
+    search: string = '',
+  ): Observable<PaginatedResult<DisputeInboxItem>> {
+    let params = new HttpParams()
+      .set('status', status)
+      .set('page', page.toString())
+      .set('pageSize', pageSize.toString());
+
+    if (search) {
+      params = params.set('search', search);
     }
-    return this.http.get<DisputeInboxItem[]>(
+
+    return this.http.get<PaginatedResult<DisputeInboxItem>>(
       `${this.apiBase}/DisputeMonitoring/inbox`,
       {
         params,
       },
     );
+  }
+
+  trackCasePublic(caseNumber: string): Observable<any> {
+    const params = new HttpParams().set('caseNumber', caseNumber);
+    return this.http.get<any>(`${this.apiBase}/PublicDispute/track`, {
+      params,
+    });
   }
 
   getCauselist(date?: string): Observable<DisputeCauselistItem[]> {
@@ -103,7 +127,9 @@ export class DisputeMonitoringService {
   }
 
   getStatistics(): Observable<DisputeStatistics> {
-    return this.http.get<DisputeStatistics>(`${this.apiBase}/statistics`);
+    return this.http.get<DisputeStatistics>(
+      `${this.apiBase}/DisputeMonitoring/statistics`,
+    );
   }
 
   getOverwatch(): Observable<DisputeOverwatchCourt[]> {

@@ -471,7 +471,7 @@
             <button
               type="button"
               (click)="nextStep()"
-              [disabled]="loading()"
+              [disabled]="loading() || (currentStep().key === 'verification' && !paymentDetails())"
               class="rounded-md bg-sky-600 px-6 py-2 text-sm font-semibold text-white shadow hover:bg-sky-700 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {{ loading() ? 'Saving...' : 'Save & Continue' }}

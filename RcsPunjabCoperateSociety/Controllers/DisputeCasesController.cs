@@ -1,6 +1,3 @@
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RcsPunjabCoperateSociety.DTOs;
@@ -105,7 +102,7 @@ namespace RcsPunjabCoperateSociety.Controllers
                 return StatusCode(500, new { Message = "An error occurred while initiating payment", Error = ex.Message });
             }
         }
-
+        //this is actual payment verification endpoint when payment gateway is used
         // [HttpPost("{caseId}/verify-payment")]
         // public async Task<IActionResult> VerifyPayment(Guid caseId, [FromBody] object paymentData, CancellationToken cancellationToken)
         // {

@@ -12,9 +12,12 @@ namespace RcsPunjabCoperateSociety.Services.Interfaces
         /// <summary>
         /// Get inbox cases for the current user's court level
         /// </summary>
-        Task<IReadOnlyCollection<DisputeMonitoringInboxItemDto>> GetInboxAsync(
+            Task<PaginatedResult<DisputeMonitoringInboxItemDto>> GetInboxAsync(
             Guid user, 
-            string? status, 
+            string? status,
+            int page,
+            int pageSize,
+            string? searchTerm, 
             CancellationToken cancellationToken);
 
         /// <summary>

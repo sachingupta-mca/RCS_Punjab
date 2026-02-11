@@ -235,6 +235,9 @@ namespace RcsPunjabCoperateSociety.DTOs
         public string Status { get; set; } = "SCHEDULED";
         public Guid? ConductedBy { get; set; }
         public DateTime CreatedOn { get; set; }
+        public Guid? CreatedBy { get; set; }
+        public DateTime UpdatedOn { get; set; }
+        public Guid? UpdatedBy { get; set; }
     }
 
     /// <summary>
@@ -244,12 +247,11 @@ namespace RcsPunjabCoperateSociety.DTOs
     {
         [Required]
         public Guid CaseId { get; set; }
-        
-        [Required]
         public DateTime HearingDate { get; set; }
-        
-        public TimeSpan? HearingTime { get; set; }
+        public string? HearingTime { get; set; }
         public string? InternalNotes { get; set; }
+        public Guid? CreatedBy { get; set; }
+        public string Status { get; set; } = "SCHEDULED";
     }
 
     /// <summary>
@@ -261,10 +263,18 @@ namespace RcsPunjabCoperateSociety.DTOs
         public Guid HearingId { get; set; }
         
         public string? Proceedings { get; set; }
+        public string? HearingTime { get; set; }
         public string? InternalNotes { get; set; }
         public DateTime? NextHearingDate { get; set; }
         
         [Required]
         public string Status { get; set; } = "SCHEDULED";
+    }
+    public class PaginatedResult<T>
+    {
+        public IReadOnlyCollection<T> Items { get; set; } = new List<T>();
+        public int TotalCount { get; set; }
+        public int PageNumber { get; set; }
+        public int PageSize { get; set; }
     }
 }

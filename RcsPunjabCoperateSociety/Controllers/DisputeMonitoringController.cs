@@ -20,7 +20,12 @@ namespace RcsPunjabCoperateSociety.Controllers
             _logger = logger;
         }
         [HttpGet("inbox")]
-        public async Task<ActionResult<IReadOnlyCollection<DisputeMonitoringInboxItemDto>>> GetInbox([FromQuery] string? status,CancellationToken cancellationToken)
+        public async Task<ActionResult<PaginatedResult<DisputeMonitoringInboxItemDto>>> GetInbox(
+            [FromQuery] string? status,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 10,
+            [FromQuery] string? search = null,
+            CancellationToken cancellationToken = default)
         {
             try
             {
@@ -30,7 +35,7 @@ namespace RcsPunjabCoperateSociety.Controllers
                     return Unauthorized();
                 }
 
-                var inbox = await _monitoringService.GetInboxAsync(userId, status, cancellationToken);
+                var inbox = await _monitoringService.GetInboxAsync(userId, status, page, pageSize, search, cancellationToken);
                 return Ok(inbox);
             }
             catch (UnauthorizedAccessException ex)
@@ -104,7 +109,6 @@ namespace RcsPunjabCoperateSociety.Controllers
         [HttpPost("hearings")]
         public async Task<ActionResult<DisputeHearingDto>> CreateHearing([FromBody] CreateHearingDto request,CancellationToken cancellationToken)
         {
-            return Ok("yes");
             try
             {
                 var userId = GetCurrentUserId();
