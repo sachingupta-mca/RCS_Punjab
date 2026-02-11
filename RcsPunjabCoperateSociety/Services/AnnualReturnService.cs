@@ -10,6 +10,8 @@ using AnnualReturnModel =
     RcsPunjabCoperateSociety.Models.AnnualReturn.AnnualReturn;
 
 using RcsPunjabCoperateSociety.Repositories.Interfaces;
+using RcsPunjabCoperateSociety.Services.Interfaces;
+using RcsPunjabCoperateSociety.Models.Workflow;
 
 namespace RcsPunjabCoperateSociety.Services.AnnualReturn
 {
@@ -19,6 +21,8 @@ namespace RcsPunjabCoperateSociety.Services.AnnualReturn
         private readonly IAnnualReturnRepository _repository;
         private readonly IAnnualReturnDocumentRepository _documentRepository;
         private readonly Authorization.Common.Authorization.IPermissionApiClient _permissionClient;
+        private readonly IWorkflowCasesRepository _workflowCasesRepository;
+        private readonly IWorkflowCasesService _workflowService;
         private readonly ILogger<AnnualReturnService> _logger;
 
         public AnnualReturnService(
@@ -26,18 +30,22 @@ namespace RcsPunjabCoperateSociety.Services.AnnualReturn
             IAnnualReturnRepository repository,
             IAnnualReturnDocumentRepository documentRepository,
             Authorization.Common.Authorization.IPermissionApiClient permissionClient,
+            IWorkflowCasesRepository workflowCasesRepository,
+            IWorkflowCasesService workflowService,
             ILogger<AnnualReturnService> logger)
         {
             _connection = connection;
             _repository = repository;
             _documentRepository = documentRepository;
             _permissionClient = permissionClient;
+            _workflowCasesRepository = workflowCasesRepository;
+            _workflowService = workflowService;
             _logger = logger;
         }
 
-       
+
         // SINGLE ENTRY POINT (DRAFT + WORKFLOW)
-        
+
         public async Task<Guid> SaveAndExecuteAsync(
             SaveAnnualReturnRequestDto dto,
             Guid userId)
@@ -54,57 +62,100 @@ namespace RcsPunjabCoperateSociety.Services.AnnualReturn
 
             try
             {
+                // The transaction is now handled within the specific action blocks if needed.
+
+                // 1. Always save the draft first (creates or updates the record)
                 var societyId = await _repository.GetSocietyIDByUserID(dto);
-                if(societyId == Guid.Empty)
+                if (societyId == Guid.Empty)
                 {
                     throw new InvalidOperationException("Society not found");
                 }
-                // 1. Always save the draft first (creates or updates the record)
                 var annualReturnId = await SaveDraftInternalAsync(dto, userId, societyId);
 
-                // 2. If action is SUBMIT, update status and lock
-                if (!string.IsNullOrWhiteSpace(dto.ActionCode) && 
-                    dto.ActionCode.ToUpper() == "SUBMIT")
+                // 2. Handle Workflow Actions
+                if (!string.IsNullOrWhiteSpace(dto.ActionCode) && !dto.ActionCode.Equals("SAVE", StringComparison.OrdinalIgnoreCase))
                 {
-                    // Validation: Check for required documents
-                    var required = new Dictionary<string, bool> {
-                        { "ANNUAL_RETURN", dto.AnnualReturnPdf != null },
-                        { "AUDITED_STATEMENT", dto.AuditedStatementPdf != null },
-                        { "SURPLUS_DISPOSAL", dto.SurplusDisposalPdf != null },
-                        { "LIST_OF_AMENDMENTS", dto.ListOfAmendmentsPdf != null },
-                        { "DECLARATION_MEETING_AND_CONDUCT_OF_ELECTIONS", dto.DeclarationMeetingAndConductOfElectionsPdf != null },
-                        { "MISAPPROPRIATION_OR_EMBEZZLEMENT_OF_FUNDS", dto.MisappropriationOrEmbezzlementOfFundsPdf != null },
-                        { "ADMISSION_AND_TERMINATION_OF_MEMBERS", dto.AdmissionAndTerminationOfMembersPdf != null },
-                        { "OTHER_INFORMATION", dto.OtherInformationPdf != null }
-                    };
-                    
-                    var missing = required.Where(r => !r.Value && !existingDocs.Any(d => d.DocumentType == r.Key && d.IsActive))
-                                          .Select(r => r.Key);
-                    
-                    if (missing.Any()) throw new InvalidOperationException($"Missing documents: {string.Join(", ", missing)}");
-                    await _repository.UpdateStatusAsync(
-                        annualReturnId,
-                        "FILED", // Status
-                        true,        // IsLocked
-                        userId,
-                        DateTime.UtcNow, // SubmittedAt
-                        tx);
+                    if (dto.ActionCode == WorkflowActionKeys.AnnualReturnSubmit || dto.ActionCode.ToUpper() == "SUBMIT")
+                    {
+                        // using var tx = _connection.BeginTransaction();
+                        try
+                        {
+                            // Validation: Check for required documents
+                            var required = new Dictionary<string, bool> {
+                            { "ANNUAL_RETURN", dto.AnnualReturnPdf != null },
+                            { "AUDITED_STATEMENT", dto.AuditedStatementPdf != null },
+                            { "SURPLUS_DISPOSAL", dto.SurplusDisposalPdf != null },
+                            { "LIST_OF_AMENDMENTS", dto.ListOfAmendmentsPdf != null },
+                            { "DECLARATION_MEETING_AND_CONDUCT_OF_ELECTIONS", dto.DeclarationMeetingAndConductOfElectionsPdf != null },
+                            { "MISAPPROPRIATION_OR_EMBEZZLEMENT_OF_FUNDS", dto.MisappropriationOrEmbezzlementOfFundsPdf != null },
+                            { "ADMISSION_AND_TERMINATION_OF_MEMBERS", dto.AdmissionAndTerminationOfMembersPdf != null },
+                            { "OTHER_INFORMATION", dto.OtherInformationPdf != null }
+                        };
+
+                            var missing = required.Where(r => !r.Value && !existingDocs.Any(d => d.DocumentType == r.Key && d.IsActive))
+                                                  .Select(r => r.Key);
+
+                            if (missing.Any()) throw new InvalidOperationException($"Missing documents: {string.Join(", ", missing)}");
+
+                            await _repository.UpdateStatusAsync(
+                                annualReturnId,
+                                WorkflowStatusCodes.AnnualReturnFiled, // Status
+                                true,        // IsLocked
+                                userId,
+                                DateTime.UtcNow, // SubmittedAt
+                                tx);
+
+                            await _workflowCasesRepository.RecordWorkflowHistoryAsync(
+                                _connection,
+                                tx,
+                                annualReturnId,
+                                WorkflowStatusCodes.AnnualReturnDraft,      // Old Status
+                                WorkflowStatusCodes.AnnualReturnFiled,         // New Status
+                                userId,
+                                "Annual Return Submitted by Society",
+                                "ANNUAL_RETURN"
+                            // WorkflowModuleCodes.AnnualReturn  // Module Code
+                            );
+
+                            tx.Commit();
+                        }
+                        catch
+                        {
+                            tx.Rollback();
+                            throw;
+                        }
+                    }
+                    else
+                    {
+                        // DELEGATE TO GENERIC WORKFLOW SERVICE FOR ALL OTHER ACTIONS
+                        var workflowRequest = new RcsPunjabCoperateSociety.DTOs.WorkflowActionRequestDto
+                        {
+                            Action = dto.ActionCode,
+                            // Module = WorkflowModuleCodes.AnnualReturn,
+                            Module = "ANNUAL_RETURN",
+                            Remarks = dto.Remarks
+                        };
+
+                        // We close the connection before calling generic service as it might open its own
+                        if (_connection.State == ConnectionState.Open) _connection.Close();
+
+                        await _workflowService.PerformActionAsync(annualReturnId, workflowRequest, CancellationToken.None);
+                    }
                 }
 
-                tx.Commit();
                 return annualReturnId;
             }
-            catch
+            catch (Exception ex)
             {
-                tx.Rollback();
+                _logger.LogError(ex, "Error in SaveAndExecuteAsync");
                 throw;
             }
         }
 
-        
+
         // DRAFT SAVE (INSERT / UPDATE)
-        
-        private async Task<Guid> SaveDraftInternalAsync(
+
+        public async Task<Guid> SaveDraftInternalAsync(
             SaveAnnualReturnRequestDto dto,
             Guid userId,
             Guid societyId)
@@ -115,7 +166,7 @@ namespace RcsPunjabCoperateSociety.Services.AnnualReturn
             if (dto.AnnualReturnId.HasValue)
             {
                 existing = await _repository.GetAnnualReturnByIdAsync(dto.AnnualReturnId.Value);
-                _logger.LogInformation("[SaveDraftInternal] Found existing annual return {AnnualReturnId}, Status={Status}, IsLocked={IsLocked}", 
+                _logger.LogInformation("[SaveDraftInternal] Found existing annual return {AnnualReturnId}, Status={Status}, IsLocked={IsLocked}",
                     existing?.AnnualReturnId, existing?.Status, existing?.IsLocked);
             }
 
@@ -133,9 +184,9 @@ namespace RcsPunjabCoperateSociety.Services.AnnualReturn
                     throw new InvalidOperationException("Cannot edit locked annual return");
                 }
 
-                if (existing.Status != "PENDING_FILING" && existing.Status != "RETURNED_FOR_CORRECTION")
+                if (existing.Status != WorkflowStatusCodes.AnnualReturnDraft && existing.Status != WorkflowStatusCodes.AnnualReturnReturnedCorrection)
                 {
-                    // Allow save if status matches typical draft states. 
+                    // Allow save if status matches typical draft states.
                     // Using string literals as requested simplification.
                 }
 
@@ -143,7 +194,7 @@ namespace RcsPunjabCoperateSociety.Services.AnnualReturn
                 existing.MembersAdmitted = membersAdmitted;
                 existing.MembersTerminated = membersTerminated;
                 existing.DateOfAgm = dto.DateOfAgm;
-                
+
                 existing.UpdatedBy = userId;
                 existing.UpdatedAt = DateTime.UtcNow;
 
@@ -160,7 +211,7 @@ namespace RcsPunjabCoperateSociety.Services.AnnualReturn
                     MembersAdmitted = membersAdmitted,
                     MembersTerminated = membersTerminated,
                     DateOfAgm = dto.DateOfAgm,
-                    Status = "PENDING_FILING",
+                    Status = WorkflowStatusCodes.AnnualReturnDraft,
                     IsLocked = false,
                     CreatedBy = userId,
                     FiledAt = DateTime.UtcNow
@@ -175,7 +226,7 @@ namespace RcsPunjabCoperateSociety.Services.AnnualReturn
             return annualReturnId;
         }
 
-        private async Task ProcessDocumentsAsync(
+        public async Task ProcessDocumentsAsync(
             Guid annualReturnId,
             SaveAnnualReturnRequestDto dto,
             Guid userId)
@@ -225,7 +276,7 @@ namespace RcsPunjabCoperateSociety.Services.AnnualReturn
             }
         }
 
-        private async Task SaveDocumentAsync(
+        public async Task SaveDocumentAsync(
             Guid annualReturnId,
             string documentType,
             IFormFile file,
@@ -262,9 +313,9 @@ namespace RcsPunjabCoperateSociety.Services.AnnualReturn
             await _documentRepository.InsertAsync(document);
         }
 
-        
+
         // READ APIs
-        
+
         public async Task<AnnualReturnResponseDto> GetByIdAsync(Guid annualReturnId)
         {
             var a = await _repository.GetAnnualReturnByIdAsync(annualReturnId)
@@ -300,7 +351,7 @@ namespace RcsPunjabCoperateSociety.Services.AnnualReturn
                 Status = a.Status,
                 IsLocked = a.IsLocked,
                 FiledAt = a.FiledAt,
-                UpdatedAt   = a.UpdatedAt
+                UpdatedAt = a.UpdatedAt
             });
         }
 

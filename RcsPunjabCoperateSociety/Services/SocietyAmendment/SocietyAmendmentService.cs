@@ -38,9 +38,9 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
             _workflowCasesRepository = workflowCasesRepository;
         }
 
-       
+
         // SINGLE ENTRY POINT (DRAFT + WORKFLOW)
-        
+
         public async Task<Guid> SaveAndExecuteAsync(
             SaveDraftAmendmentRequestDto dto,
             Guid userId,
@@ -110,9 +110,9 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
             }
         }
 
-        
+
         // DRAFT SAVE (INSERT / UPDATE)
-        
+
         private async Task<Guid> SaveDraftInternalAsync(
             SaveDraftAmendmentRequestDto dto,
             Guid userId,
@@ -124,7 +124,7 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
             if (dto.AmendmentId.HasValue)
             {
                 existing = await _repository.GetByIdAsync(dto.AmendmentId.Value);
-                _logger.LogInformation("[SaveDraftInternal] Found existing amendment {AmendmentId}, Status={Status}, IsLocked={IsLocked}", 
+                _logger.LogInformation("[SaveDraftInternal] Found existing amendment {AmendmentId}, Status={Status}, IsLocked={IsLocked}",
                     existing?.AmendmentId, existing?.Status, existing?.IsLocked);
             }
 
@@ -138,7 +138,7 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
                     throw new InvalidOperationException("Cannot edit locked amendment");
                 }
 
-                if (existing.Status != AmendmentStatus.Draft.ToDbString() 
+                if (existing.Status != AmendmentStatus.Draft.ToDbString()
                     && existing.Status != AmendmentStatus.Returned.ToDbString()
                     && existing.Status != "RETURNED")
                 {
@@ -249,7 +249,7 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
 
         // =========================================================
         // WORKFLOW EXECUTION
-        
+
         private async Task ExecuteWorkflowInternalAsync(
             Guid amendmentId,
             string actionCode,
@@ -258,20 +258,20 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
             IDbTransaction tx)
         {
             _logger.LogInformation("[ExecuteWorkflow] Starting workflow action {ActionCode} for amendment {AmendmentId}", actionCode, amendmentId);
-            
+
             // 1. Lock Row & Get Real Status
             var currentStatus = await _repository.GetStatusForUpdateAsync(amendmentId, tx)
                  ?? throw new InvalidOperationException("Amendment not found.");
-            
+
             _logger.LogInformation("[ExecuteWorkflow] Current status: {CurrentStatus}", currentStatus);
 
             // [VALIDATION] Returned amendments must be RESUBMITTED, not SUBMITTED
-            if (currentStatus == AmendmentStatus.Returned.ToDbString() 
+            if (currentStatus == AmendmentStatus.Returned.ToDbString()
                 && actionCode == AmendmentAction.Submit.ToDbString())
             {
                 throw new InvalidOperationException("Returned amendments must be resubmitted using the Resubmit action.");
             }
-            
+
             // 2. Resolve Status ID (Source of Truth)
             // If status is "DRAFT" or "RETURNED", we treat it as null (start of workflow) or specific start ID if needed.
             // For workflow actions, we need the ID of the current status to find valid transitions.
@@ -280,21 +280,22 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
 
             if (currentStatus != AmendmentStatus.Draft.ToDbString())
             {
-                 fromStatusCode = currentStatus switch
-                 {
-                     "RETURNED" => "AMEND_RETURNED_SOCIETY",
-                     "SUBMITTED" => "AMEND_AR_PENDING", 
-                     _ => currentStatus 
-                 };
+                fromStatusCode = currentStatus switch
+                {
+                    "RETURNED_SOCIETY" => "AMEND_RETURNED_SOCIETY",
+                    "RETURNED" => "AMEND_RETURNED_SOCIETY", // Legacy support
+                    "SUBMITTED" => "AMEND_AR_PENDING",
+                    _ => currentStatus
+                };
 
-                 _logger.LogInformation("[ExecuteWorkflow] Mapping status '{CurrentStatus}' to workflow status '{LookupStatus}'", 
-                     currentStatus, fromStatusCode);
+                _logger.LogInformation("[ExecuteWorkflow] Mapping status '{CurrentStatus}' to workflow status '{LookupStatus}'",
+                    currentStatus, fromStatusCode);
 
-                 fromStatusId = await _repository.GetWorkflowStatusIdByCodeAsync(fromStatusCode, tx);
+                fromStatusId = await _repository.GetWorkflowStatusIdByCodeAsync(fromStatusCode, tx);
             }
             else
             {
-                fromStatusCode = "AMEND_DRAFT"; 
+                fromStatusCode = "AMEND_DRAFT";
             }
 
             // 3. Get Valid Action for this Transition
@@ -323,7 +324,7 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
             DateTime? submittedAt = null;
 
             _logger.LogInformation("[ExecuteWorkflow] Step 6: Determining lock status for action {ActionCode}", actionCode);
-            
+
             if (actionCode == AmendmentAction.Submit.ToDbString() || actionCode == AmendmentAction.Resubmit.ToDbString())
             {
                 isLocked = true;
@@ -375,7 +376,8 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
             {
                 var code when code == AmendmentAction.Submit.ToDbString() => AmendmentStatus.Submitted.ToDbString(),
                 var code when code == AmendmentAction.Resubmit.ToDbString() => AmendmentStatus.Submitted.ToDbString(),
-                var code when code == AmendmentAction.Return.ToDbString() => AmendmentStatus.Draft.ToDbString(),
+                // var code when code == AmendmentAction.Return.ToDbString() => AmendmentStatus.Draft.ToDbString(),
+                var code when code == AmendmentAction.Return.ToDbString() => AmendmentStatus.Returned.ToDbString(),
                 var code when code == AmendmentAction.Approve.ToDbString() => AmendmentStatus.Approved.ToDbString(),
                 var code when code == AmendmentAction.Reject.ToDbString() => AmendmentStatus.Rejected.ToDbString(),
                 _ => throw new InvalidOperationException($"No business status mapped for action '{actionCode}'")
@@ -383,9 +385,9 @@ namespace RcsPunjabCoperateSociety.Services.SocietyAmendment
 
 
 
-        
+
         // READ APIs
-        
+
         public async Task<AmendmentDetailResponseDto> GetByIdAsync(Guid amendmentId)
         {
             var a = await _repository.GetByIdAsync(amendmentId)

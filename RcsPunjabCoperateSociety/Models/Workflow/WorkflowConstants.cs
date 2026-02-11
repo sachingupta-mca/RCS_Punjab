@@ -39,7 +39,17 @@ public static class WorkflowStatusCodes
     // public const string AmendReturnedSociety = "AMEND_RETURNED_SOCIETY";
     // public const string AmendApproved = "AMEND_APPROVED";
     // public const string AmendRejected = "AMEND_REJECTED";
+
+    // --- ANNUAL RETURN STATUSES ---
+    public const string AnnualReturnDraft = "AR_DRAFT";
+    public const string AnnualReturnFiled = "FILED";
+    public const string AnnualReturnPendingAudit = "PENDING_AUDIT";
+    public const string AnnualReturnReturnedCorrection = "RETURNED_FOR_CORRECTION";
+    public const string AnnualReturnPendingApproval = "PENDING_APPROVAL";
+    public const string AnnualReturnReturnedReExam = "RETURNED_FOR_RE_EXAMINATION";
+    public const string AnnualReturnAccepted = "ACCEPTED";
 }
+
 
 public static class WorkflowActorRoles
 {
@@ -93,4 +103,20 @@ public static class WorkflowActionKeys
     // public const string AmendReturn = "AMEND_RETURN";
     // public const string AmendApprove = "AMEND_APPROVE";
     // public const string AmendReject = "AMEND_REJECT";
+
+    // --- ANNUAL RETURN ACTIONS ---
+    public const string AnnualReturnSubmit = "AR_SUBMIT";
+    public const string AnnualReturnResubmit = "AR_RESUBMIT";
+    public const string AnnualReturnForwardAr = "AR_FORWARD_AR";
+    public const string AnnualReturnReturnToSociety = "AR_RETURN_SOCIETY";
+    public const string AnnualReturnApprove = "AR_APPROVE";
+    public const string AnnualReturnReturnToDh = "AR_RETURN_DH";
 }
+
+// public static class WorkflowModuleCodes
+// {
+//     public const string AnnualReturn = "ANNUAL_RETURN";
+//     public const string SocietyAmendment = "SOCIETY_AMENDMENT";
+//     public const string ApplicationRegistration = "APPLICATION REGISTRATION";
+//     public const string AuditCalendar = "AUDIT_CALENDAR";
+// }

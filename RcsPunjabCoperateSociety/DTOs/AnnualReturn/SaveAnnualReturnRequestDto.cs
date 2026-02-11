@@ -26,5 +26,6 @@ namespace RcsPunjabCoperateSociety.DTOs.AnnualReturn
         public string MembersAdmitted { get; set; }
         public string MembersTerminated { get; set; }
         public DateTime DateOfAgm { get; set; }
+        public string? Remarks { get; set; }
     }
 }

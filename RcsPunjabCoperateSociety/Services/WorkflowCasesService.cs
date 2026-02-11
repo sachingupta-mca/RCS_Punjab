@@ -19,6 +19,7 @@ using RcsPunjabCoperateSociety.Models.Workflow;
 using RcsPunjabCoperateSociety.Repositories.Interfaces;
 using RcsPunjabCoperateSociety.Services.Interfaces;
 using RcsPunjabCoperateSociety.Repositories.SocietyAmendment;
+using RcsPunjabCoperateSociety.Repositories.AnnualReturn;
 using System.Data;
 using RcsPunjabCoperateSociety.Helpers;
 
@@ -44,7 +45,7 @@ public class WorkflowCasesService : IWorkflowCasesService
     private readonly IDbConnectionFactory _connectionFactory;
     private readonly IApplicationRegistrationRepository _applicationRegistrationRepository;
     private readonly IAuditCalendarRepository _auditCalendarRepository;
-
+    private readonly IAnnualReturnRepository _annualReturnRepository;
     private static readonly HashSet<string> AllowedChecklistStatuses = new(StringComparer.OrdinalIgnoreCase)
     {
         "pending",
@@ -72,27 +73,29 @@ public class WorkflowCasesService : IWorkflowCasesService
     IDbConnectionFactory connectionFactory,
     IApplicationRegistrationRepository applicationRegistrationRepository,
     IAuditCalendarRepository auditCalendarRepository,
+    IAnnualReturnRepository annualReturnRepository,
     IOptions<FileStorageOptions>? fileStorageOptions = null)
-{
-    _workflowRepository = workflowRepository;
-    _serviceProvider = serviceProvider;
-    _logger = logger;
-    _httpContextAccessor = httpContextAccessor;
-    _societyAmendmentRepository = societyAmendmentRepository;
-    _permissionClient = permissionClient;
-    _connectionFactory = connectionFactory;
-    _applicationRegistrationRepository = applicationRegistrationRepository;
-    _auditCalendarRepository = auditCalendarRepository;
+    {
+        _workflowRepository = workflowRepository;
+        _serviceProvider = serviceProvider;
+        _logger = logger;
+        _httpContextAccessor = httpContextAccessor;
+        _societyAmendmentRepository = societyAmendmentRepository;
+        _permissionClient = permissionClient;
+        _connectionFactory = connectionFactory;
+        _applicationRegistrationRepository = applicationRegistrationRepository;
+        _auditCalendarRepository = auditCalendarRepository;
+        _annualReturnRepository = annualReturnRepository;
 
-    _forwardFilesRoot = ResolveForwardFilesRoot(fileStorageOptions?.Value);
-    Directory.CreateDirectory(_forwardFilesRoot);
+        _forwardFilesRoot = ResolveForwardFilesRoot(fileStorageOptions?.Value);
+        Directory.CreateDirectory(_forwardFilesRoot);
 
-    _documentsRoot = ResolveDocumentsRoot(fileStorageOptions?.Value);
-    Directory.CreateDirectory(_documentsRoot);
+        _documentsRoot = ResolveDocumentsRoot(fileStorageOptions?.Value);
+        Directory.CreateDirectory(_documentsRoot);
 
-    _fieldReportsRoot = Path.Combine(AppContext.BaseDirectory, "uploads", "field-reports");
-    Directory.CreateDirectory(_fieldReportsRoot);
-}
+        _fieldReportsRoot = Path.Combine(AppContext.BaseDirectory, "uploads", "field-reports");
+        Directory.CreateDirectory(_fieldReportsRoot);
+    }
 
     public async Task<IReadOnlyCollection<WorkflowCaseSummaryDto>> GetInboxAsync(string? status, string? role, string? module, CancellationToken cancellationToken)
     {
@@ -365,190 +368,199 @@ public class WorkflowCasesService : IWorkflowCasesService
     Guid caseId,
     WorkflowActionRequestDto request,
     CancellationToken cancellationToken)
-{
-    cancellationToken.ThrowIfCancellationRequested();
-    await EnsureInitializedAsync(cancellationToken);
-
-    if (request is null)
-        throw new WorkflowActionValidationException("Workflow action payload is required.");
-
-    // 1. Load Case State
-    if (!_cases.TryGetValue(caseId, out var state))
     {
-        state = await LoadSingleCaseFromDatabaseAsync(caseId, cancellationToken);
-        if (state is null)
+        cancellationToken.ThrowIfCancellationRequested();
+        await EnsureInitializedAsync(cancellationToken);
+
+        if (request is null)
+            throw new WorkflowActionValidationException("Workflow action payload is required.");
+
+        // 1. Load Case State
+        if (!_cases.TryGetValue(caseId, out var state))
         {
-            throw new WorkflowCaseNotFoundException(caseId);
+            state = await LoadSingleCaseFromDatabaseAsync(caseId, cancellationToken);
+            if (state is null)
+            {
+                throw new WorkflowCaseNotFoundException(caseId);
+            }
         }
-    }
 
-    // 2. Resolve Current Status
-    var pCurrentStatus = state.Detail.CurrentStatus;
-    
-    // 3. Resolve Action Definition
-    if (!WorkflowMasterDefinitions.Actions.TryGetValue(request.Action, out var actionDefinition))
-    {
-        throw new WorkflowActionValidationException($"Unknown workflow action '{request.Action}'.");
-    }
+        // 2. Resolve Current Status
+        var pCurrentStatus = state.Detail.CurrentStatus;
 
-    // 4. Permission Check
-    var userId = GetCurrentUserId();
-    if (userId == Guid.Empty)
-    {
-        throw new UnauthorizedAccessException("User authentication required.");
-    }
-
-    // Resolve FromStatusId (Generic Lookup)
-    int? fromStatusId = 2222;
-    if (!string.IsNullOrWhiteSpace(pCurrentStatus))
-    {
-        var statusDef = WorkflowMasterDefinitions.Statuses.Values
-            .FirstOrDefault(s => string.Equals(s.Status, pCurrentStatus, StringComparison.OrdinalIgnoreCase));
-        
-        var workflowStatusKey = statusDef?.Status ?? pCurrentStatus;
-        
-        try 
+        // 3. Resolve Action Definition
+        if (!WorkflowMasterDefinitions.Actions.TryGetValue(request.Action, out var actionDefinition))
         {
+            throw new WorkflowActionValidationException($"Unknown workflow action '{request.Action}'.");
+        }
+
+        // 4. Permission Check
+        var userId = GetCurrentUserId();
+        if (userId == Guid.Empty)
+        {
+            throw new UnauthorizedAccessException("User authentication required.");
+        }
+
+        // Resolve FromStatusId (Generic Lookup)
+        int? fromStatusId = 2220;
+        if (!string.IsNullOrWhiteSpace(pCurrentStatus))
+        {
+            var statusDef = WorkflowMasterDefinitions.Statuses.Values
+                .FirstOrDefault(s => string.Equals(s.Status, pCurrentStatus, StringComparison.OrdinalIgnoreCase));
+
+            var workflowStatusKey = statusDef?.Status ?? pCurrentStatus;
+
             try
             {
-                _logger.LogInformation("DR_FINAL_APPROVAL action detected! Auto-creating society for application {CaseId}", caseId);
-                
-                var certificateNumber = $"RCS/{DateTime.UtcNow.Year}/{caseId.ToString().Substring(0, 8).ToUpper()}";
-                var actorUserId = GetCurrentUserId();
-                
-                _logger.LogInformation("Certificate number: {CertificateNumber}, Actor user: {ActorUserId}", certificateNumber, actorUserId);
-                
-                // Use service scope to resolve scoped repository
-                using var scope = _serviceProvider.CreateScope();
-                var appRegRepository = scope.ServiceProvider.GetRequiredService<IApplicationRegistrationRepository>();
-                
-                await appRegRepository.CreateSocietyFromApplicationAsync(
-                    caseId,
-                    DateTime.UtcNow,
-                    certificateNumber,
-                    null,  // Certificate path can be updated later
-                    DateTime.UtcNow,
-                    actorUserId,
-                    cancellationToken);
-                
-                _logger.LogInformation("Successfully auto-created society for application {CaseId}", caseId);
+                try
+                {
+                    _logger.LogInformation("DR_FINAL_APPROVAL action detected! Auto-creating society for application {CaseId}", caseId);
+
+                    var certificateNumber = $"RCS/{DateTime.UtcNow.Year}/{caseId.ToString().Substring(0, 8).ToUpper()}";
+                    var actorUserId = GetCurrentUserId();
+
+                    _logger.LogInformation("Certificate number: {CertificateNumber}, Actor user: {ActorUserId}", certificateNumber, actorUserId);
+
+                    // Use service scope to resolve scoped repository
+                    using var scope = _serviceProvider.CreateScope();
+                    var appRegRepository = scope.ServiceProvider.GetRequiredService<IApplicationRegistrationRepository>();
+
+                    await appRegRepository.CreateSocietyFromApplicationAsync(
+                        caseId,
+                        DateTime.UtcNow,
+                        certificateNumber,
+                        null,  // Certificate path can be updated later
+                        DateTime.UtcNow,
+                        actorUserId,
+                        cancellationToken);
+
+                    _logger.LogInformation("Successfully auto-created society for application {CaseId}", caseId);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Failed to auto-create society for application {CaseId}. Error: {ErrorMessage}", caseId, ex.Message);
+                    // Don't fail the workflow action if society creation fails
+                }
+
+                if (statusDef != null || WorkflowMasterDefinitions.Statuses.ContainsKey(pCurrentStatus))
+                {
+                    fromStatusId = await GetWorkflowStatusIdAsync(workflowStatusKey, cancellationToken);
+                }
             }
-            catch (Exception ex)
+
+            catch (InvalidOperationException)
             {
-                _logger.LogError(ex, "Failed to auto-create society for application {CaseId}. Error: {ErrorMessage}", caseId, ex.Message);
-                // Don't fail the workflow action if society creation fails
+                // Status not in DB (e.g. DRAFT), treat as null for ID lookup
+                fromStatusId = null;
             }
+        }
 
-            if (statusDef != null || WorkflowMasterDefinitions.Statuses.ContainsKey(pCurrentStatus))
+        // Database lookup for Action Config + Permission
+        var actionFromDb = await GetWorkflowActionWithPermissionAsync(request.Action, fromStatusId, cancellationToken);
+
+        if (string.IsNullOrEmpty(actionFromDb.PermissionKey))
+        {
+            throw new InvalidOperationException($"Security Configuration Error: Action '{request.Action}' has no assigned permission.");
+        }
+
+        var hasPermission = await _permissionClient.HasPermissionAsync(userId, actionFromDb.PermissionKey);
+        if (!hasPermission)
+        {
+            throw new UnauthorizedAccessException($"User does not have permission to execute action: {request.Action}");
+        }
+
+        _logger.LogInformation(
+            "Permission check passed for user {UserId}, action {Action}, permission {Permission}",
+            userId, request.Action, actionFromDb.PermissionKey);
+
+
+        // 5. Build Transition Plan
+        var transitionPlan = BuildTransitionPlan(state, request, actionDefinition);
+
+        // 6. Resolve Target Business Status for Repository
+        string? targetBusinessStatus = null;
+        if (!string.IsNullOrWhiteSpace(transitionPlan.ToStatus))
+        {
+            var toStatusDef = WorkflowMasterDefinitions.GetStatus(transitionPlan.ToStatus);
+
+            // [Best Practice] Use the config property if present, else fallback to status code
+            // This works for Amendment (mapped) and Registration (unmapped/null) dynamically
+            targetBusinessStatus = toStatusDef.BusinessStatus ?? toStatusDef.Status;
+        }
+
+        // 7. Persist (Generic)
+        using var connection = _connectionFactory.CreateConnection();
+        if (connection is System.Data.Common.DbConnection dbConnection) await dbConnection.OpenAsync(cancellationToken); else connection.Open();
+        using var transaction = connection.BeginTransaction();
+
+        //   var moduleCode = !string.IsNullOrEmpty(transitionPlan.Module) ? transitionPlan.Module.ToUpper() : "REGISTRATION";
+        // Use the case's module if available (source of truth from DB), fallback to request logic
+        var moduleCode = !string.IsNullOrEmpty(state.Detail.Module)
+            ? state.Detail.Module.ToUpper()
+            : (!string.IsNullOrEmpty(transitionPlan.Module) ? transitionPlan.Module.ToUpper() : "REGISTRATION");
+
+        // var moduleCode = ResolveModuleCode(transitionPlan.Module, state.Detail.Module);    
+
+        try
+        {
+            await _workflowRepository.RecordWorkflowHistoryAsync(
+                connection,
+                transaction,
+                caseId,
+                transitionPlan.FromStatus,
+                transitionPlan.ToStatus,
+                userId,
+                transitionPlan.Remarks,
+                moduleCode);
+
+            switch (moduleCode)
             {
-                fromStatusId = await GetWorkflowStatusIdAsync(workflowStatusKey, cancellationToken);
+                case "SOCIETY_AMENDMENT":
+                case "AMENDMENT":
+                    if (moduleCode == "SOCIETY_AMENDMENT" || moduleCode == "AMENDMENT")
+                    {
+                        var statusToUpdate = targetBusinessStatus ?? transitionPlan.ToStatus;
+                        await _societyAmendmentRepository.UpdateStatusAsync(caseId, statusToUpdate, userId, DateTime.UtcNow, transaction);
+                    }
+                    break;
+                case "APPLICATION REGISTRATION":
+                case "REGISTRATION":
+                    await _applicationRegistrationRepository.UpdateApplicationStatusAsync(caseId, transitionPlan.ToStatus, transitionPlan.AssignedRole, transitionPlan.RegistrationStatusId, userId, transaction);
+                    break;
+                case "AUDIT CALENDAR":
+                case "AUDIT_CALENDAR":
+                    await _auditCalendarRepository.UpdateDraftStatusAsync(caseId, transitionPlan.ToStatus, transaction);
+                    break;
+                case "ANNUAL_RETURN":
+                    await _annualReturnRepository.UpdateStatusAsync(caseId, transitionPlan.ToStatus, false, userId, DateTime.UtcNow, transaction);
+                    break;
+                default:
+                    // Default to registration if unknown or generic? 
+                    // Or log warning? 
+                    // Legacy behavior was defaulting to Registration if not matches, but let's be safe.
+                    if (moduleCode == "REGISTRATION")
+                    {
+                        await _applicationRegistrationRepository.UpdateApplicationStatusAsync(caseId, transitionPlan.ToStatus, transitionPlan.AssignedRole, transitionPlan.RegistrationStatusId, userId, transaction);
+                    }
+                    break;
             }
+
+            transaction.Commit();
         }
-        
-        catch (InvalidOperationException) 
+        catch (Exception ex)
         {
-            // Status not in DB (e.g. DRAFT), treat as null for ID lookup
-            fromStatusId = null;
-        }
-    }
-
-    // Database lookup for Action Config + Permission
-    var actionFromDb = await GetWorkflowActionWithPermissionAsync(request.Action, fromStatusId, cancellationToken);
-    
-    if (string.IsNullOrEmpty(actionFromDb.PermissionKey))
-    {
-         throw new InvalidOperationException($"Security Configuration Error: Action '{request.Action}' has no assigned permission.");
-    }
-
-    var hasPermission = await _permissionClient.HasPermissionAsync(userId, actionFromDb.PermissionKey);
-    if (!hasPermission)
-    {
-        throw new UnauthorizedAccessException($"User does not have permission to execute action: {request.Action}");
-    }
-
-    _logger.LogInformation(
-        "Permission check passed for user {UserId}, action {Action}, permission {Permission}",
-        userId, request.Action, actionFromDb.PermissionKey);
-
-
-    // 5. Build Transition Plan
-    var transitionPlan = BuildTransitionPlan(state, request, actionDefinition);
-    
-    // 6. Resolve Target Business Status for Repository
-    string? targetBusinessStatus = null;
-    if (!string.IsNullOrWhiteSpace(transitionPlan.ToStatus))
-    {
-         var toStatusDef = WorkflowMasterDefinitions.GetStatus(transitionPlan.ToStatus);
-         
-         // [Best Practice] Use the config property if present, else fallback to status code
-         // This works for Amendment (mapped) and Registration (unmapped/null) dynamically
-         targetBusinessStatus = toStatusDef.BusinessStatus ?? toStatusDef.Status;
-    }
-
-    // 7. Persist (Generic)
-    using var connection = _connectionFactory.CreateConnection();
-    if (connection is System.Data.Common.DbConnection dbConnection) await dbConnection.OpenAsync(cancellationToken); else connection.Open();
-    using var transaction = connection.BeginTransaction();
-
-    var moduleCode = !string.IsNullOrEmpty(transitionPlan.Module) ? transitionPlan.Module.ToUpper() : "REGISTRATION";
-    
-    try 
-    {
-        await _workflowRepository.RecordWorkflowHistoryAsync(
-            connection,
-            transaction,
-            caseId,
-            transitionPlan.FromStatus,
-            transitionPlan.ToStatus,
-            userId,
-            transitionPlan.Remarks,
-            moduleCode);
-
-        switch(moduleCode)
-        {
-            case "SOCIETY_AMENDMENT":
-            case "AMENDMENT":
-                 if (moduleCode == "SOCIETY_AMENDMENT" || moduleCode == "AMENDMENT")
-                 {
-                    var statusToUpdate = targetBusinessStatus ?? transitionPlan.ToStatus;
-                    await _societyAmendmentRepository.UpdateStatusAsync(caseId, statusToUpdate, userId, DateTime.UtcNow, transaction);
-                 }
-                 break;
-            case "APPLICATION REGISTRATION":
-            case "REGISTRATION":
-                 await _applicationRegistrationRepository.UpdateApplicationStatusAsync(caseId, transitionPlan.ToStatus, transitionPlan.AssignedRole, transitionPlan.RegistrationStatusId, userId, transaction);
-                 break;
-            case "AUDIT CALENDAR":
-            case "AUDIT_CALENDAR":
-                 await _auditCalendarRepository.UpdateDraftStatusAsync(caseId, transitionPlan.ToStatus, transaction);
-                 break;
-            default:
-                 // Default to registration if unknown or generic? 
-                 // Or log warning? 
-                 // Legacy behavior was defaulting to Registration if not matches, but let's be safe.
-                 if (moduleCode == "REGISTRATION") 
-                 {
-                      await _applicationRegistrationRepository.UpdateApplicationStatusAsync(caseId, transitionPlan.ToStatus, transitionPlan.AssignedRole, transitionPlan.RegistrationStatusId, userId, transaction);
-                 }
-                 break;
+            transaction.Rollback();
+            _logger.LogError(ex, "Error persisting workflow action {Action} for case {CaseId}", request.Action, caseId);
+            throw;
         }
 
-        transaction.Commit();
-    }
-    catch (Exception ex)
-    {
-        transaction.Rollback();
-         _logger.LogError(ex, "Error persisting workflow action {Action} for case {CaseId}", request.Action, caseId);
-         throw;
-    }
+        _logger.LogInformation(
+            "Workflow action '{Action}' executed for case {CaseId}",
+            request.Action, caseId);
 
-    _logger.LogInformation(
-        "Workflow action '{Action}' executed for case {CaseId}",
-        request.Action, caseId);
-
-    // 8. Apply In-Memory
-    return ApplyTransition(state, transitionPlan);
-}
+        // 8. Apply In-Memory
+        return ApplyTransition(state, transitionPlan);
+    }
 
 
 
@@ -565,54 +577,54 @@ public class WorkflowCasesService : IWorkflowCasesService
             {
                 return (document.FileName, document.Content, document.ContentType);
             }
-            
+
             // Fallback: Check if this case contains the document metadata but not the content
             var docDto = state.Detail.Documents.FirstOrDefault(d => string.Equals(d.Id, documentId, StringComparison.OrdinalIgnoreCase));
             if (docDto != null)
             {
-                 // Found the document metadata! Now fetch the actual file content from disk.
-                 using var scope = _serviceProvider.CreateScope();
-                 
-                 // Handle based on Module type
-                 if (string.Equals(state.Detail.Module, "AMENDMENT", StringComparison.OrdinalIgnoreCase))
-                 {
-                      var amendRepo = scope.ServiceProvider.GetRequiredService<ISocietyAmendmentDocumentRepository>();
-                      if (Guid.TryParse(state.Detail.CaseId.ToString(), out var amendmentId))
-                      {
-                           // For amendments, the ID we use in DTO is currently DocumentType (string)
-                           // Check EnsureCaseDocumentsAsync logic for Amendment
-                           var amendDoc = await amendRepo.GetByTypeAsync(amendmentId, docDto.Id);
-                           if (amendDoc != null && File.Exists(amendDoc.FilePath))
-                           {
-                                var bytes = await File.ReadAllBytesAsync(amendDoc.FilePath, cancellationToken);
-                                return (amendDoc.OriginalFileName, bytes, amendDoc.MimeType ?? "application/pdf");
-                           }
-                      }
-                 }
-                 else 
-                 {
-                      // Registration / Default
-                      var appRepo = scope.ServiceProvider.GetRequiredService<IApplicationRegistrationRepository>();
-                      if (Guid.TryParse(documentId, out var docGuid) && Guid.TryParse(state.Detail.CaseId.ToString(), out var appGuid))
-                      {
-                           var dbDoc = await appRepo.GetDocumentAsync(appGuid, docGuid, cancellationToken);
-                           if (dbDoc != null)
-                           {
-                                var fullPath = ResolveDocumentPath(dbDoc.StoragePath);
-                                if (fullPath != null)
-                                {
-                                    var bytes = await File.ReadAllBytesAsync(fullPath, cancellationToken);
-                                    // Simple MIME type detection or default
-                                    var contentType = "application/octet-stream";
-                                    if (dbDoc.OriginalFileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)) contentType = "application/pdf";
-                                    else if (dbDoc.OriginalFileName.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)) contentType = "image/jpeg";
-                                    else if (dbDoc.OriginalFileName.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) contentType = "image/png";
-                                    
-                                    return (dbDoc.OriginalFileName, bytes, contentType);
-                                }
-                           }
-                      }
-                 }
+                // Found the document metadata! Now fetch the actual file content from disk.
+                using var scope = _serviceProvider.CreateScope();
+
+                // Handle based on Module type
+                if (string.Equals(state.Detail.Module, "AMENDMENT", StringComparison.OrdinalIgnoreCase))
+                {
+                    var amendRepo = scope.ServiceProvider.GetRequiredService<ISocietyAmendmentDocumentRepository>();
+                    if (Guid.TryParse(state.Detail.CaseId.ToString(), out var amendmentId))
+                    {
+                        // For amendments, the ID we use in DTO is currently DocumentType (string)
+                        // Check EnsureCaseDocumentsAsync logic for Amendment
+                        var amendDoc = await amendRepo.GetByTypeAsync(amendmentId, docDto.Id);
+                        if (amendDoc != null && File.Exists(amendDoc.FilePath))
+                        {
+                            var bytes = await File.ReadAllBytesAsync(amendDoc.FilePath, cancellationToken);
+                            return (amendDoc.OriginalFileName, bytes, amendDoc.MimeType ?? "application/pdf");
+                        }
+                    }
+                }
+                else
+                {
+                    // Registration / Default
+                    var appRepo = scope.ServiceProvider.GetRequiredService<IApplicationRegistrationRepository>();
+                    if (Guid.TryParse(documentId, out var docGuid) && Guid.TryParse(state.Detail.CaseId.ToString(), out var appGuid))
+                    {
+                        var dbDoc = await appRepo.GetDocumentAsync(appGuid, docGuid, cancellationToken);
+                        if (dbDoc != null)
+                        {
+                            var fullPath = ResolveDocumentPath(dbDoc.StoragePath);
+                            if (fullPath != null)
+                            {
+                                var bytes = await File.ReadAllBytesAsync(fullPath, cancellationToken);
+                                // Simple MIME type detection or default
+                                var contentType = "application/octet-stream";
+                                if (dbDoc.OriginalFileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)) contentType = "application/pdf";
+                                else if (dbDoc.OriginalFileName.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)) contentType = "image/jpeg";
+                                else if (dbDoc.OriginalFileName.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) contentType = "image/png";
+
+                                return (dbDoc.OriginalFileName, bytes, contentType);
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -802,7 +814,7 @@ public class WorkflowCasesService : IWorkflowCasesService
         var currentStatus = state.Detail.CurrentStatus;
         if (!string.Equals(currentStatus, WorkflowStatusCodes.PendingInspectorVerify, StringComparison.OrdinalIgnoreCase))
         {
-             throw new WorkflowActionValidationException("Field reports can only be uploaded when case is pending inspector verification.");
+            throw new WorkflowActionValidationException("Field reports can only be uploaded when case is pending inspector verification.");
         }
 
         byte[] fileContent;
@@ -817,32 +829,32 @@ public class WorkflowCasesService : IWorkflowCasesService
 
         var inspectorId = userId.ToString();
         var safeFileName = SanitizeFileName(request.FileName);
-        
+
         // Use configured root path for field reports
         // Relative path: {ApplicationId}/{InspectorId}/{FileName}
         var relativePath = Path.Combine(caseId.ToString(), inspectorId, safeFileName);
         var absolutePath = Path.Combine(_fieldReportsRoot, relativePath);
-        
+
         var directory = Path.GetDirectoryName(absolutePath);
         if (!string.IsNullOrWhiteSpace(directory))
         {
             Directory.CreateDirectory(directory);
         }
-        
+
         await File.WriteAllBytesAsync(absolutePath, fileContent, cancellationToken);
 
         using var scope = _serviceProvider.CreateScope();
         var appRepo = scope.ServiceProvider.GetRequiredService<IApplicationRegistrationRepository>();
-        
+
         int docTypeId;
-        try 
+        try
         {
             docTypeId = await appRepo.GetDocumentTypeIdAsync("FIELD_REPORT", cancellationToken);
-        } 
-        catch 
+        }
+        catch
         {
-             // Fallback try 'Field Report' if enum name differs
-             docTypeId = await appRepo.GetDocumentTypeIdAsync("Field Report", cancellationToken);
+            // Fallback try 'Field Report' if enum name differs
+            docTypeId = await appRepo.GetDocumentTypeIdAsync("Field Report", cancellationToken);
         }
 
         var docDetail = new DocumentUploadDetail
@@ -851,29 +863,30 @@ public class WorkflowCasesService : IWorkflowCasesService
             ApplicationId = caseId,
             DocumentTypeId = docTypeId,
             OriginalFileName = request.FileName,
-            StoragePath = relativePath, 
+            StoragePath = relativePath,
             FileSizeBytes = fileContent.Length,
             UploadedBy = userId,
             UploadedOn = DateTime.UtcNow
         };
-        
+
         await appRepo.UpsertDocumentAsync(docDetail, cancellationToken);
-        
+
         lock (state.SyncLock)
         {
-             state.Detail.Documents.Add(new WorkflowDocumentDto
-             {
-                 Id = docDetail.DocumentId.ToString(),
-                 Name = docDetail.OriginalFileName,
-                 Category = "Field Report",
-                 Status = "Uploaded",
-                 UploadedOn = docDetail.UploadedOn,
-                 UploadedBy = GetCurrentUserDisplayName(),
-                 DownloadUrl = $"/api/Workflow/documents/{docDetail.DocumentId}/download"
-             });
+            state.Detail.Documents.Add(new WorkflowDocumentDto
+            {
+                Id = docDetail.DocumentId.ToString(),
+                Name = docDetail.OriginalFileName,
+                Category = "Field Report",
+                Status = "Uploaded",
+                UploadedOn = docDetail.UploadedOn,
+                UploadedBy = GetCurrentUserDisplayName(),
+                DownloadUrl = $"/api/Workflow/documents/{docDetail.DocumentId}/download"
+            });
         }
 
-        return new WorkflowFieldReportResponseDto {
+        return new WorkflowFieldReportResponseDto
+        {
             DocumentId = docDetail.DocumentId,
             FileName = docDetail.OriginalFileName,
             DownloadUrl = $"/api/Workflow/documents/{docDetail.DocumentId}/download",
@@ -929,7 +942,7 @@ public class WorkflowCasesService : IWorkflowCasesService
             // }
             // else
             // {
-                registrationStatusId = MapRegistrationStatusId(targetStatus);
+            registrationStatusId = MapRegistrationStatusId(targetStatus);
             // }
 
             return new WorkflowTransitionPlan(
@@ -944,7 +957,7 @@ public class WorkflowCasesService : IWorkflowCasesService
                 DateTime.UtcNow,
                 $"evt-{Guid.NewGuid():N}",
                 string.Equals(targetStatus, WorkflowStatusCodes.ReturnedApplicant, StringComparison.OrdinalIgnoreCase),
-                string.Equals(request.Action, WorkflowActionKeys.Resubmit, StringComparison.OrdinalIgnoreCase), 
+                string.Equals(request.Action, WorkflowActionKeys.Resubmit, StringComparison.OrdinalIgnoreCase),
                 // isAmendment,          // [NEW]
                 // isLocked,             // [NEW]
                 registrationStatusId,  // [NEW]
@@ -1151,6 +1164,7 @@ public class WorkflowCasesService : IWorkflowCasesService
     {
         // Use the SocietyAmendmentRepository's GetWorkflowActionAsync method
         // which already has the proper database connection logic
+        //this calling should be removed
         var action = await _societyAmendmentRepository.GetWorkflowActionAsync(
             actionCode,
             fromStatusId,
@@ -1391,7 +1405,7 @@ public class WorkflowCasesService : IWorkflowCasesService
             using var scope = _serviceProvider.CreateScope();
             var docRepo = scope.ServiceProvider.GetRequiredService<ISocietyAmendmentDocumentRepository>();
             var amendmentDocs = await docRepo.GetByAmendmentIdAsync(state.Detail.CaseId);
-            
+
             if (amendmentDocs != null)
             {
                 documents = amendmentDocs.Select(doc => new WorkflowDocumentDto
@@ -1531,10 +1545,10 @@ public class WorkflowCasesService : IWorkflowCasesService
             AssignedRole = assignedRole,
             FeeAmount = row.FeeAmount ?? 0,
             FeeVerified = !IsStatusBeforeFeeVerification(statusCode),
-            MemberSnapshot = new WorkflowMemberSnapshotDto 
-            { 
-                TotalMembers = row.TotalMembers ?? 0, 
-                TotalShareCapital = row.TotalShareCapital ?? 0 
+            MemberSnapshot = new WorkflowMemberSnapshotDto
+            {
+                TotalMembers = row.TotalMembers ?? 0,
+                TotalShareCapital = row.TotalShareCapital ?? 0
             },
             Documents = new List<WorkflowDocumentDto>(),
             Timeline = timeline,
@@ -1617,21 +1631,21 @@ public class WorkflowCasesService : IWorkflowCasesService
             {
                 // Resolve role from definitions since DB doesn't store it
                 var actorRole = WorkflowActorRoles.DealingHand; // Default
-                if (!string.IsNullOrEmpty(history.FromStatusCode) && 
+                if (!string.IsNullOrEmpty(history.FromStatusCode) &&
                     WorkflowMasterDefinitions.TryGetStatus(history.FromStatusCode, out var fromStatusDef))
                 {
                     actorRole = fromStatusDef.AssignedRole;
                 }
                 else if (string.IsNullOrEmpty(history.FromStatusCode))
                 {
-                   // Likely submission
-                   actorRole = WorkflowActorRoles.Applicant;
+                    // Likely submission
+                    actorRole = WorkflowActorRoles.Applicant;
                 }
-                
+
                 // Override for specific cases if needed
-                if (history.ActorRoleKey != null) 
+                if (history.ActorRoleKey != null)
                 {
-                     actorRole = ResolveActorRole(history.ActorRoleKey, history.TargetRoleKey);
+                    actorRole = ResolveActorRole(history.ActorRoleKey, history.TargetRoleKey);
                 }
 
                 events.Add(new WorkflowHistoryEventDto
@@ -1724,55 +1738,55 @@ public class WorkflowCasesService : IWorkflowCasesService
         };
     }
 
-  private async Task<WorkflowCaseState> LoadAmendmentCaseAsync(
-    Guid amendmentId,
-    CancellationToken cancellationToken)
-{
-    var amendment = await _societyAmendmentRepository
-        .GetByIdAsync(amendmentId);
-
-    if (amendment == null)
-        throw new WorkflowCaseNotFoundException(amendmentId);
-
-    // Workflow must NOT start from draft
-    if (string.Equals(amendment.Status, "DRAFT", StringComparison.OrdinalIgnoreCase))
-        throw new WorkflowActionValidationException(
-            "Workflow actions are not allowed while amendment is in draft state.");
-
-    //  Business → Workflow status mapping
-    var workflowStatus = amendment.Status switch
+    private async Task<WorkflowCaseState> LoadAmendmentCaseAsync(
+      Guid amendmentId,
+      CancellationToken cancellationToken)
     {
-        "SUBMITTED" => "AMEND_AR_PENDING",
-        "RETURNED"  => "AMEND_RETURNED_SOCIETY",
-        "APPROVED"  => "AMEND_APPROVED",
-        "REJECTED"  => "AMEND_REJECTED",
-        _ => throw new WorkflowActionValidationException(
-                $"Unsupported amendment status '{amendment.Status}'.")
-    };
+        var amendment = await _societyAmendmentRepository
+            .GetByIdAsync(amendmentId);
 
-    var statusDef = WorkflowMasterDefinitions.GetStatus(workflowStatus);
+        if (amendment == null)
+            throw new WorkflowCaseNotFoundException(amendmentId);
 
-    var detail = new WorkflowCaseDetailDto
-    {
-        CaseId = amendment.AmendmentId,
-        Module = "AMENDMENT",
-        CurrentStatus = workflowStatus,
-        AssignedRole = statusDef.AssignedRole,
-        // Fallback to updated_at or created_at for legacy amendments
-        SubmittedOn = amendment.SubmittedAt 
-            ?? amendment.UpdatedAt 
-            ?? amendment.CreatedAt,
-        Timeline = new List<WorkflowHistoryEventDto>(),
-        Documents = new List<WorkflowDocumentDto>(),
-        Checklist = new List<WorkflowChecklistItemDto>(),
-        Notes = new List<WorkflowNoteDto>()
-    };
+        // Workflow must NOT start from draft
+        if (string.Equals(amendment.Status, "DRAFT", StringComparison.OrdinalIgnoreCase))
+            throw new WorkflowActionValidationException(
+                "Workflow actions are not allowed while amendment is in draft state.");
 
-    return new WorkflowCaseState(
-        detail,
-        new Dictionary<string, WorkflowDocumentDownload>(StringComparer.OrdinalIgnoreCase)
-    );
-}
+        //  Business → Workflow status mapping
+        var workflowStatus = amendment.Status switch
+        {
+            "SUBMITTED" => "AMEND_AR_PENDING",
+            "RETURNED" => "AMEND_RETURNED_SOCIETY",
+            "APPROVED" => "AMEND_APPROVED",
+            "REJECTED" => "AMEND_REJECTED",
+            _ => throw new WorkflowActionValidationException(
+                    $"Unsupported amendment status '{amendment.Status}'.")
+        };
+
+        var statusDef = WorkflowMasterDefinitions.GetStatus(workflowStatus);
+
+        var detail = new WorkflowCaseDetailDto
+        {
+            CaseId = amendment.AmendmentId,
+            Module = "AMENDMENT",
+            CurrentStatus = workflowStatus,
+            AssignedRole = statusDef.AssignedRole,
+            // Fallback to updated_at or created_at for legacy amendments
+            SubmittedOn = amendment.SubmittedAt
+                ?? amendment.UpdatedAt
+                ?? amendment.CreatedAt,
+            Timeline = new List<WorkflowHistoryEventDto>(),
+            Documents = new List<WorkflowDocumentDto>(),
+            Checklist = new List<WorkflowChecklistItemDto>(),
+            Notes = new List<WorkflowNoteDto>()
+        };
+
+        return new WorkflowCaseState(
+            detail,
+            new Dictionary<string, WorkflowDocumentDownload>(StringComparer.OrdinalIgnoreCase)
+        );
+    }
 
 
 
@@ -1799,7 +1813,7 @@ public class WorkflowCasesService : IWorkflowCasesService
         }
     }
 
-     private static int MapRegistrationStatusId(string statusCode)
+    private static int MapRegistrationStatusId(string statusCode)
     {
         if (string.Equals(statusCode, WorkflowStatusCodes.ReturnedApplicant, StringComparison.OrdinalIgnoreCase))
         {
@@ -1826,7 +1840,7 @@ public class WorkflowCasesService : IWorkflowCasesService
         return workflowStatus switch
         {
             "AMEND_AR_PENDING" => "SUBMITTED",
-            "AMEND_RETURNED_SOCIETY" => "RETURNED",
+            "AMEND_RETURNED_SOCIETY" => "RETURNED_SOCIETY",
             "AMEND_JRAR_PENDING" => "SUBMITTED",
             "AMEND_REGISTRAR_PENDING" => "SUBMITTED",
             "AMEND_APPROVED" => "APPROVED",
