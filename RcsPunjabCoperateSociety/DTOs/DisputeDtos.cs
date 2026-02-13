@@ -160,6 +160,7 @@ namespace RcsPunjabCoperateSociety.DTOs
     /// </summary>
     public class DisputeCauselistItemDto
     {
+        public Guid HearingId { get; set; }
         public Guid CaseId { get; set; }
         public string CaseNumber { get; set; } = string.Empty;
         public string Subject { get; set; } = string.Empty;
@@ -220,56 +221,7 @@ namespace RcsPunjabCoperateSociety.DTOs
         public DateTime? NextHearingDate { get; set; }
     }
 
-    /// <summary>
-    /// Detailed hearing information for court officers
-    /// </summary>
-    public class DisputeHearingDto
-    {
-        public Guid HearingId { get; set; }
-        public Guid CaseId { get; set; }
-        public DateTime HearingDate { get; set; }
-        public TimeSpan? HearingTime { get; set; }
-        public string? Proceedings { get; set; }
-        public string? InternalNotes { get; set; }
-        public DateTime? NextHearingDate { get; set; }
-        public string Status { get; set; } = "SCHEDULED";
-        public Guid? ConductedBy { get; set; }
-        public DateTime CreatedOn { get; set; }
-        public Guid? CreatedBy { get; set; }
-        public DateTime UpdatedOn { get; set; }
-        public Guid? UpdatedBy { get; set; }
-    }
-
-    /// <summary>
-    /// Request DTO for creating/scheduling a hearing
-    /// </summary>
-    public class CreateHearingDto
-    {
-        [Required]
-        public Guid CaseId { get; set; }
-        public DateTime HearingDate { get; set; }
-        public string? HearingTime { get; set; }
-        public string? InternalNotes { get; set; }
-        public Guid? CreatedBy { get; set; }
-        public string Status { get; set; } = "SCHEDULED";
-    }
-
-    /// <summary>
-    /// Request DTO for updating hearing proceedings
-    /// </summary>
-    public class UpdateHearingDto
-    {
-        [Required]
-        public Guid HearingId { get; set; }
-        
-        public string? Proceedings { get; set; }
-        public string? HearingTime { get; set; }
-        public string? InternalNotes { get; set; }
-        public DateTime? NextHearingDate { get; set; }
-        
-        [Required]
-        public string Status { get; set; } = "SCHEDULED";
-    }
+    
     public class PaginatedResult<T>
     {
         public IReadOnlyCollection<T> Items { get; set; } = new List<T>();

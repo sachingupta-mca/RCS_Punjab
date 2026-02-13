@@ -1,0 +1,125 @@
+<div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+  <h2 class="text-xl font-semibold text-slate-1000">Conduct Hearing <span class="ml-2 rounded-full bg-sky-100 px-3 py-1 text-xs text-sky-700">{{ data.caseNumber }}</span></h2>
+  <button
+    type="button"
+    class="text-2xl text-slate-1000 hover:text-red-600"
+    (click)="onCancel()">
+    ×
+  </button>
+</div>
+
+<div class="h-[calc(100vh-200px)] overflow-y-auto p-6 md:h-auto md:max-h-[70vh]">
+  <form [formGroup]="hearingForm" (ngSubmit)="onSubmit()">
+    <div class="space-y-4">
+      <!-- Attendance Section -->
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div class="flex items-center justify-between rounded-md border border-slate-100 bg-slate-50 p-3">
+           <div>
+              <span class="block text-xs font-semibold uppercase text-slate-500">Petitioner</span>
+              <span class="font-medium text-slate-900">{{ data.petitionerName }}</span>
+           </div>
+           <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" formControlName="attendancePetitioner" class="h-4 w-4 rounded border-gray-300 text-sky-600 focus:ring-sky-500">
+              <span class="text-sm">Present</span>
+           </label>
+        </div>
+        
+        <div class="flex items-center justify-between rounded-md border border-slate-100 bg-slate-50 p-3">
+           <div>
+              <span class="block text-xs font-semibold uppercase text-slate-500">Respondent</span>
+              <span class="font-medium text-slate-900">{{ data.respondentName }}</span>
+           </div>
+           <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" formControlName="attendanceRespondent" class="h-4 w-4 rounded border-gray-300 text-sky-600 focus:ring-sky-500">
+              <span class="text-sm">Present</span>
+           </label>
+        </div>
+      </div>
+
+       <div>
+          <label class="flex items-center gap-2 cursor-pointer">
+             <input type="checkbox" formControlName="isExParte" class="h-4 w-4 rounded border-amber-300 text-amber-600 focus:ring-amber-500">
+             <span class="text-sm font-medium text-amber-700">Proceed Ex-parte</span>
+          </label>
+       </div>
+
+      <!-- Proceedings -->
+      <div>
+        <label for="proceedings" class="block text-sm font-semibold text-slate-1000">Record of Proceedings *</label>
+        <textarea
+          id="proceedings"
+          formControlName="proceedings"
+          rows="6"
+          class="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-100"
+          placeholder="Enter the details of today's hearing..."></textarea>
+         <p *ngIf="hearingForm.get('proceedings')?.touched && hearingForm.get('proceedings')?.hasError('required')" class="mt-1 text-xs text-red-600">Proceedings are required</p>
+      </div>
+
+      <!-- Internal Notes -->
+      <div>
+        <label for="internalNotes" class="block text-sm font-semibold text-slate-1000">Internal Notes</label>
+        <div class="relative">
+            <textarea
+              id="internalNotes"
+              formControlName="internalNotes"
+              rows="3"
+              class="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-100"
+              placeholder="Internal observations (Not visible to public)..."></textarea>
+             <span class="absolute right-2 top-3 text-xs text-slate-400">Private</span>
+        </div>
+      </div>
+
+      <!-- Next Steps -->
+      <div class="rounded-md border border-blue-100 bg-blue-50 p-4">
+        <label class="flex items-center gap-2 cursor-pointer mb-4">
+            <input type="checkbox" formControlName="isFinalHearing" (change)="onFinalHearingChange()" class="h-4 w-4 rounded border-blue-300 text-blue-600 focus:ring-blue-500">
+            <span class="font-semibold text-blue-900">Enter Final Order (Case Disposal)</span>
+        </label>
+
+        <div *ngIf="!hearingForm.get('isFinalHearing')?.value" class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div>
+                <label for="nextHearingDate" class="block text-sm font-semibold text-slate-1000">Next Hearing Date</label>
+                <input
+                  type="date"
+                  id="nextHearingDate"
+                  [min]="minDate | date:'yyyy-MM-dd'"
+                  formControlName="nextHearingDate"
+                  class="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-100 bg-white">
+            </div>
+            <div>
+                <label for="hearingTime" class="block text-sm font-semibold text-slate-1000">Time</label>
+                <input
+                  type="time"
+                  id="hearingTime"
+                  formControlName="hearingTime"
+                  class="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-100 bg-white">
+            </div>
+        </div>
+
+        <div *ngIf="hearingForm.get('isFinalHearing')?.value">
+            <p class="text-sm text-blue-800 mb-2">Please ensure you upload the signed Final Order PDF.</p>
+            <button type="button" disabled class="rounded border border-blue-200 bg-white px-4 py-2 text-sm text-blue-400 cursor-not-allowed">
+                Upload Final Order (Coming Soon)
+            </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="mt-8 flex justify-end gap-3 pt-4 border-t border-slate-200">
+      <button
+        type="button"
+        class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+        (click)="onCancel()">
+        Cancel
+      </button>
+      <button
+        type="submit"
+        [disabled]="hearingForm.invalid || isSaving"
+        class="rounded-md border border-transparent bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700 disabled:opacity-50 disabled:cursor-not-allowed">
+        {{ isSaving ? 'Saving...' : (hearingForm.get('isFinalHearing')?.value ? 'Dispose Case' : 'Save Proceedings') }}
+      </button>
+    </div>
+  </form>
+</div>

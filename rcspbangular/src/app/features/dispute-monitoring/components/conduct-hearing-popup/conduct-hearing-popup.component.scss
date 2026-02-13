@@ -1,0 +1,124 @@
+h2[mat-dialog-title] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0;
+  padding: 24px 24px 0 24px; // Align with dialog content padding
+
+  .case-number {
+    background-color: #e3f2fd;
+    color: #1976d2;
+    padding: 4px 12px;
+    border-radius: 16px;
+    font-size: 0.8em;
+    font-weight: 500;
+  }
+}
+
+mat-dialog-content {
+  padding-top: 10px !important; // Add some top spacing
+  min-width: 600px;
+}
+
+.case-participants {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  background-color: #f9f9f9;
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+
+  .participant-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .label {
+      font-weight: 600;
+      color: #555;
+      white-space: nowrap;
+    }
+
+    .name {
+      flex: 1;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}
+
+.ex-parte-row {
+  margin-bottom: 16px;
+  padding-left: 8px;
+}
+
+.form-section {
+  margin-bottom: 16px;
+
+  h3 {
+    font-size: 16px;
+    color: #444;
+    margin-bottom: 8px;
+    margin-top: 0;
+  }
+}
+
+.full-width {
+  width: 100%;
+}
+
+// Fix for textarea inside mat-form-field to remove double border
+textarea[matInput] {
+  // Material handles the border, so ensure native border is removed if global styles added it
+  border: none !important;
+  padding: 0 !important; // MatInput handles padding
+  background: transparent !important;
+  font: inherit;
+  resize: vertical;
+}
+
+.next-steps-section {
+  background-color: #f0f4f8;
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 0; // Dialog actions will handle bottom spacing
+  border-left: 4px solid #1976d2;
+}
+
+.final-hearing-toggle {
+  margin-bottom: 16px;
+}
+
+.next-hearing-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+
+  .date-field {
+    flex: 1;
+  }
+
+  .time-field {
+    width: 150px;
+  }
+}
+
+.upload-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.info-text {
+  font-size: 0.9em;
+  color: #666;
+  margin: 0;
+}
+
+mat-dialog-actions {
+  padding: 2px 24px 20px 24px !important;
+}

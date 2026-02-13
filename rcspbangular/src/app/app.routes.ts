@@ -397,6 +397,39 @@ export const routes: Routes = [
     pathMatch: 'full',
   },
   {
+    path: 'dashboard/dispute-monitoring/hearing/:hearingId',
+    loadComponent: () =>
+      import('./features/dispute-monitoring/pages/hearing-detail/hearing-detail.component').then(
+        (m) => m.HearingDetailComponent,
+      ),
+    canActivate: [authGuard, roleGuard],
+    data: {
+      permissions: ['workspace:dashboard'],
+    },
+  },
+  {
+    path: 'dashboard/dispute-monitoring/hearing',
+    loadComponent: () =>
+      import('./features/dispute-monitoring/pages/hearing-detail/hearing-detail.component').then(
+        (m) => m.HearingDetailComponent,
+      ),
+    canActivate: [authGuard, roleGuard],
+    data: {
+      permissions: ['workspace:dashboard'],
+    },
+  },
+  {
+    path: 'dashboard/dispute-monitoring/case/:caseId',
+    loadComponent: () =>
+      import('./features/dispute-monitoring/pages/case-detail/case-detail.component').then(
+        (m) => m.CaseDetailComponent,
+      ),
+    canActivate: [authGuard, roleGuard],
+    data: {
+      permissions: ['workspace:dashboard'],
+    },
+  },
+  {
     path: 'dashboard/dispute-monitoring/inbox',
     loadComponent: () =>
       import('./pages/dispute-monitoring/tabs/dispute-inbox/dispute-inbox.component').then(

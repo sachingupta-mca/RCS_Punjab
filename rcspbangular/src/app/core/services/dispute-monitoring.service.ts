@@ -15,6 +15,7 @@ export interface DisputeInboxItem {
 }
 
 export interface DisputeCauselistItem {
+  hearingId: string;
   caseId: string;
   caseNumber: string;
   subject: string;
@@ -41,19 +42,6 @@ export interface DisputeOverwatchCourt {
   newFilings: number;
 }
 
-export interface DisputeHearing {
-  hearingId: string;
-  caseId: string;
-  hearingDate: string;
-  hearingTime?: string;
-  proceedings?: string;
-  internalNotes?: string;
-  nextHearingDate?: string;
-  status: string;
-  conductedBy?: string;
-  createdOn: string;
-}
-
 export interface CreateHearingRequest {
   caseId: string;
   hearingDate: string;
@@ -66,7 +54,25 @@ export interface UpdateHearingRequest {
   proceedings?: string;
   internalNotes?: string;
   nextHearingDate?: string;
+  partiesAttended?: string;
+  isFinalHearing?: boolean;
+  isExParte?: boolean;
   status: string;
+}
+
+export interface DisputeHearing {
+  hearingId: string;
+  caseId: string;
+  hearingDate: string;
+  hearingTime?: string;
+  proceedings?: string;
+  internalNotes?: string;
+  nextHearingDate?: string;
+  partiesAttended?: string;
+  isFinalHearing?: boolean;
+  status: string;
+  conductedBy?: string;
+  createdOn: string;
 }
 
 export interface PaginatedResult<T> {
@@ -115,6 +121,7 @@ export class DisputeMonitoringService {
 
   getCauselist(date?: string): Observable<DisputeCauselistItem[]> {
     let params = new HttpParams();
+    console.log(date);
     if (date) {
       params = params.set('date', date);
     }
@@ -149,6 +156,40 @@ export class DisputeMonitoringService {
     return this.http.put<DisputeHearing>(
       `${this.apiBase}/DisputeMonitoring/hearings`,
       request,
+    );
+  }
+
+  generateSummons(caseId: string, hearingId: string): Observable<boolean> {
+    const params = new HttpParams().set('caseId', caseId);
+    return this.http.post<boolean>(
+      `${this.apiBase}/DisputeMonitoring/hearings/${hearingId}/summons`,
+      {},
+      { params },
+    );
+  }
+
+  getHearingById(hearingId: string): Observable<DisputeHearing> {
+    return this.http.get<DisputeHearing>(
+      `${this.apiBase}/DisputeMonitoring/hearings/${hearingId}`,
+    );
+  }
+
+  getHearingsByCaseId(caseId: string): Observable<DisputeHearing[]> {
+    const params = new HttpParams().set('caseId', caseId);
+    return this.http.get<DisputeHearing[]>(
+      `${this.apiBase}/DisputeMonitoring/hearings`,
+      { params },
+    );
+  }
+  getUpcomingHearings(): Observable<DisputeCauselistItem[]> {
+    return this.http.get<DisputeCauselistItem[]>(
+      `${this.apiBase}/DisputeMonitoring/hearings/upcoming`,
+    );
+  }
+
+  getCaseDetails(caseId: string): Observable<any> {
+    return this.http.get<any>(
+      `${this.apiBase}/DisputeMonitoring/case/${caseId}/details`,
     );
   }
 }

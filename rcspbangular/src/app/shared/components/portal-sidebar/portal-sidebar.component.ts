@@ -162,6 +162,13 @@ let sidebarmenuitem: SidebarMenuItem[] = [
         isVisible: false,
       },
       {
+        label: 'Conduct Hearing',
+        icon: 'gavel',
+        requiredPermissions: ['dispute:view_dashboard'], // Using same perm for now
+        href: '/dashboard/dispute-monitoring/hearing',
+        isVisible: false,
+      },
+      {
         label: 'Causelist',
         icon: 'list_alt',
         requiredPermissions: ['dispute:view_dashboard'],

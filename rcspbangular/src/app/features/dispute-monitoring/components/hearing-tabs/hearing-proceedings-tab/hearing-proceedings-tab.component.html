@@ -1,0 +1,64 @@
+<div class="max-w-3xl">
+    <form [formGroup]="hearingForm" (ngSubmit)="onSubmit()" class="space-y-6">
+        
+        <!-- Attendance -->
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+            <h4 class="mb-3 text-sm font-bold uppercase text-slate-700">Attendance</h4>
+            <div class="flex flex-wrap gap-6">
+                <mat-checkbox formControlName="attendancePetitioner" color="primary">Petitioner Present</mat-checkbox>
+                <mat-checkbox formControlName="attendanceRespondent" color="primary">Respondent Present</mat-checkbox>
+                <div class="ml-auto border-l border-slate-300 pl-6">
+                    <mat-checkbox formControlName="isExParte" color="warn">Proceed Ex-parte</mat-checkbox>
+                </div>
+            </div>
+        </div>
+
+        <!-- Proceedings -->
+        <div>
+            <label class="mb-2 block text-sm font-bold text-slate-700">Record of Proceedings *</label>
+            <mat-form-field appearance="outline" class="w-full">
+                <textarea matInput formControlName="proceedings" rows="8" placeholder="Enter detailed proceedings..."></textarea>
+                <mat-error *ngIf="hearingForm.get('proceedings')?.hasError('required')">Required</mat-error>
+            </mat-form-field>
+        </div>
+
+        <!-- Next Hearing -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="rounded-lg border border-slate-200 p-4">
+               <mat-checkbox formControlName="isFinalHearing" (change)="onFinalHearingChange()" color="primary" class="mb-4 block">
+                   Is Final Hearing / Order Reserved?
+               </mat-checkbox>
+               
+               <ng-container *ngIf="!hearingForm.get('isFinalHearing')?.value">
+                  <mat-form-field appearance="outline" class="w-full">
+                      <mat-label>Next Hearing Date</mat-label>
+                      <input matInput [matDatepicker]="picker" [min]="minDate" formControlName="nextHearingDate">
+                      <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                      <mat-datepicker #picker></mat-datepicker>
+                  </mat-form-field>
+                  
+                  <mat-form-field appearance="outline" class="w-full">
+                      <mat-label>Time</mat-label>
+                      <input matInput type="time" formControlName="hearingTime">
+                  </mat-form-field>
+               </ng-container>
+            </div>
+
+            <!-- Internal Notes -->
+            <div>
+                 <mat-form-field appearance="outline" class="w-full h-full">
+                    <mat-label>Internal Notes (Optional)</mat-label>
+                    <textarea matInput formControlName="internalNotes" class="h-full" rows="5"></textarea>
+                 </mat-form-field>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
+             <button mat-stroked-button type="button" routerLink="/dashboard/dispute-monitoring/causelist">Cancel</button>
+             <button mat-flat-button color="primary" type="submit" [disabled]="isSaving()">
+                 {{ isSaving() ? 'Saving...' : 'Save Proceedings' }}
+             </button>
+        </div>
+    </form>
+</div>

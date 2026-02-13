@@ -51,6 +51,14 @@ namespace RcsPunjabCoperateSociety.Services
             return await _monitoringRepository.GetCauselistAsync(courtLevels, targetDate, cancellationToken);
         }
 
+        public async Task<IReadOnlyCollection<DisputeCauselistItemDto>> GetUpcomingHearingsAsync(
+            Guid userId,
+            CancellationToken cancellationToken)
+        {
+            var courtLevels = await _monitoringRepository.GetUserCourtLevelsAsync(userId, cancellationToken);
+            return await _monitoringRepository.GetUpcomingHearingsAsync(courtLevels, cancellationToken);
+        }
+
         public async Task<DisputeDashboardStatisticsDto> GetStatisticsAsync(
             Guid userId,
             CancellationToken cancellationToken)
@@ -105,6 +113,82 @@ namespace RcsPunjabCoperateSociety.Services
             
             // We can just forward the request
             return await _monitoringRepository.UpdateHearingAsync(request, cancellationToken);
+        }
+
+        public async Task<bool> GenerateSummonsAsync(Guid caseId, Guid hearingId, CancellationToken cancellationToken)
+        {
+            // STUB: Real implementation would generate PDF and email/SMS parties
+            // For now, we just log and return true
+            _logger.LogInformation($"Generating summons for Case {caseId}, Hearing {hearingId}");
+            await Task.Delay(100, cancellationToken); // Simulate work
+            return true;
+        }
+
+        public async Task<DisputeHearingDto?> GetHearingByIdAsync(
+            Guid hearingId,
+            CancellationToken cancellationToken)
+        {
+            return await _monitoringRepository.GetHearingByIdAsync(hearingId, cancellationToken);
+        }
+
+        public async Task<List<DisputeHearingDto>> GetHearingsByCaseIdAsync(
+            Guid caseId,
+            CancellationToken cancellationToken)
+        {
+            return await _monitoringRepository.GetHearingsByCaseIdAsync(caseId, cancellationToken);
+        }
+
+        public async Task<bool> UpdateAttendanceAsync(
+            Guid hearingId,
+            UpdateAttendanceDto dto,
+            Guid userId,
+            CancellationToken cancellationToken)
+        {
+            return await _monitoringRepository.UpdateAttendanceAsync(hearingId, dto, userId, cancellationToken);
+        }
+
+        public async Task<bool> UpdateProceedingsAsync(
+            Guid hearingId,
+            UpdateProceedingsDto dto,
+            Guid userId,
+            CancellationToken cancellationToken)
+        {
+            return await _monitoringRepository.UpdateProceedingsAsync(hearingId, dto, userId, cancellationToken);
+        }
+
+        public async Task<bool> SetNextHearingDateAsync(
+            Guid hearingId,
+            SetNextHearingDto dto,
+            Guid userId,
+            CancellationToken cancellationToken)
+        {
+            return await _monitoringRepository.SetNextHearingDateAsync(hearingId, dto, userId, cancellationToken);
+        }
+
+        public async Task<bool> ProceedExParteAsync(
+            Guid hearingId,
+            Guid userId,
+            CancellationToken cancellationToken)
+        {
+            return await _monitoringRepository.ProceedExParteAsync(hearingId, userId, cancellationToken);
+        }
+
+        public async Task<bool> SubmitFinalOrderWithFileAsync(
+            Guid hearingId,
+            FinalOrderSubmissionDto dto,
+            Guid userId,
+            CancellationToken cancellationToken)
+        {
+            return await _monitoringRepository.SubmitFinalOrderWithFileAsync(hearingId, dto, userId, cancellationToken);
+        }
+
+        public async Task<DisputeCaseDetailsResponseDto?> GetCaseDetailsAsync(
+            Guid caseId,
+            Guid userId,
+            CancellationToken cancellationToken)
+        {
+            // TODO: Add permission checking if needed (e.g., verify user has access to this case's court level)
+            return await _monitoringRepository.GetCaseDetailsAsync(caseId, cancellationToken);
         }
     }
 }
