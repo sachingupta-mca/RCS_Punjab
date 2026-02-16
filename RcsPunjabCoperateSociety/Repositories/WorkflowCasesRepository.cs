@@ -31,112 +31,125 @@ public class WorkflowCasesRepository : IWorkflowCasesRepository
         await OpenConnectionAsync(connection, cancellationToken);
 
         const string sql = @"
-SELECT ar.application_id          AS ApplicationId,
-       ar.application_number       AS ApplicationNumber,
-       ar.status_id                AS StatusId,
-       ar.current_status_code      AS CurrentStatusCode,
-       ar.assigned_role            AS AssignedRole,
-       ar.created_on               AS CreatedOn,
-       ar.submitted_on             AS SubmittedOn,
-       COALESCE(scd.proposed_society_name, 'Society Application') AS ProposedSocietyName,
-       scd.area_of_operations      AS AreaOfOperations,
-       scd.primary_contact_person_name AS PrimaryContactPersonName,
-         scd.contact_mobile        AS ContactMobile,
-         scd.society_email         AS SocietyEmail,
-         scd.proposed_registered_address AS ProposedRegisteredAddress,
-         fd.calculated_registration_fee AS FeeAmount,
-         fd.total_members AS TotalMembers,
-         fd.share_capital AS TotalShareCapital,
-         'Registration'            AS Module
-  FROM application_registration ar
-       LEFT JOIN society_contact_details scd ON scd.application_id = ar.application_id
-       LEFT JOIN fees_details fd ON fd.application_id = ar.application_id
- UNION ALL
-SELECT sa.amendment_id            AS ApplicationId,
-       CAST(sa.amendment_id AS VARCHAR) AS ApplicationNumber,
-       0                          AS StatusId,
-       COALESCE(
-        (SELECT asm.status_code 
-           FROM application_workflow_history h
-           JOIN application_workflow_status_master asm ON asm.status_id = h.to_status_id
-          WHERE h.application_id = sa.amendment_id
-          ORDER BY h.created_on DESC
-          LIMIT 1),
-        sa.status
-       )                          AS CurrentStatusCode,
-       NULL                       AS AssignedRole,
-       sa.created_at              AS CreatedOn,
-       sa.submitted_at            AS SubmittedOn,
-       sm.society_name            AS ProposedSocietyName,
-       NULL                       AS AreaOfOperations,
-       NULL                       AS PrimaryContactPersonName,
-       NULL                       AS ContactMobile,
-       NULL                       AS SocietyEmail,
-       NULL                       AS ProposedRegisteredAddress,
-       NULL                       AS FeeAmount,
-       NULL                       AS TotalMembers,
-       NULL                       AS TotalShareCapital,
-       'Amendment'                AS Module
-  FROM society_amendments sa
-       LEFT JOIN society_master sm ON sm.society_id = sa.society_id
-UNION ALL
-SELECT ac.calendar_id            AS ApplicationId,
-       CAST(ac.calendar_id AS VARCHAR) AS ApplicationNumber,
-       0                          AS StatusId,
-       COALESCE(
-        (SELECT asm.status_code 
-           FROM application_workflow_history h
-           JOIN application_workflow_status_master asm ON asm.status_id = h.to_status_id
-          WHERE h.application_id = ac.calendar_id
-          ORDER BY h.created_on DESC
-          LIMIT 1),
-        ac.status
-       )                          AS CurrentStatusCode,
-       NULL                       AS CreatedOn,
-       NULL                       AS SubmittedOn,
-       NULL                       AS ProposedSocietyName,
-       NULL                       AS AssignedRole,
-       NULL                       AS AreaOfOperations,
-       NULL                       AS PrimaryContactPersonName,
-       NULL                       AS ContactMobile,
-       NULL                       AS SocietyEmail,
-       NULL                       AS ProposedRegisteredAddress,
-       NULL                       AS FeeAmount,
-       NULL                       AS TotalMembers,
-       NULL                       AS TotalShareCapital,
-       'Audit Calendar'                AS Module
-  FROM audit_calendar ac
-       LEFT JOIN society_master sm ON sm.society_id = ac.society_id
-UNION ALL
-SELECT ar.annual_return_id       AS ApplicationId,
-       CAST(ar.annual_return_id AS VARCHAR) AS ApplicationNumber,
-       0                          AS StatusId,
-       COALESCE(
-        (SELECT asm.status_code 
-           FROM application_workflow_history h
-           JOIN application_workflow_status_master asm ON asm.status_id = h.to_status_id
-          WHERE h.application_id = ar.annual_return_id
-          ORDER BY h.created_on DESC
-          LIMIT 1),
-        ar.status
-       )                          AS CurrentStatusCode,
-       NULL                       AS AssignedRole,
-       ar.filed_at                AS CreatedOn,
-       ar.updated_at            AS SubmittedOn,
-       sm.society_name            AS ProposedSocietyName,
-       NULL                       AS AreaOfOperations,
-       NULL                       AS PrimaryContactPersonName,
-       NULL                       AS ContactMobile,
-       NULL                       AS SocietyEmail,
-       NULL                       AS ProposedRegisteredAddress,
-       NULL                       AS FeeAmount,
-       NULL                       AS TotalMembers,
-       NULL                       AS TotalShareCapital,
-       'ANNUAL_RETURN'            AS Module
-  FROM annual_returns ar
-       LEFT JOIN society_master sm ON sm.society_id = ar.society_id
- ORDER BY CreatedOn DESC
- LIMIT @Limit;";
+            /* 1. REGISTRATION APPLICATIONS */
+            SELECT ar.application_id                  AS ApplicationId,
+                ar.application_number              AS ApplicationNumber,
+                ar.status_id                       AS StatusId,
+                ar.current_status_code             AS CurrentStatusCode,
+                ar.assigned_role                   AS AssignedRole,
+                ar.created_on                      AS CreatedOn,
+                ar.submitted_on                    AS SubmittedOn,
+                COALESCE(scd.proposed_society_name, 'Society Application') AS ProposedSocietyName,
+                scd.area_of_operations             AS AreaOfOperations,
+                scd.primary_contact_person_name    AS PrimaryContactPersonName,
+                scd.contact_mobile                 AS ContactMobile,
+                scd.society_email                  AS SocietyEmail,
+                scd.proposed_registered_address    AS ProposedRegisteredAddress,
+                fd.calculated_registration_fee     AS FeeAmount,
+                fd.total_members                   AS TotalMembers,
+                fd.share_capital                   AS TotalShareCapital,
+                'Registration'                     AS Module
+            FROM application_registration ar
+                LEFT JOIN society_contact_details scd ON scd.application_id = ar.application_id
+                LEFT JOIN fees_details fd ON fd.application_id = ar.application_id
+
+            UNION ALL
+
+            /* 2. AMENDMENTS */
+            SELECT sa.amendment_id                    AS ApplicationId,
+                CAST(sa.amendment_id AS VARCHAR)   AS ApplicationNumber,
+                0                                  AS StatusId,
+                COALESCE(
+                    (SELECT asm.status_code 
+                    FROM application_workflow_history h
+                    JOIN application_workflow_status_master asm ON asm.status_id = h.to_status_id
+                    WHERE h.application_id = sa.amendment_id
+                    ORDER BY h.created_on DESC
+                    LIMIT 1),
+                    sa.status
+                )                                  AS CurrentStatusCode,
+                NULL                               AS AssignedRole,
+                sa.created_at                      AS CreatedOn,
+                sa.submitted_at                    AS SubmittedOn,
+                sm.society_name                    AS ProposedSocietyName,
+                NULL                               AS AreaOfOperations,
+                NULL                               AS PrimaryContactPersonName,
+                NULL                               AS ContactMobile,
+                NULL                               AS SocietyEmail,
+                NULL                               AS ProposedRegisteredAddress,
+                NULL                               AS FeeAmount,
+                NULL                               AS TotalMembers,
+                NULL                               AS TotalShareCapital,
+                'Amendment'                        AS Module
+            FROM society_amendments sa
+                LEFT JOIN society_master sm ON sm.society_id = sa.society_id
+
+            UNION ALL
+
+            /* 3. AUDIT CALENDAR */
+            SELECT ac.calendar_id                     AS ApplicationId,
+                CAST(ac.calendar_id AS VARCHAR)    AS ApplicationNumber,
+                0                                  AS StatusId,
+                COALESCE(
+                    (SELECT asm.status_code 
+                    FROM application_workflow_history h
+                    JOIN application_workflow_status_master asm ON asm.status_id = h.to_status_id
+                    WHERE h.application_id = ac.calendar_id
+                    ORDER BY h.created_on DESC
+                    LIMIT 1),
+                    ac.status
+                )                                  AS CurrentStatusCode,
+                NULL                               AS AssignedRole,
+                NULL                               AS CreatedOn,
+                NULL                               AS SubmittedOn,
+                NULL                               AS ProposedSocietyName,
+                /* REMOVED DUPLICATE AssignedRole HERE */
+                NULL                               AS AreaOfOperations,
+                NULL                               AS PrimaryContactPersonName,
+                NULL                               AS ContactMobile,
+                NULL                               AS SocietyEmail,
+                NULL                               AS ProposedRegisteredAddress,
+                NULL                               AS FeeAmount,
+                NULL                               AS TotalMembers,
+                NULL                               AS TotalShareCapital,
+                'Audit Calendar'                   AS Module
+            FROM audit_calendar ac
+                LEFT JOIN society_master sm ON sm.society_id = ac.society_id
+
+            UNION ALL
+
+            /* 4. AUDIT REPORTS */
+            SELECT atr.id                             AS ApplicationId,
+                CAST(atr.id AS VARCHAR)            AS ApplicationNumber,
+                0                                  AS StatusId,
+                COALESCE(
+                    (SELECT asm.status_code 
+                    FROM application_workflow_history h
+                    JOIN application_workflow_status_master asm ON asm.status_id = h.to_status_id
+                    WHERE h.application_id = atr.id
+                    ORDER BY h.created_on DESC
+                    LIMIT 1),
+                    atr.status
+                )                                  AS CurrentStatusCode,
+                NULL                               AS AssignedRole,
+                atr.created_at                     AS CreatedOn,
+                atr.updated_at                     AS SubmittedOn,
+                sm.society_name                    AS ProposedSocietyName,
+                NULL                               AS AreaOfOperations,
+                NULL                               AS PrimaryContactPersonName,
+                NULL                               AS ContactMobile,
+                NULL                               AS SocietyEmail,
+                NULL                               AS ProposedRegisteredAddress,
+                NULL                               AS FeeAmount,
+                NULL                               AS TotalMembers,
+                NULL                               AS TotalShareCapital,
+                'Audit Report'                     AS Module
+            FROM audit_thrift_credit_cooperative_society atr
+            JOIN audit_calendar ac ON ac.calendar_id = atr.calendar_id
+            JOIN society_master sm ON sm.society_id = ac.society_id
+
+            ORDER BY CreatedOn DESC
+            LIMIT @Limit;";
 
         var rows = await connection.QueryAsync<WorkflowApplicationRow>(new CommandDefinition(
             sql,
@@ -549,12 +562,11 @@ ORDER BY application_id, created_on DESC;";
                   AND to_status_id = @ToStatusId
                 ORDER BY action_code
                 LIMIT 1;";
-
+            
             var actionId = await connection.ExecuteScalarAsync<int?>(getActionIdSql, new { FromStatusId = fromStatusId.Value, ToStatusId = toStatusId.Value }, transaction);
 
             if (actionId.HasValue)
             {
-                // 3. Insert history
                 const string insertHistorySql = @"
                     INSERT INTO application_workflow_history (
                         history_id,
@@ -616,7 +628,7 @@ ORDER BY application_id, created_on DESC;";
     {
         using var connection = _connectionFactory.CreateConnection();
         await OpenConnectionAsync(connection, CancellationToken.None);
-
+        
         await RecordWorkflowHistoryAsync(connection, null, applicationId, oldStatusCode, newStatusCode, fromUserId, comments, moduleCode);
     }
 }

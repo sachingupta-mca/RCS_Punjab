@@ -545,7 +545,10 @@
               </div>
               <div>
                 <h2 class="text-lg font-bold text-slate-900">Attachments</h2>
-                <p class="text-sm text-slate-500 mt-0.5">Upload supporting documents, images, or files.</p>
+                <p class="text-sm text-slate-500 mt-0.5">
+                  Upload supporting documents. <br>
+                  <span class="text-xs text-amber-600 font-medium">Note: Saving this section will replace all existing attachments with the files listed below.</span>
+                </p>
               </div>
             </div>
           </div>
@@ -562,35 +565,93 @@
             }
 
             @for (file of attachmentControls; track $index) {
-              <div [formGroupName]="$index" class="flex flex-col sm:flex-row sm:items-end gap-4 p-4 border border-slate-200 rounded-md bg-slate-50/50">
+              <div [formGroupName]="$index" class="flex flex-col gap-4 p-4 border border-slate-200 rounded-md bg-slate-50/50 relative">
                 
-                <div class="flex-1 w-full">
-                  <label class="flex flex-col gap-1.5">
-                    <span class="text-sm font-semibold text-slate-700">Attachment Title <span class="text-rose-500">*</span></span>
-                    <input type="text" formControlName="attachmentTitle" class="form-input" placeholder="e.g., Balance Sheet Scan" />
-                  </label>
-                </div>
+                <button type="button" (click)="removeAttachment($index)" class="absolute top-2 right-2 text-slate-400 hover:text-rose-500 transition-colors p-1" title="Remove">
+                  <span class="ux-icon text-lg">close</span>
+                </button>
 
-                <div class="shrink-0">
-                  <button type="button" class="w-full sm:w-auto px-4 py-2 border border-slate-300 bg-white text-slate-700 text-sm font-medium rounded hover:bg-slate-50 flex items-center justify-center gap-2">
-                    <span class="ux-icon">cloud_upload</span> 
-                    {{ file.get('fileName')?.value || 'Choose File' }}
-                  </button>
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end pr-6">
+                  
+                  <div class="md:col-span-4">
+                    <label class="flex flex-col gap-1.5">
+                      <span class="text-sm font-semibold text-slate-700">Audit Type <span class="text-rose-500">*</span></span>
+                      <select formControlName="attachmentType" class="form-select text-sm">
+                        <option value="" disabled selected>Select Type</option>
+                        @for (type of attachmentTypes; track type.value) {
+                          <option [value]="type.value">{{ type.label }}</option>
+                        }
+                      </select>
+                    </label>
                   </div>
 
-                <button type="button" (click)="removeAttachment($index)" class="sm:mb-2 text-slate-400 hover:text-rose-500 transition-colors" title="Remove">
-                  <span class="ux-icon text-xl">delete</span>
-                </button>
+                  <div class="md:col-span-5">
+                    <label class="flex flex-col gap-1.5">
+                      <span class="text-sm font-semibold text-slate-700">Title <span class="text-rose-500">*</span></span>
+                      <input type="text" formControlName="attachmentTitle" class="form-input" placeholder="e.g., Balance Sheet" />
+                    </label>
+                  </div>
+
+                  <div class="md:col-span-3 relative">
+                    
+                    <input 
+                      type="file" 
+                      [id]="'file-upload-' + $index" 
+                      class="hidden" 
+                      (change)="onFileSelected($event, $index)"
+                    />
+
+                    <label 
+                      [for]="'file-upload-' + $index" 
+                      class="w-full px-3 py-2 border border-slate-300 bg-white text-slate-700 text-sm font-medium rounded hover:bg-slate-50 flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                      [class.border-emerald-500]="file.get('rawFile')?.value"
+                      [class.text-emerald-700]="file.get('rawFile')?.value"
+                    >
+                      @if (file.get('rawFile')?.value) {
+                        <span class="ux-icon text-emerald-600">check_circle</span>
+                      } @else {
+                        <span class="ux-icon">cloud_upload</span>
+                      }
+                      
+                      <span class="truncate max-w-[120px]" [title]="file.get('fileName')?.value || 'Choose File'">
+                        {{ file.get('fileName')?.value || 'Choose File' }}
+                      </span>
+                    </label>
+
+                  </div>
+
+                </div>
+
+                <div class="w-full grid grid-cols-1 md:grid-cols-12 gap-4">
+                  <div class="md:col-span-11">
+                    <label class="flex flex-col gap-1.5">
+                      <span class="text-sm font-semibold text-slate-700">Description <span class="text-slate-400 font-normal">(Optional)</span></span>
+                      <textarea formControlName="attachmentDescription" class="form-input" rows="2" placeholder="Brief details..."></textarea>
+                    </label>
+                  </div>
+                  
+                  <div class="md:col-span-1 flex items-end justify-center pb-2">
+                    @if (file.get('documentId')?.value) {
+                      <a 
+                        [href]="getDownloadUrl(file.get('documentId')?.value)" 
+                        target="_blank"
+                        class="text-sky-600 hover:text-sky-700 transition-colors p-2 rounded-full hover:bg-sky-50" 
+                        title="View Existing File"
+                      >
+                        <span class="ux-icon text-2xl">visibility</span>
+                      </a>
+                    }
+                  </div>
+                </div>
+
               </div>
             }
 
-            @if (attachmentControls.length > 0) {
-              <div class="flex justify-end pt-2">
-                <button type="button" (click)="addAttachment()" class="flex items-center gap-2 text-sm font-semibold text-sky-600 hover:text-sky-700 px-4 py-2 border border-sky-100 rounded bg-sky-50 hover:bg-sky-100 transition-colors">
-                  <span class="ux-icon text-lg">add</span> Add Another Attachment
-                </button>
-              </div>
-            }
+            <div class="flex justify-end pt-2">
+              <button type="button" (click)="addAttachment()" class="flex items-center gap-2 text-sm font-semibold text-sky-600 hover:text-sky-700 px-4 py-2 border border-sky-100 rounded bg-sky-50 hover:bg-sky-100 transition-colors">
+                <span class="ux-icon text-lg">add</span> Add Another Attachment
+              </button>
+            </div>
 
           </div>
         </section>
