@@ -34,6 +34,16 @@ public static class WorkflowStatusCodes
     public const string AuditApproved = "AC_APPROVED";
     public const string AuditRejected = "AC_REJECTED";
 
+    // --- NEW: AUDIT REPORT STATUSES ---
+    public const string AuditReportDraft = "AR_DRAFT";
+    public const string AuditReportSubmitted = "AR_SUBMITTED";
+    public const string AuditReportPendingSrAuditor = "AR_PENDING_SR_AUDITOR";
+    public const string AuditReportReturnedToInspector = "AR_RETURNED_TO_INSPECTOR";
+    public const string AuditReportPendingWithAR = "AR_PENDING_WITH_AR";
+    public const string AuditReportCompleted = "AR_COMPLETED";
+    public const string AuditReportRejected = "AR_REJECTED";
+
+
     // --- NEW: AMENDMENT STATUSES ---
     // public const string AmendArPending = "AMEND_AR_PENDING";
     // public const string AmendReturnedSociety = "AMEND_RETURNED_SOCIETY";
@@ -41,7 +51,7 @@ public static class WorkflowStatusCodes
     // public const string AmendRejected = "AMEND_REJECTED";
 
     // --- ANNUAL RETURN STATUSES ---
-    public const string AnnualReturnDraft = "AR_DRAFT";
+    public const string AnnualReturnDraft = "ANR_DRAFT";
     public const string AnnualReturnFiled = "FILED";
     public const string AnnualReturnPendingAudit = "PENDING_AUDIT";
     public const string AnnualReturnReturnedCorrection = "RETURNED_FOR_CORRECTION";
@@ -96,6 +106,13 @@ public static class WorkflowActionKeys
     public const string AuditApprove = "AC_APPROVED";
     public const string AuditReject = "AC_REJECTED";
 
+    // --- NEW: AUDIT REPORT STATUSES ---
+    public const string AuditReportSubmit = "AR_SUBMIT";
+    public const string AuditReportResubmit = "AR_RESUBMIT";
+    public const string AuditReportReturn = "AR_RETURN";
+    public const string AuditReportForwardToAR = "AR_FORWARD_TO_AR";
+    public const string AuditReportComplete = "AR_COMPLETED";
+    public const string AuditReportReject = "AR_REJECTED";
 
     // --- NEW: AMENDMENT ACTIONS ---
     // public const string AmendSubmit = "AMEND_SUBMIT";
@@ -105,12 +122,12 @@ public static class WorkflowActionKeys
     // public const string AmendReject = "AMEND_REJECT";
 
     // --- ANNUAL RETURN ACTIONS ---
-    public const string AnnualReturnSubmit = "AR_SUBMIT";
-    public const string AnnualReturnResubmit = "AR_RESUBMIT";
-    public const string AnnualReturnForwardAr = "AR_FORWARD_AR";
-    public const string AnnualReturnReturnToSociety = "AR_RETURN_SOCIETY";
-    public const string AnnualReturnApprove = "AR_APPROVE";
-    public const string AnnualReturnReturnToDh = "AR_RETURN_DH";
+    public const string AnnualReturnSubmit = "ANR_SUBMIT";
+    public const string AnnualReturnResubmit = "ANR_RESUBMIT";
+    public const string AnnualReturnForwardAr = "ANR_FORWARD_AR";
+    public const string AnnualReturnReturnToSociety = "ANR_RETURN_SOCIETY";
+    public const string AnnualReturnApprove = "ANR_APPROVE";
+    public const string AnnualReturnReturnToDh = "ANR_RETURN_DH";
 }
 
 // public static class WorkflowModuleCodes

@@ -54,14 +54,22 @@ public static class WorkflowMasterDefinitions
                 [WorkflowStatusCodes.Rejected] = new(WorkflowStatusCodes.Rejected, "Rejected", WorkflowActorRoles.AssistantRegistrar, "Application rejected by Assistant Registrar."),
 
                 //Audit Calendar Statuses
-
-                [WorkflowStatusCodes.AuditCalendarDraft] = new(WorkflowStatusCodes.AuditCalendarDraft, "Audit Calendar Draft", WorkflowActorRoles.AuditInspector, "Application is saved as DRAFT"),
-                [WorkflowStatusCodes.AuditCalendarSubmitted] = new(WorkflowStatusCodes.AuditCalendarSubmitted, "Audit Calendar Submitted", WorkflowActorRoles.AuditInspector, "Application is Submitted"),
-                [WorkflowStatusCodes.AuditPendingSrAuditor] = new(WorkflowStatusCodes.AuditPendingSrAuditor, "Audit Calendar sent to Sr. Auditor", WorkflowActorRoles.SrAuditor, "Sr. Auditor to review Audit Calendar"),
-                [WorkflowStatusCodes.AuditReturnedToInspector] = new(WorkflowStatusCodes.AuditReturnedToInspector, "Audit Calendar Returned to Inspector", WorkflowActorRoles.Inspector, "Sr. Auditor returned Audit Calendar to Inspector"),
-                [WorkflowStatusCodes.AuditPendingAuditOfficer] = new(WorkflowStatusCodes.AuditPendingAuditOfficer, "Audit Calendar sent to Audit Officer", WorkflowActorRoles.AuditOfficer, "Audit Officer takes the final call whether to accept or reject"),
-                [WorkflowStatusCodes.AuditApproved] = new(WorkflowStatusCodes.AuditApproved, "Audit Calendar Approved", WorkflowActorRoles.AuditOfficer, "Audit Officer Approves"),
-                [WorkflowStatusCodes.AuditRejected] = new(WorkflowStatusCodes.AuditRejected, "Audit Calendar Rejected", WorkflowActorRoles.AuditOfficer, "Audit Officer Rejected"),
+                [WorkflowStatusCodes.AuditCalendarDraft] = new(WorkflowStatusCodes.AuditCalendarDraft,"Audit Calendar Draft",WorkflowActorRoles.AuditInspector, "Application is saved as DRAFT"),
+                [WorkflowStatusCodes.AuditCalendarSubmitted] = new(WorkflowStatusCodes.AuditCalendarSubmitted,"Audit Calendar Submitted",WorkflowActorRoles.AuditInspector,"Application is Submitted"),
+                [WorkflowStatusCodes.AuditPendingSrAuditor] = new(WorkflowStatusCodes.AuditPendingSrAuditor,"Audit Calendar sent to Sr. Auditor",WorkflowActorRoles.SrAuditor, "Sr. Auditor to review Audit Calendar"),
+                [WorkflowStatusCodes.AuditReturnedToInspector] = new(WorkflowStatusCodes.AuditReturnedToInspector,"Audit Calendar Returned to Inspector",WorkflowActorRoles.Inspector,"Sr. Auditor returned Audit Calendar to Inspector"),
+                [WorkflowStatusCodes.AuditPendingAuditOfficer] = new(WorkflowStatusCodes.AuditPendingAuditOfficer,"Audit Calendar sent to Audit Officer",WorkflowActorRoles.AuditOfficer, "Audit Officer takes the final call whether to accept or reject"),
+                [WorkflowStatusCodes.AuditApproved] = new(WorkflowStatusCodes.AuditApproved,"Audit Calendar Approved",WorkflowActorRoles.AuditOfficer,"Audit Officer Approves"),
+                [WorkflowStatusCodes.AuditRejected] = new(WorkflowStatusCodes.AuditRejected,"Audit Calendar Rejected",WorkflowActorRoles.AuditOfficer,"Audit Officer Rejected"),
+    
+                //Audit Report Statuses
+                [WorkflowStatusCodes.AuditReportDraft] = new(WorkflowStatusCodes.AuditReportDraft,"Audit Report Draft",WorkflowActorRoles.AuditInspector, "Report is saved as DRAFT"),
+                [WorkflowStatusCodes.AuditReportSubmitted] = new(WorkflowStatusCodes.AuditReportDraft,"Audit Report Submitted",WorkflowActorRoles.AuditInspector, "Report is Submitted"),
+                [WorkflowStatusCodes.AuditReportPendingSrAuditor] = new(WorkflowStatusCodes.AuditReportPendingSrAuditor,"Audit Report sent to Sr. Auditor",WorkflowActorRoles.SrAuditor, "Sr. Auditor to review Audit Report"),
+                [WorkflowStatusCodes.AuditReportReturnedToInspector] = new(WorkflowStatusCodes.AuditReportReturnedToInspector,"Audit Report returned to Inspector",WorkflowActorRoles.SrAuditor, "Sr. Auditor returned Audit Report to Inspector"),
+                [WorkflowStatusCodes.AuditReportPendingWithAR] = new(WorkflowStatusCodes.AuditReportPendingWithAR,"Audit Report sent to Asst. Registrar",WorkflowActorRoles.AssistantRegistrar, "Asst. Registrar takes the final call whether to accept or reject"),
+                [WorkflowStatusCodes.AuditReportCompleted] = new(WorkflowStatusCodes.AuditReportCompleted,"Audit Report Completed",WorkflowActorRoles.AssistantRegistrar,"Asst. Registrar Approves"),
+                [WorkflowStatusCodes.AuditReportRejected] = new(WorkflowStatusCodes.AuditReportRejected,"Audit Report Rejected",WorkflowActorRoles.AssistantRegistrar,"Asst. Registrar Rejected"),                
 
                 // AMENDMENT WORKFLOW STATUSES
                 [WorkflowStatusCodes.AmendDraft] = new WorkflowStatusDefinition(WorkflowStatusCodes.AmendDraft, "Amendment Draft", WorkflowActorRoles.Society_user, "Draft amendment saved by society.", "DRAFT"),
@@ -463,65 +471,84 @@ public static class WorkflowMasterDefinitions
                     StatusMessage = "Amendment rejected."
                 },
 
-                [WorkflowActionKeys.AnnualReturnSubmit] = new WorkflowActionDefinition
+                // --- AUDIT REPORT ACTIONS ---
+
+                [WorkflowActionKeys.AuditReportSubmit] = new WorkflowActionDefinition
                 {
-                    Key = WorkflowActionKeys.AnnualReturnSubmit,
-                    Label = "Submit Return",
-                    ToStatus = WorkflowStatusCodes.AnnualReturnFiled,
-                    FromStatuses = new[] { WorkflowStatusCodes.AnnualReturnDraft },
-                    ActorRoles = new Dictionary<string, string> { [WorkflowStatusCodes.AnnualReturnDraft] = WorkflowActorRoles.Society_user },
-                    StatusMessage = "Annual Return Submitted"
-                },
-                [WorkflowActionKeys.AnnualReturnResubmit] = new WorkflowActionDefinition
-                {
-                    Key = WorkflowActionKeys.AnnualReturnResubmit,
-                    Label = "Resubmit Return",
-                    ToStatus = WorkflowStatusCodes.AnnualReturnFiled,
-                    FromStatuses = new[] { WorkflowStatusCodes.AnnualReturnReturnedCorrection },
-                    ActorRoles = new Dictionary<string, string> { [WorkflowStatusCodes.AnnualReturnReturnedCorrection] = WorkflowActorRoles.Society_user },
-                    StatusMessage = "Annual Return Resubmitted"
-                },
-                [WorkflowActionKeys.AnnualReturnForwardAr] = new WorkflowActionDefinition
-                {
-                    Key = WorkflowActionKeys.AnnualReturnForwardAr,
-                    Label = "Forward to AR",
-                    ToStatus = WorkflowStatusCodes.AnnualReturnPendingApproval,
-                    FromStatuses = new[] { WorkflowStatusCodes.AnnualReturnFiled, WorkflowStatusCodes.AnnualReturnReturnedReExam },
+                    Key = WorkflowActionKeys.AuditReportSubmit,
+                    Label = "Audit Report Submission",
+                    ToStatus = WorkflowStatusCodes.AuditReportPendingSrAuditor,
+                    FromStatuses = new[] { WorkflowStatusCodes.AuditReportSubmitted },
                     ActorRoles = new Dictionary<string, string>
                     {
-                        [WorkflowStatusCodes.AnnualReturnFiled] = WorkflowActorRoles.DealingHand,
-                        [WorkflowStatusCodes.AnnualReturnReturnedReExam] = WorkflowActorRoles.DealingHand
+                        [WorkflowStatusCodes.AuditReportSubmitted] = WorkflowActorRoles.AuditInspector
                     },
-                    StatusMessage = "Forwarded to AR"
+                    StatusMessage = "Audit Inspector Creates and Submits Audit Report"
                 },
-                [WorkflowActionKeys.AnnualReturnReturnToSociety] = new WorkflowActionDefinition
+
+                [WorkflowActionKeys.AuditReportResubmit] = new WorkflowActionDefinition
                 {
-                    Key = WorkflowActionKeys.AnnualReturnReturnToSociety,
-                    Label = "Return to Society",
-                    ToStatus = WorkflowStatusCodes.AnnualReturnReturnedCorrection,
-                    FromStatuses = new[] { WorkflowStatusCodes.AnnualReturnFiled },
-                    ActorRoles = new Dictionary<string, string> { [WorkflowStatusCodes.AnnualReturnFiled] = WorkflowActorRoles.DealingHand },
-                    RemarksRequired = true,
-                    StatusMessage = "Returned to Society"
+                    Key = WorkflowActionKeys.AuditReportResubmit,
+                    Label = "Audit Report Re-Submission",
+                    ToStatus = WorkflowStatusCodes.AuditReportPendingSrAuditor,
+                    FromStatuses = new[] { WorkflowStatusCodes.AuditReportReturnedToInspector },
+                    ActorRoles = new Dictionary<string, string>
+                    {
+                        [WorkflowStatusCodes.AuditReportReturnedToInspector] = WorkflowActorRoles.AuditInspector
+                    },
+                    StatusMessage = "Audit Inspector Re-Submits Returned Audit Report"
                 },
-                [WorkflowActionKeys.AnnualReturnApprove] = new WorkflowActionDefinition
+
+                [WorkflowActionKeys.AuditReportReturn] = new WorkflowActionDefinition
                 {
-                    Key = WorkflowActionKeys.AnnualReturnApprove,
-                    Label = "Approve Return",
-                    ToStatus = WorkflowStatusCodes.AnnualReturnAccepted,
-                    FromStatuses = new[] { WorkflowStatusCodes.AnnualReturnPendingApproval },
-                    ActorRoles = new Dictionary<string, string> { [WorkflowStatusCodes.AnnualReturnPendingApproval] = WorkflowActorRoles.AssistantRegistrar },
-                    StatusMessage = "Annual Return Accepted"
+                    Key = WorkflowActionKeys.AuditReportReturn,
+                    Label = "Audit Report Returned",
+                    ToStatus = WorkflowStatusCodes.AuditReportReturnedToInspector,
+                    FromStatuses = new[] { WorkflowStatusCodes.AuditReportPendingSrAuditor },
+                    ActorRoles = new Dictionary<string, string>
+                    {
+                        [WorkflowStatusCodes.AuditReportPendingSrAuditor] = WorkflowActorRoles.SrAuditor
+                    },
+                    StatusMessage = "Sr. Auditor Returns the Audit Report to Audit Inspector"
                 },
-                [WorkflowActionKeys.AnnualReturnReturnToDh] = new WorkflowActionDefinition
+
+                [WorkflowActionKeys.AuditReportForwardToAR] = new WorkflowActionDefinition
                 {
-                    Key = WorkflowActionKeys.AnnualReturnReturnToDh,
-                    Label = "Return to Dealing Hand",
-                    ToStatus = WorkflowStatusCodes.AnnualReturnReturnedReExam,
-                    FromStatuses = new[] { WorkflowStatusCodes.AnnualReturnPendingApproval },
-                    ActorRoles = new Dictionary<string, string> { [WorkflowStatusCodes.AnnualReturnPendingApproval] = WorkflowActorRoles.AssistantRegistrar },
-                    RemarksRequired = true,
-                    StatusMessage = "Returned to Dealing Hand"
+                    Key = WorkflowActionKeys.AuditReportForwardToAR,
+                    Label = "Audit Report Forwarded to Asst. Registrar",
+                    ToStatus = WorkflowStatusCodes.AuditReportPendingWithAR,
+                    FromStatuses = new[] { WorkflowStatusCodes.AuditReportPendingSrAuditor },
+                    ActorRoles = new Dictionary<string, string>
+                    {
+                        [WorkflowStatusCodes.AuditReportPendingSrAuditor] = WorkflowActorRoles.SrAuditor
+                    },
+                    StatusMessage = "Sr. Auditor verifies the Audit Report and forwad it to Asst. Registrar"
+                },
+
+                [WorkflowActionKeys.AuditReportComplete] = new WorkflowActionDefinition
+                {
+                    Key = WorkflowActionKeys.AuditReportComplete,
+                    Label = "Audit Report Forwarded to Asst. Registrar",
+                    ToStatus = WorkflowStatusCodes.AuditReportCompleted,
+                    FromStatuses = new[] { WorkflowStatusCodes.AuditReportPendingWithAR },
+                    ActorRoles = new Dictionary<string, string>
+                    {
+                        [WorkflowStatusCodes.AuditReportPendingWithAR] = WorkflowActorRoles.AssistantRegistrar
+                    },
+                    StatusMessage = "Asst. Registrar verifies the Audit Report and approves"
+                },
+
+                [WorkflowActionKeys.AuditReportReject] = new WorkflowActionDefinition
+                {
+                    Key = WorkflowActionKeys.AuditReportReject,
+                    Label = "Audit Report Forwarded to Asst. Registrar",
+                    ToStatus = WorkflowStatusCodes.AuditReportRejected,
+                    FromStatuses = new[] { WorkflowStatusCodes.AuditReportPendingWithAR },
+                    ActorRoles = new Dictionary<string, string>
+                    {
+                        [WorkflowStatusCodes.AuditReportPendingWithAR] = WorkflowActorRoles.AssistantRegistrar
+                    },
+                    StatusMessage = "Asst. Registrat verifies the Audit Report and rejects"
                 },
             });
 

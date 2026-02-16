@@ -41,17 +41,26 @@ public class WorkflowMasterSeeder
         new("AC_PENDING_SR_AUDITOR", "Audit Calendar send to Sr. Auditor", 140, "Sr. Auditor to review Audit Calendar"),
         new("AC_RETURNED_TO_INSPECTOR", "Audit Calendar Returned to Inspector", 150, "Sr. Auditor returned Audit Calendar to Inspector"),
         new("AC_PENDING_AUDIT_OFFICER", "Audit Calendar send to Audit Officer", 150, "Audit Officer takes the final call whether to accept or reject"),
-        new("AC_APPROVED", "Audit Calendar Approved", 160, "Audit Officer Approves"),
+		new("AC_APPROVED", "Audit Calendar Approved", 160, "Audit Officer Approves"),
         new("AC_REJECTED", "Audit Calendar Rejected", 170, "Audit Officer Rejected"),
 
-        // --- Annual Return Module ---
-        new("AR_DRAFT", "Draft", 200, "Draft Annual Return"),
+        // Audit Report Module
+        new("AR_DRAFT", "Audit Report Draft for Audit Inspector", 180, "Report is saved as DRAFT"),
+        new("AR_SUBMITTED", "Audit Report Submitted", 190, "Report is Submitted"),
+        new("AR_PENDING_SR_AUDITOR", "Audit Report send to Sr. Auditor", 200, "Sr. Auditor to Review Audit Report"),
+        new("AR_RETURNED_TO_INSPECTOR", "Audit Report is Returned to Inspector", 210, "Sr. Auditor returned Audit Report to Inspector"),
+        new("AR_PENDING_WITH_AR", "Audit Report send to Asst. Registrar", 220, "Asst. Registrar takes the final call whether to accept or reject"),
+        new("AR_COMPLETED", "Audit Report is Completed", 230, "Asst. Registrar Approves"),
+        new("AR_REJECTED", "Audit Report is Rejected", 240, "Asst. Registrar Rejects"),
+
+        new("ANR_DRAFT", "Draft", 200, "Draft Annual Return"),
         new("FILED", "Filed", 210, "Filed by Society"),
         new("PENDING_AUDIT", "Pending Audit", 215, "Pending Audit/Verification by Dealing Hand"),
         new("RETURNED_FOR_CORRECTION", "Returned For Correction", 220, "Returned to Society for corrections"),
         new("PENDING_APPROVAL", "Pending Approval", 230, "Pending Approval with Assistant Registrar"),
         new("RETURNED_FOR_RE_EXAMINATION", "Returned For Re-Examination", 240, "Returned to Dealing Hand for re-examination"),
         new("ACCEPTED", "Accepted", 250, "Annual Return Accepted")
+
     };
 
     private static readonly WorkflowActionSeed[] ActionSeeds =
@@ -90,24 +99,28 @@ public class WorkflowMasterSeeder
         new("AC_APPROVED", "Audit Officer Approves", "AC_PENDING_AUDIT_OFFICER", "AC_APPROVED", "actions:audit_calendar_approval", "Audit Officer Verifies and Approves the Audit Calendar"),
         new("AC_REJECTED", "Audit Officer Rejected", "AC_PENDING_AUDIT_OFFICER", "AC_REJECTED", "actions:audit_calendar_approval", "Audit Officer Verifies and Reject the Audit Calendar"),
 
+        new("AR_SUBMIT", "Audit Report Submission", "AR_DRAFT", "AR_PENDING_SR_AUDITOR", "actions:audit_report_submit", "Audit Inspector Creates and Submits Audit Report"),
+        new("AR_RESUBMIT", "Audit Report Re Submission", "AR_RETURNED_TO_INSPECTOR", "AR_PENDING_SR_AUDITOR", "actions:audit_report_submit", "Audit Inspector Resubmits Audit Report"),
+        new("AR_RETURN", "Audit Report Returned", "AR_PENDING_SR_AUDITOR", "AC_RETURNED_TO_INSPECTOR", "actions:audit_report_return", "Sr. Auditor Returns Audit Report to Audit Inspector"),
+        new("AR_FORWARD_TO_AR", "Audit Report Forwarded to Asst. Registrar", "AR_PENDING_SR_AUDITOR", "AR_PENDING_WITH_AR", "actions:audit_report_forward_to_ar", "Sr. Auditor verifies and forward to AR for approval"),
+        new("AR_COMPLETED", "Audit Report is Completed", "AR_PENDING_WITH_AR", "AR_COMPLETED", "actions:audit_report_approval", "Asst. Registrar verifies and approves the report"),
+        new("AR_REJECTED", "Audit Report is Rejected", "AR_PENDING_WITH_AR", "AR_COMPLETED", "actions:audit_report_approval", "Asst. Registrar verifies and rejects the report") 
+
         // --- Annual Return Module ---
         // 1. Society: Draft -> FILED (Submit)
-        new("AR_SUBMIT", "Submit Annual Return", "AR_DRAFT", "FILED", "annual_return:society:submit", "Society submits Annual Return"),
-        
+        new("ANR_SUBMIT", "Submit Annual Return", "ANR_DRAFT", "FILED", "annual_return:society:submit", "Society submits Annual Return"),
         // 2. Society: RETURNED_FOR_CORRECTION -> FILED (Resubmit)
-        new("AR_RESUBMIT", "Resubmit Annual Return", "RETURNED_FOR_CORRECTION", "FILED", "annual_return:society:resubmit", "Society resubmits Annual Return"),
+        new("ANR_RESUBMIT", "Resubmit Annual Return", "RETURNED_FOR_CORRECTION", "FILED", "annual_return:society:resubmit", "Society resubmits Annual Return"),
         // 3. Dealing Hand: FILED -> PENDING_APPROVAL (Processing/Forward)
-        new("AR_FORWARD_AR", "Forward Annual Return to AR", "FILED", "PENDING_APPROVAL", "annual_return:dh:process", "Dealing Hand verifies and forwards to AR"),
+        new("ANR_FORWARD_AR", "Forward Annual Return to AR", "FILED", "PENDING_APPROVAL", "annual_return:dh:process", "Dealing Hand verifies and forwards to AR"),
         // 4. Dealing Hand: FILED -> RETURNED_FOR_CORRECTION (Return to Society)
-        new("AR_RETURN_SOCIETY", "Return Annual Return to Society", "FILED", "RETURNED_FOR_CORRECTION", "annual_return:dh:return", "Dealing Hand returns query to society", RemarksRequired: true),
-        
+        new("ANR_RETURN_SOCIETY", "Return Annual Return to Society", "FILED", "RETURNED_FOR_CORRECTION", "annual_return:dh:return", "Dealing Hand returns query to society", RemarksRequired: true),
         // 5. Dealing Hand: RETURNED_FOR_RE_EXAMINATION -> PENDING_APPROVAL (Re-Process)
-        new("AR_FORWARD_AR", "Forward Annual Return to AR", "RETURNED_FOR_RE_EXAMINATION", "PENDING_APPROVAL", "annual_return:dh:process", "Dealing Hand re-forwards to AR"),
+        new("ANR_FORWARD_AR", "Forward Annual Return to AR", "RETURNED_FOR_RE_EXAMINATION", "PENDING_APPROVAL", "annual_return:dh:process", "Dealing Hand re-forwards to AR"),
         // 6. AR: PENDING_APPROVAL -> ACCEPTED (Approve)
-        new("AR_APPROVE", "Approve Annual Return", "PENDING_APPROVAL", "ACCEPTED", "annual_return:ar:approve", "Assistant Registrar approves the Annual Return"),
+        new("ANR_APPROVE", "Approve Annual Return", "PENDING_APPROVAL", "ACCEPTED", "annual_return:ar:approve", "Assistant Registrar approves the Annual Return"),
         // 7. AR: PENDING_APPROVAL -> RETURNED_FOR_RE_EXAMINATION (Return to Dealing Hand)
-        new("AR_RETURN_DH", "Return Annual Return to Dealing Hand", "PENDING_APPROVAL", "RETURNED_FOR_RE_EXAMINATION", "annual_return:ar:return", "AR returns to Dealing Hand", RemarksRequired: true),
-
+        new("ANR_RETURN_DH", "Return Annual Return to Dealing Hand", "PENDING_APPROVAL", "RETURNED_FOR_RE_EXAMINATION", "annual_return:ar:return", "AR returns to Dealing Hand", RemarksRequired: true),
 };
 
     private const string StatusUpsertSql = @"

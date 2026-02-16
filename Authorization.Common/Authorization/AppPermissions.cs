@@ -230,6 +230,12 @@ public static class AppPermissions
     public const string AuditCalendarAuditOfficerReportUpdate = "AuditCalendar:AuditOfficerReportUpdate";
     public const string AuditCalendarSrAuditorReportUpdate = "AuditCalendar:SrAuditorReportUpdate";
 
+    public const string AuditReportActionDraft = "actions:audit_report_draft";
+    public const string AuditReportActionSubmit = "actions:audit_report_submit";
+    public const string AuditReportActionReturn = "actions:audit_report_return";
+    public const string AuditReportActionForwardToAR = "actions:audit_report_forward_to_ar";
+    public const string AuditReportActionApproval = "actions:audit_report_approval";
+
     // Audit Report Verification Management
     public const string AuditReportAuditOfficerStatusUpdate = "AuditReport:AuditOfficerStatusUpdate";
     public const string AuditReportSrAuditorStatusUpdate = "AuditReport:SrAuditorStatusUpdate";
