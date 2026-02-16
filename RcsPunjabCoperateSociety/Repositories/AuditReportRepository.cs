@@ -267,14 +267,6 @@ public class AuditReportRepository : IAuditReportRepository
                     AnswerJson = ans.AnswerJson
                 }, transaction);
             }
-            
-            const string updateStatusSql = @"
-                UPDATE audit_thrift_credit_cooperative_society 
-                   SET status = 'AR_SUBMITTED',
-                       updated_at = NOW()
-                 WHERE id = @ReportId;";
-
-            await connection.ExecuteAsync(updateStatusSql, new { ReportId = reportId }, transaction);
 
             transaction.Commit();
         }
@@ -283,6 +275,154 @@ public class AuditReportRepository : IAuditReportRepository
             _logger.LogError(ex, "Error saving questionnaire answers for audit {AuditId}", dto.AuditId);
             transaction.Rollback();
             throw;
+        }
+    }
+
+    public async Task SaveAuditParasAsync(Guid reportId, int societyTypeId, List<AuditParaItemDto> paras, CancellationToken cancellationToken)
+    {
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+        using var transaction = connection.BeginTransaction();
+
+        try
+        {
+            const string deleteSql = "DELETE FROM audit_society_audit_para WHERE society_audit_id = @ReportId";
+            await connection.ExecuteAsync(deleteSql, new { ReportId = reportId }, transaction);
+
+            if (paras != null && paras.Any())
+            {
+                const string insertSql = @"
+                    INSERT INTO audit_society_audit_para 
+                    (
+                        id,
+                        society_type_id,
+                        society_audit_id,
+                        audit_para_title,
+                        audit_para_amt,
+                        audit_para_desc,
+                        audit_para_status,
+                        created_at,
+                        updated_at
+                    ) 
+                    VALUES 
+                    (
+                        DEFAULT,
+                        @SocietyTypeId,
+                        @ReportId,
+                        @ParaTitle,
+                        @AmountInvolved,
+                        @ParaDescription,
+                        'ACTIVE',
+                        NOW(),
+                        NOW()
+                    )";
+
+                foreach (var para in paras)
+                {
+                    await connection.ExecuteAsync(insertSql, new 
+                    {
+                        SocietyTypeId = societyTypeId,
+                        ReportId = reportId,
+                        ParaTitle = para.ParaTitle,
+                        AmountInvolved = para.AmountInvolved, 
+                        ParaDescription = para.ParaDescription
+                    }, transaction);
+                }
+            }
+
+            transaction.Commit();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error saving audit paras for Report {ReportId}", reportId);
+            transaction.Rollback();
+            throw;
+        }
+    }
+
+    public async Task<AuditAttachmentDto> InsertAuditDocumentAsync(int societyTypeId, Guid reportId, string attachmentType, string attachmentTitle, string? attachmentDesc, string originalFileName, string storagePath, CancellationToken cancellationToken)
+    {
+        const string insertSql = @"
+            INSERT INTO audit_society_documents (
+                society_type_id, society_audit_id, audit_attachment_type, 
+                audit_attachment_title, audit_attachment_desc, original_file_name, storage_path, created_at, updated_at
+            ) VALUES (
+                @SocietyTypeId, @ReportId, @AttachmentType, 
+                @AttachmentTitle, @AttachmentDesc, @OriginalFileName, @StoragePath, NOW(), NOW()
+            )
+            RETURNING 
+                id as DocumentId, 
+                audit_attachment_type as AttachmentType,
+                audit_attachment_title as AttachmentTitle,
+                audit_attachment_desc as AttachmentDescription,
+                original_file_name as FileName, 
+                storage_path as FileUrl;";
+
+        const string updateStatusSql = @"
+            UPDATE audit_thrift_credit_cooperative_society 
+            SET status = 'AR_SUBMITTED',
+                updated_at = NOW()
+            WHERE id = @ReportId;";
+
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+        
+        using var transaction = connection.BeginTransaction();
+
+        try 
+        {
+            var result = await connection.QuerySingleAsync<AuditAttachmentDto>(
+                insertSql, 
+                new {
+                    SocietyTypeId = societyTypeId,
+                    ReportId = reportId,
+                    AttachmentType = attachmentType,
+                    AttachmentTitle = attachmentTitle,
+                    AttachmentDesc = attachmentDesc,
+                    OriginalFileName = originalFileName,
+                    StoragePath = storagePath
+                }, 
+                transaction 
+            );
+
+            await connection.ExecuteAsync(
+                updateStatusSql, 
+                new { ReportId = reportId }, 
+                transaction 
+            );
+
+            transaction.Commit();
+
+            return result;
+        }
+        catch
+        {
+            transaction.Rollback();
+            throw;
+        }
+    }
+
+    public async Task UpdateReportStatusAsync(Guid reportId, string newStatus, IDbTransaction transaction)
+    {
+        const string sql = @"
+            UPDATE audit_thrift_credit_cooperative_society 
+            SET status = @Status,
+                updated_at = NOW()
+            WHERE id = @ReportId;";
+
+        var rowsAffected = await transaction.Connection.ExecuteAsync(
+            sql, 
+            new 
+            { 
+                ReportId = reportId, 
+                Status = newStatus 
+            }, 
+            transaction
+        );
+
+        if (rowsAffected == 0)
+        {
+            throw new InvalidOperationException($"Audit Report {reportId} not found while updating status.");
         }
     }
 
@@ -325,15 +465,15 @@ public class AuditReportRepository : IAuditReportRepository
         return result.Value;
     }
 
-    public async Task<IEnumerable<AuditQuestionnaireResponseDto>> GetQuestionnaireWithAnswersAsync(Guid auditId, CancellationToken ct)
+    public async Task<IEnumerable<AuditQuestionnaireResponseDto>> GetQuestionnaireWithAnswersAsync(Guid auditId, CancellationToken cancellationToken)
     {
         using var connection = _connectionFactory.CreateConnection();
-        await OpenConnectionAsync(connection, cancellationToken: ct);
+        await OpenConnectionAsync(connection, cancellationToken: cancellationToken);
 
-        var typeId = await GetSocietyTypeIdAsync(auditId, ct);
+        var typeId = await GetSocietyTypeIdAsync(auditId, cancellationToken);
         Guid? reportId = null;
         try {
-             reportId = await GetAuditReportIdAsync(auditId, ct);
+             reportId = await GetAuditReportIdAsync(auditId, cancellationToken);
         } catch {  }
 
         const string sql = @"
@@ -409,14 +549,14 @@ public class AuditReportRepository : IAuditReportRepository
         return masterDto;
     }
 
-    public async Task<(IEnumerable<AuditQuestionnaireResponseDto> Data, int TotalCount)> GetQuestionnairePagedAsync(Guid auditId, int pageNumber, int pageSize, CancellationToken ct)
+    public async Task<(IEnumerable<AuditQuestionnaireResponseDto> Data, int TotalCount)> GetQuestionnairePagedAsync(Guid auditId, int pageNumber, int pageSize, CancellationToken cancellationToken)
     {
         using var connection = _connectionFactory.CreateConnection();
-        await OpenConnectionAsync(connection, cancellationToken: ct);
+        await OpenConnectionAsync(connection, cancellationToken: cancellationToken);
 
-        var typeId = await GetSocietyTypeIdAsync(auditId, ct);
+        var typeId = await GetSocietyTypeIdAsync(auditId, cancellationToken);
         Guid? reportId = null;
-        try { reportId = await GetAuditReportIdAsync(auditId, ct); } catch { }
+        try { reportId = await GetAuditReportIdAsync(auditId, cancellationToken); } catch { }
 
         string countSql = @"
             SELECT COUNT(*) 
@@ -452,6 +592,69 @@ public class AuditReportRepository : IAuditReportRepository
             
             return (data, totalCount);
         }
+    }
+
+    public async Task<List<AuditParaItemDto>> GetAuditParasAsync(Guid reportId, CancellationToken cancellationToken)
+    {
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+
+        const string sql = @"
+            SELECT 
+                audit_para_title as ParaTitle,
+                audit_para_desc as ParaDescription,
+                audit_para_amt as AmountInvolved
+            FROM audit_society_audit_para
+            WHERE society_audit_id = @ReportId 
+            ORDER BY created_at;";
+
+        var result = await connection.QueryAsync<AuditParaItemDto>(sql, new { ReportId = reportId });
+        return result.AsList();
+    }
+
+    public async Task<List<AuditAttachmentDto>> GetAttachmentsAsync(Guid reportId, CancellationToken cancellationToken)
+    {
+        const string sql = @"
+            SELECT 
+                id as DocumentId,
+                audit_attachment_type as AttachmentType,
+                audit_attachment_title as AttachmentTitle,
+                audit_attachment_desc as AttachmentDescription,
+                original_file_name as FileName,
+                storage_path as FileUrl
+            FROM audit_society_documents
+            WHERE society_audit_id = @ReportId
+            ORDER BY created_at DESC;";
+
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+        var result = await connection.QueryAsync<AuditAttachmentDto>(sql, new { ReportId = reportId });
+        return result.ToList();
+    }
+
+    public async Task<AuditAttachmentDto?> GetAttachmentByIdAsync(Guid documentId, CancellationToken ct)
+    {
+        const string sql = @"
+            SELECT 
+                id as DocumentId,
+                audit_attachment_type as AttachmentType,
+                audit_attachment_title as AttachmentTitle,
+                original_file_name as FileName,
+                storage_path as FileUrl
+            FROM audit_society_documents
+            WHERE id = @DocumentId";
+
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, ct);
+        return await connection.QuerySingleOrDefaultAsync<AuditAttachmentDto>(sql, new { DocumentId = documentId });
+    }
+
+    public async Task DeleteAllAttachmentsAsync(Guid reportId, CancellationToken ct)
+    {
+        const string sql = "DELETE FROM audit_society_documents WHERE society_audit_id = @ReportId";
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, ct);
+        await connection.ExecuteAsync(sql, new { ReportId = reportId });
     }
 
     private static async Task OpenConnectionAsync(IDbConnection connection, CancellationToken cancellationToken)

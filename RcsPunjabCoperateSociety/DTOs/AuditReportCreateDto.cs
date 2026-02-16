@@ -10,6 +10,7 @@ namespace RcsPunjabCoperateSociety.DTOs
         public AuditLoansUpdateDto Loans { get; set; }
         public AuditChecklistUpdateDto Checklist { get; set; }
         public AuditGeneralUpdateDto General { get; set; }
+        public List<AuditParaItemDto> AuditParas { get; set; } = new();
     }
 
     public class AuditFinancialsUpdateDto
@@ -84,6 +85,30 @@ namespace RcsPunjabCoperateSociety.DTOs
     {
         public Guid QuestionId { get; set; } 
         public string QuestionJson { get; set; } = string.Empty;
+    }
+
+    public class SaveAuditParasRequest
+    {
+        public Guid AuditId { get; set; }
+        public List<AuditParaItemDto> Paras { get; set; } = new();
+    }
+
+    public class AuditParaItemDto
+    {
+        public string ParaTitle { get; set; }
+        public string ParaDescription { get; set; }
+        public decimal? AmountInvolved { get; set; }
+    }
+
+    public class AuditAttachmentDto
+    {
+        public Guid DocumentId { get; set; }
+        public string AttachmentType { get; set; }
+        public string AttachmentTitle { get; set; }
+        public string? AttachmentDescription { get; set; }
+        public string FileName { get; set; }
+        public string FileUrl { get; set; }
+        public Guid UploadedBy { get; set; }
     }
 
 }

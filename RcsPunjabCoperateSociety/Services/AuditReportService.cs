@@ -3,6 +3,8 @@ using RcsPunjabCoperateSociety.Models;
 using RcsPunjabCoperateSociety.Repositories.Interfaces;
 using RcsPunjabCoperateSociety.Services.Interfaces;
 using System.Text.Json;
+using Microsoft.Extensions.Options; 
+using RcsPunjabCoperateSociety.Configurations;
 
 namespace RcsPunjabCoperateSociety.Services
 {
@@ -10,11 +12,24 @@ namespace RcsPunjabCoperateSociety.Services
     {
         private readonly IAuditReportRepository _repo;
         private readonly IAuditCalendarRepository _calendarRepo;
+        private readonly IWorkflowCasesRepository _workflowRepo;
+        private readonly string _documentsRoot;
+        private const string AuditDocumentsFolder = "audit_attachments";
 
-        public AuditReportService(IAuditReportRepository repo, IAuditCalendarRepository calendarRepo)
+        public AuditReportService(IAuditReportRepository repo, IAuditCalendarRepository calendarRepo, IOptions<FileStorageOptions> fileStorageOptions, IWorkflowCasesRepository workflowRepo)
         {
             _repo = repo;
             _calendarRepo = calendarRepo;
+            _workflowRepo = workflowRepo;
+
+            var configured = fileStorageOptions?.Value?.DocumentsRoot;
+            if (string.IsNullOrWhiteSpace(configured))
+            {
+                configured = Path.Combine("uploads", "documents");
+            }
+            _documentsRoot = Path.IsPathRooted(configured)
+                ? configured
+                : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, configured));
         }
 
         public async Task SaveFinancialsAsync(AuditFinancialsUpdateDto dto, CancellationToken cancellationToken)
@@ -61,10 +76,71 @@ namespace RcsPunjabCoperateSociety.Services
             await _repo.InsertQuestionnaireAnswersAsync(dto, societyTypeId, reportId, cancellationToken);
         }
 
-        public async Task<IEnumerable<AuditQuestionnaireResponseDto>> GetQuestionnaireAsync(Guid auditId, CancellationToken ct)
+        public async Task SaveAuditParasAsync(SaveAuditParasRequest dto, CancellationToken cancellationToken)
+        {
+            if (dto.AuditId == Guid.Empty) 
+                throw new ArgumentException("Audit ID is required.");
+
+            var societyTypeId = await _repo.GetSocietyTypeIdAsync(dto.AuditId, cancellationToken);
+            var reportId = await _repo.GetAuditReportIdAsync(dto.AuditId, cancellationToken);
+
+            await _repo.SaveAuditParasAsync(reportId, societyTypeId, dto.Paras, cancellationToken);
+        }
+
+        public async Task SaveAttachmentsAsync(Guid auditId, Guid userId, string metadataJson, List<IFormFile> files, CancellationToken cancellationToken)
+        {
+            var societyTypeId = await _repo.GetSocietyTypeIdAsync(auditId, cancellationToken);
+            var reportId = await _repo.GetAuditReportIdAsync(auditId, cancellationToken);
+            string fromStatusId = "AR_DRAFT"; 
+            string actionId = "AR_SUBMIT";
+            string toStatusId = "AR_PENDING_SR_AUDITOR"; 
+
+            var metaList = JsonSerializer.Deserialize<List<AuditAttachmentDto>>(metadataJson, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            var existingDocs = await _repo.GetAttachmentsAsync(reportId, cancellationToken);
+            foreach (var doc in existingDocs)
+            {
+                var path = GetAbsolutePath(doc.FileUrl);
+                if (File.Exists(path)) File.Delete(path);
+            }
+            await _repo.DeleteAllAttachmentsAsync(reportId, cancellationToken); 
+
+            for (int i = 0; i < files.Count; i++)
+            {
+                var file = files[i];
+                var meta = metaList[i]; 
+
+                var sanitizedName = SanitizeFileName(file.FileName);
+                var resolvedDocumentId = Guid.NewGuid();
+                var extension = Path.GetExtension(sanitizedName);
+                var savedFileName = $"ATT_{resolvedDocumentId}{extension}";
+                var relativePath = Path.Combine(AuditDocumentsFolder, reportId.ToString(), savedFileName);
+                var absolutePath = GetAbsolutePath(relativePath);
+
+                Directory.CreateDirectory(Path.GetDirectoryName(absolutePath)!);
+                await using (var stream = new FileStream(absolutePath, FileMode.Create))
+                {
+                    await file.CopyToAsync(stream, cancellationToken);
+                }
+
+                await _repo.InsertAuditDocumentAsync(
+                    societyTypeId, 
+                    reportId, 
+                    meta.AttachmentType, 
+                    meta.AttachmentTitle, 
+                    meta.AttachmentDescription, 
+                    sanitizedName, 
+                    relativePath, 
+                    cancellationToken
+                );
+            }
+
+            await _workflowRepo.RecordWorkflowHistoryAsync(reportId, fromStatusId, toStatusId, userId, "Audit Report Submitted", "AUDIT_REPORT");
+        }
+
+        public async Task<IEnumerable<AuditQuestionnaireResponseDto>> GetQuestionnaireAsync(Guid auditId, CancellationToken cancellationToken)
         {
             if (auditId == Guid.Empty) throw new ArgumentException("Audit ID is required.");
-            return await _repo.GetQuestionnaireWithAnswersAsync(auditId, ct);
+            return await _repo.GetQuestionnaireWithAnswersAsync(auditId, cancellationToken);
         }
 
         public async Task<AuditReportMasterDto?> GetAuditReportAsync(Guid auditId, CancellationToken cancellationToken)
@@ -75,9 +151,9 @@ namespace RcsPunjabCoperateSociety.Services
             return await _repo.GetAuditReportAsync(auditId, cancellationToken);
         }
 
-        public async Task<PagedResult<AuditQuestionnaireResponseDto>> GetQuestionnairePagedAsync(Guid auditId, int pageNumber, int pageSize, CancellationToken ct)
+        public async Task<PagedResult<AuditQuestionnaireResponseDto>> GetQuestionnairePagedAsync(Guid auditId, int pageNumber, int pageSize, CancellationToken cancellationToken)
         {
-            var result = await _repo.GetQuestionnairePagedAsync(auditId, pageNumber, pageSize, ct);
+            var result = await _repo.GetQuestionnairePagedAsync(auditId, pageNumber, pageSize, cancellationToken);
 
             return new PagedResult<AuditQuestionnaireResponseDto>
             {
@@ -86,6 +162,56 @@ namespace RcsPunjabCoperateSociety.Services
                 PageNumber = pageNumber,
                 PageSize = pageSize
             };
+        }
+
+        public async Task<List<AuditParaItemDto>> GetAuditParasAsync(Guid auditId, CancellationToken cancellationToken)
+        {
+            var reportId = await _repo.GetAuditReportIdAsync(auditId, cancellationToken);
+            return await _repo.GetAuditParasAsync(reportId, cancellationToken);
+        }
+
+        public async Task<List<AuditAttachmentDto>> GetAttachmentsAsync(Guid auditId, CancellationToken cancellationToken)
+        {
+            var reportId = await _repo.GetAuditReportIdAsync(auditId, cancellationToken);
+            return await _repo.GetAttachmentsAsync(reportId, cancellationToken);
+        }
+
+        public async Task<(byte[] FileData, string ContentType, string FileName)> GetAttachmentFileAsync(Guid documentId, CancellationToken cancellationToken)
+        {
+            var doc = await _repo.GetAttachmentByIdAsync(documentId, cancellationToken);
+            if (doc == null) throw new FileNotFoundException("Document record not found.");
+
+            var absolutePath = GetAbsolutePath(doc.FileUrl);
+
+            if (!File.Exists(absolutePath)) 
+                throw new FileNotFoundException("Physical file not found on server.");
+
+            var bytes = await File.ReadAllBytesAsync(absolutePath, cancellationToken);
+            
+            var contentType = "application/octet-stream";
+            var ext = Path.GetExtension(doc.FileName).ToLower();
+            if (ext == ".pdf") contentType = "application/pdf";
+            else if (ext == ".jpg" || ext == ".jpeg") contentType = "image/jpeg";
+            else if (ext == ".png") contentType = "image/png";
+
+            return (bytes, contentType, doc.FileName);
+        }
+
+        private string GetAbsolutePath(string relativePath)
+        {
+            var normalized = relativePath.Replace('\\', '/').TrimStart('/');
+            var sanitized = normalized.Replace('/', Path.DirectorySeparatorChar);
+            return Path.Combine(_documentsRoot, sanitized);
+        }
+
+        private static string SanitizeFileName(string fileName)
+        {
+            var sanitized = Path.GetFileName(string.IsNullOrWhiteSpace(fileName) ? $"audit_doc_{DateTime.UtcNow.Ticks}" : fileName);
+            foreach (var invalidChar in Path.GetInvalidFileNameChars())
+            {
+                sanitized = sanitized.Replace(invalidChar, '_');
+            }
+            return sanitized;
         }
 
     }

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using RcsPunjabCoperateSociety.DTOs;
 using RcsPunjabCoperateSociety.Helpers;
 using RcsPunjabCoperateSociety.Services.Interfaces;
+using System.Security.Claims;
 
 namespace RcsPunjabCoperateSociety.Controllers
 {
@@ -50,32 +51,48 @@ namespace RcsPunjabCoperateSociety.Controllers
         [HttpPost("General")]
         public async Task<ActionResult> SaveGeneralObservationsAsync(
             [FromBody] AuditGeneralUpdateDto request, 
-            CancellationToken ct)
+            CancellationToken cancellationToken)
         {
-            await _service.SaveGeneralObservationsAsync(request, ct);
+            await _service.SaveGeneralObservationsAsync(request, cancellationToken);
             return Ok(new { message = "General observations saved successfully" });
         }
 
         [HttpPost("Questionnaire")]
         public async Task<ActionResult> SaveQuestionnaireAsync(
             [FromBody] AuditQuestionnaireSubmitDto request, 
-            CancellationToken ct)
+            CancellationToken cancellationToken)
         {
-            await _service.SaveQuestionnaireAsync(request, ct);
+            await _service.SaveQuestionnaireAsync(request, cancellationToken);
             return Ok(new { message = "Questionnaire answers saved successfully" });
         }
 
-        [HttpGet("Questionnaire/{auditId}")]
-        public async Task<ActionResult<IEnumerable<AuditQuestionnaireResponseDto>>> GetQuestionnaire(Guid auditId, CancellationToken ct)
+        [HttpPost("AuditParas")]
+        public async Task<ActionResult> SaveAuditParasAsync([FromBody] SaveAuditParasRequest request, CancellationToken cancellationToken)
         {
-            var result = await _service.GetQuestionnaireAsync(auditId, ct);
+            await _service.SaveAuditParasAsync(request, cancellationToken);
+            return Ok(new { message = "Audit Paras saved successfully" });
+        }
+
+        [HttpPost("{auditId:guid}/attachments")]
+        [Consumes("multipart/form-data")]
+        public async Task<ActionResult> SaveAttachments(Guid auditId, [FromForm] string metadataJson, [FromForm] List<IFormFile> files, CancellationToken cancellationToken)
+        {
+            var userId = GetCurrentUserId();
+            await _service.SaveAttachmentsAsync(auditId, userId ,metadataJson, files, cancellationToken);
+            return Ok(new { message = "Attachments updated successfully" });
+        }
+
+        [HttpGet("Questionnaire/{auditId}")]
+        public async Task<ActionResult<IEnumerable<AuditQuestionnaireResponseDto>>> GetQuestionnaire(Guid auditId, CancellationToken cancellationToken)
+        {
+            var result = await _service.GetQuestionnaireAsync(auditId, cancellationToken);
             return Ok(result);
         }
 
         [HttpGet("{auditId}")]
-        public async Task<ActionResult<AuditReportMasterDto>> GetAuditReport(Guid auditId, CancellationToken ct)
+        public async Task<ActionResult<AuditReportMasterDto>> GetAuditReport(Guid auditId, CancellationToken cancellationToken)
         {
-            var report = await _service.GetAuditReportAsync(auditId, ct);
+            var report = await _service.GetAuditReportAsync(auditId, cancellationToken);
             if (report == null) 
             {
                 return Ok(new AuditReportMasterDto { AuditId = auditId, Status = "NEW" });
@@ -84,13 +101,13 @@ namespace RcsPunjabCoperateSociety.Controllers
         }
 
         [HttpGet("Questionnaire/paged/{auditId}")]
-        public async Task<IActionResult> GetQuestionnairePaged(Guid auditId, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10, CancellationToken ct = default)
+        public async Task<IActionResult> GetQuestionnairePaged(Guid auditId, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10, CancellationToken cancellationToken = default)
         {
             try
             {
                 pageNumber = pageNumber < 1 ? 1 : pageNumber;
                 pageSize = Math.Min(Math.Max(pageSize, 1), 100);
-                var result = await _service.GetQuestionnairePagedAsync(auditId, pageNumber, pageSize, ct);
+                var result = await _service.GetQuestionnairePagedAsync(auditId, pageNumber, pageSize, cancellationToken);
                 return Ok(result);
             }
             catch (Exception ex)
@@ -99,7 +116,42 @@ namespace RcsPunjabCoperateSociety.Controllers
             }
         }
 
+        [HttpGet("AuditParas/{auditId}")]
+        public async Task<ActionResult<List<AuditParaItemDto>>> GetAuditParas(Guid auditId, CancellationToken cancellationToken)
+        {
+            var result = await _service.GetAuditParasAsync(auditId, cancellationToken);
+            return Ok(result);
+        }
 
+        [HttpGet("{auditId:guid}/attachments")]
+        public async Task<ActionResult<List<AuditAttachmentDto>>> GetAttachments(Guid auditId, CancellationToken cancellationToken)
+        {
+            var result = await _service.GetAttachmentsAsync(auditId, cancellationToken);
+            return Ok(result);
+        }
+
+        [HttpGet("attachments/{documentId:guid}/view")]
+        public async Task<IActionResult> ViewAttachment(Guid documentId, CancellationToken cancellationToken)
+        {
+            try 
+            {
+                var (fileData, contentType, fileName) = await _service.GetAttachmentFileAsync(documentId, cancellationToken);
+                var contentDisposition = new Microsoft.Net.Http.Headers.ContentDispositionHeaderValue("inline");
+                contentDisposition.SetHttpFileName(fileName);
+                Response.Headers[Microsoft.Net.Http.Headers.HeaderNames.ContentDisposition] = contentDisposition.ToString();
+                return File(fileData, contentType);
+            }
+            catch (FileNotFoundException)
+            {
+                return NotFound();
+            }
+        }
+
+        private Guid GetCurrentUserId()
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            return userIdClaim != null && Guid.TryParse(userIdClaim.Value, out var userId) ? userId : Guid.Empty;
+        }
        
     }
 }

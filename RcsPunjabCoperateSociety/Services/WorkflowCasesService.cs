@@ -19,7 +19,6 @@ using RcsPunjabCoperateSociety.Models.Workflow;
 using RcsPunjabCoperateSociety.Repositories.Interfaces;
 using RcsPunjabCoperateSociety.Services.Interfaces;
 using RcsPunjabCoperateSociety.Repositories.SocietyAmendment;
-using RcsPunjabCoperateSociety.Repositories.AnnualReturn;
 using System.Data;
 using RcsPunjabCoperateSociety.Helpers;
 
@@ -45,7 +44,8 @@ public class WorkflowCasesService : IWorkflowCasesService
     private readonly IDbConnectionFactory _connectionFactory;
     private readonly IApplicationRegistrationRepository _applicationRegistrationRepository;
     private readonly IAuditCalendarRepository _auditCalendarRepository;
-    private readonly IAnnualReturnRepository _annualReturnRepository;
+    private readonly IAuditReportRepository _auditReportRepository;
+
     private static readonly HashSet<string> AllowedChecklistStatuses = new(StringComparer.OrdinalIgnoreCase)
     {
         "pending",
@@ -73,7 +73,7 @@ public class WorkflowCasesService : IWorkflowCasesService
     IDbConnectionFactory connectionFactory,
     IApplicationRegistrationRepository applicationRegistrationRepository,
     IAuditCalendarRepository auditCalendarRepository,
-    IAnnualReturnRepository annualReturnRepository,
+    IAuditReportRepository auditReportRepository,
     IOptions<FileStorageOptions>? fileStorageOptions = null)
     {
         _workflowRepository = workflowRepository;
@@ -84,8 +84,8 @@ public class WorkflowCasesService : IWorkflowCasesService
         _permissionClient = permissionClient;
         _connectionFactory = connectionFactory;
         _applicationRegistrationRepository = applicationRegistrationRepository;
-        _auditCalendarRepository = auditCalendarRepository;
-        _annualReturnRepository = annualReturnRepository;
+    _auditCalendarRepository = auditCalendarRepository;
+    _auditReportRepository = auditReportRepository;
 
         _forwardFilesRoot = ResolveForwardFilesRoot(fileStorageOptions?.Value);
         Directory.CreateDirectory(_forwardFilesRoot);
@@ -531,9 +531,10 @@ public class WorkflowCasesService : IWorkflowCasesService
                 case "AUDIT_CALENDAR":
                     await _auditCalendarRepository.UpdateDraftStatusAsync(caseId, transitionPlan.ToStatus, transaction);
                     break;
-                case "ANNUAL_RETURN":
-                    await _annualReturnRepository.UpdateStatusAsync(caseId, transitionPlan.ToStatus, false, userId, DateTime.UtcNow, transaction);
-                    break;
+            case "AUDIT REPORT":
+            case "AUDIT_REPORT":
+                await _auditReportRepository.UpdateReportStatusAsync(caseId, transitionPlan.ToStatus, transaction);
+                break;
                 default:
                     // Default to registration if unknown or generic? 
                     // Or log warning? 
@@ -1421,6 +1422,10 @@ public class WorkflowCasesService : IWorkflowCasesService
             }
         }
         else if (string.Equals(state.Detail.Module, "Audit Calendar", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+        else if (string.Equals(state.Detail.Module, "Audit Report", StringComparison.OrdinalIgnoreCase))
         {
             return;
         }

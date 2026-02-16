@@ -7,7 +7,7 @@ import { PortalShellComponent } from '../../shared/components/portal-shell/porta
 import { AuthService } from '../../core/services/auth.service';
 import { AuditQuestion } from '../../core/models/audit.models';
 import { environment } from '../../../environments/environment';
-import { catchError, forkJoin, of } from 'rxjs';
+import { catchError, forkJoin, of, tap, lastValueFrom } from 'rxjs';
 
 export interface WizardStep {
   key: string;
@@ -29,10 +29,10 @@ export class AuditReportPageComponent implements OnInit {
   private http = inject(HttpClient);
   private router = inject(Router);
 
-  // API Endpoints
+  // --- API Endpoints ---
   private readonly rcsBaseUrl = environment.rcsapiBaseUrl;
-  // Points to the new Paged endpoint
   private readonly questionnaireApiUrl = `${this.rcsBaseUrl}/AuditReports/Questionnaire/paged`;
+  private readonly auditParasApiUrl = `${this.rcsBaseUrl}/AuditReports/AuditParas`;
 
   // --- State Signals ---
   readonly auditId = signal<string>('');
@@ -42,26 +42,15 @@ export class AuditReportPageComponent implements OnInit {
   readonly saving = signal<boolean>(false);
   readonly viewReady = signal<boolean>(false);
 
-  // --- Pagination State (Matching your custom design) ---
+  // --- Pagination State ---
   readonly currentPage = signal<number>(1);
   readonly pageSize = signal<number>(10);
-  readonly totalCount = signal<number>(0); // Total items in DB
+  readonly totalCount = signal<number>(0); 
   
-  // Computed helpers for the UI (Showing X-Y of Z)
   readonly totalPages = computed(() => Math.ceil(this.totalCount() / this.pageSize()));
-  
-  readonly pageStart = computed(() => {
-    if (this.totalCount() === 0) return 0;
-    return (this.currentPage() - 1) * this.pageSize() + 1;
-  });
+  readonly pageStart = computed(() => this.totalCount() === 0 ? 0 : (this.currentPage() - 1) * this.pageSize() + 1);
+  readonly pageEnd = computed(() => this.totalCount() === 0 ? 0 : Math.min(this.currentPage() * this.pageSize(), this.totalCount()));
 
-  readonly pageEnd = computed(() => {
-    if (this.totalCount() === 0) return 0;
-    return Math.min(this.currentPage() * this.pageSize(), this.totalCount());
-  });
-
-  // Local Cache: Stores answers for ALL pages so data isn't lost when navigating pages
-  // Key: QuestionId, Value: Object { subKey: value }
   private localAnswerCache: Record<string, any> = {}; 
 
   // --- Stepper Configuration ---
@@ -76,6 +65,16 @@ export class AuditReportPageComponent implements OnInit {
   ];
 
   readonly currentStep = computed(() => this.steps[this.currentStepIndex()].key);
+
+  // --- Attachment Options ---
+  readonly attachmentTypes = [
+    { value: 'Financial Metrics', label: 'Financial Metrics' },
+    { value: 'Loans & Advances', label: 'Loans & Advances' },
+    { value: 'Compliance Checklist', label: 'Compliance Checklist' },
+    { value: 'General Observations', label: 'General Observations' },
+    { value: 'Detailed Questionnaire', label: 'Detailed Questionnaire' },
+    { value: 'Audit Paras', label: 'Audit Paras' }
+  ];
 
   // --- FORMS ---
   readonly financialsForm = this.fb.group({
@@ -127,7 +126,6 @@ export class AuditReportPageComponent implements OnInit {
     otherRemarks: ['']
   });
 
-  // Stores the *current page* of questions
   questions = signal<AuditQuestion[]>([]);
 
   readonly auditParasForm = this.fb.group({ paras: this.fb.array([]) });
@@ -166,9 +164,13 @@ export class AuditReportPageComponent implements OnInit {
 
   addAttachment(data?: any) {
     const fileGroup = this.fb.group({
+      attachmentType: [data?.attachmentType || '', Validators.required], 
       attachmentTitle: [data?.attachmentTitle || '', Validators.required],
+      attachmentDescription: [data?.attachmentDescription || ''], 
       fileUrl: [data?.fileUrl || ''], 
-      fileName: [data?.fileName || ''] 
+      fileName: [data?.fileName || ''],
+      documentId: [data?.documentId || null],
+      rawFile: [null] // Stores the binary file locally
     });
     (this.attachmentsForm.get('files') as FormArray).push(fileGroup);
   }
@@ -177,9 +179,30 @@ export class AuditReportPageComponent implements OnInit {
     (this.attachmentsForm.get('files') as FormArray).removeAt(index);
   }
 
-  // --- API HELPER: Fetch Page ---
+  // --- FILE SELECTION (Local Only) ---
+  onFileSelected(event: any, index: number) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const group = this.attachmentControls[index];
+    
+    // Just update local form state - NO API CALL yet
+    group.patchValue({
+        fileName: file.name,
+        rawFile: file 
+    });
+    
+    // Reset input so change event fires again if needed
+    event.target.value = '';
+  }
+
+  getDownloadUrl(documentId: string): string {
+    if (!documentId) return 'javascript:void(0)';
+    return `${this.rcsBaseUrl}/AuditReports/attachments/${documentId}/view`;
+  }
+
+  // --- PAGINATION & INIT LOGIC (Unchanged) ---
   fetchQuestionnairePage(auditId: string, page: number, size: number) {
-    // Matches backend: pageNumber, pageSize
     const url = `${this.questionnaireApiUrl}/${auditId}?pageNumber=${page}&pageSize=${size}`;
     return this.http.get<any>(url).pipe(
       catchError(err => {
@@ -189,8 +212,6 @@ export class AuditReportPageComponent implements OnInit {
     );
   }
 
-  // --- PAGINATION METHODS (Matching Custom HTML) ---
-  
   nextPage() {
     if (this.currentPage() < this.totalPages()) {
       this.changePage(this.currentPage() + 1);
@@ -205,44 +226,41 @@ export class AuditReportPageComponent implements OnInit {
 
   changePage(newPage: number) {
     this.loading.set(true);
-    
-    // 1. Save state of current inputs before loading new ones
     this.cacheCurrentPageAnswers();
-
-    // 2. Fetch new data
     this.fetchQuestionnairePage(this.auditId(), newPage, this.pageSize()).subscribe(data => {
       this.currentPage.set(newPage);
       this.totalCount.set(data.totalCount);
-      
       this.processPagedData(data.items);
       this.loading.set(false);
     });
   }
 
-  // --- MASTER INITIALIZATION FLOW ---
   async initializeAuditFlow(id: string) {
     this.loading.set(true);
 
-    const masterData$ = this.http.get<any>(`${this.rcsBaseUrl}/AuditReports/${id}`).pipe(
-      catchError(err => of(null))
-    );
-
-    // Initial fetch: Page 1
+    const masterData$ = this.http.get<any>(`${this.rcsBaseUrl}/AuditReports/${id}`).pipe(catchError(err => of(null)));
     const pagedQuestions$ = this.fetchQuestionnairePage(id, 1, this.pageSize());
+    const auditParas$ = this.http.get<any[]>(`${this.auditParasApiUrl}/${id}`).pipe(catchError(err => of([])));
+    const attachments$ = this.http.get<any[]>(`${this.rcsBaseUrl}/AuditReports/${id}/attachments`).pipe(catchError(err => of([])));
 
-    forkJoin({ master: masterData$, paged: pagedQuestions$ }).subscribe({
+    forkJoin({ 
+      master: masterData$, 
+      paged: pagedQuestions$,
+      paras: auditParas$,
+      docs: attachments$ 
+    }).subscribe({
       next: (results) => {
         let maxStep = 0;
         const data = results.master;
         const pagedData = results.paged;
+        const parasData = results.paras;
+        const docsData = results.docs;
 
-        // 1. Process Questionnaire (Page 1)
         if (pagedData) {
             this.totalCount.set(pagedData.totalCount);
             this.processPagedData(pagedData.items);
         }
 
-        // 2. Hydrate & Calculate Progress
         if (data) {
           if (data.financials) { this.financialsForm.patchValue(data.financials); maxStep = 1; }
           if (data.loans) { this.loansForm.patchValue(data.loans); if (maxStep >= 1) maxStep = 2; }
@@ -253,27 +271,18 @@ export class AuditReportPageComponent implements OnInit {
             if (maxStep >= 3) maxStep = 4;
           }
 
-          // Step 4: Questionnaire Check
-          // Check if we have answers in the FIRST page (or cache).
-          const hasSavedAnswers = this.questions().some((q: any) => 
-             q.sub_questions.some((sq: any) => sq.value)
-          );
-          
-          if (maxStep >= 4 && hasSavedAnswers) {
-             maxStep = 5; 
-          }
+          const hasSavedAnswers = this.questions().some((q: any) => q.sub_questions.some((sq: any) => sq.value));
+          if (maxStep >= 4 && hasSavedAnswers) { maxStep = 5; }
 
-          // Step 5: Audit Paras
-          if (data.auditParas && Array.isArray(data.auditParas)) {
+          if (parasData && Array.isArray(parasData) && parasData.length > 0) {
              (this.auditParasForm.get('paras') as FormArray).clear();
-             data.auditParas.forEach((para: any) => this.addPara(para));
+             parasData.forEach((para: any) => this.addPara(para));
              if (maxStep >= 5) maxStep = 6; 
           }
 
-          // Step 6: Attachments
-          if (data.attachments && Array.isArray(data.attachments)) {
+          if (docsData && Array.isArray(docsData) && docsData.length > 0) {
              (this.attachmentsForm.get('files') as FormArray).clear();
-             data.attachments.forEach((att: any) => this.addAttachment(att));
+             docsData.forEach((doc: any) => this.addAttachment(doc));
           }
         }
 
@@ -289,54 +298,30 @@ export class AuditReportPageComponent implements OnInit {
     });
   }
 
-  // --- DATA PROCESSING (Merge Server Data + Local Cache) ---
   private processPagedData(items: any[]) {
     const mapped = items.map((dto: any) => {
       let parsedData: any = {};
       try { parsedData = JSON.parse(dto.questionJson); } catch { }
-      
       const qId = dto.questionId;
       const cachedAnswer = this.localAnswerCache[qId];
-
       const subQuestions = (parsedData.sub_questions || []).map((sub: any) => {
-        // Use cached value if it exists (user modified it), otherwise server value
         const cachedVal = cachedAnswer ? cachedAnswer[sub.key] : undefined;
-        return {
-          ...sub,
-          value: cachedVal !== undefined ? cachedVal : (sub.value ?? '')
-        };
+        return { ...sub, value: cachedVal !== undefined ? cachedVal : (sub.value ?? '') };
       });
-
-      return {
-        question_id: qId,
-        title: parsedData.title || 'Untitled',
-        dbId: dto.questionId,
-        sub_questions: subQuestions
-      };
+      return { question_id: qId, title: parsedData.title || 'Untitled', dbId: dto.questionId, sub_questions: subQuestions };
     });
     this.questions.set(mapped);
   }
 
-  // --- CACHING HELPER ---
   private cacheCurrentPageAnswers() {
-    const currentQs = this.questions();
-    currentQs.forEach(q => {
+    this.questions().forEach(q => {
       const answerMap: any = {};
-      q.sub_questions.forEach((sq: any) => {
-        answerMap[sq.key] = sq.value;
-      });
-      // Update global cache with current page state
+      q.sub_questions.forEach((sq: any) => answerMap[sq.key] = sq.value);
       this.localAnswerCache[q.question_id] = answerMap;
     });
   }
 
-  // --- NAVIGATION ---
   canNavigateToStep(index: number): boolean {
-
-    if (index == 6) {
-      return true;
-    }
-
     if (index < this.currentStepIndex()) return true;
     return index <= this.highestAccessibleStep();
   }
@@ -369,12 +354,18 @@ export class AuditReportPageComponent implements OnInit {
   async saveCurrentStep() {
     this.saving.set(true);
     const currentKey = this.currentStep();
-    const isFinalSubmission = currentKey === 'attachments';
 
+    // --- BULK UPLOAD TRIGGER ---
+    if (currentKey === 'attachments') {
+        await this.submitBulkAttachments();
+        return;
+    }
+
+    // --- NORMAL SAVE LOGIC ---
     const stepData = this.getStepData(currentKey);
     const payload = {
       auditId: this.auditId(),
-      status: isFinalSubmission ? 'AR_SUBMITTED' : 'DRAFT', 
+      status: 'DRAFT', 
       ...stepData
     };
 
@@ -386,7 +377,6 @@ export class AuditReportPageComponent implements OnInit {
       case 'general':        endpoint = 'AuditReports/General'; break;
       case 'questionnaire':  endpoint = 'AuditReports/Questionnaire'; break;
       case 'auditParas':     endpoint = 'AuditReports/AuditParas'; break;
-      case 'attachments':    endpoint = 'AuditReports/Attachments'; break;
     }
 
     try {
@@ -400,8 +390,6 @@ export class AuditReportPageComponent implements OnInit {
       if (nextIndex < this.steps.length) {
         this.currentStepIndex.set(nextIndex);
         window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        this.submitFinalReport();
       }
 
     } catch (err) {
@@ -412,6 +400,50 @@ export class AuditReportPageComponent implements OnInit {
     }
   }
 
+  async submitBulkAttachments() {
+    const rows = this.attachmentsForm.getRawValue().files as any[]; 
+
+    const formData = new FormData();
+    const metaList: any[] = [];
+    let fileCount = 0;
+
+    for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+
+        if (row.rawFile instanceof File) {
+
+            formData.append('files', row.rawFile);
+            
+            metaList.push({
+                attachmentType: row.attachmentType,
+                attachmentTitle: row.attachmentTitle,
+                attachmentDescription: row.attachmentDescription
+            });
+            fileCount++;
+        } else {
+            console.log(`Row ${i} has NO File (Skipping upload for this row)`);
+        }
+    }
+
+    if (rows.length > 0 && fileCount === 0) {
+        alert("No new files detected. Please re-select files to upload.");
+        this.saving.set(false);
+        return;
+    }
+
+    formData.append('metadataJson', JSON.stringify(metaList));
+
+    try {
+        const url = `${this.rcsBaseUrl}/AuditReports/${this.auditId()}/attachments`;
+        await lastValueFrom(this.http.post(url, formData));
+        this.submitFinalReport();
+    } catch (err) {
+        console.error('Bulk upload failed', err);
+        alert('Upload failed. Please try again.');
+        this.saving.set(false);
+    }
+  }
+
   goToPreviousStep() {
     if (this.currentStepIndex() > 0) {
       this.currentStepIndex.update(i => i - 1);
@@ -419,7 +451,6 @@ export class AuditReportPageComponent implements OnInit {
     }
   }
 
-  // --- HELPERS ---
   updateChecklist(key: string, value: boolean) {
     this.checklistState.update(current => ({ ...current, [key]: value }));
   }
@@ -446,25 +477,18 @@ export class AuditReportPageComponent implements OnInit {
       case 'checklist': return this.checklistState();
       case 'general': return this.generalForm.getRawValue();
       case 'questionnaire': 
-        // 1. Ensure current page is cached so we don't lose the latest edits
         this.cacheCurrentPageAnswers();
-
-        // 2. Convert ENTIRE cache (answers from all pages) to array for backend
         const answers = Object.keys(this.localAnswerCache).map(qId => {
             const valueMap = this.localAnswerCache[qId];
             const answerObj = {
                 question_id: qId,
                 sub_questions: Object.keys(valueMap).map(k => ({ key: k, value: valueMap[k] }))
             };
-            return {
-                questionId: qId,
-                answerJson: JSON.stringify(answerObj)
-            };
+            return { questionId: qId, answerJson: JSON.stringify(answerObj) };
         });
         return { answers };
 
-      case 'auditParas': return this.auditParasForm.getRawValue(); 
-      case 'attachments': return this.attachmentsForm.getRawValue();
+      case 'auditParas': return { paras: this.auditParasForm.getRawValue().paras }; 
       default: return {};
     }
   }
