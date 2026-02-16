@@ -1,0 +1,23 @@
+<div class="max-w-3xl">
+    <div class="bg-amber-50 border border-amber-200 rounded p-4 mb-6 text-sm text-amber-800 flex items-start gap-3">
+        <mat-icon class="text-amber-600">lock</mat-icon>
+        <div>
+            <p class="font-bold">Confidential Internal Notes</p>
+            <p>These notes are only visible to department officials and are NOT shared with the public or parties involved in the dispute.</p>
+        </div>
+    </div>
+
+    <div class="space-y-4">
+        <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Internal Notes / Remarks</mat-label>
+            <textarea matInput [(ngModel)]="notes" rows="12" placeholder="Enter confidential remarks regarding this hearing..."></textarea>
+        </mat-form-field>
+
+        <div class="flex justify-end">
+             <button mat-flat-button color="primary" (click)="saveNotes()" [disabled]="isSaving()">
+                 <mat-icon>save</mat-icon>
+                 {{ isSaving() ? 'Saving...' : 'Save Notes' }}
+             </button>
+        </div>
+    </div>
+</div>

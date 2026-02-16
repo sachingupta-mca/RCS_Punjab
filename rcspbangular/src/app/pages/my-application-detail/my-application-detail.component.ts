@@ -101,6 +101,13 @@ export class MyApplicationDetailComponent implements OnInit {
           this.application.set(null);
           return;
         }
+        console.log('API Response - Application:', detail);
+        console.log('API Response - SocietyDetails:', detail.societyDetails);
+        console.log(
+          'API Response - CertificatePath:',
+          detail.societyDetails?.certificatePath,
+        );
+
         this.application.set(detail);
         this.loading.set(false);
       });
@@ -133,6 +140,30 @@ export class MyApplicationDetailComponent implements OnInit {
       );
     }
     return this.resolveDocumentUrl(document?.storagePath);
+  }
+
+  downloadCertificate(): void {
+    const applicationId = this.application()?.applicationId;
+    if (!applicationId) {
+      return;
+    }
+
+    this.registrationService
+      .downloadCertificate(applicationId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (blob) => {
+          const url = window.URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `Certificate_${this.application()?.applicationNumber || 'RCS'}.pdf`;
+          link.click();
+          window.URL.revokeObjectURL(url);
+        },
+        error: () => {
+          alert('Unable to download the certificate. Please try again later.');
+        },
+      });
   }
 
   deleteDraft(): void {

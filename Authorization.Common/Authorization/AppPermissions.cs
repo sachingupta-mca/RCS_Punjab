@@ -165,6 +165,8 @@ public static class AppPermissions
     public const string DisputeAccessCourtAr = "dispute:access:court_ar";
     public const string DisputeAccessCourtJr = "dispute:access:court_jr";
     public const string DisputeAccessCourtDr = "dispute:access:court_dr";
+    public const string DisputeAccessCourtRcs = "dispute:access:court_rcs";
+    public const string DisputeAccessCourtAcs = "dispute:access:court_acs";
 
     // Module 4 : Appeals
 

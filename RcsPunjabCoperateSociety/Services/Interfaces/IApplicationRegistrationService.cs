@@ -25,4 +25,5 @@ public interface IApplicationRegistrationService
         CancellationToken cancellationToken);
     Task<bool> DeleteDraftAsync(Guid applicationId, CancellationToken cancellationToken);
     Task<IssueCertificateResponseDto> IssueCertificateAsync(Guid applicationId, IssueCertificateRequestDto request, Guid issuedByUserId, CancellationToken cancellationToken);
+    Task<(string FileName, byte[] Content, string ContentType)?> GetCertificateAsync(Guid applicationId, CancellationToken cancellationToken);
 }

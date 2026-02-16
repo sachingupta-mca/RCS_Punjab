@@ -14,6 +14,9 @@ namespace RcsPunjabCoperateSociety.Models
         public string? InternalNotes { get; set; }
         public DateTime? NextHearingDate { get; set; }
         
+        public string? PartiesAttended { get; set; } // JSON or comma-separated list of attendees
+        public bool IsFinalHearing { get; set; } = false;
+
         public string Status { get; set; } = "SCHEDULED"; // SCHEDULED, CONDUCTED, POSTPONED, CANCELLED
         public Guid? ConductedBy { get; set; }
         

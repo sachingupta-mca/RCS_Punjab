@@ -1,0 +1,61 @@
+<div class="space-y-4">
+    <div class="flex justify-between items-center">
+        <h3 class="font-semibold text-slate-800">Case Documents</h3>
+        <button mat-stroked-button color="primary">
+            <mat-icon>upload</mat-icon> Upload New
+        </button>
+    </div>
+
+    <div class="rounded-lg border border-slate-200 overflow-hidden">
+        <table mat-table [dataSource]="documents()" class="w-full">
+            
+            <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef> Document Name </th>
+                <td mat-cell *matCellDef="let doc"> 
+                    <div class="flex items-center gap-2">
+                        <mat-icon class="text-slate-400 text-sm">description</mat-icon>
+                        <span class="font-medium text-slate-700">{{doc.name || 'Untitled'}}</span>
+                    </div>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="type">
+                <th mat-header-cell *matHeaderCellDef> Type </th>
+                <td mat-cell *matCellDef="let doc"> {{doc.type}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef> Status </th>
+                <td mat-cell *matCellDef="let doc">
+                    <span class="px-2 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">
+                        {{doc.status || 'Verified'}}
+                    </span>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef> Actions </th>
+                <td mat-cell *matCellDef="let doc">
+                    <button mat-icon-button color="primary" (click)="downloadDocument(doc)" matTooltip="View/Download">
+                        <mat-icon>visibility</mat-icon>
+                    </button>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns" class="bg-slate-50"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+            <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell" colspan="4">
+                    <div class="p-8 text-center text-slate-500">
+                        No documents found for this case.
+                    </div>
+                </td>
+            </tr>
+        </table>
+        
+        <div *ngIf="isLoading()" class="p-4 text-center text-slate-500">
+            Loading documents...
+        </div>
+    </div>
+</div>

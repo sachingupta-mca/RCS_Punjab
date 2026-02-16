@@ -1,0 +1,109 @@
+<app-portal-shell
+  pageTitle="Conduct Hearing"
+  breadcrumbParentLabel="Causelist"
+  breadcrumbParentLink="/dashboard/dispute-monitoring/causelist"
+  breadcrumbLabel="Hearing Details"
+  [activeNav]="'Dispute Monitoring'"
+>
+  <div class="flex h-[calc(100vh-140px)] gap-6 overflow-hidden">
+    @if (!hearing()) {
+        <div class="w-full h-full overflow-hidden flex flex-col bg-slate-50 border border-slate-200 rounded-xl">
+             <div class="p-6 border-b border-slate-200 flex items-center justify-between bg-white">
+                <div>
+                   <h3 class="text-lg font-bold text-slate-900">Scheduled Hearings</h3>
+                   <p class="text-sm text-slate-500">Select a hearing to conduct proceedings</p>
+                </div>
+             </div>
+             
+             <div class="flex-1 overflow-auto">
+                <table class="min-w-full divide-y divide-slate-200">
+                  <thead class="bg-slate-50 sticky top-0 z-10">
+                    <tr>
+                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Case Number</th>
+                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Subject</th>
+                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Date & Time</th>
+                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Parties</th>
+                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
+                      <th scope="col" class="relative px-6 py-3">
+                        <span class="sr-only">Action</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="bg-white divide-y divide-slate-200">
+                    @for (item of upcomingHearings(); track item.hearingId) {
+                    <tr class="hover:bg-slate-50 transition-colors cursor-pointer" (click)="viewCaseDetails(item.caseId)">
+                      <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-sky-600">
+                        {{ item.caseNumber }}
+                      </td>
+                      <td class="px-6 py-4 text-sm text-slate-900">
+                         {{ item.subject }}
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                        <div class="flex flex-col">
+                            <span class="font-medium text-slate-900">{{ item.hearingDate | date:'mediumDate' }}</span>
+                            <span>{{ item.hearingTime || 'N/A' }}</span>
+                        </div>
+                      </td>
+                      <td class="px-6 py-4 text-sm text-slate-500">
+                         <div class="flex flex-col gap-1">
+                            <span class="text-xs"><span class="font-semibold text-slate-700">Pet:</span> {{ item.petitionerName }}</span>
+                            <span class="text-xs"><span class="font-semibold text-slate-700">Res:</span> {{ item.respondentName }}</span>
+                         </div>
+                      </td>
+                       <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                          {{ item.status }}
+                        </span>
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <span class="text-sky-600 hover:text-sky-900">View Case Details</span>
+                      </td>
+                    </tr>
+                    } @empty {
+                        <tr>
+                            <td colspan="6" class="px-6 py-12 text-center text-slate-500">
+                                <div class="flex flex-col items-center justify-center">
+                                    <mat-icon class="text-4xl text-slate-300 mb-2">event_busy</mat-icon>
+                                    <p>No upcoming hearings found.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                  </tbody>
+                </table>
+             </div>
+        </div>
+    } @else {
+    <!-- Left Side: History -->
+    <div class="w-1/3 min-w-[350px] overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+        <app-hearing-history [caseId]="caseId()" [currentHearingId]="hearingId()"></app-hearing-history>
+    </div>
+
+    <!-- Right Side: Tabs & Action -->
+    <div class="flex-1 flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <mat-tab-group class="flex-1" mat-stretch-tabs="false" mat-align-tabs="start">
+        <mat-tab label="Overview">
+           <div class="h-full overflow-y-auto p-6">
+                <app-hearing-overview-tab [caseDetails]="caseDetails()" [hearing]="hearing()"></app-hearing-overview-tab>
+           </div>
+        </mat-tab>
+        <mat-tab label="Proceedings">
+            <div class="h-full overflow-y-auto p-6">
+                <app-hearing-proceedings-tab [hearing]="hearing()"></app-hearing-proceedings-tab>
+            </div>
+        </mat-tab>
+        <mat-tab label="Digital File">
+          <div class="h-full overflow-y-auto p-6">
+              <app-hearing-files-tab [caseId]="caseId()"></app-hearing-files-tab>
+          </div>
+        </mat-tab>
+        <mat-tab label="Internal Noting">
+          <div class="h-full overflow-y-auto p-6">
+              <app-hearing-notes-tab [hearing]="hearing()"></app-hearing-notes-tab>
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    </div>
+    }
+  </div>
+</app-portal-shell>

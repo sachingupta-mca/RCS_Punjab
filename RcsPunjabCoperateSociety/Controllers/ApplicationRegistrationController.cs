@@ -120,6 +120,20 @@ public class ApplicationRegistrationController : ControllerBase
         return Ok(result);
     }
 
+    [Authorize(Policy = AppPermissions.RegistrationViewById)]
+    [HttpGet("{applicationId:guid}/certificate")]
+    public async Task<IActionResult> DownloadCertificateAsync(Guid applicationId, CancellationToken cancellationToken)
+    {
+        var result = await _applicationRegistrationService.GetCertificateAsync(applicationId, cancellationToken);
+        if (!result.HasValue)
+        {
+            return NotFound("Certificate not found.");
+        }
+
+        var (fileName, content, contentType) = result.Value;
+        return File(content, contentType, fileName);
+    }
+
     [Authorize(Policy = AppPermissions.RegistrationDeleteDraft)]
     [HttpDelete("{applicationId:guid}")]
     public async Task<IActionResult> DeleteAsync(Guid applicationId, CancellationToken cancellationToken)

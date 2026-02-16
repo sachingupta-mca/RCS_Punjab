@@ -28,13 +28,16 @@ namespace RcsPunjabCoperateSociety.Services
             _logger = logger;
         }
 
-        public async Task<IReadOnlyCollection<DisputeMonitoringInboxItemDto>> GetInboxAsync(
+        public async Task<PaginatedResult<DisputeMonitoringInboxItemDto>> GetInboxAsync(
             Guid userId,
             string? status,
+            int page,
+            int pageSize,
+            string? searchTerm,
             CancellationToken cancellationToken)
         {
             var courtLevels = await _monitoringRepository.GetUserCourtLevelsAsync(userId, cancellationToken);
-            return await _monitoringRepository.GetInboxCasesAsync(courtLevels, status, cancellationToken);
+            return await _monitoringRepository.GetInboxCasesAsync(courtLevels, status, page, pageSize, searchTerm, cancellationToken);
         }
 
         public async Task<IReadOnlyCollection<DisputeCauselistItemDto>> GetCauselistAsync(
@@ -46,6 +49,14 @@ namespace RcsPunjabCoperateSociety.Services
             var targetDate = date ?? DateTime.Today;
             
             return await _monitoringRepository.GetCauselistAsync(courtLevels, targetDate, cancellationToken);
+        }
+
+        public async Task<IReadOnlyCollection<DisputeCauselistItemDto>> GetUpcomingHearingsAsync(
+            Guid userId,
+            CancellationToken cancellationToken)
+        {
+            var courtLevels = await _monitoringRepository.GetUserCourtLevelsAsync(userId, cancellationToken);
+            return await _monitoringRepository.GetUpcomingHearingsAsync(courtLevels, cancellationToken);
         }
 
         public async Task<DisputeDashboardStatisticsDto> GetStatisticsAsync(
@@ -83,21 +94,11 @@ namespace RcsPunjabCoperateSociety.Services
             Guid userId,
             CancellationToken cancellationToken)
         {
-            var hearing = new DisputeHearing
-            {
-                HearingId = Guid.NewGuid(),
-                CaseId = request.CaseId,
-                HearingDate = request.HearingDate,
-                HearingTime = request.HearingTime,
-                InternalNotes = request.InternalNotes,
-                Status = "SCHEDULED",
-                CreatedBy = userId,
-                CreatedOn = DateTime.UtcNow,
-                UpdatedBy = userId
-            };
-
-            var created = await _hearingRepository.CreateHearingAsync(hearing, cancellationToken);
-            return _mapper.Map<DisputeHearingDto>(created);
+            // Set the CreatedBy field in the DTO
+            request.CreatedBy = userId;
+            
+            // Use the monitoring repository which handles the full hearing creation including court details
+            return await _monitoringRepository.CreateHearingAsync(request, cancellationToken);
         }
 
         public async Task<DisputeHearingDto> UpdateHearingAsync(
@@ -105,22 +106,89 @@ namespace RcsPunjabCoperateSociety.Services
             Guid userId,
             CancellationToken cancellationToken)
         {
-            var existing = await _hearingRepository.GetHearingByIdAsync(request.HearingId, cancellationToken);
-            if (existing == null)
-            {
-                throw new KeyNotFoundException($"Hearing {request.HearingId} not found");
-            }
+            // Verify hearing exists? 
+            // The repository update will return null or throw if not found depending on implementation.
+            // But DisputeMonitoringRepository.UpdateHearingAsync uses UPDATE RETURNING *, so it might return null if no row updated.
+            // Actually my implementation of UpdateHearingAsync in DisputeMonitoringRepository uses QuerySingleAsync, so it will throw if not found.
+            
+            // We can just forward the request
+            return await _monitoringRepository.UpdateHearingAsync(request, cancellationToken);
+        }
 
-            existing.Proceedings = request.Proceedings ?? existing.Proceedings;
-            existing.InternalNotes = request.InternalNotes ?? existing.InternalNotes;
-            existing.NextHearingDate = request.NextHearingDate ?? existing.NextHearingDate;
-            existing.Status = request.Status;
-            existing.UpdatedBy = userId;
-            existing.UpdatedOn = DateTime.UtcNow;
-            existing.ConductedBy = userId;
+        public async Task<bool> GenerateSummonsAsync(Guid caseId, Guid hearingId, CancellationToken cancellationToken)
+        {
+            // STUB: Real implementation would generate PDF and email/SMS parties
+            // For now, we just log and return true
+            _logger.LogInformation($"Generating summons for Case {caseId}, Hearing {hearingId}");
+            await Task.Delay(100, cancellationToken); // Simulate work
+            return true;
+        }
 
-            var updated = await _hearingRepository.UpdateHearingAsync(existing, cancellationToken);
-            return _mapper.Map<DisputeHearingDto>(updated);
+        public async Task<DisputeHearingDto?> GetHearingByIdAsync(
+            Guid hearingId,
+            CancellationToken cancellationToken)
+        {
+            return await _monitoringRepository.GetHearingByIdAsync(hearingId, cancellationToken);
+        }
+
+        public async Task<List<DisputeHearingDto>> GetHearingsByCaseIdAsync(
+            Guid caseId,
+            CancellationToken cancellationToken)
+        {
+            return await _monitoringRepository.GetHearingsByCaseIdAsync(caseId, cancellationToken);
+        }
+
+        public async Task<bool> UpdateAttendanceAsync(
+            Guid hearingId,
+            UpdateAttendanceDto dto,
+            Guid userId,
+            CancellationToken cancellationToken)
+        {
+            return await _monitoringRepository.UpdateAttendanceAsync(hearingId, dto, userId, cancellationToken);
+        }
+
+        public async Task<bool> UpdateProceedingsAsync(
+            Guid hearingId,
+            UpdateProceedingsDto dto,
+            Guid userId,
+            CancellationToken cancellationToken)
+        {
+            return await _monitoringRepository.UpdateProceedingsAsync(hearingId, dto, userId, cancellationToken);
+        }
+
+        public async Task<bool> SetNextHearingDateAsync(
+            Guid hearingId,
+            SetNextHearingDto dto,
+            Guid userId,
+            CancellationToken cancellationToken)
+        {
+            return await _monitoringRepository.SetNextHearingDateAsync(hearingId, dto, userId, cancellationToken);
+        }
+
+        public async Task<bool> ProceedExParteAsync(
+            Guid hearingId,
+            Guid userId,
+            CancellationToken cancellationToken)
+        {
+            return await _monitoringRepository.ProceedExParteAsync(hearingId, userId, cancellationToken);
+        }
+
+        public async Task<bool> SubmitFinalOrderWithFileAsync(
+            Guid hearingId,
+            FinalOrderSubmissionDto dto,
+            Guid userId,
+            CancellationToken cancellationToken)
+        {
+            return await _monitoringRepository.SubmitFinalOrderWithFileAsync(hearingId, dto, userId, cancellationToken);
+        }
+
+        public async Task<DisputeCaseDetailsResponseDto?> GetCaseDetailsAsync(
+            Guid caseId,
+            Guid userId,
+            CancellationToken cancellationToken)
+        {
+            // TODO: Add permission checking if needed (e.g., verify user has access to this case's court level)
+            return await _monitoringRepository.GetCaseDetailsAsync(caseId, cancellationToken);
         }
     }
 }

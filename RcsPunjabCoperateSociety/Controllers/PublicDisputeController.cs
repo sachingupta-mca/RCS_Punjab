@@ -1,9 +1,5 @@
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
 using RcsPunjabCoperateSociety.DTOs;
 using RcsPunjabCoperateSociety.Services.Interfaces;
 
@@ -25,14 +21,8 @@ namespace RcsPunjabCoperateSociety.Controllers
             _logger = logger;
         }
 
-        /// <summary>
-        /// Track case status by case number (public endpoint, no authentication required)
-        /// </summary>
-        /// <param name="caseNumber">Case number (e.g., AR-LUD/DIS/2026/0001)</param>
-        [HttpGet("track/{caseNumber}")]
-        public async Task<ActionResult<PublicCaseTrackingDto>> TrackCase(
-            string caseNumber,
-            CancellationToken cancellationToken)
+        [HttpGet("track")]
+        public async Task<ActionResult<PublicCaseTrackingDto>> TrackCase([FromQuery] string caseNumber, CancellationToken cancellationToken)
         {
             try
             {
@@ -42,7 +32,7 @@ namespace RcsPunjabCoperateSociety.Controllers
                 }
 
                 var caseDetails = await _monitoringService.TrackCasePublicAsync(caseNumber, cancellationToken);
-                
+
                 if (caseDetails == null)
                 {
                     return NotFound(new { Message = $"Case {caseNumber} not found" });

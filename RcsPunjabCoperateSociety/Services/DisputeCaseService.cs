@@ -418,7 +418,7 @@ namespace RcsPunjabCoperateSociety.Services
             if (disputeCase == null) throw new KeyNotFoundException("Dispute case not found");
 
             // Define storage path
-            var uploadsRoot = _configuration["FileStorage:DocumentsRoot"] ?? "App_Data/uploads";
+            var uploadsRoot = _configuration["FileStorage:DocumentsRoot"] ?? "uploads";
             var caseFolder = Path.Combine(Directory.GetCurrentDirectory(), uploadsRoot, "disputes", caseId.ToString());
             
             if (!Directory.Exists(caseFolder))

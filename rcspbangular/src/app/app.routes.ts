@@ -290,7 +290,7 @@ export const routes: Routes = [
     },
   },
   {
-    path: 'dashboard/audit/report-page/:id', 
+    path: 'dashboard/audit/report-page/:id',
     component: AuditReportPageComponent,
     canActivate: [authGuard, roleGuard],
     data: {
@@ -381,13 +381,95 @@ export const routes: Routes = [
   // Dispute Monitoring Routes
   {
     path: 'dashboard/dispute-monitoring',
+    redirectTo: 'dashboard/dispute-monitoring/inbox',
+    pathMatch: 'full',
+  },
+  {
+    path: 'track-case',
     loadComponent: () =>
-      import('./pages/dispute-monitoring/dispute-monitoring.component').then(
-        (m) => m.DisputeMonitoringComponent,
+      import('./public/public-case-tracking/public-case-tracking.component').then(
+        (m) => m.PublicCaseTrackingComponent,
+      ),
+  },
+  {
+    path: '',
+    redirectTo: 'login',
+    pathMatch: 'full',
+  },
+  {
+    path: 'dashboard/dispute-monitoring/hearing/:hearingId',
+    loadComponent: () =>
+      import('./features/dispute-monitoring/pages/hearing-detail/hearing-detail.component').then(
+        (m) => m.HearingDetailComponent,
       ),
     canActivate: [authGuard, roleGuard],
     data: {
-      context: 'staff',
+      permissions: ['workspace:dashboard'],
+    },
+  },
+  {
+    path: 'dashboard/dispute-monitoring/hearing',
+    loadComponent: () =>
+      import('./features/dispute-monitoring/pages/hearing-detail/hearing-detail.component').then(
+        (m) => m.HearingDetailComponent,
+      ),
+    canActivate: [authGuard, roleGuard],
+    data: {
+      permissions: ['workspace:dashboard'],
+    },
+  },
+  {
+    path: 'dashboard/dispute-monitoring/case/:caseId',
+    loadComponent: () =>
+      import('./features/dispute-monitoring/pages/case-detail/case-detail.component').then(
+        (m) => m.CaseDetailComponent,
+      ),
+    canActivate: [authGuard, roleGuard],
+    data: {
+      permissions: ['workspace:dashboard'],
+    },
+  },
+  {
+    path: 'dashboard/dispute-monitoring/inbox',
+    loadComponent: () =>
+      import('./pages/dispute-monitoring/tabs/dispute-inbox/dispute-inbox.component').then(
+        (m) => m.DisputeInboxComponent,
+      ),
+    canActivate: [authGuard, roleGuard],
+    data: {
+      permissions: ['workspace:dashboard'],
+    },
+  },
+  {
+    path: 'dashboard/dispute-monitoring/causelist',
+    loadComponent: () =>
+      import('./pages/dispute-monitoring/tabs/dispute-causelist/dispute-causelist.component').then(
+        (m) => m.DisputeCauselistComponent,
+      ),
+    canActivate: [authGuard, roleGuard],
+    data: {
+      permissions: ['workspace:dashboard'],
+    },
+  },
+  {
+    path: 'dashboard/dispute-monitoring/statistics',
+    loadComponent: () =>
+      import('./pages/dispute-monitoring/tabs/dispute-statistics/dispute-statistics.component').then(
+        (m) => m.DisputeStatisticsComponent,
+      ),
+    canActivate: [authGuard, roleGuard],
+    data: {
+      permissions: ['workspace:dashboard'],
+    },
+  },
+  {
+    path: 'dashboard/dispute-monitoring/overwatch',
+    loadComponent: () =>
+      import('./pages/dispute-monitoring/tabs/dispute-overwatch/dispute-overwatch.component').then(
+        (m) => m.DisputeOverwatchComponent,
+      ),
+    canActivate: [authGuard, roleGuard],
+    data: {
       permissions: ['workspace:dashboard'],
     },
   },

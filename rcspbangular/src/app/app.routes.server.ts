@@ -26,6 +26,14 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Client,
   },
   {
+    path: 'dashboard/audit/report-page/:id',
+    renderMode: RenderMode.Client,
+  },
+  {
+    path: 'dashboard/disputes/:caseId',
+    renderMode: RenderMode.Client,
+  },
+  {
     path: '**',
     renderMode: RenderMode.Prerender,
   },

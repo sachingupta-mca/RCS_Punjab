@@ -12,6 +12,7 @@ using RcsPunjabCoperateSociety.Models;
 using RcsPunjabCoperateSociety.Repositories.Interfaces;
 using RcsPunjabCoperateSociety.Services.Interfaces;
 using RcsPunjabCoperateSociety.Models.Workflow;
+using RcsPunjabCoperateSociety.Models.Society;
 
 namespace RcsPunjabCoperateSociety.Services;
 
@@ -23,6 +24,7 @@ public class ApplicationRegistrationService : IApplicationRegistrationService
     private readonly ILogger<ApplicationRegistrationService> _logger;
     private readonly IWorkflowCasesRepository _workflowCasesRepository;
     private readonly string _documentsRoot;
+    private readonly ICertificateGenerationService _certificateGenerationService;
     private const string RegistrationDocumentsFolder = "registrations";
 
     public ApplicationRegistrationService(
@@ -31,13 +33,15 @@ public class ApplicationRegistrationService : IApplicationRegistrationService
         IMapper mapper,
         IOptions<FileStorageOptions> fileStorageOptions,
         ILogger<ApplicationRegistrationService> logger,
-        IWorkflowCasesRepository workflowCasesRepository)
+        IWorkflowCasesRepository workflowCasesRepository,
+        ICertificateGenerationService certificateGenerationService)
     {
         _repository = repository;
         _applicableActRepository = applicableActRepository;
         _mapper = mapper;
         _logger = logger;
         _workflowCasesRepository = workflowCasesRepository;
+        _certificateGenerationService = certificateGenerationService;
         _documentsRoot = ResolveDocumentsRoot(fileStorageOptions?.Value);
     }
 
@@ -47,7 +51,8 @@ public class ApplicationRegistrationService : IApplicationRegistrationService
         var application = await _repository.UpsertSocietyContactDetailsAsync(contactDetails, request.ApplicantUserId, request.CreatedByUserId, cancellationToken);
         _logger.LogInformation("Society contact details saved for application {ApplicationId}", application.ApplicationId);
         return _mapper.Map<ApplicationRegistrationSummaryDto>(application);
-    }
+    } 
+
 
     public async Task<ApplicationRegistrationSummaryDto> UpdateSocietyContactDetailsAsync(SocietyContactDetailsRequestDto request, CancellationToken cancellationToken)
     {
@@ -393,6 +398,38 @@ public class ApplicationRegistrationService : IApplicationRegistrationService
             applicationId,
             request.CertificateNumber);
 
+        // Generate Certificate PDF
+        // Create a temporary SocietyMaster object for generation (since the real one isn't created yet)
+        var tempSociety = new SocietyMaster
+        {
+            RegistrationNumber = request.CertificateNumber,
+            SocietyName = application.SocietyContactDetails.ProposedSocietyName,
+            RegisteredAddress = application.SocietyContactDetails.ProposedRegisteredAddress,
+            // DistrictName = application.SocietyContactDetails.DistrictName, // Removed as property doesn't exist on SocietyMaster
+            RegistrationDate = request.RegistrationDate,
+            // Additional details if needed
+        };
+
+        var pdfBytes = _certificateGenerationService.GenerateCertificate(application, tempSociety);
+        
+        // Save PDF to storage
+        var fileName = $"Certificate_{request.CertificateNumber}_{application.ApplicationNumber}.pdf"; 
+        // Sanitize filename
+        foreach (var invalidChar in Path.GetInvalidFileNameChars())
+        {
+            fileName = fileName.Replace(invalidChar, '_');
+        }
+
+        var relativePath = BuildRelativeStoragePath(applicationId, fileName);
+        var absolutePath = GetAbsolutePath(relativePath);
+
+        Directory.CreateDirectory(Path.GetDirectoryName(absolutePath)!);
+        await File.WriteAllBytesAsync(absolutePath, pdfBytes, cancellationToken);
+
+        // Update request with generated path
+        request.CertificatePath = NormalizeRelativePath(relativePath);
+        request.CertificateIssuedOn = DateTime.UtcNow;
+
         // Create society master record and map user
         var societyId = await _repository.CreateSocietyFromApplicationAsync(
             applicationId,
@@ -421,6 +458,50 @@ public class ApplicationRegistrationService : IApplicationRegistrationService
             CertificateIssuedOn = request.CertificateIssuedOn ?? DateTime.UtcNow,
             Message = $"Certificate issued successfully. Society '{application.SocietyContactDetails.ProposedSocietyName}' has been registered with ID {societyId}. The applicant has been mapped to the society and their role updated to 'societyuser'."
         };
+    }
+
+    public async Task<(string FileName, byte[] Content, string ContentType)?> GetCertificateAsync(Guid applicationId, CancellationToken cancellationToken)
+    {
+        var application = await _repository.GetAsync(applicationId, cancellationToken);
+        if (application is null)
+        {
+            return null;
+        }
+
+        if (application.SocietyDetails is null || string.IsNullOrWhiteSpace(application.SocietyDetails.CertificatePath))
+        {
+            return null;
+        }
+
+        var storagePath = application.SocietyDetails.CertificatePath;
+        var absolutePath = ResolveExistingDocumentPath(storagePath);
+        
+        if (string.IsNullOrWhiteSpace(absolutePath))
+        {
+            _logger.LogWarning("Certificate file not found for application {ApplicationId} at path {StoragePath}", applicationId, storagePath);
+            return null;
+        }
+
+        try 
+        {
+            var content = await File.ReadAllBytesAsync(absolutePath, cancellationToken);
+            var fileName = Path.GetFileName(storagePath);
+            var contentType = "application/pdf"; // Certificates are typically PDFs
+            
+            // Try to detect content type if possible, otherwise default to PDF
+            new FileExtensionContentTypeProvider().TryGetContentType(fileName, out var detectedType);
+            if (!string.IsNullOrWhiteSpace(detectedType))
+            {
+                contentType = detectedType;
+            }
+
+            return (fileName, content, contentType);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error reading certificate file for application {ApplicationId}", applicationId);
+            throw;
+        }
     }
 
 
