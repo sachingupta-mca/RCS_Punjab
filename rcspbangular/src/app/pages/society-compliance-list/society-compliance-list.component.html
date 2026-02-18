@@ -1,0 +1,105 @@
+<app-portal-shell
+  pageTitle="My Audit Observations"
+  breadcrumbParentLabel="Dashboard"
+  breadcrumbParentLink="/dashboard"
+  breadcrumbLabel="Audit Compliance"
+  activeNav="Audit Compliance"
+>
+  <div class="space-y-6">
+    <section class="border border-slate-200 bg-sky-50 px-6 py-8 shadow-sm">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase text-slate-1000">
+            Society Module / Audit Compliance
+          </p>
+          <h1 class="mt-2 text-3xl font-semibold text-slate-1000">
+            Pending Audit Observations
+          </h1>
+          <p class="mt-2 text-sm text-slate-1000">
+            View audit objections raised against your society and submit your replies with evidence.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white p-6 shadow-sm">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 mb-6">
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+          <dt class="truncate text-xs font-medium text-slate-500 uppercase">Total Paras</dt>
+          <dd class="mt-1 text-2xl font-semibold text-slate-900">{{ paras().length }}</dd>
+        </div>
+        <div class="rounded-lg border border-amber-200 bg-amber-50 p-4">
+          <dt class="truncate text-xs font-medium text-amber-700 uppercase">Pending Reply</dt>
+          <dd class="mt-1 text-2xl font-semibold text-amber-900">
+            {{ getCount('PENDING') }}
+          </dd>
+        </div>
+        <div class="rounded-lg border border-green-200 bg-green-50 p-4">
+          <dt class="truncate text-xs font-medium text-green-700 uppercase">Reply Submitted</dt>
+          <dd class="mt-1 text-2xl font-semibold text-green-900">
+            {{ getCount('SUBMITTED') }}
+          </dd>
+        </div>
+      </div>
+
+      <div class="overflow-hidden border border-slate-200 rounded-lg">
+        <table class="min-w-full divide-y divide-slate-200">
+          <thead class="bg-slate-50">
+            <tr>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-semibold uppercase text-slate-1000">Para No</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-semibold uppercase text-slate-1000">Subject / Objection</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-semibold uppercase text-slate-1000">Amount Involved</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-semibold uppercase text-slate-1000">Status</th>
+              <th scope="col" class="px-6 py-3 text-right text-xs font-semibold uppercase text-slate-1000">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 bg-white">
+            @for (para of paras(); track para.id) {
+              <tr class="hover:bg-slate-50 transition">
+                <td class="whitespace-nowrap px-6 py-4 text-sm font-medium text-slate-900">
+                  Para #{{ para.paraNumber }}
+                </td>
+                <td class="px-6 py-4 text-sm text-slate-1000">
+                  <div class="font-medium text-slate-900">{{ para.title }}</div>
+                  <div class="text-xs text-slate-500 truncate max-w-xs">{{ para.description }}</div>
+                </td>
+                <td class="whitespace-nowrap px-6 py-4 text-sm text-slate-1000">
+                  @if (para.amount > 0) {
+                    <span class="font-medium text-red-600">₹ {{ para.amount | number }}</span>
+                  } @else {
+                    <span class="text-slate-400">-</span>
+                  }
+                </td>
+                <td class="whitespace-nowrap px-6 py-4 text-sm">
+                  <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
+                    [ngClass]="{
+                      'bg-amber-100 text-amber-800': para.status === 'PENDING',
+                      'bg-blue-100 text-blue-800': para.status === 'SUBMITTED',
+                      'bg-green-100 text-green-800': para.status === 'SETTLED'
+                    }">
+                    {{ para.status === 'SUBMITTED' ? 'Reply Sent' : para.status }}
+                  </span>
+                </td>
+                <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
+                  <button
+                    (click)="navigateToReply(para.id)"
+                    class="text-sky-600 hover:text-sky-900"
+                  >
+                    {{ para.status === 'PENDING' ? 'Submit Reply' : 'View Reply' }}
+                  </button>
+                </td>
+              </tr>
+            }
+            @if (paras().length === 0) {
+                <tr>
+                    <td colspan="5" class="px-6 py-10 text-center text-sm text-slate-500">
+                        No audit paras found for your society.
+                    </td>
+                </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</app-portal-shell>

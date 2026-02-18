@@ -132,10 +132,19 @@ export class AuditReportPageComponent implements OnInit {
   readonly attachmentsForm = this.fb.group({ files: this.fb.array([]) });
 
   ngOnInit() {
-    const id = this.route.snapshot.paramMap.get('id');
+    // 1. Try standard 'id'
+    let id = this.route.snapshot.paramMap.get('id');
+    
+    // 2. Fallback to 'auditId' if needed
+    if (!id) {
+        id = this.route.snapshot.paramMap.get('auditId');
+    }
+
     if (id) {
       this.auditId.set(id);
       this.initializeAuditFlow(id);
+    } else {
+        console.error("No Audit ID found in route parameters");
     }
   }
 
@@ -201,7 +210,7 @@ export class AuditReportPageComponent implements OnInit {
     return `${this.rcsBaseUrl}/AuditReports/attachments/${documentId}/view`;
   }
 
-  // --- PAGINATION & INIT LOGIC (Unchanged) ---
+  // --- PAGINATION & INIT LOGIC ---
   fetchQuestionnairePage(auditId: string, page: number, size: number) {
     const url = `${this.questionnaireApiUrl}/${auditId}?pageNumber=${page}&pageSize=${size}`;
     return this.http.get<any>(url).pipe(
@@ -264,7 +273,14 @@ export class AuditReportPageComponent implements OnInit {
         if (data) {
           if (data.financials) { this.financialsForm.patchValue(data.financials); maxStep = 1; }
           if (data.loans) { this.loansForm.patchValue(data.loans); if (maxStep >= 1) maxStep = 2; }
-          if (data.checklist) { this.checklistState.set(data.checklist); if (maxStep >= 2) maxStep = 3; }
+          
+          if (data.checklist) { 
+            // Fix checklist init
+            const cleanChecklist = { ...data.checklist };
+            this.checklistState.set(cleanChecklist); 
+            if (maxStep >= 2) maxStep = 3; 
+          }
+
           if (data.general) {
             this.generalForm.patchValue(data.general);
             if (data.general.isSocietyInLoss === true) { this.generalForm.get('lossReasons')?.enable(); }
@@ -330,43 +346,71 @@ export class AuditReportPageComponent implements OnInit {
     if (this.canNavigateToStep(index)) this.currentStepIndex.set(index);
   }
 
+  // --- SAVE AS DRAFT ---
+  async saveAsDraft() {
+    const currentKey = this.currentStep();
+    // Validate even for draft (or you can relax this)
+    if (this.isStepInvalid(currentKey)) {
+      alert('Please fill in required fields to save draft.');
+      return; 
+    }
+    // Save without advancing
+    await this.saveCurrentStep(false);
+  }
+
+  // --- SAVE AND CONTINUE ---
   async goToNextStep() {
     const currentKey = this.currentStep();
-    let isValid = true;
-
-    if (currentKey === 'financials') isValid = this.financialsForm.valid;
-    if (currentKey === 'loans') isValid = this.loansForm.valid;
-    if (currentKey === 'general') isValid = this.generalForm.valid;
-    if (currentKey === 'auditParas') isValid = this.auditParasForm.valid;
-    if (currentKey === 'attachments') isValid = this.attachmentsForm.valid;
-
-    if (!isValid) {
+    if (this.isStepInvalid(currentKey)) {
       alert('Please fill in all required fields before continuing.');
-      this.financialsForm.markAllAsTouched();
-      this.loansForm.markAllAsTouched();
-      this.generalForm.markAllAsTouched();
+      this.markStepTouched(currentKey);
+      return;
+    }
+    // Save and advance
+    await this.saveCurrentStep(true);
+  }
+
+  private isStepInvalid(stepKey: string): boolean {
+    if (stepKey === 'financials') return this.financialsForm.invalid;
+    if (stepKey === 'loans') return this.loansForm.invalid;
+    if (stepKey === 'general') return this.generalForm.invalid;
+    if (stepKey === 'auditParas') return this.auditParasForm.invalid;
+    if (stepKey === 'attachments') return this.attachmentsForm.invalid;
+    return false;
+  }
+
+  private markStepTouched(stepKey: string) {
+    if (stepKey === 'financials') this.financialsForm.markAllAsTouched();
+    if (stepKey === 'loans') this.loansForm.markAllAsTouched();
+    if (stepKey === 'general') this.generalForm.markAllAsTouched();
+  }
+
+  // --- REFACTORED SAVE LOGIC ---
+  async saveCurrentStep(advanceStep: boolean) {
+    // 1. Safeguard against empty ID
+    const currentId = this.auditId();
+    if (!currentId || currentId === '00000000-0000-0000-0000-000000000000') {
+      console.error('Critical Error: Audit ID is missing or invalid.');
+      alert('Audit ID is missing. Please reload.');
       return;
     }
 
-    await this.saveCurrentStep();
-  }
-
-  async saveCurrentStep() {
     this.saving.set(true);
     const currentKey = this.currentStep();
 
-    // --- BULK UPLOAD TRIGGER ---
+    // 2. Attachments handled separately
     if (currentKey === 'attachments') {
-        await this.submitBulkAttachments();
+        await this.submitBulkAttachments(advanceStep);
         return;
     }
 
-    // --- NORMAL SAVE LOGIC ---
+    // 3. Prepare payload - FIXED ORDERING
     const stepData = this.getStepData(currentKey);
+    
     const payload = {
-      auditId: this.auditId(),
-      status: 'DRAFT', 
-      ...stepData
+      ...stepData,             // <--- 1. Spread data first (risky data)
+      auditId: currentId,      // <--- 2. Overwrite with explicit ID (safe data)
+      status: 'DRAFT'          // <--- 3. Explicit status
     };
 
     let endpoint = '';
@@ -382,61 +426,77 @@ export class AuditReportPageComponent implements OnInit {
     try {
       await this.http.post(`${this.rcsBaseUrl}/${endpoint}`, payload).toPromise();
 
-      const nextIndex = this.currentStepIndex() + 1;
-      if (nextIndex > this.highestAccessibleStep()) {
-        this.highestAccessibleStep.set(nextIndex);
-      }
-
-      if (nextIndex < this.steps.length) {
-        this.currentStepIndex.set(nextIndex);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (advanceStep) {
+        // Move Forward
+        const nextIndex = this.currentStepIndex() + 1;
+        if (nextIndex > this.highestAccessibleStep()) {
+          this.highestAccessibleStep.set(nextIndex);
+        }
+        if (nextIndex < this.steps.length) {
+          this.currentStepIndex.set(nextIndex);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      } else {
+        // Stay Put
+        alert('Draft saved successfully.');
+        this.saving.set(false);
       }
 
     } catch (err) {
       console.error(`Failed to save ${currentKey}`, err);
       alert('Failed to save progress. Please try again.');
+      this.saving.set(false); 
     } finally {
-      this.saving.set(false);
+        if (advanceStep) {
+            this.saving.set(false);
+        }
     }
   }
 
-  async submitBulkAttachments() {
+  async submitBulkAttachments(advanceStep: boolean) {
     const rows = this.attachmentsForm.getRawValue().files as any[]; 
-
     const formData = new FormData();
     const metaList: any[] = [];
     let fileCount = 0;
 
     for (let i = 0; i < rows.length; i++) {
         const row = rows[i];
-
         if (row.rawFile instanceof File) {
-
             formData.append('files', row.rawFile);
-            
             metaList.push({
                 attachmentType: row.attachmentType,
                 attachmentTitle: row.attachmentTitle,
                 attachmentDescription: row.attachmentDescription
             });
             fileCount++;
-        } else {
-            console.log(`Row ${i} has NO File (Skipping upload for this row)`);
         }
     }
 
+    // Handle case with no new files
     if (rows.length > 0 && fileCount === 0) {
-        alert("No new files detected. Please re-select files to upload.");
-        this.saving.set(false);
+        if (advanceStep) {
+             this.submitFinalReport();
+        } else {
+             alert("No new files to save as draft.");
+             this.saving.set(false);
+        }
         return;
     }
 
     formData.append('metadataJson', JSON.stringify(metaList));
+    const statusToSend = advanceStep ? 'SUBMITTED' : 'DRAFT';
+    formData.append('status', statusToSend);
 
     try {
         const url = `${this.rcsBaseUrl}/AuditReports/${this.auditId()}/attachments`;
         await lastValueFrom(this.http.post(url, formData));
-        this.submitFinalReport();
+        
+        if (advanceStep) {
+            this.submitFinalReport();
+        } else {
+            alert('Attachments saved as draft.');
+            this.saving.set(false);
+        }
     } catch (err) {
         console.error('Bulk upload failed', err);
         alert('Upload failed. Please try again.');
@@ -474,8 +534,16 @@ export class AuditReportPageComponent implements OnInit {
     switch (stepKey) {
       case 'financials': return this.financialsForm.getRawValue();
       case 'loans': return this.loansForm.getRawValue();
-      case 'checklist': return this.checklistState();
       case 'general': return this.generalForm.getRawValue();
+      case 'auditParas': return { paras: this.auditParasForm.getRawValue().paras }; 
+      
+      case 'checklist': 
+        // Create copy and remove 'auditId' if it exists to be safe
+        const cleanState = { ...this.checklistState() };
+        if ('auditId' in cleanState) delete (cleanState as any).auditId;
+        if ('id' in cleanState) delete (cleanState as any).id;
+        return cleanState;
+
       case 'questionnaire': 
         this.cacheCurrentPageAnswers();
         const answers = Object.keys(this.localAnswerCache).map(qId => {
@@ -488,7 +556,6 @@ export class AuditReportPageComponent implements OnInit {
         });
         return { answers };
 
-      case 'auditParas': return { paras: this.auditParasForm.getRawValue().paras }; 
       default: return {};
     }
   }

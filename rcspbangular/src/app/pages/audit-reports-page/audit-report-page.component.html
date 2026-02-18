@@ -676,6 +676,17 @@
         >
           Back
         </button>
+
+        @if (currentStep() === 'attachments') {
+          <button
+            type="button"
+            class="border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-sky-700 disabled:opacity-50 flex items-center gap-2"
+            (click)="saveAsDraft()"
+            [disabled]="saving()"
+          >
+            <span class="ux-icon text-lg">save</span> Save Draft
+          </button>
+        }
         
         <button
           class="bg-sky-600 px-6 py-2 text-sm font-semibold text-white hover:bg-sky-700 shadow-sm disabled:bg-slate-400 flex items-center gap-2"

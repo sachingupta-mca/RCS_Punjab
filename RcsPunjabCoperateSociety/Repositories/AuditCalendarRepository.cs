@@ -163,16 +163,13 @@ namespace RcsPunjabCoperateSociety.Repositories
                 FROM audit_calendar a
                 INNER JOIN society_master sm ON a.society_id = sm.society_id
                 LEFT JOIN type_of_society t ON sm.type_of_society_id = t.type_id
+                
+                LEFT JOIN audit_thrift_credit_cooperative_society r ON a.calendar_id = r.calendar_id 
 
                 WHERE a.assigned_inspector_id = @UserId 
                 AND a.status = 'AC_APPROVED'
                 
-                AND NOT EXISTS (
-                    SELECT 1 
-                    FROM audit_thrift_credit_cooperative_society r 
-                    WHERE r.calendar_id = a.calendar_id 
-                    AND r.status = 'AR_SUBMITTED'
-                )
+                AND (r.status = 'AR_DRAFT' OR r.status IS NULL)
                 
                 ORDER BY a.actual_audit_date DESC;";
 

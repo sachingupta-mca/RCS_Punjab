@@ -86,6 +86,13 @@ let sidebarmenuitem: SidebarMenuItem[] = [
         isVisible: false,
       },
       {
+        label: 'Audit Compliance Meetings',
+        icon: 'groups', 
+        href: '/dashboard/audit-compliance-meeting', 
+        requiredPermissions: ['sidebar:para_removal'],
+        isVisible: false,
+      },
+      {
         label: 'Para Removal',
         icon: 'rule',
         requiredPermissions: ['sidebar:para_removal'],
@@ -104,6 +111,22 @@ let sidebarmenuitem: SidebarMenuItem[] = [
         icon: 'groups',
         requiredPermissions: ['sidebar:compliance_committees'],
         href: '/dashboard/audit/committees',
+        isVisible: false,
+      },
+    ],
+  },
+  {
+    label: 'Society Compliance',
+    icon: 'verified_user', 
+    accent: 'bg-orange-500/20 text-orange-100',
+    requiredPermissions: ['sidebar:para_removal'], 
+    isVisible: false,
+    children: [
+      {
+        label: 'My Audit Observations',
+        icon: 'fact_check',
+        requiredPermissions: ['sidebar:para_removal'],
+        href: '/dashboard/society/compliance', 
         isVisible: false,
       },
     ],
