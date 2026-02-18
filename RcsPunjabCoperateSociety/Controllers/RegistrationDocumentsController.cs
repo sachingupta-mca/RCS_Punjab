@@ -21,13 +21,9 @@ public class RegistrationDocumentsController : ControllerBase
         var result = await _applicationRegistrationService.GetDocumentRequirementsAsync(applicationId, cancellationToken);
         return Ok(result);
     }
-
     [HttpPost]
     [Consumes("multipart/form-data")]
-    public async Task<ActionResult<DocumentUploadDto>> UploadDocumentAsync(
-        Guid applicationId,
-        [FromForm] DocumentUploadFormRequestDto request,
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<DocumentUploadDto>> UploadDocumentAsync(Guid applicationId,[FromForm] DocumentUploadFormRequestDto request,CancellationToken cancellationToken)
     {
         var document = await _applicationRegistrationService.UploadDocumentAsync(
             applicationId,

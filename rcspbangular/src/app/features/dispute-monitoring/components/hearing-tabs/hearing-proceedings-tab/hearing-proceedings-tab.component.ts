@@ -109,6 +109,7 @@ export class HearingProceedingsTabComponent implements OnInit {
         formValue.isFinalHearing || !formValue.nextHearingDate
           ? undefined
           : new Date(formValue.nextHearingDate).toISOString(),
+      nextHearingTime: formValue.hearingTime || '10:00',
       partiesAttended: attendees.join(', '),
       isFinalHearing: formValue.isFinalHearing,
       isExParte: formValue.isExParte,

@@ -247,7 +247,7 @@ namespace RcsPunjabCoperateSociety.Repositories
 
             // Get next hearing date
             var nextHearingSql = @"
-                SELECT next_hearing_date
+                SELECT hearing_date
                 FROM dispute_hearings
                 WHERE case_id = @CaseId
                   AND status = 'SCHEDULED'

@@ -7,61 +7,83 @@
 >
   <div class="flex h-[calc(100vh-140px)] gap-6 overflow-hidden">
     @if (!hearing()) {
-        <div class="w-full h-full overflow-hidden flex flex-col bg-slate-50 border border-slate-200 rounded-xl">
-             <div class="p-6 border-b border-slate-200 flex items-center justify-between bg-white">
+      <div class="space-y-6 w-full">
+         <!-- Page Header Section -->
+         <section class="border border-sky-200 bg-sky-50 px-6 py-8 shadow-sm">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+               <div>
+                  <p class="text-xs font-semibold uppercase text-slate-1000">
+                  Dispute Monitoring
+                  </p>
+                  <h1 class="mt-2 text-3xl font-semibold text-slate-1000">
+                  Scheduled Hearings
+                  </h1>
+                  <p class="mt-2 text-sm text-slate-1000">
+                  Select a hearing below to conduct proceedings and record actions.
+                  </p>
+               </div>
+            </div>
+         </section>
+         
+         <section class="bg-white p-6 shadow-sm">
+             <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between mb-4">
                 <div>
-                   <h3 class="text-lg font-bold text-slate-900">Scheduled Hearings</h3>
-                   <p class="text-sm text-slate-500">Select a hearing to conduct proceedings</p>
+                  <h2 class="text-xl font-semibold text-slate-1000">Upcoming Hearings</h2>
                 </div>
              </div>
-             
-             <div class="flex-1 overflow-auto">
+
+             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-200">
-                  <thead class="bg-slate-50 sticky top-0 z-10">
+                  <thead>
                     <tr>
-                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Case Number</th>
-                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Subject</th>
-                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Date & Time</th>
-                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Parties</th>
-                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
-                      <th scope="col" class="relative px-6 py-3">
-                        <span class="sr-only">Action</span>
-                      </th>
+                      <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">Case Number</th>
+                      <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">Subject</th>
+                      <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">Date & Time</th>
+                      <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">Parties</th>
+                      <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">Status</th>
+                      <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">Actions</th>
                     </tr>
                   </thead>
-                  <tbody class="bg-white divide-y divide-slate-200">
+                  <tbody class="divide-y divide-slate-100">
                     @for (item of upcomingHearings(); track item.hearingId) {
-                    <tr class="hover:bg-slate-50 transition-colors cursor-pointer" (click)="viewCaseDetails(item.caseId)">
-                      <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-sky-600">
-                        {{ item.caseNumber }}
+                    <tr class="text-sm text-slate-1000 transition hover:bg-slate-50">
+                      <td class="whitespace-nowrap px-4 py-4 font-medium text-slate-1000">
+                         <span class="text-sky-600 font-medium">
+                           {{ item.caseNumber }}
+                         </span>
                       </td>
-                      <td class="px-6 py-4 text-sm text-slate-900">
+                      <td class="px-4 py-4 text-slate-1000">
                          {{ item.subject }}
                       </td>
-                      <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                      <td class="whitespace-nowrap px-4 py-4 text-slate-1000">
                         <div class="flex flex-col">
-                            <span class="font-medium text-slate-900">{{ item.hearingDate | date:'mediumDate' }}</span>
-                            <span>{{ item.hearingTime || 'N/A' }}</span>
+                            <span class="font-medium">{{ item.hearingDate | date:'mediumDate' }}</span>
+                            <span class="text-xs text-slate-500">{{ item.hearingTime || 'N/A' }}</span>
                         </div>
                       </td>
-                      <td class="px-6 py-4 text-sm text-slate-500">
+                      <td class="px-4 py-4 text-slate-1000">
                          <div class="flex flex-col gap-1">
-                            <span class="text-xs"><span class="font-semibold text-slate-700">Pet:</span> {{ item.petitionerName }}</span>
-                            <span class="text-xs"><span class="font-semibold text-slate-700">Res:</span> {{ item.respondentName }}</span>
+                            <span class="text-xs"><span class="font-semibold">Pet:</span> {{ item.petitionerName }}</span>
+                            <span class="text-xs"><span class="font-semibold">Res:</span> {{ item.respondentName }}</span>
                          </div>
                       </td>
-                       <td class="px-6 py-4 whitespace-nowrap">
-                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                       <td class="px-4 py-4 whitespace-nowrap">
+                        <span class="inline-flex bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-1000 rounded-full">
                           {{ item.status }}
                         </span>
                       </td>
-                      <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        <span class="text-sky-600 hover:text-sky-900">View Case Details</span>
+                      <td class="px-4 py-4 whitespace-nowrap">
+                        <a 
+                          [routerLink]="['/dashboard/dispute-monitoring/hearing', item.hearingId]"
+                          class="inline-flex items-center gap-1 border border-sky-600 bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-sky-700 rounded decoration-0 cursor-pointer">
+                          <mat-icon class="text-[18px] w-[18px] h-[18px] leading-[18px]">gavel</mat-icon>
+                          Conduct
+                        </a>
                       </td>
                     </tr>
                     } @empty {
                         <tr>
-                            <td colspan="6" class="px-6 py-12 text-center text-slate-500">
+                            <td colspan="6" class="px-6 py-12 text-center text-slate-500 border-dashed border-slate-200">
                                 <div class="flex flex-col items-center justify-center">
                                     <mat-icon class="text-4xl text-slate-300 mb-2">event_busy</mat-icon>
                                     <p>No upcoming hearings found.</p>
@@ -72,7 +94,8 @@
                   </tbody>
                 </table>
              </div>
-        </div>
+        </section>
+      </div>
     } @else {
     <!-- Left Side: History -->
     <div class="w-1/3 min-w-[350px] overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-sm">

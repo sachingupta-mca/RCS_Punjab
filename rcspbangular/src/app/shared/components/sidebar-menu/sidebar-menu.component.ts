@@ -51,7 +51,7 @@ export class SidebarMenuComponent implements OnInit {
 
   constructor(
     private readonly permissionService: PermissionService,
-    private readonly cdr: ChangeDetectorRef
+    private readonly cdr: ChangeDetectorRef,
   ) {}
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -128,11 +128,13 @@ export class SidebarMenuComponent implements OnInit {
     if (this.isNavActive(item.label)) {
       return true;
     }
-    return item.children?.some((child) => this.matchesActive(child.label)) ?? false;
+    return (
+      item.children?.some((child) => this.matchesActive(child.label)) ?? false
+    );
   }
 
   private buildPermissionSet(
-    permissions?: UserPermission[] | null
+    permissions?: UserPermission[] | null,
   ): Set<string> {
     const keys = new Set<string>();
     const source =
@@ -167,10 +169,11 @@ export class SidebarMenuComponent implements OnInit {
       if (!item.children?.length) {
         continue;
       }
+      const isParentActive = this.matchesActive(item.label);
       const hasActiveChild = item.children.some((child) =>
-        this.matchesActive(child.label)
+        this.matchesActive(child.label),
       );
-      if (hasActiveChild) {
+      if (hasActiveChild || isParentActive) {
         this.expandedParents.add(item.label);
       }
     }

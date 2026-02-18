@@ -54,6 +54,7 @@ export interface UpdateHearingRequest {
   proceedings?: string;
   internalNotes?: string;
   nextHearingDate?: string;
+  nextHearingTime?: string;
   partiesAttended?: string;
   isFinalHearing?: boolean;
   isExParte?: boolean;

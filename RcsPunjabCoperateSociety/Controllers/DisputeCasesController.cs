@@ -64,7 +64,7 @@ namespace RcsPunjabCoperateSociety.Controllers
             try
             {
                 var result = await _service.SubmitCaseAsync(request, userId, cancellationToken);
-                return Ok(result);
+                return Ok(new { Message = "Case submitted successfully.", Data = result });
             }
             catch(KeyNotFoundException ex)
             {
@@ -154,7 +154,7 @@ namespace RcsPunjabCoperateSociety.Controllers
             try
             {
                 var result = await _service.DeleteCaseAsync(caseId, userId, cancellationToken);
-                if (result) return NoContent();
+                if (result) return Ok(new { Message = "Case deleted successfully." });
                 return BadRequest("Failed to delete case.");
             }
             catch (KeyNotFoundException ex)

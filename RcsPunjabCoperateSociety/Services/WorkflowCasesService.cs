@@ -1517,7 +1517,8 @@ public class WorkflowCasesService : IWorkflowCasesService
             };
 
             // Get assigned role from master definition or row
-            var statusDef = WorkflowMasterDefinitions.GetStatus(statusCode);
+            // Get assigned role from master definition or row
+            WorkflowMasterDefinitions.TryGetStatus(statusCode, out var statusDef);
             assignedRole = statusDef?.AssignedRole ?? row.AssignedRole ?? "Unknown";
         }
         else

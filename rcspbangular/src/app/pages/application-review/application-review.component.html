@@ -73,7 +73,7 @@
             {{ caseDetail()?.caseId }} – {{ caseDetail()?.societyName }}
           </h1>
         </div>
-        <div class="text-right">
+        <!-- <div class="text-right">
           <span
             class="inline-flex items-center  bg-[#ffb020]/15 px-4 py-1.5 text-sm font-semibold text-[#b46900]"
           >
@@ -82,7 +82,7 @@
           <p class="text-xs text-[#205279]">
             Forwarded by {{ caseDetail()?.forwardedBy }}
           </p>
-        </div>
+        </div> -->
       </div>
     </div>
 
@@ -348,9 +348,19 @@
         <div class=" border border-[#dbe6f6] bg-white/95 p-4 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h3 class="text-base font-semibold text-[#102540]">Actions</h3>
-            <span class="text-xs uppercasetext-[#7a8fac]">
+            <!-- <span class="text-xs uppercasetext-[#7a8fac]">
               {{ enabledActionCount() }} available
-            </span>
+            </span> -->
+            <div class="text-right">
+              <span
+                class="inline-flex items-center  bg-[#ffb020]/15 px-4 py-1.5 text-sm font-semibold text-[#b46900]"
+              >
+                {{ formatStatus(caseDetail()?.currentStatus!) }}
+              </span>
+              <p class="text-xs text-[#205279]">
+                Forwarded by {{ caseDetail()?.forwardedBy }}
+              </p>
+            </div>
           </div>
           <!-- <div class="mt-4 overflow-x-auto">
             <div class="flex min-w-max flex-wrap gap-3">
@@ -610,7 +620,7 @@
           </div>
         </div>
 
-        <div class=" border border-[#dbe6f6] bg-white/95 p-4 shadow-sm">
+        <!-- <div class=" border border-[#dbe6f6] bg-white/95 p-4 shadow-sm">
           <h3 class="text-base font-semibold text-slate-1000">
             File Movement History
           </h3>
@@ -633,7 +643,7 @@
             </li>
             }
           </ul>
-        </div>
+        </div> -->
       </div>
     </div>
   </div>

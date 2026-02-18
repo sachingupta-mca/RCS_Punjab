@@ -111,8 +111,24 @@ namespace RcsPunjabCoperateSociety.Services
             // But DisputeMonitoringRepository.UpdateHearingAsync uses UPDATE RETURNING *, so it might return null if no row updated.
             // Actually my implementation of UpdateHearingAsync in DisputeMonitoringRepository uses QuerySingleAsync, so it will throw if not found.
             
-            // We can just forward the request
-            return await _monitoringRepository.UpdateHearingAsync(request, cancellationToken);
+            // Update the current hearing
+            var updatedHearing = await _monitoringRepository.UpdateHearingAsync(request, cancellationToken);
+            
+            // If NextHearingDate is provided, create a new hearing record
+            if (request.NextHearingDate.HasValue)
+            {
+                 var newHearing = new CreateHearingDto
+                 {
+                     CaseId = updatedHearing.CaseId,
+                     HearingDate = request.NextHearingDate.Value,
+                     HearingTime = request.NextHearingTime ?? "10:00",
+                     CreatedBy = userId
+                 };
+                 
+                 await _monitoringRepository.CreateHearingAsync(newHearing, cancellationToken);
+            }
+
+            return updatedHearing;
         }
 
         public async Task<bool> GenerateSummonsAsync(Guid caseId, Guid hearingId, CancellationToken cancellationToken)
