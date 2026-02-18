@@ -14,7 +14,7 @@ namespace RcsPunjabCoperateSociety.Repositories.Interfaces
         Task<Guid> GetAuditReportIdAsync(Guid calendarId, CancellationToken cancellationToken);
         Task InsertQuestionnaireAnswersAsync(AuditQuestionnaireSubmitDto dto, int societyTypeId, Guid reportId, CancellationToken cancellationToken);
         Task SaveAuditParasAsync(Guid reportId, int societyTypeId, List<AuditParaItemDto> paras, CancellationToken cancellationToken);
-        Task<AuditAttachmentDto> InsertAuditDocumentAsync(int societyTypeId, Guid reportId, string attachmentType, string attachmentTitle, string? attachmentDesc, string originalFileName, string storagePath, CancellationToken cancellationToken);
+        Task<AuditAttachmentDto> InsertAuditDocumentAsync(int societyTypeId, Guid reportId, string attachmentType, string attachmentTitle, string? attachmentDesc, string originalFileName, string storagePath, string status, CancellationToken cancellationToken);
         Task UpdateReportStatusAsync(Guid reportId, string newStatus, IDbTransaction transaction);
         Task<IEnumerable<AuditQuestionnaireResponseDto>> GetQuestionnaireWithAnswersAsync(Guid auditId, CancellationToken cancellationToken);
         Task<AuditReportMasterDto?> GetAuditReportAsync(Guid calendarId, CancellationToken cancellationToken);

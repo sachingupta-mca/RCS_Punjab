@@ -104,7 +104,7 @@ public class WorkflowMasterSeeder
         new("AR_RETURN", "Audit Report Returned", "AR_PENDING_SR_AUDITOR", "AC_RETURNED_TO_INSPECTOR", "actions:audit_report_return", "Sr. Auditor Returns Audit Report to Audit Inspector"),
         new("AR_FORWARD_TO_AR", "Audit Report Forwarded to Asst. Registrar", "AR_PENDING_SR_AUDITOR", "AR_PENDING_WITH_AR", "actions:audit_report_forward_to_ar", "Sr. Auditor verifies and forward to AR for approval"),
         new("AR_COMPLETED", "Audit Report is Completed", "AR_PENDING_WITH_AR", "AR_COMPLETED", "actions:audit_report_approval", "Asst. Registrar verifies and approves the report"),
-        new("AR_REJECTED", "Audit Report is Rejected", "AR_PENDING_WITH_AR", "AR_COMPLETED", "actions:audit_report_approval", "Asst. Registrar verifies and rejects the report") 
+        new("AR_REJECTED", "Audit Report is Rejected", "AR_PENDING_WITH_AR", "AR_COMPLETED", "actions:audit_report_approval", "Asst. Registrar verifies and rejects the report"), 
 
         // --- Annual Return Module ---
         // 1. Society: Draft -> FILED (Submit)

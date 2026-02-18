@@ -1,0 +1,206 @@
+<app-portal-shell
+  pageTitle="Compliance Meeting Management"
+  breadcrumbParentLabel="Dashboard"
+  breadcrumbParentLink="/dashboard"
+  breadcrumbLabel="Compliance Meetings"
+  activeNav="Audit Compliance"
+>
+  <div class="space-y-6">
+    <section class="border border-slate-200 bg-sky-50 px-6 py-8 shadow-sm">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase text-slate-1000">
+            Audit Module / Compliance
+          </p>
+          <h1 class="mt-2 text-3xl font-semibold text-slate-1000">
+            Audit Compliance Meetings
+          </h1>
+          <p class="mt-2 text-sm text-slate-1000">
+            Manage and schedule monthly compliance review meetings for societies.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button
+            type="button"
+            (click)="navigateToSchedule()"
+            class="inline-flex items-center justify-center gap-2 border border-sky-200 bg-white px-5 py-2 text-sm font-medium text-sky-700 shadow-sm transition hover:bg-sky-50"
+          >
+            <svg
+              class="h-4 w-4"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              aria-hidden="true"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 4v12m6-6H4" />
+            </svg>
+            Schedule Meeting
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white p-6 shadow-sm">
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-4">
+        <label class="text-xs font-semibold uppercase text-slate-1000">
+          Search
+          <div class="relative mt-2">
+            <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center">
+              <svg
+                class="h-5 w-5 text-slate-1000"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="m13.5 13.5 3 3M9.5 5.5A4 4 0 1 1 5.5 9.5 4 4 0 0 1 9.5 5.5Z"
+                />
+              </svg>
+            </span>
+            <input
+              type="text"
+              placeholder="Search by society or meeting title..."
+              class="w-full border border-slate-200 bg-slate-50 py-3 pl-12 pr-4 text-sm text-slate-1000 placeholder:text-slate-1000 focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100"
+              [value]="searchText()"
+              (input)="searchText.set($any($event.target).value)"
+            />
+          </div>
+        </label>
+
+        <label class="text-xs font-semibold uppercase text-slate-1000">
+          Status
+          <select
+            class="mt-2 w-full border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-1000 focus:outline-none focus:ring-2 focus:ring-sky-100"
+            [value]="statusFilter()"
+            (change)="statusFilter.set($any($event.target).value)"
+          >
+            <option value="">All</option>
+            <option value="SCHEDULED">Scheduled</option>
+            <option value="CONCLUDED">Concluded</option>
+          </select>
+        </label>
+
+        <label class="text-xs font-semibold uppercase text-slate-1000">
+          Meeting Date (From)
+          <input
+            type="date"
+            class="mt-2 w-full border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-1000 focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100"
+          />
+        </label>
+
+        <div class="flex items-end gap-2">
+          <button
+            type="button"
+            (click)="applyFilters()"
+            class="inline-flex items-center gap-2 border border-sky-200 bg-sky-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-sky-500"
+          >
+            Apply Filters
+          </button>
+          <button
+            type="button"
+            (click)="resetFilters()"
+            class="inline-flex items-center gap-2 border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-1000 shadow-sm transition hover:bg-slate-50"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="loading()" class="mt-8 flex flex-col items-center justify-center text-center">
+        <div class="h-10 w-10 animate-spin border-4 border-slate-200 border-t-sky-500"></div>
+        <p class="mt-4 text-sm font-medium text-slate-1000">Loading meetings...</p>
+      </div>
+
+      <div *ngIf="!loading() && filteredMeetings().length === 0" class="mt-10 border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center">
+        <div class="mx-auto flex h-12 w-12 items-center justify-center bg-slate-100">
+             <svg class="h-6 w-6 text-slate-1000" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+            </svg>
+        </div>
+        <h3 class="mt-2 text-sm font-semibold text-slate-1000">No meetings scheduled</h3>
+        <p class="mt-1 text-sm text-slate-1000">Get started by scheduling a new compliance meeting.</p>
+        <div class="mt-6">
+          <button
+            (click)="navigateToSchedule()"
+             type="button"
+            class="inline-flex items-center bg-sky-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-sky-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+          >
+            <svg class="-ml-0.5 mr-1.5 h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+            </svg>
+            Schedule Meeting
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="!loading() && filteredMeetings().length > 0" class="mt-6 overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200">
+          <thead>
+            <tr>
+              <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">
+                Society Name
+              </th>
+              <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">
+                Meeting Title
+              </th>
+               <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">
+                Meeting Date
+              </th>
+              <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-1000">
+                Status
+              </th>
+              <th scope="col" class="px-4 py-3 text-right text-xs font-semibold uppercase text-slate-1000">
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 bg-white">
+            <tr *ngFor="let meeting of filteredMeetings()" class="group transition hover:bg-slate-50">
+              <td class="whitespace-nowrap px-4 py-4 text-sm font-medium text-slate-1000">
+                {{ meeting.societyName }}
+                <div class="text-xs text-slate-500 font-normal">{{ meeting.societyRegNo }}</div>
+              </td>
+              <td class="whitespace-nowrap px-4 py-4 text-sm text-slate-1000">
+                {{ meeting.title }}
+              </td>
+              <td class="whitespace-nowrap px-4 py-4 text-sm text-slate-1000">
+                {{ meeting.date | date:'mediumDate' }}
+                <div class="text-xs text-slate-500">{{ meeting.time }}</div>
+              </td>
+              <td class="whitespace-nowrap px-4 py-4 text-sm">
+                 <span class="inline-flex items-center" [ngClass]="getStatusConfig(meeting.status).classes">
+                  {{ getStatusConfig(meeting.status).label }}
+                </span>
+              </td>
+              <td class="whitespace-nowrap px-4 py-4 text-right text-sm font-medium">
+                <button
+                   class="text-sky-600 hover:text-sky-900 font-medium text-sm"
+                   title="View Details"
+                 >
+                   View
+                 </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div *ngIf="!loading() && filteredMeetings().length > 0" class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-sm">
+        <p class="text-slate-1000"> 
+          Showing 1-{{ filteredMeetings().length }} of {{ filteredMeetings().length }} 
+        </p>
+        <div class="flex items-center gap-2">
+          <button disabled class="border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-1000 opacity-50 cursor-not-allowed">Prev</button>
+          <span class="text-xs text-slate-1000">Page 1 of 1</span>
+          <button disabled class="border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-1000 opacity-50 cursor-not-allowed">Next</button>
+        </div>
+      </div>
+
+    </section>
+  </div>
+</app-portal-shell>

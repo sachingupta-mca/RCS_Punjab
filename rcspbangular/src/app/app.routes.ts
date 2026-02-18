@@ -32,6 +32,10 @@ import { AuditFeeComponent } from './pages/audit-fee/audit-fee.component';
 import { ComplianceCommitteesComponent } from './pages/compliance-committees/compliance-committees.component';
 import { SocietyAmendmentFormComponent } from './pages/society-amendment-form/society-amendment-form.component';
 import { AuditReportPageComponent } from './pages/audit-reports-page/audit-report-page.component';
+import { AuditComplianceMeetingComponent } from './pages/audit-compliance-meeting-schedule/audit-compliance-meeting-schedule.component';
+import { AuditComplianceMeetingListComponent } from './pages/audit-compliance-meeting-list/audit-compliance-meeting-list.component';
+import { SocietyComplianceListComponent } from './pages/society-compliance-list/society-compliance-list.component';
+import { SocietyComplianceReplyComponent } from './pages/society-compliance-reply/society-compliance-reply.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -308,6 +312,16 @@ export const routes: Routes = [
     },
   },
   {
+    path: 'dashboard/audit-compliance-meeting',
+    component: AuditComplianceMeetingListComponent,
+    title: 'Compliance Meetings'
+  },
+  {
+    path: 'dashboard/audit-compliance-meeting/schedule', 
+    component: AuditComplianceMeetingComponent,
+    title: 'Schedule Meeting Demo'
+  },
+  {
     path: 'dashboard/audit/fees',
     component: AuditFeeComponent,
     canActivate: [authGuard, roleGuard],
@@ -324,6 +338,16 @@ export const routes: Routes = [
       context: 'staff',
       permissions: ['sidebar:compliance_committees', 'workspace:dashboard'],
     },
+  },
+  {
+    path: 'dashboard/society/compliance',
+    component: SocietyComplianceListComponent,
+    title: 'My Audit Observations'
+  },
+  {
+      path: 'dashboard/society/compliance/:paraId/reply',
+      component: SocietyComplianceReplyComponent,
+      title: 'Submit Reply'
   },
   {
     path: 'nodal/user-management',

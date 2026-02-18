@@ -75,11 +75,12 @@ namespace RcsPunjabCoperateSociety.Controllers
 
         [HttpPost("{auditId:guid}/attachments")]
         [Consumes("multipart/form-data")]
-        public async Task<ActionResult> SaveAttachments(Guid auditId, [FromForm] string metadataJson, [FromForm] List<IFormFile> files, CancellationToken cancellationToken)
+        public async Task<ActionResult> SaveAttachments(Guid auditId, [FromForm] string metadataJson, [FromForm] List<IFormFile> files, [FromForm] string? status, CancellationToken cancellationToken)
         {
             var userId = GetCurrentUserId();
-            await _service.SaveAttachmentsAsync(auditId, userId ,metadataJson, files, cancellationToken);
-            return Ok(new { message = "Attachments updated successfully" });
+            await _service.SaveAttachmentsAsync(auditId, userId, metadataJson, files, status, cancellationToken);
+            var isSubmitted = status?.ToUpper() == "SUBMITTED";
+            return Ok(new { message = isSubmitted ? "Audit Report Submitted Successfully" : "Attachments Saved as Draft" });
         }
 
         [HttpGet("Questionnaire/{auditId}")]

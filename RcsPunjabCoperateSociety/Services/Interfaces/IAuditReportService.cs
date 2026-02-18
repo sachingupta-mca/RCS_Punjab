@@ -11,7 +11,7 @@ namespace RcsPunjabCoperateSociety.Services.Interfaces
         Task SaveGeneralObservationsAsync(AuditGeneralUpdateDto dto, CancellationToken cancellationToken);
         Task SaveQuestionnaireAsync(AuditQuestionnaireSubmitDto dto, CancellationToken cancellationToken);
         Task SaveAuditParasAsync(SaveAuditParasRequest dto, CancellationToken cancellationToken);
-        Task SaveAttachmentsAsync(Guid auditId, Guid userId ,string metadataJson, List<IFormFile> files, CancellationToken cancellationToken);
+        Task SaveAttachmentsAsync(Guid auditId, Guid userId ,string metadataJson, List<IFormFile> files, string? status, CancellationToken cancellationToken);
         Task<IEnumerable<AuditQuestionnaireResponseDto>> GetQuestionnaireAsync(Guid auditId, CancellationToken cancellationToken);
         Task<AuditReportMasterDto?> GetAuditReportAsync(Guid auditId, CancellationToken cancellationToken);
         Task<PagedResult<AuditQuestionnaireResponseDto>> GetQuestionnairePagedAsync(Guid auditId, int pageNumber,  int pageSize, CancellationToken cancellationToken);

@@ -1,0 +1,236 @@
+<app-portal-shell
+  [pageTitle]="'Schedule Compliance Meeting'"
+  breadcrumbParentLabel="Compliance Committee"
+  breadcrumbParentLink="/dashboard/compliance/committees"
+  breadcrumbLabel="Schedule Meeting"
+  activeNav="Audit Compliance"
+>
+  <div class="space-y-6">
+    <section class="border border-slate-200 bg-sky-50 px-6 py-8 shadow-sm">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase text-slate-1000">
+            Audit Compliance / Meeting Management
+          </p>
+          <h1 class="mt-2 text-3xl font-semibold text-slate-1000">
+            Schedule Monthly Meeting
+          </h1>
+          <p class="mt-2 text-sm text-slate-1000">
+            Organize a compliance review meeting for a society.
+          </p>
+        </div>
+        <button
+          type="button"
+          (click)="navigateBack()"
+          class="inline-flex items-center justify-center gap-2 border border-slate-300 bg-white px-5 py-2 text-sm font-medium text-slate-1000 shadow-sm transition hover:bg-slate-50"
+        >
+          <svg
+            class="h-4 w-4"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+          </svg>
+          Back to List
+        </button>
+      </div>
+    </section>
+
+    <form [formGroup]="meetingForm" class="space-y-6">
+        <section class="border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 class="text-lg font-semibold text-slate-1000">Select Society</h3>
+            <div class="mt-4">
+                <label for="societyId" class="block text-sm font-medium text-slate-1000">
+                    Society
+                    <span class="text-red-500">*</span>
+                </label>
+                <select
+                    id="societyId"
+                    formControlName="societyId"
+                    (change)="onSocietyChange($any($event.target).value)"
+                    class="mt-2 w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-1000 placeholder:text-slate-1000 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
+                >
+                    <option value="" disabled>Select a society</option>
+                    @for (society of societies(); track society.id) {
+                        <option [value]="society.id">
+                            {{ society.name }} ({{ society.regNo }})
+                        </option>
+                    }
+                </select>
+                @if (meetingForm.get('societyId')?.invalid && meetingForm.get('societyId')?.touched) {
+                    <p class="text-xs text-red-600 mt-1">Please select a society.</p>
+                }
+            </div>
+        </section>
+
+        @if (committeeDetails()) {
+            <section class="border border-slate-200 bg-white p-6 shadow-sm animate-in fade-in slide-in-from-top-4 duration-300">
+                <h3 class="text-lg font-semibold text-slate-1000">Committee Details</h3>
+                <div class="mt-4 grid grid-cols-1 gap-6 md:grid-cols-3">
+                    <div class="rounded-lg bg-slate-50 p-4 border border-slate-100">
+                        <p class="text-xs font-medium text-slate-500 uppercase">Committee Level</p>
+                        <p class="mt-1 text-sm font-semibold text-slate-900">
+                            {{ committeeDetails()?.committeeLevel }}
+                        </p>
+                    </div>
+                    <div class="rounded-lg bg-slate-50 p-4 border border-slate-100">
+                        <p class="text-xs font-medium text-slate-500 uppercase">Chairman</p>
+                        <p class="mt-1 text-sm font-semibold text-slate-900">
+                            {{ committeeDetails()?.chairmanName }}
+                        </p>
+                        <p class="text-xs text-slate-500">{{ committeeDetails()?.chairmanDesignation }}</p>
+                    </div>
+                    <div class="rounded-lg bg-slate-50 p-4 border border-slate-100">
+                        <p class="text-xs font-medium text-slate-500 uppercase">Pending Paras</p>
+                        <p class="mt-1 text-2xl font-bold text-amber-600">
+                            {{ committeeDetails()?.pendingParasCount || 0 }}
+                        </p>
+                    </div>
+                </div>
+            </section>
+        }
+
+        <section class="bg-white p-6 shadow-sm">
+            <h3 class="text-lg font-semibold text-slate-1000 mb-4">Meeting Details</h3>
+
+            @if (statusMessage()) {
+                <div class="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+                    <div class="flex items-center gap-2">
+                        <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+                        </svg>
+                        <span>{{ statusMessage() }}</span>
+                    </div>
+                </div>
+            }
+
+            @if (errorMessage()) {
+                <div class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                    <div class="flex items-center gap-2">
+                        <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" />
+                        </svg>
+                        <span>{{ errorMessage() }}</span>
+                    </div>
+                </div>
+            }
+
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <div class="col-span-1 md:col-span-2 space-y-2">
+                    <label for="meetingTitle" class="block text-sm font-medium text-slate-1000">
+                        Meeting Title / Agenda
+                        <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                        id="meetingTitle"
+                        type="text"
+                        formControlName="meetingTitle"
+                        class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-1000 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
+                        placeholder="e.g., March 2026 Monthly Compliance Review"
+                    />
+                    @if (meetingForm.get('meetingTitle')?.invalid && meetingForm.get('meetingTitle')?.touched) {
+                        <p class="text-xs text-red-600">Meeting title is required.</p>
+                    }
+                </div>
+
+                <div class="space-y-2">
+                    <label for="meetingDate" class="block text-sm font-medium text-slate-1000">
+                        Meeting Date
+                        <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                        id="meetingDate"
+                        type="date"
+                        formControlName="meetingDate"
+                        class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-1000 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
+                    />
+                    @if (meetingForm.get('meetingDate')?.invalid && meetingForm.get('meetingDate')?.touched) {
+                        <p class="text-xs text-red-600">Valid future date is required.</p>
+                    }
+                </div>
+
+                <div class="space-y-2">
+                    <label for="meetingTime" class="block text-sm font-medium text-slate-1000">
+                        Time
+                        <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                        id="meetingTime"
+                        type="time"
+                        formControlName="meetingTime"
+                        class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-1000 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
+                    />
+                    @if (meetingForm.get('meetingTime')?.invalid && meetingForm.get('meetingTime')?.touched) {
+                        <p class="text-xs text-red-600">Time is required.</p>
+                    }
+                </div>
+
+                <div class="col-span-1 md:col-span-2 space-y-2">
+                    <label for="venue" class="block text-sm font-medium text-slate-1000">
+                        Venue / Meeting Link
+                        <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                        id="venue"
+                        type="text"
+                        formControlName="venue"
+                        class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-1000 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
+                        placeholder="e.g., O/o Audit Officer or Google Meet Link"
+                    />
+                    @if (meetingForm.get('venue')?.invalid && meetingForm.get('venue')?.touched) {
+                        <p class="text-xs text-red-600">Venue is required.</p>
+                    }
+                </div>
+
+                <div class="col-span-1 md:col-span-2 space-y-2">
+                    <label for="remarks" class="block text-sm font-medium text-slate-1000">
+                        Description
+                        <span class="text-xs text-slate-500">(Optional)</span>
+                    </label>
+                    <textarea
+                        id="remarks"
+                        rows="3"
+                        formControlName="remarks"
+                        class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-1000 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
+                        placeholder="Enter any specific instructions or agenda details..."
+                    ></textarea>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3 border-t border-slate-200 pt-6 mt-6">
+                <button
+                    type="button"
+                    (click)="submitForm()"
+                    [disabled]="saving() || meetingForm.invalid || !committeeDetails()"
+                    class="inline-flex items-center justify-center gap-2 bg-sky-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                    @if (saving()) {
+                        <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Scheduling...
+                    } @else {
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+                        </svg>
+                        Schedule Meeting
+                    }
+                </button>
+
+                <button
+                    type="button"
+                    (click)="resetForm()"
+                    [disabled]="saving()"
+                    class="inline-flex items-center justify-center gap-2 border border-slate-300 bg-white px-6 py-2.5 text-sm font-semibold text-slate-1000 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                    Reset
+                </button>
+            </div>
+        </section>
+    </form>
+  </div>
+</app-portal-shell>

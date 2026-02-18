@@ -87,15 +87,16 @@ namespace RcsPunjabCoperateSociety.Services
             await _repo.SaveAuditParasAsync(reportId, societyTypeId, dto.Paras, cancellationToken);
         }
 
-        public async Task SaveAttachmentsAsync(Guid auditId, Guid userId, string metadataJson, List<IFormFile> files, CancellationToken cancellationToken)
+        public async Task SaveAttachmentsAsync(Guid auditId, Guid userId, string metadataJson, List<IFormFile> files, string? status, CancellationToken cancellationToken)
         {
+            string normalizedStatus = string.IsNullOrWhiteSpace(status) ? "DRAFT" : status.ToUpper();
+
             var societyTypeId = await _repo.GetSocietyTypeIdAsync(auditId, cancellationToken);
             var reportId = await _repo.GetAuditReportIdAsync(auditId, cancellationToken);
-            string fromStatusId = "AR_DRAFT"; 
-            string actionId = "AR_SUBMIT";
-            string toStatusId = "AR_PENDING_SR_AUDITOR"; 
+            
+            var metaList = JsonSerializer.Deserialize<List<AuditAttachmentDto>>(metadataJson, 
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
 
-            var metaList = JsonSerializer.Deserialize<List<AuditAttachmentDto>>(metadataJson, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
             var existingDocs = await _repo.GetAttachmentsAsync(reportId, cancellationToken);
             foreach (var doc in existingDocs)
             {
@@ -113,7 +114,9 @@ namespace RcsPunjabCoperateSociety.Services
                 var resolvedDocumentId = Guid.NewGuid();
                 var extension = Path.GetExtension(sanitizedName);
                 var savedFileName = $"ATT_{resolvedDocumentId}{extension}";
-                var relativePath = Path.Combine(AuditDocumentsFolder, reportId.ToString(), savedFileName);
+                
+                var relativeFolder = Path.Combine(AuditDocumentsFolder, reportId.ToString());
+                var relativePath = Path.Combine(relativeFolder, savedFileName);
                 var absolutePath = GetAbsolutePath(relativePath);
 
                 Directory.CreateDirectory(Path.GetDirectoryName(absolutePath)!);
@@ -130,11 +133,26 @@ namespace RcsPunjabCoperateSociety.Services
                     meta.AttachmentDescription, 
                     sanitizedName, 
                     relativePath, 
+                    normalizedStatus, 
                     cancellationToken
                 );
             }
 
-            await _workflowRepo.RecordWorkflowHistoryAsync(reportId, fromStatusId, toStatusId, userId, "Audit Report Submitted", "AUDIT_REPORT");
+            if (normalizedStatus == "SUBMITTED")
+            {
+                string fromStatusId = "AR_DRAFT"; 
+                string toStatusId = "AR_PENDING_SR_AUDITOR"; 
+                string actionLabel = "Audit Report Submitted";
+                
+                await _workflowRepo.RecordWorkflowHistoryAsync(
+                    reportId, 
+                    fromStatusId, 
+                    toStatusId, 
+                    userId, 
+                    actionLabel, 
+                    "AUDIT_REPORT"
+                );
+            }
         }
 
         public async Task<IEnumerable<AuditQuestionnaireResponseDto>> GetQuestionnaireAsync(Guid auditId, CancellationToken cancellationToken)

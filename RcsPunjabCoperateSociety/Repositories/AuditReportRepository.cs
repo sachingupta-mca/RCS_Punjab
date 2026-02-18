@@ -340,7 +340,7 @@ public class AuditReportRepository : IAuditReportRepository
         }
     }
 
-    public async Task<AuditAttachmentDto> InsertAuditDocumentAsync(int societyTypeId, Guid reportId, string attachmentType, string attachmentTitle, string? attachmentDesc, string originalFileName, string storagePath, CancellationToken cancellationToken)
+    public async Task<AuditAttachmentDto> InsertAuditDocumentAsync(int societyTypeId, Guid reportId, string attachmentType, string attachmentTitle, string? attachmentDesc, string originalFileName, string storagePath, string status, CancellationToken cancellationToken)
     {
         const string insertSql = @"
             INSERT INTO audit_society_documents (
@@ -358,11 +358,16 @@ public class AuditReportRepository : IAuditReportRepository
                 original_file_name as FileName, 
                 storage_path as FileUrl;";
 
-        const string updateStatusSql = @"
+        string updateStatusSql = @"
             UPDATE audit_thrift_credit_cooperative_society 
-            SET status = 'AR_SUBMITTED',
-                updated_at = NOW()
-            WHERE id = @ReportId;";
+            SET updated_at = NOW()";
+
+        if (status == "SUBMITTED")
+        {
+            updateStatusSql += ", status = 'AR_SUBMITTED' ";
+        }
+        
+        updateStatusSql += " WHERE id = @ReportId;";
 
         using var connection = _connectionFactory.CreateConnection();
         await OpenConnectionAsync(connection, cancellationToken);
