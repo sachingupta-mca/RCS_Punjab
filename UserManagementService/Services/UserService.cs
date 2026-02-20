@@ -168,7 +168,7 @@ namespace UserManagementService.Services
             var deletedRows = await _userRepository.DeleteUserAsync(userId);
             if (deletedRows == 0)
             {
-                throw new KeyNotFoundException("User not found. ");
+                throw new KeyNotFoundException("User not found.");
             }
         }
 
