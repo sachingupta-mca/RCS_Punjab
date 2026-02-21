@@ -152,6 +152,7 @@ export class LocationService {
 
     return {
       ...h,
+      blocks: (h.blocks ?? []).map(mapBlock),
       districts: (h.districts ?? []).map(mapDistrict),
       divisions: (h.divisions ?? []).map((div) => ({
         ...div,

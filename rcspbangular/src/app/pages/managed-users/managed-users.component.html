@@ -155,8 +155,7 @@
             <tr>
               <th class="px-6 py-3">Name</th>
               <th class="px-6 py-3">Contact</th>
-              <!-- <th class="px-6 py-3">Block</th> -->
-              <th class="px-6 py-3">Role</th>
+              <th class="px-6 py-3">Block</th>
               <th class="px-6 py-3">Status</th>
               <th class="px-6 py-3">Last Login</th>
               <th class="px-6 py-3 text-right">Actions</th>
@@ -180,11 +179,11 @@
               <td class="px-6 py-3 text-slate-1000">
                 {{ user.mobile || user.email || '—' }}
                 <div class="text-xs text-slate-1000">
-                  {{ user.district || 'State wide' }}
+                  {{ getDistrictNames(user.district) }}
                 </div>
               </td>
               <td class="px-6 py-3 text-slate-1000">
-                {{ user.block }}
+                {{ getBlockNames(user.block) }}
               </td>
               <!-- <td class="px-6 py-3 text-slate-1000">
                 {{'role'}}

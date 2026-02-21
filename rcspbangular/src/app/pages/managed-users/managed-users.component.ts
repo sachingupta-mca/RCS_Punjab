@@ -102,7 +102,8 @@ export class ManagedUsersComponent implements OnInit {
 
   // ── Location cascade signals ───────────────────────────────────────────
   readonly divisionOptions = signal<DivisionOption[]>([]);
-  allDistricts = signal<DistrictOption[]>([]);
+  readonly allDistricts = signal<DistrictOption[]>([]);
+  readonly allBlocks = signal<BlockOption[]>([]);
   readonly districtOptions = signal<DistrictOption[]>([]);
   readonly blockOptions = signal<BlockOption[]>([]);
   readonly circleOptions = signal<CircleOption[]>([]);
@@ -592,6 +593,7 @@ export class ManagedUsersComponent implements OnInit {
           this.locationLoading.set(false);
           this.divisionOptions.set(hierarchy.divisions ?? []);
           this.allDistricts.set(hierarchy.districts ?? []);
+          this.allBlocks.set(hierarchy.blocks ?? []);
         },
         error: () => {
           this.locationLoading.set(false);
@@ -715,5 +717,23 @@ export class ManagedUsersComponent implements OnInit {
   }
   private syncLocationSelections(): void {
     /* handled by loadUserAssignments */
+  }
+
+  getDistrictNames(districtCodes: string | undefined | null): string {
+    if (!districtCodes) return '—';
+    const ids = districtCodes.split(',').map((id) => id.trim());
+    const names = ids
+      .map((id) => this.allDistricts().find((d) => d.id === id)?.name)
+      .filter(Boolean);
+    return names.length > 0 ? names.join(', ') : districtCodes;
+  }
+
+  getBlockNames(blockCodes: string | undefined | null): string {
+    if (!blockCodes) return '—';
+    const ids = blockCodes.split(',').map((id) => id.trim());
+    const names = ids
+      .map((id) => this.allBlocks().find((b) => b.id === id)?.name)
+      .filter(Boolean);
+    return names.length > 0 ? names.join(', ') : blockCodes;
   }
 }

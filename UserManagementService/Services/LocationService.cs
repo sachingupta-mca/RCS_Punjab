@@ -528,6 +528,8 @@ namespace UserManagementService.Services
                 };
                 blockDtoMap[block.BlockId] = blkDto;
 
+                result.Blocks.Add(blkDto);
+
                 if (districtDtoMap.TryGetValue(block.DistrictCode, out var distDto))
                 {
                     distDto.Blocks.Add(blkDto);
