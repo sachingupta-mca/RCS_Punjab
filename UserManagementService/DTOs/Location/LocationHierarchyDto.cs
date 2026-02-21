@@ -14,14 +14,14 @@ namespace UserManagementService.DTOs.Location
 
     public class LocationDistrictDto
     {
-        public int? Id { get; set; }
+        public string? Id { get; set; }
         public string Name { get; set; } = string.Empty;
         public IList<LocationBlockDto> Blocks { get; set; } = new List<LocationBlockDto>();
     }
 
     public class LocationBlockDto
     {
-        public int? Id { get; set; }
+        public string? Id { get; set; }
         public string Name { get; set; } = string.Empty;
         public IList<LocationCircleDto> Circles { get; set; } = new List<LocationCircleDto>();
     }

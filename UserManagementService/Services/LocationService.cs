@@ -59,7 +59,7 @@ namespace UserManagementService.Services
                 {
                     district = new LocationDistrictDto
                     {
-                        Id = row.DistrictCode,
+                        Id = row.DistrictCode?.ToString(),
                         Name = row.DistrictName
                     };
 
@@ -76,7 +76,7 @@ namespace UserManagementService.Services
                 {
                     block = new LocationBlockDto
                     {
-                        Id = row.BlockCode ?? 0,
+                        Id = row.BlockCode?.ToString(),
                         Name = row.BlockName
                     };
 

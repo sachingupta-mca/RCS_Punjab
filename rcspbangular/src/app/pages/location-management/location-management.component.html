@@ -236,7 +236,7 @@
             <select
               class="w-full  border border-slate-200 px-4 py-2 text-sm outline-none focus:border-sky-400"
               [value]="blockDistrictSelection() ?? ''"
-              (change)="handleBlockDistrictChange($any($event.target).value)"
+              (change)="handleFilterDistrictChange($any($event.target).value)"
             >
               <option value="" disabled>Select</option>
               @for (district of districts(); track district.id) {

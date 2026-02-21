@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   DestroyRef,
   OnInit,
@@ -39,6 +40,7 @@ export class LocationManagementComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly locationAdminService = inject(LocationAdminService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   readonly hierarchy = signal<LocationHierarchy | null>(null);
   readonly hierarchyLoading = signal(true);
@@ -54,10 +56,12 @@ export class LocationManagementComponent implements OnInit {
     ),
   );
 
+  // The selected districtId is read directly from the blockForm reactive control
   readonly blockDistrictSelection = signal<string | null>(null);
 
   readonly blocksForSelection = computed(() => {
     const districtId = this.blockDistrictSelection();
+    if (!districtId) return [];
     return (
       this.districts().find((district) => district.id === districtId)?.blocks ??
       []
@@ -72,6 +76,7 @@ export class LocationManagementComponent implements OnInit {
     districtName: ['', [Validators.required, Validators.maxLength(150)]],
     isActive: [true],
   });
+
   readonly blockForm = this.fb.group({
     districtId: ['', [Validators.required]],
     blockCode: [
@@ -96,6 +101,16 @@ export class LocationManagementComponent implements OnInit {
   readonly deletingBlockKey = signal<string | null>(null);
 
   readonly isBlockEditing = computed(() => this.editingBlock() !== null);
+
+  constructor() {
+    // React to districtId form control changes → update blockDistrictSelection signal
+    this.blockForm.controls.districtId.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((id) => {
+        this.blockDistrictSelection.set(id || null);
+        this.cdr.markForCheck();
+      });
+  }
 
   ngOnInit(): void {
     this.loadHierarchy();
@@ -296,7 +311,6 @@ export class LocationManagementComponent implements OnInit {
 
   editBlock(districtId: string, block: BlockOption): void {
     this.editingBlock.set({ districtId, blockId: block.id });
-    this.blockDistrictSelection.set(districtId);
     this.blockForm.reset({
       districtId,
       blockCode: block.blockCode ?? null,
@@ -340,10 +354,15 @@ export class LocationManagementComponent implements OnInit {
       });
   }
 
-  handleBlockDistrictChange(districtId: string): void {
-    this.blockDistrictSelection.set(districtId || null);
+  /** Called only from the top standalone filter dropdown (not the form's districtId) */
+  handleFilterDistrictChange(districtId: string): void {
+    // Patch the form's districtId — valueChanges will fire and update blockDistrictSelection
     if (!this.editingBlock()) {
-      this.blockForm.patchValue({ districtId });
+      this.blockForm.patchValue({ districtId: districtId || '' });
+    } else {
+      // In edit mode the form is locked; update signal directly
+      this.blockDistrictSelection.set(districtId || null);
+      this.cdr.markForCheck();
     }
   }
 
@@ -368,17 +387,16 @@ export class LocationManagementComponent implements OnInit {
   private syncSelections(hierarchy: LocationHierarchy): void {
     const districts = hierarchy.districts ?? [];
     const firstDistrictId = districts[0]?.id ?? null;
-    if (
-      !districts.some(
-        (district) => district.id === this.blockDistrictSelection(),
-      )
-    ) {
-      this.blockDistrictSelection.set(firstDistrictId);
-    }
-    if (!this.editingBlock()) {
-      this.blockForm.patchValue({
-        districtId: this.blockDistrictSelection() ?? '',
-      });
+    const current = this.blockDistrictSelection();
+    const selectionStillValid = districts.some((d) => d.id === current);
+    const nextId = selectionStillValid ? current : firstDistrictId;
+
+    // Patch the form — this triggers valueChanges → updates blockDistrictSelection
+    if (!this.editingBlock() && nextId) {
+      this.blockForm.patchValue({ districtId: nextId });
+    } else if (!nextId) {
+      this.blockDistrictSelection.set(null);
+      this.cdr.markForCheck();
     }
   }
 

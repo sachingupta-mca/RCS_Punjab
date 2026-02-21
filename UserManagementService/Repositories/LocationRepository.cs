@@ -82,18 +82,18 @@ namespace UserManagementService.Repositories
 
         public Task<IEnumerable<DistrictMaster>> GetDistrictsByStateAsync(long stateId)
         {
-            const string sql = @"SELECT district_code AS DistrictId, id AS StateId, district_code AS DistrictCode,
+            const string sql = @"SELECT id AS DistrictId, state_code AS StateId, district_code AS DistrictCode,
                                         name AS DistrictName, is_active AS IsActive
                                  FROM districts_master
-                                 WHERE id = @StateId
+                                 WHERE state_code = @StateId AND is_active = TRUE
                                  ORDER BY name";
             return _db.QueryAsync<DistrictMaster>(sql, new { StateId = stateId });
         }
 
         public Task<DistrictMaster?> GetDistrictByIdAsync(long districtId)
         {
-            const string sql = @"SELECT district_code AS DistrictId, id AS StateId, district_code AS DistrictCode,
-                                        district_name AS DistrictName, is_active AS IsActive
+            const string sql = @"SELECT id AS DistrictId, state_code AS StateId, district_code AS DistrictCode,
+                                        name AS DistrictName, is_active AS IsActive
                                  FROM districts_master
                                  WHERE district_code = @DistrictId";
             return _db.QueryFirstOrDefaultAsync<DistrictMaster>(sql, new { DistrictId = districtId });
@@ -101,9 +101,9 @@ namespace UserManagementService.Repositories
 
         public async Task<long> CreateDistrictAsync(DistrictMaster district)
         {
-            const string sql = @"INSERT INTO districts_master (id, district_code, district_name, is_active)
+            const string sql = @"INSERT INTO districts_master (state_code, district_code, name, is_active)
                                  VALUES (@StateId, @DistrictCode, @DistrictName, @IsActive)
-                                 RETURNING district_id";
+                                 RETURNING id";
             return await _db.ExecuteScalarAsync<long>(sql, district);
         }
 
@@ -111,58 +111,66 @@ namespace UserManagementService.Repositories
         {
             const string sql = @"UPDATE districts_master
                                  SET district_code = @DistrictCode,
-                                     district_name = @DistrictName,
+                                     name = @DistrictName,
                                      is_active = @IsActive
-                                 WHERE district_id = @DistrictId";
+                                 WHERE id = @DistrictId";
             return _db.ExecuteAsync(sql, district);
         }
 
         public Task<int> DeleteDistrictAsync(long districtId)
         {
-            const string sql = @"DELETE FROM districts_master WHERE district_id = @DistrictId";
+            const string sql = @"DELETE FROM districts_master WHERE id = @DistrictId";
             return _db.ExecuteAsync(sql, new { DistrictId = districtId });
         }
 
         public Task<IEnumerable<BlockMaster>> GetBlocksByDistrictAsync(long districtId)
         {
-            const string sql = @"SELECT blockid AS BlockId, district_id AS DistrictId, blockcode AS BlockCode,
-                                        blockname AS BlockName, is_active AS IsActive
-                                 FROM block_master
-                                 WHERE district_id = @DistrictId
-                                 ORDER BY blockname";
+            const string sql = @"SELECT bm.id AS BlockId, dm.id AS DistrictId, bm.block_code AS BlockCode,
+                                        bm.name AS BlockName, bm.is_active AS IsActive
+                                 FROM block_master bm
+                                 INNER JOIN districts_master dm ON dm.district_code = bm.district_code
+                                                               AND dm.state_code = bm.state_code
+                                 WHERE bm.district_code = @DistrictId AND bm.is_active = TRUE
+                                 ORDER BY bm.name";
             return _db.QueryAsync<BlockMaster>(sql, new { DistrictId = districtId });
         }
 
         public Task<BlockMaster?> GetBlockByIdAsync(long blockId)
         {
-            const string sql = @"SELECT blockid AS BlockId, district_id AS DistrictId, blockcode AS BlockCode,
-                                        blockname AS BlockName, is_active AS IsActive
-                                 FROM block_master
-                                 WHERE blockid = @BlockId";
+            const string sql = @"SELECT bm.id AS BlockId, dm.id AS DistrictId, bm.block_code AS BlockCode,
+                                        bm.name AS BlockName, bm.is_active AS IsActive
+                                 FROM block_master bm
+                                 INNER JOIN districts_master dm ON dm.district_code = bm.district_code
+                                                               AND dm.state_code = bm.state_code
+                                 WHERE bm.block_code = @BlockId
+                                 LIMIT 1";
             return _db.QueryFirstOrDefaultAsync<BlockMaster>(sql, new { BlockId = blockId });
         }
 
         public async Task<long> CreateBlockAsync(BlockMaster block)
         {
-            const string sql = @"INSERT INTO block_master (district_id, blockcode, blockname, is_active)
-                                 VALUES (@DistrictId, @BlockCode, @BlockName, @IsActive)
-                                 RETURNING blockid";
+            const string sql = @"INSERT INTO block_master (district_code, block_code, name, state_code, is_active)
+                                 SELECT @DistrictId, @BlockCode, @BlockName, dm.state_code, @IsActive
+                                 FROM districts_master dm
+                                 WHERE dm.district_code = @DistrictId
+                                 LIMIT 1
+                                 RETURNING id";
             return await _db.ExecuteScalarAsync<long>(sql, block);
         }
 
         public Task<int> UpdateBlockAsync(BlockMaster block)
         {
             const string sql = @"UPDATE block_master
-                                 SET blockcode = @BlockCode,
-                                     blockname = @BlockName,
+                                 SET block_code = @BlockCode,
+                                     name = @BlockName,
                                      is_active = @IsActive
-                                 WHERE blockid = @BlockId";
+                                 WHERE id = @BlockId";
             return _db.ExecuteAsync(sql, block);
         }
 
         public Task<int> DeleteBlockAsync(long blockId)
         {
-            const string sql = @"DELETE FROM block_master WHERE blockid = @BlockId";
+            const string sql = @"DELETE FROM block_master WHERE id = @BlockId";
             return _db.ExecuteAsync(sql, new { BlockId = blockId });
         }
 
