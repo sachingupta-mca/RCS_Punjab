@@ -32,8 +32,8 @@ namespace UserManagementService.Repositories
             var normalizedEmail = NormalizeOptionalValue(user.Email);
             var normalizedMobile = NormalizeOptionalValue(user.Mobile);
 
-            const string sql = @"INSERT INTO users (id, name, password, email, mobile, aadhaar_number, country, state, district, block, is_active, created_at)
-                    VALUES (@Id, @Name, @Password, @Email, @Mobile, @AadhaarNumber, @Country, @State, @District, @Block, @IsActive, NOW())";
+            const string sql = @"INSERT INTO users (id, name, password, email, mobile, aadhaar_number, country, state, division, district, block, circle, is_active, created_at)
+                    VALUES (@Id, @Name, @Password, @Email, @Mobile, @AadhaarNumber, @Country, @State, @Division, @District, @Block, @Circle, @IsActive, NOW())";
 
             await _db.ExecuteAsync(sql, new
             {
@@ -45,8 +45,10 @@ namespace UserManagementService.Repositories
                 user.AadhaarNumber,
                 user.Country,
                 user.State,
+                user.Division,
                 user.District,
                 user.Block,
+                user.Circle,
                 user.IsActive
             });
         }
@@ -229,8 +231,8 @@ namespace UserManagementService.Repositories
 
         public async Task UpdateUserAsync(Guid userId, User user)
         {
-            const string sql = "UPDATE users SET name = @Name, aadhaar_number = @AadhaarNumber, district = @District, block = @Block WHERE id = @UserId";
-            var affectedRows = await _db.ExecuteAsync(sql, new { UserId = userId, Name = user.Name, AadhaarNumber = user.AadhaarNumber, District = user.District, Block = user.Block });
+            const string sql = "UPDATE users SET name = @Name, aadhaar_number = @AadhaarNumber, state = @State, division = @Division, district = @District, block = @Block, circle = @Circle WHERE id = @UserId";
+            var affectedRows = await _db.ExecuteAsync(sql, new { UserId = userId, Name = user.Name, AadhaarNumber = user.AadhaarNumber, State = user.State, Division = user.Division, District = user.District, Block = user.Block, Circle = user.Circle });
 
             if (affectedRows == 0)
             {
@@ -239,9 +241,8 @@ namespace UserManagementService.Repositories
         }
         public async Task UpdateByUserAsync(Guid userId, User user)
         {
-            //const string sql = "UPDATE users SET name = @Name, aadhaar_number = @AadhaarNumber, district = @District, block = @Block WHERE id = @UserId";
-            const string sql = "UPDATE users SET name = @Name, aadhaar_number = COALESCE(NULLIF(@AadhaarNumber, ''), aadhaar_number), district = @District, block = @Block WHERE id = @UserId";
-            var affectedRows = await _db.ExecuteAsync(sql, new { UserId = userId, Name = user.Name, AadhaarNumber = user.AadhaarNumber, District = user.District, Block = user.Block });
+            const string sql = "UPDATE users SET name = @Name, aadhaar_number = COALESCE(NULLIF(@AadhaarNumber, ''), aadhaar_number), state = @State, division = @Division, district = @District, block = @Block, circle = @Circle WHERE id = @UserId";
+            var affectedRows = await _db.ExecuteAsync(sql, new { UserId = userId, Name = user.Name, AadhaarNumber = user.AadhaarNumber, State = user.State, Division = user.Division, District = user.District, Block = user.Block, Circle = user.Circle });
 
             if (affectedRows == 0)
             {

@@ -345,42 +345,106 @@
                   type="text"
                 />
               </label>
-              <div class="grid grid-cols-3 gap-2">
-                <label class="block text-xs font-semibold text-slate-1000">
-                  District
-                  <select
-                    formControlName="district"
-                    class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-sky-400 focus:bg-white focus:outline-none"
-                  >
-                    <option value="" disabled>-- Select --</option>
-                    @for (district of districtOptions(); track district.id) {
-                    <option [value]="district.id">{{ district.name }}</option>
-                    }
-                  </select>
-                </label>
-                <label class="block text-xs font-semibold text-slate-1000">
-                  Block
-                  <select
-                    formControlName="block"
-                    class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-sky-400 focus:bg-white focus:outline-none"
-                  >
-                    <option value="" disabled>-- Select --</option>
-                    @for (block of blockOptions(); track block.id) {
-                    <option [value]="block.id">{{ block.name }}</option>
-                    }
-                  </select>
-                </label>
 
+              <!-- Location Cascade: Division → District → Block → Circle -->
+              @if (locationLoading()) {
+                <p class="text-xs text-slate-400 py-2">Loading locations…</p>
+              } @else if (locationError()) {
+                <p class="text-xs text-rose-600">{{ locationError() }}</p>
+              } @else {
+
+              <!-- ── Division (Joint Registrar scope) ── -->
+              <div class="space-y-1">
+                <p class="text-xs font-semibold text-slate-700">Division(s)</p>
+                <div class="max-h-32 overflow-y-auto rounded border border-slate-200 p-2 space-y-1">
+                  @for (div of divisionOptions(); track div.id) {
+                  <label class="flex cursor-pointer items-center gap-2 text-xs text-slate-700 hover:text-sky-700">
+                    <input
+                      type="checkbox"
+                      class="rounded border-slate-300"
+                      [checked]="isDivisionSelected(div.id)"
+                      (change)="toggleDivision(div.id)"
+                    />
+                    {{ div.name }}
+                  </label>
+                  } @empty {
+                  <p class="text-xs text-slate-400">No divisions available</p>
+                  }
+                </div>
               </div>
+
+              <!-- ── District (Deputy Registrar scope) ── -->
+              @if (districtOptions().length) {
+              <div class="space-y-1">
+                <p class="text-xs font-semibold text-slate-700">District(s)</p>
+                <div class="max-h-32 overflow-y-auto rounded border border-slate-200 p-2 space-y-1">
+                  @for (dist of districtOptions(); track dist.id) {
+                  <label class="flex cursor-pointer items-center gap-2 text-xs text-slate-700 hover:text-sky-700">
+                    <input
+                      type="checkbox"
+                      class="rounded border-slate-300"
+                      [checked]="isDistrictSelected(dist.id)"
+                      (change)="toggleDistrict(dist.id)"
+                    />
+                    {{ dist.name }}
+                  </label>
+                  }
+                </div>
+              </div>
+              }
+
+              <!-- ── Block (Asst. Registrar scope) ── -->
+              @if (blockOptions().length) {
+              <div class="space-y-1">
+                <p class="text-xs font-semibold text-slate-700">Block(s)</p>
+                <div class="max-h-32 overflow-y-auto rounded border border-slate-200 p-2 space-y-1">
+                  @for (blk of blockOptions(); track blk.id) {
+                  <label class="flex cursor-pointer items-center gap-2 text-xs text-slate-700 hover:text-sky-700">
+                    <input
+                      type="checkbox"
+                      class="rounded border-slate-300"
+                      [checked]="isBlockSelected(blk.id)"
+                      (change)="toggleBlock(blk.id)"
+                    />
+                    {{ blk.name }}
+                  </label>
+                  }
+                </div>
+              </div>
+              }
+
+              <!-- ── Circle (Inspector scope) ── -->
+              @if (circleOptions().length) {
+              <div class="space-y-1">
+                <p class="text-xs font-semibold text-slate-700">Circle(s)</p>
+                <div class="max-h-32 overflow-y-auto rounded border border-slate-200 p-2 space-y-1">
+                  @for (circ of circleOptions(); track circ.id) {
+                  <label class="flex cursor-pointer items-center gap-2 text-xs text-slate-700 hover:text-sky-700">
+                    <input
+                      type="checkbox"
+                      class="rounded border-slate-300"
+                      [checked]="isCircleSelected(circ.id)"
+                      (change)="toggleCircle(circ.id)"
+                    />
+                    {{ circ.name }}
+                  </label>
+                  }
+                </div>
+              </div>
+              }
+
+              }
+
               <button
                 type="submit"
                 class="w-full  bg-sky-600 px-4 py-2 text-xs font-semibold text-white shadow hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
-                [disabled]="actionBusyUserId() === user.id"
+                [disabled]="actionBusyUserId() === user.id || locationSaving()"
               >
-                {{ actionBusyUserId() === user.id ? 'Saving...' : 'Save Profile' }}
+                {{ locationSaving() ? 'Saving locations…' : actionBusyUserId() === user.id ? 'Saving...' : 'Save Profile' }}
               </button>
             </form>
           </div>
+
 
           <div class=" border border-slate-200 p-4">
             <p class="text-xs font-semibold uppercase text-slate-1000">

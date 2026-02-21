@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using UserManagementService.DTOs.Location;
+using UserManagementService.DTOs.User;
 using UserManagementService.Entities;
 using UserManagementService.Repositories.Interface;
 using UserManagementService.Services.Interface;
@@ -75,7 +76,7 @@ namespace UserManagementService.Services
                 {
                     block = new LocationBlockDto
                     {
-                        Id = row.BlockCode.Value,
+                        Id = row.BlockCode ?? 0,
                         Name = row.BlockName
                     };
 
@@ -356,5 +357,248 @@ namespace UserManagementService.Services
 
             return block;
         }
+
+        // ── Division Methods ──────────────────────────────────────────────────
+
+        public async Task<IEnumerable<FullDivisionDto>> GetDivisionsByStateCodeAsync(int stateCode)
+        {
+            var divisions = await _locationRepository.GetDivisionsByStateCodeAsync(stateCode);
+            return divisions.Select(MapDivision);
+        }
+
+        public async Task<IEnumerable<FullDistrictDto>> GetDistrictsByDivisionAsync(long divisionId)
+        {
+            var districts = await _locationRepository.GetDistrictsByDivisionAsync(divisionId);
+            return districts.Select(MapFullDistrict);
+        }
+
+        public async Task<FullDivisionDto?> GetDivisionByIdAsync(long divisionId)
+        {
+            var d = await _locationRepository.GetDivisionByIdAsync(divisionId);
+            return d == null ? null : MapDivision(d);
+        }
+
+        public async Task<FullDivisionDto> CreateDivisionAsync(DivisionUpsertRequest request)
+        {
+            var division = new DivisionMaster
+            {
+                StateCode    = request.StateCode,
+                DivisionCode = request.DivisionCode,
+                Name         = NormalizeRequired(request.Name, nameof(request.Name)),
+                HindiName    = request.HindiName?.Trim(),
+                IsActive     = request.IsActive
+            };
+            division.Id = await _locationRepository.CreateDivisionAsync(division);
+            return MapDivision(division);
+        }
+
+        public async Task<FullDivisionDto?> UpdateDivisionAsync(long divisionId, DivisionUpsertRequest request)
+        {
+            var existing = await _locationRepository.GetDivisionByIdAsync(divisionId);
+            if (existing == null) return null;
+
+            existing.StateCode    = request.StateCode;
+            existing.DivisionCode = request.DivisionCode;
+            existing.Name         = NormalizeRequired(request.Name, nameof(request.Name));
+            existing.HindiName    = request.HindiName?.Trim();
+            existing.IsActive     = request.IsActive;
+
+            await _locationRepository.UpdateDivisionAsync(existing);
+            return MapDivision(existing);
+        }
+
+        public async Task<bool> DeleteDivisionAsync(long divisionId)
+        {
+            var existing = await _locationRepository.GetDivisionByIdAsync(divisionId);
+            if (existing == null) return false;
+            await _locationRepository.DeleteDivisionAsync(divisionId);
+            return true;
+        }
+
+        // ── Circle Methods ────────────────────────────────────────────────────
+
+        public async Task<IEnumerable<LocationCircleDto>> GetCirclesByBlockAsync(int stateCode, int districtCode, int blockCode)
+        {
+            var circles = await _locationRepository.GetCirclesByBlockAsync(stateCode, districtCode, blockCode);
+            return circles.Select(MapCircle);
+        }
+
+        public async Task<LocationCircleDto?> GetCircleByIdAsync(long circleId)
+        {
+            var c = await _locationRepository.GetCircleByIdAsync(circleId);
+            return c == null ? null : MapCircle(c);
+        }
+
+        public async Task<LocationCircleDto> CreateCircleAsync(CircleUpsertRequest request)
+        {
+            var circle = new CircleMaster
+            {
+                StateCode    = request.StateCode,
+                DistrictCode = request.DistrictCode,
+                BlockCode    = request.BlockCode,
+                CircleCode   = request.CircleCode,
+                Name         = NormalizeRequired(request.Name, nameof(request.Name)),
+                HindiName    = request.HindiName?.Trim(),
+                IsActive     = request.IsActive
+            };
+            circle.Id = await _locationRepository.CreateCircleAsync(circle);
+            return MapCircle(circle);
+        }
+
+        public async Task<LocationCircleDto?> UpdateCircleAsync(long circleId, CircleUpsertRequest request)
+        {
+            var existing = await _locationRepository.GetCircleByIdAsync(circleId);
+            if (existing == null) return null;
+
+            existing.StateCode    = request.StateCode;
+            existing.DistrictCode = request.DistrictCode;
+            existing.BlockCode    = request.BlockCode;
+            existing.CircleCode   = request.CircleCode;
+            existing.Name         = NormalizeRequired(request.Name, nameof(request.Name));
+            existing.HindiName    = request.HindiName?.Trim();
+            existing.IsActive     = request.IsActive;
+
+            await _locationRepository.UpdateCircleAsync(existing);
+            return MapCircle(existing);
+        }
+
+        public async Task<bool> DeleteCircleAsync(long circleId)
+        {
+            var existing = await _locationRepository.GetCircleByIdAsync(circleId);
+            if (existing == null) return false;
+            await _locationRepository.DeleteCircleAsync(circleId);
+            return true;
+        }
+
+        // ── Full Hierarchy ────────────────────────────────────────────────────
+
+        public async Task<FullLocationHierarchyDto?> GetFullHierarchyAsync(int stateCode)
+        {
+            var state = (await _locationRepository.GetStatesAsync())
+                .FirstOrDefault(s => s.StateCode == stateCode.ToString());
+
+            // Fetch all four levels in parallel
+            var divisionsTask  = _locationRepository.GetFullHierarchyDivisionsAsync(stateCode);
+            var districtsTask  = _locationRepository.GetDistrictsWithDivisionAsync(stateCode);
+            var blocksTask     = _locationRepository.GetAllBlocksByStateAsync(stateCode);
+            var circlesTask    = _locationRepository.GetAllCirclesByStateAsync(stateCode);
+
+            await Task.WhenAll(divisionsTask, districtsTask, blocksTask, circlesTask);
+
+            var divisions  = (await divisionsTask).ToList();
+            var districts  = (await districtsTask).ToList();
+            var blocks     = (await blocksTask).ToList();
+            var circles    = (await circlesTask).ToList();
+
+            if (!divisions.Any()) return null;
+
+            // Build lookup dictionaries
+            var divisionLookup = divisions.ToDictionary(d => d.DivisionCode);
+            var districtDtoMap = new Dictionary<int, FullDistrictDto>();
+            var blockDtoMap    = new Dictionary<long, FullBlockDto>();
+
+            var result = new FullLocationHierarchyDto
+            {
+                StateCode   = stateCode,
+                StateName   = state?.StateName ?? "Punjab",
+                CountryName = DefaultCountry
+            };
+
+            foreach (var div in divisions)
+            {
+                result.Divisions.Add(MapDivision(div));
+            }
+
+            var divisionDtoMap = result.Divisions.ToDictionary(d => d.DivisionCode);
+
+            foreach (var district in districts)
+            {
+                var distDto = MapFullDistrict(district);
+                districtDtoMap[district.DistrictCode] = distDto;
+
+                if (divisionDtoMap.TryGetValue(district.DivisionCode, out var divDto))
+                {
+                    divDto.Districts.Add(distDto);
+                }
+            }
+
+            foreach (var block in blocks)
+            {
+                var blkDto = new FullBlockDto
+                {
+                    BlockId   = block.BlockId,
+                    BlockCode = block.BlockCode,
+                    BlockName = block.BlockName,
+                    IsActive  = block.IsActive
+                };
+                blockDtoMap[block.BlockId] = blkDto;
+
+                if (districtDtoMap.TryGetValue(block.DistrictCode, out var distDto))
+                {
+                    distDto.Blocks.Add(blkDto);
+                }
+            }
+
+            foreach (var circle in circles)
+            {
+                var circDto = MapCircle(circle);
+                var matchingBlock = blockDtoMap.Values
+                    .FirstOrDefault(b => b.BlockCode == circle.BlockCode);
+                matchingBlock?.Circles.Add(circDto);
+            }
+
+            return result;
+        }
+
+        // ── User Location Assignments (comma-separated in users table) ─────────
+
+        public async Task<UserLocationAssignmentResponse> GetUserAssignmentsAsync(Guid userId)
+        {
+            var user = await _locationRepository.GetUserByIdForAssignmentAsync(userId);
+            if (user == null)
+                return new UserLocationAssignmentResponse { UserId = userId };
+
+            return new UserLocationAssignmentResponse
+            {
+                UserId        = userId,
+                StateCodes    = user.State,
+                DivisionCodes = user.Division,
+                DistrictCodes = user.District,
+                BlockCodes    = user.Block,
+                CircleCodes   = user.Circle,
+            };
+        }
+
+        public async Task<UserLocationAssignmentResponse> SaveUserAssignmentsAsync(Guid userId, UserLocationAssignmentRequest request)
+        {
+            await _locationRepository.UpdateUserLocationsAsync(userId, request);
+            return await GetUserAssignmentsAsync(userId);
+        }
+
+        // ── Private Mappers ───────────────────────────────────────────────────
+
+        private static FullDivisionDto MapDivision(DivisionMaster d) => new()
+        {
+            Id           = d.Id,
+            DivisionCode = d.DivisionCode,
+            Name         = d.Name,
+            HindiName    = d.HindiName,
+            IsActive     = d.IsActive
+        };
+
+        private static FullDistrictDto MapFullDistrict(DistrictMaster d) => new()
+        {
+            DistrictId   = d.DistrictId,
+            DistrictCode = d.DistrictCode,
+            DistrictName = d.DistrictName,
+            DivisionCode = d.DivisionCode,
+            IsActive     = d.IsActive
+        };
+
+        private static LocationCircleDto MapCircle(CircleMaster c) => new()
+        {
+            Id   = c.Id,
+            Name = c.Name
+        };
     }
 }

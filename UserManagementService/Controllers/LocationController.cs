@@ -198,6 +198,113 @@ namespace UserManagementService.Controllers
             return NoContent();
         }
 
+        // ── Division Endpoints ────────────────────────────────────────────────
 
+        [HttpGet("states/{stateCode:int}/divisions")]
+        public async Task<IActionResult> GetDivisions(int stateCode)
+        {
+            var divisions = await _locationService.GetDivisionsByStateCodeAsync(stateCode);
+            return Ok(divisions);
+        }
+
+        [HttpGet("divisions/{divisionId:long}")]
+        public async Task<IActionResult> GetDivision(long divisionId)
+        {
+            var division = await _locationService.GetDivisionByIdAsync(divisionId);
+            if (division == null) return NotFound();
+            return Ok(division);
+        }
+
+        [HttpGet("divisions/{divisionId:long}/districts")]
+        public async Task<IActionResult> GetDistrictsByDivision(long divisionId)
+        {
+            var districts = await _locationService.GetDistrictsByDivisionAsync(divisionId);
+            return Ok(districts);
+        }
+
+        [HttpPost("divisions")]
+        public async Task<IActionResult> CreateDivision([FromBody] DivisionUpsertRequest request)
+        {
+            var division = await _locationService.CreateDivisionAsync(request);
+            return CreatedAtAction(nameof(GetDivision), new { divisionId = division.Id }, division);
+        }
+
+        [HttpPut("divisions/{divisionId:long}")]
+        public async Task<IActionResult> UpdateDivision(long divisionId, [FromBody] DivisionUpsertRequest request)
+        {
+            var division = await _locationService.UpdateDivisionAsync(divisionId, request);
+            if (division == null) return NotFound();
+            return Ok(division);
+        }
+
+        [HttpDelete("divisions/{divisionId:long}")]
+        public async Task<IActionResult> DeleteDivision(long divisionId)
+        {
+            var deleted = await _locationService.DeleteDivisionAsync(divisionId);
+            if (!deleted) return NotFound();
+            return NoContent();
+        }
+
+        // ── Circle Endpoints ──────────────────────────────────────────────────
+
+        [HttpGet("circles/{circleId:long}")]
+        public async Task<IActionResult> GetCircle(long circleId)
+        {
+            var circle = await _locationService.GetCircleByIdAsync(circleId);
+            if (circle == null) return NotFound();
+            return Ok(circle);
+        }
+
+        /// <summary>
+        /// GET /api/locations/circles?stateCode=3&amp;districtCode=104&amp;blockCode=700
+        /// </summary>
+        [HttpGet("circles")]
+        public async Task<IActionResult> GetCirclesByBlock(
+            [FromQuery] int stateCode,
+            [FromQuery] int districtCode,
+            [FromQuery] int blockCode)
+        {
+            var circles = await _locationService.GetCirclesByBlockAsync(stateCode, districtCode, blockCode);
+            return Ok(circles);
+        }
+
+        [HttpPost("circles")]
+        public async Task<IActionResult> CreateCircle([FromBody] CircleUpsertRequest request)
+        {
+            var circle = await _locationService.CreateCircleAsync(request);
+            return CreatedAtAction(nameof(GetCircle), new { circleId = circle.Id }, circle);
+        }
+
+        [HttpPut("circles/{circleId:long}")]
+        public async Task<IActionResult> UpdateCircle(long circleId, [FromBody] CircleUpsertRequest request)
+        {
+            var circle = await _locationService.UpdateCircleAsync(circleId, request);
+            if (circle == null) return NotFound();
+            return Ok(circle);
+        }
+
+        [HttpDelete("circles/{circleId:long}")]
+        public async Task<IActionResult> DeleteCircle(long circleId)
+        {
+            var deleted = await _locationService.DeleteCircleAsync(circleId);
+            if (!deleted) return NotFound();
+            return NoContent();
+        }
+
+        // ── Full Hierarchy Endpoint ───────────────────────────────────────────
+
+        /// <summary>
+        /// GET /api/locations/full-hierarchy/3
+        /// Returns the full nested State → Division → District → Block → Circle tree.
+        /// Used by the Angular frontend cascade selects.
+        /// </summary>
+        [HttpGet("full-hierarchy/{stateCode:int}")]
+        public async Task<IActionResult> GetFullHierarchy(int stateCode)
+        {
+            var hierarchy = await _locationService.GetFullHierarchyAsync(stateCode);
+            if (hierarchy == null)
+                return NotFound($"No hierarchy found for state code '{stateCode}'.");
+            return Ok(hierarchy);
+        }
     }
 }

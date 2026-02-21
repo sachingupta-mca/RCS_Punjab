@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Threading.Tasks;
+using UserManagementService.DTOs.User;
 using UserManagementService.Entities;
 using UserManagementService.Repositories.Interface;
 
@@ -166,5 +167,189 @@ namespace UserManagementService.Repositories
         }
 
 
+        // ── Division Methods ──────────────────────────────────────────────────
+
+        public Task<IEnumerable<DivisionMaster>> GetDivisionsByStateCodeAsync(int stateCode)
+        {
+            const string sql = @"
+                SELECT id AS Id, state_code AS StateCode, division_code AS DivisionCode,
+                       name AS Name, hindi_name AS HindiName, is_active AS IsActive
+                FROM division_master
+                WHERE state_code = @StateCode AND is_active = TRUE
+                ORDER BY name";
+            return _db.QueryAsync<DivisionMaster>(sql, new { StateCode = stateCode });
+        }
+
+        public Task<DivisionMaster?> GetDivisionByIdAsync(long divisionId)
+        {
+            const string sql = @"
+                SELECT id AS Id, state_code AS StateCode, division_code AS DivisionCode,
+                       name AS Name, hindi_name AS HindiName, is_active AS IsActive
+                FROM division_master WHERE id = @Id";
+            return _db.QueryFirstOrDefaultAsync<DivisionMaster>(sql, new { Id = divisionId });
+        }
+
+        public async Task<long> CreateDivisionAsync(DivisionMaster division)
+        {
+            const string sql = @"
+                INSERT INTO division_master (state_code, division_code, name, hindi_name, is_active)
+                VALUES (@StateCode, @DivisionCode, @Name, @HindiName, @IsActive)
+                RETURNING id";
+            return await _db.ExecuteScalarAsync<long>(sql, division);
+        }
+
+        public Task<int> UpdateDivisionAsync(DivisionMaster division)
+        {
+            const string sql = @"
+                UPDATE division_master
+                SET state_code = @StateCode, division_code = @DivisionCode,
+                    name = @Name, hindi_name = @HindiName, is_active = @IsActive
+                WHERE id = @Id";
+            return _db.ExecuteAsync(sql, division);
+        }
+
+        public Task<int> DeleteDivisionAsync(long divisionId)
+        {
+            const string sql = @"DELETE FROM division_master WHERE id = @Id";
+            return _db.ExecuteAsync(sql, new { Id = divisionId });
+        }
+
+        /// <summary>Districts that belong to a given division (by division_master.id).</summary>
+        public Task<IEnumerable<DistrictMaster>> GetDistrictsByDivisionAsync(long divisionId)
+        {
+            const string sql = @"
+                SELECT dm.id AS DistrictId, dm.state_code AS StateId,
+                       dm.district_code AS DistrictCode, dm.name AS DistrictName,
+                       dm.is_active AS IsActive
+                FROM districts_master dm
+                INNER JOIN division_master dv ON dv.state_code = dm.state_code
+                                              AND dv.division_code = dm.division_code
+                WHERE dv.id = @DivisionId AND dm.is_active = TRUE
+                ORDER BY dm.name";
+            return _db.QueryAsync<DistrictMaster>(sql, new { DivisionId = divisionId });
+        }
+
+        // ── Circle Methods ────────────────────────────────────────────────────
+
+        public Task<IEnumerable<CircleMaster>> GetCirclesByBlockAsync(int stateCode, int districtCode, int blockCode)
+        {
+            const string sql = @"
+                SELECT id AS Id, state_code AS StateCode, district_code AS DistrictCode,
+                       block_code AS BlockCode, circle_code AS CircleCode,
+                       name AS Name, hindi_name AS HindiName, is_active AS IsActive
+                FROM circle_master
+                WHERE state_code = @StateCode AND district_code = @DistrictCode
+                  AND block_code = @BlockCode AND is_active = TRUE
+                ORDER BY name";
+            return _db.QueryAsync<CircleMaster>(sql, new { StateCode = stateCode, DistrictCode = districtCode, BlockCode = blockCode });
+        }
+
+        public Task<CircleMaster?> GetCircleByIdAsync(long circleId)
+        {
+            const string sql = @"
+                SELECT id AS Id, state_code AS StateCode, district_code AS DistrictCode,
+                       block_code AS BlockCode, circle_code AS CircleCode,
+                       name AS Name, hindi_name AS HindiName, is_active AS IsActive
+                FROM circle_master WHERE id = @Id";
+            return _db.QueryFirstOrDefaultAsync<CircleMaster>(sql, new { Id = circleId });
+        }
+
+        public async Task<long> CreateCircleAsync(CircleMaster circle)
+        {
+            const string sql = @"
+                INSERT INTO circle_master (state_code, district_code, block_code, circle_code, name, hindi_name, is_active)
+                VALUES (@StateCode, @DistrictCode, @BlockCode, @CircleCode, @Name, @HindiName, @IsActive)
+                RETURNING id";
+            return await _db.ExecuteScalarAsync<long>(sql, circle);
+        }
+
+        public Task<int> UpdateCircleAsync(CircleMaster circle)
+        {
+            const string sql = @"
+                UPDATE circle_master
+                SET state_code = @StateCode, district_code = @DistrictCode,
+                    block_code = @BlockCode, circle_code = @CircleCode,
+                    name = @Name, hindi_name = @HindiName, is_active = @IsActive
+                WHERE id = @Id";
+            return _db.ExecuteAsync(sql, circle);
+        }
+
+        public Task<int> DeleteCircleAsync(long circleId)
+        {
+            const string sql = @"DELETE FROM circle_master WHERE id = @Id";
+            return _db.ExecuteAsync(sql, new { Id = circleId });
+        }
+
+        // ── Full-hierarchy flat fetches (used to build nested DTO in service) ─
+
+        public Task<IEnumerable<DivisionMaster>> GetFullHierarchyDivisionsAsync(int stateCode)
+            => GetDivisionsByStateCodeAsync(stateCode);
+
+        public Task<IEnumerable<DistrictMaster>> GetDistrictsWithDivisionAsync(int stateCode)
+        {
+            const string sql = @"
+                SELECT id AS DistrictId, state_code AS StateId,
+                       district_code AS DistrictCode, name AS DistrictName,
+                       COALESCE(division_code, 0) AS DivisionCode,
+                       is_active AS IsActive
+                FROM districts_master
+                WHERE state_code = @StateCode AND is_active = TRUE
+                ORDER BY name";
+            return _db.QueryAsync<DistrictMaster>(sql, new { StateCode = stateCode });
+        }
+
+        public Task<IEnumerable<BlockMaster>> GetAllBlocksByStateAsync(int stateCode)
+        {
+            const string sql = @"
+                SELECT bm.id AS Id, bm.id AS BlockId, dm.id AS DistrictId,
+                       bm.block_code AS BlockCode, bm.name AS BlockName,
+                       bm.district_code AS DistrictCode,
+                       bm.is_active AS IsActive
+                FROM block_master bm
+                INNER JOIN districts_master dm ON dm.state_code = bm.state_code
+                                               AND dm.district_code = bm.district_code
+                WHERE bm.state_code = @StateCode AND bm.is_active = TRUE
+                ORDER BY bm.name";
+            return _db.QueryAsync<BlockMaster>(sql, new { StateCode = stateCode });
+        }
+
+        public Task<IEnumerable<CircleMaster>> GetAllCirclesByStateAsync(int stateCode)
+        {
+            const string sql = @"
+                SELECT id AS Id, state_code AS StateCode, district_code AS DistrictCode,
+                       block_code AS BlockCode, circle_code AS CircleCode,
+                       name AS Name, hindi_name AS HindiName, is_active AS IsActive
+                FROM circle_master
+                WHERE state_code = @StateCode AND is_active = TRUE
+                ORDER BY name";
+            return _db.QueryAsync<CircleMaster>(sql, new { StateCode = stateCode });
+        }
+
+        public Task<User?> GetUserByIdForAssignmentAsync(Guid userId)
+        {
+            const string sql = @"SELECT id, state, division, district, block, circle FROM users WHERE id = @UserId";
+            return _db.QueryFirstOrDefaultAsync<User>(sql, new { UserId = userId });
+        }
+
+        public async Task UpdateUserLocationsAsync(Guid userId, UserLocationAssignmentRequest request)
+        {
+            const string sql = @"UPDATE users
+                SET state    = @State,
+                    division = @Division,
+                    district = @District,
+                    block    = @Block,
+                    circle   = @Circle
+                WHERE id = @UserId";
+
+            await _db.ExecuteAsync(sql, new
+            {
+                UserId   = userId,
+                State    = request.StateCodes    ?? string.Empty,
+                Division = request.DivisionCodes ?? string.Empty,
+                District = request.DistrictCodes ?? string.Empty,
+                Block    = request.BlockCodes    ?? string.Empty,
+                Circle   = request.CircleCodes   ?? string.Empty,
+            });
+        }
     }
 }

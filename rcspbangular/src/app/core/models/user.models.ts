@@ -20,8 +20,6 @@ export interface UserProfile {
 
 export interface UserUpdatePayload {
   name: string;
-  district: string;
-  block: string;
 }
 
 export interface UserUpdateResponse {
@@ -45,8 +43,6 @@ export interface ManagedUserSummary {
 
 export interface AdminUserUpdatePayload {
   name: string;
-  district: string | number;
-  block: string | number;
 }
 
 export interface AdminPasswordResetPayload {

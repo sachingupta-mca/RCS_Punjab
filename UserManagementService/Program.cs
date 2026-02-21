@@ -82,6 +82,7 @@ namespace UserManagementService
             builder.Services.AddScoped<IPasswordService, PasswordService>();
             builder.Services.AddScoped<IAuditLogger, AuditLogger>();
             builder.Services.AddScoped<ILocationService, LocationService>();
+            // IUserLocationRepository removed — locations stored as comma-separated columns in users table
 
             //Authorization for custom permissions check
             builder.Services.AddPermissionClient(builder.Configuration);
@@ -200,15 +201,6 @@ namespace UserManagementService
 
                 var blockSeeder = new BlockSeeder(db);
                 await blockSeeder.SeedAsync();
-
-                var workflowSeeder = new WorkflowMasterSeeder(db);
-                await workflowSeeder.SeedAsync();
-
-                var documentTypeSeeder = new DocumentTypeSeeder(db);
-                await documentTypeSeeder.SeedAsync();
-
-                var auditSocietyQuestionnaireSeeder = new AuditSocietyQuestionnaireSeeder(db);
-                await auditSocietyQuestionnaireSeeder.SeedAsync();
                 
             }
             

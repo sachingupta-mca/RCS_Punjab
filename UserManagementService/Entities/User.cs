@@ -10,9 +10,14 @@
         public required string AadhaarNumber { get; set; }
         public required string IPAddress { get; set; }
         public required string Country { get; set; }
-        public required string State { get; set; }
-        public required string District { get; set; }
-        public required string Block { get; set; }
         public bool IsActive { get; set; }
+
+        // Comma-separated location codes stored directly on the user row
+        // e.g. Division = "1,3"  District = "104,109"  Block = "700"  Circle = "12"
+        public string State { get; set; } = string.Empty;
+        public string Division { get; set; } = string.Empty;
+        public string District { get; set; } = string.Empty;
+        public string Block { get; set; } = string.Empty;
+        public string Circle { get; set; } = string.Empty;
     }
 }

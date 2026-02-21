@@ -4,8 +4,13 @@ import { Observable } from 'rxjs';
 import { map, shareReplay } from 'rxjs/operators';
 import {
   DistrictOption,
-  LocationHierarchy,
+  DivisionOption,
   BlockOption,
+  CircleOption,
+  FullLocationHierarchy,
+  LocationHierarchy,
+  UserLocationAssignmentRequest,
+  UserLocationAssignmentResponse,
 } from '../models/location.models';
 import { environment } from '../../../environments/environment';
 
@@ -13,12 +18,24 @@ import { environment } from '../../../environments/environment';
 export class LocationService {
   private readonly http = inject(HttpClient);
   private readonly apiBase = environment.apiBaseUrl.replace(/\/$/, '');
+
+  // ── Legacy flat hierarchy (State→District→Block) ─────────────────────────
   private readonly hierarchy$ = this.http
     .get<LocationHierarchy>(`${this.apiBase}/locations/hierarchy/3`)
     .pipe(
-      map((hierarchy) => this.normalizeHierarchy(hierarchy)),
+      map((h) => this.normalizeLegacyHierarchy(h)),
       shareReplay({ bufferSize: 1, refCount: true }),
     );
+
+  // ── Full hierarchy (State→Division→District→Block→Circle) ────────────────
+  private readonly fullHierarchy$ = this.http
+    .get<FullLocationHierarchy>(`${this.apiBase}/locations/full-hierarchy/3`)
+    .pipe(
+      map((h) => this.normalizeFullHierarchy(h)),
+      shareReplay({ bufferSize: 1, refCount: true }),
+    );
+
+  // ── Legacy API (kept for backward-compat) ────────────────────────────────
 
   getPunjabHierarchy(): Observable<LocationHierarchy> {
     return this.hierarchy$;
@@ -33,44 +50,127 @@ export class LocationService {
   getBlocks(districtId: string): Observable<BlockOption[]> {
     return this.getDistricts().pipe(
       map((districts) => {
-        const district = districts.find((entry) => entry.id === districtId);
+        const district = districts.find((d) => d.id === districtId);
         return district?.blocks ?? [];
       }),
     );
   }
 
-  private normalizeHierarchy(hierarchy: LocationHierarchy): LocationHierarchy {
-    const districts = (hierarchy.districts ?? []).map((district) =>
-      this.normalizeDistrict(district),
+  // ── Full hierarchy API ────────────────────────────────────────────────────
+
+  getFullHierarchy(): Observable<FullLocationHierarchy> {
+    return this.fullHierarchy$;
+  }
+
+  getDivisions(): Observable<DivisionOption[]> {
+    return this.fullHierarchy$.pipe(map((h) => h.divisions ?? []));
+  }
+
+  /** Returns districts filtered by selected divisionIds (empty = all) */
+  getDistrictsByDivisions(divisionIds: string[]): Observable<DistrictOption[]> {
+    return this.getDivisions().pipe(
+      map((divisions) => {
+        if (divisionIds.length === 0) {
+          return divisions.flatMap((d) => d.districts);
+        }
+        return divisions
+          .filter((d) => divisionIds.includes(d.id))
+          .flatMap((d) => d.districts);
+      }),
     );
-    return {
-      ...hierarchy,
-      districts,
-    };
   }
 
-  private normalizeDistrict(district: DistrictOption): DistrictOption {
-    const blocks = (district.blocks ?? []).map((block) =>
-      this.normalizeBlock(block),
+  /** Returns blocks filtered by selected districtIds (empty = all in divisions) */
+  getBlocksByDistricts(districtIds: string[]): Observable<BlockOption[]> {
+    return this.getDivisions().pipe(
+      map((divisions) => {
+        const allDistricts = divisions.flatMap((d) => d.districts);
+        const filtered = districtIds.length
+          ? allDistricts.filter((d) => districtIds.includes(d.id))
+          : allDistricts;
+        return filtered.flatMap((d) => d.blocks);
+      }),
     );
+  }
+
+  /** Returns circles filtered by selected blockIds (empty = all in districts) */
+  getCirclesByBlocks(blockIds: string[]): Observable<CircleOption[]> {
+    return this.getDivisions().pipe(
+      map((divisions) => {
+        const allBlocks = divisions
+          .flatMap((d) => d.districts)
+          .flatMap((d) => d.blocks);
+        const filtered = blockIds.length
+          ? allBlocks.filter((b) => blockIds.includes(b.id))
+          : allBlocks;
+        return filtered.flatMap((b) => b.circles);
+      }),
+    );
+  }
+
+  // ── User location assignment CRUD ────────────────────────────────────────
+
+  getUserAssignments(
+    userId: string,
+  ): Observable<UserLocationAssignmentResponse> {
+    return this.http.get<UserLocationAssignmentResponse>(
+      `${this.apiBase}/users/${userId}/locations`,
+    );
+  }
+
+  updateUserAssignments(
+    userId: string,
+    payload: UserLocationAssignmentRequest,
+  ): Observable<UserLocationAssignmentResponse> {
+    return this.http.put<UserLocationAssignmentResponse>(
+      `${this.apiBase}/users/${userId}/locations`,
+      payload,
+    );
+  }
+
+  // ── Private normalizers ───────────────────────────────────────────────────
+
+  private normalizeFullHierarchy(
+    h: FullLocationHierarchy,
+  ): FullLocationHierarchy {
     return {
-      ...district,
-      id: this.ensureIdString(district.id),
-      blocks,
+      ...h,
+      divisions: (h.divisions ?? []).map((div) => ({
+        ...div,
+        id: String(div.id),
+        districts: (div.districts ?? []).map((dist) => ({
+          ...dist,
+          id: String((dist as any).districtId ?? dist.id),
+          blocks: (dist.blocks ?? []).map((blk) => ({
+            ...blk,
+            id: String((blk as any).blockId ?? blk.id),
+            circles: (blk.circles ?? []).map((c) => ({
+              ...c,
+              id: String(c.id),
+            })),
+          })),
+        })),
+      })),
+    } as any;
+  }
+
+  private normalizeLegacyHierarchy(h: LocationHierarchy): LocationHierarchy {
+    return {
+      ...h,
+      districts: (h.districts ?? []).map((d) => ({
+        ...d,
+        id: this.ensureStr(d.id),
+        blocks: (d.blocks ?? []).map((b) => ({
+          ...b,
+          id: this.ensureStr(b.id),
+          circles: [],
+        })),
+      })),
     };
   }
 
-  private normalizeBlock(block: BlockOption): BlockOption {
-    return {
-      ...block,
-      id: this.ensureIdString(block.id),
-    };
-  }
-
-  private ensureIdString(value: unknown): string {
-    if (value === null || value === undefined) {
-      return '';
-    }
+  private ensureStr(value: unknown): string {
+    if (value == null) return '';
     return String(value).trim();
   }
 }

@@ -29,7 +29,7 @@ namespace UserManagementService.Services
         {
             channel = channel.ToLowerInvariant();
             var otp = new Random().Next(100000, 999999).ToString();
-            await _otpRepository.SaveOtpAsync(new OtpEntry { Target = target, Channel = channel, Otp = otp, IPAddress = IpAddress });
+            await _otpRepository.SaveOtpAsync(new OtpEntry { Target = target, Channel = channel, OtpCode = otp, IPAddress = IpAddress, ExpiresAt = DateTime.UtcNow.AddMinutes(5) });
             Console.WriteLine($"[OTP] Sending {otp} to {target} via {channel}");
             return otp;
         }
@@ -40,13 +40,13 @@ namespace UserManagementService.Services
             if (record == null)
                 return false;
 
-            if (record.IsVerified)
+            if (record.IsUsed)
                 return false;
 
             if (record.CreatedAt < DateTime.UtcNow.AddMinutes(-5)) // expired after 5 mins
                 return false;
 
-            if (!string.Equals(record.Otp.Trim(), otp.Trim(), StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(record.OtpCode.Trim(), otp.Trim(), StringComparison.OrdinalIgnoreCase))
                 return false;
 
             // mark verified safely
@@ -71,7 +71,7 @@ namespace UserManagementService.Services
             var consecutiveUnverified = 0;
             foreach (var otp in recentOtps)
             {
-                if (otp.IsVerified)
+                if (otp.IsUsed)
                 {
                     break;
                 }
@@ -83,7 +83,7 @@ namespace UserManagementService.Services
                 }
             }
 
-            var totalUnverified = recentOtps.Count(o => !o.IsVerified);
+            var totalUnverified = recentOtps.Count(o => !o.IsUsed);
             if (totalUnverified >= maxUnverifiedIn24Hours)
             {
                 return false;

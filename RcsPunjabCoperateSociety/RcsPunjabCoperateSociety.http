@@ -1,6 +1,0 @@
-@RcsPunjabCoperateSociety_HostAddress = http://localhost:0
-
-GET {{RcsPunjabCoperateSociety_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

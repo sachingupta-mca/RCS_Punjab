@@ -21,7 +21,12 @@ import {
   AdminUserUpdatePayload,
   ManagedUserSummary,
 } from '../../core/models/user.models';
-import { DistrictOption, BlockOption } from '../../core/models/location.models';
+import {
+  DivisionOption,
+  DistrictOption,
+  BlockOption,
+  CircleOption,
+} from '../../core/models/location.models';
 import { AuthService } from '../../core/services/auth.service';
 import { hasSystemWideAccess } from '../../core/utils/user-access';
 import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
@@ -75,20 +80,27 @@ export class ManagedUsersComponent implements OnInit {
   readonly totalCount = signal(0);
   readonly editForm = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(256)]],
-    district: ['', [Validators.required]],
-    block: ['', [Validators.required]],
   });
   readonly passwordForm = this.fb.group({
     password: ['', [Validators.required, Validators.minLength(8)]],
     confirmPassword: ['', [Validators.required, Validators.minLength(8)]],
   });
 
+  // ── Location cascade signals ───────────────────────────────────────────
+  readonly divisionOptions = signal<DivisionOption[]>([]);
   readonly districtOptions = signal<DistrictOption[]>([]);
   readonly blockOptions = signal<BlockOption[]>([]);
+  readonly circleOptions = signal<CircleOption[]>([]);
+
+  // Selected IDs (multi-select — stored as Set<string> for O(1) toggle)
+  readonly selectedDivisionIds = signal<Set<string>>(new Set());
+  readonly selectedDistrictIds = signal<Set<string>>(new Set());
+  readonly selectedBlockIds = signal<Set<string>>(new Set());
+  readonly selectedCircleIds = signal<Set<string>>(new Set());
 
   readonly locationLoading = signal(false);
   readonly locationError = signal('');
-  private locationReady = false;
+  readonly locationSaving = signal(false);
 
   readonly canViewGlobal = computed(() =>
     hasSystemWideAccess(this.currentUser()),
@@ -174,9 +186,8 @@ export class ManagedUsersComponent implements OnInit {
     this.actionMenuUserId.set(null);
     this.editForm.patchValue({
       name: user.name || '',
-      district: user.district || '',
     });
-    this.syncLocationSelections();
+    this.loadUserAssignments(user.id);
     this.passwordForm.reset({
       password: '',
       confirmPassword: '',
@@ -229,13 +240,32 @@ export class ManagedUsersComponent implements OnInit {
       return;
     }
     const raw = this.editForm.getRawValue();
-    const payload: AdminUserUpdatePayload = {
-      ...raw,
-    };
+    const payload: AdminUserUpdatePayload = { ...raw };
+
+    // Save basic profile
     this.performAction(user.id, () =>
       this.userService.updateUserByAdmin(user.id, payload),
     );
-    console.log(payload);
+
+    // Build comma-separated location codes from selected IDs
+    const locationPayload = {
+      stateCodes: '3', // Punjab — fixed for this deployment
+      divisionCodes: [...this.selectedDivisionIds()].join(','),
+      districtCodes: [...this.selectedDistrictIds()].join(','),
+      blockCodes: [...this.selectedBlockIds()].join(','),
+      circleCodes: [...this.selectedCircleIds()].join(','),
+    };
+    this.locationSaving.set(true);
+    this.locationService
+      .updateUserAssignments(user.id, locationPayload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => this.locationSaving.set(false),
+        error: () => {
+          this.locationSaving.set(false);
+          this.actionError.set('Location save failed.');
+        },
+      });
   }
 
   submitPasswordReset(): void {
@@ -448,68 +478,142 @@ export class ManagedUsersComponent implements OnInit {
     this.locationLoading.set(true);
     this.locationError.set('');
     this.locationService
-      .getPunjabHierarchy()
+      .getFullHierarchy()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (hierarchy) => {
           this.locationLoading.set(false);
-          this.locationReady = true;
-          this.districtOptions.set(hierarchy.districts ?? []);
-          this.syncLocationSelections();
+          this.divisionOptions.set(hierarchy.divisions ?? []);
         },
         error: () => {
           this.locationLoading.set(false);
           this.locationError.set('Unable to load locations right now.');
-          this.districtOptions.set([]);
-          this.blockOptions.set([]);
-          this.blockOptions.set([]);
         },
       });
   }
 
-  private registerLocationListeners(): void {
-    this.editForm.controls.district.valueChanges
+  private loadUserAssignments(userId: string): void {
+    this.locationLoading.set(true);
+    this.locationService
+      .getUserAssignments(userId)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((value) => this.handleDistrictSelection(value));
-
-    this.editForm.controls.block.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((value) => this.handleBlockSelection(value));
+      .subscribe({
+        next: (resp) => {
+          // Parse comma-separated codes into Sets for the cascade UI
+          const toSet = (s: string) =>
+            new Set(
+              s
+                ? s
+                    .split(',')
+                    .map((c) => c.trim())
+                    .filter(Boolean)
+                : [],
+            );
+          this.selectedDivisionIds.set(toSet(resp.divisionCodes));
+          this.selectedDistrictIds.set(toSet(resp.districtCodes));
+          this.selectedBlockIds.set(toSet(resp.blockCodes));
+          this.selectedCircleIds.set(toSet(resp.circleCodes));
+          this.locationLoading.set(false);
+          this.updateCascadeOptions();
+        },
+        error: () => this.locationLoading.set(false),
+      });
   }
 
-  private handleDistrictSelection(districtId: string | null): void {
-    if (!this.locationReady) {
-      return;
-    }
-    const district = this.districtOptions().find(
-      (entry) => entry.id === districtId,
-    );
-    const blocks = district?.blocks ?? [];
+  // ── Cascade toggle helpers ──────────────────────────────────────────────
+
+  toggleDivision(id: string): void {
+    this.selectedDivisionIds.update((s) => {
+      const next = new Set(s);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+    // Reset downstream selections when divisions change
+    this.selectedDistrictIds.set(new Set());
+    this.selectedBlockIds.set(new Set());
+    this.selectedCircleIds.set(new Set());
+    this.updateCascadeOptions();
+  }
+
+  toggleDistrict(id: string): void {
+    this.selectedDistrictIds.update((s) => {
+      const next = new Set(s);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+    this.selectedBlockIds.set(new Set());
+    this.selectedCircleIds.set(new Set());
+    this.updateCascadeOptions();
+  }
+
+  toggleBlock(id: string): void {
+    this.selectedBlockIds.update((s) => {
+      const next = new Set(s);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+    this.selectedCircleIds.set(new Set());
+    this.updateCascadeOptions();
+  }
+
+  toggleCircle(id: string): void {
+    this.selectedCircleIds.update((s) => {
+      const next = new Set(s);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  }
+
+  isDivisionSelected(id: string): boolean {
+    return this.selectedDivisionIds().has(id);
+  }
+
+  isDistrictSelected(id: string): boolean {
+    return this.selectedDistrictIds().has(id);
+  }
+
+  isBlockSelected(id: string): boolean {
+    return this.selectedBlockIds().has(id);
+  }
+
+  isCircleSelected(id: string): boolean {
+    return this.selectedCircleIds().has(id);
+  }
+
+  private updateCascadeOptions(): void {
+    const divIds = this.selectedDivisionIds();
+    const allDivisions = this.divisionOptions();
+
+    // Filter districts by selected divisions (if none selected, show all)
+    const districts =
+      divIds.size > 0
+        ? allDivisions
+            .filter((d) => divIds.has(d.id))
+            .flatMap((d) => d.districts)
+        : allDivisions.flatMap((d) => d.districts);
+    this.districtOptions.set(districts);
+
+    // Filter blocks by selected districts (if none selected, show all districts' blocks)
+    const distIds = this.selectedDistrictIds();
+    const blocks =
+      distIds.size > 0
+        ? districts.filter((d) => distIds.has(d.id)).flatMap((d) => d.blocks)
+        : districts.flatMap((d) => d.blocks);
     this.blockOptions.set(blocks);
 
-    const blockControl = this.editForm.controls.block;
-    const blockMatch = blocks.find(
-      (option: BlockOption) => option.id === blockControl.value,
-    );
-    if (!blockMatch) {
-      blockControl.setValue(blocks[0]?.id ?? '', { emitEvent: false });
-    }
-    this.handleBlockSelection(blockControl.value);
+    // Filter circles by selected blocks
+    const blkIds = this.selectedBlockIds();
+    const circles =
+      blkIds.size > 0
+        ? blocks.filter((b) => blkIds.has(b.id)).flatMap((b) => b.circles)
+        : blocks.flatMap((b) => b.circles);
+    this.circleOptions.set(circles);
   }
 
-  private handleBlockSelection(blockId: string | null): void {
-    if (!this.locationReady) {
-      return;
-    }
+  private registerLocationListeners(): void {
+    /* handled by toggle methods */
   }
-
   private syncLocationSelections(): void {
-    if (!this.locationReady) {
-      return;
-    }
-    const districtValue = this.editForm.controls.district.value;
-    this.handleDistrictSelection(districtValue);
-    const blockValue = this.editForm.controls.block.value;
-    this.handleBlockSelection(blockValue);
+    /* handled by loadUserAssignments */
   }
 }

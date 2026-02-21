@@ -1,25 +1,9 @@
 [
   {
-    "context": ["/apii"],
-    "target": "http://localhost:5122",
-    "secure": false,
-    "changeOrigin": true,
-    "logLevel": "debug",
-    "pathRewrite": { "^/apii": "/api" }
-  },
-  {
     "context": ["/api"],
     "target": "http://localhost:5121",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "debug"
-  },
-  {
-    "context": ["/paymentapi"],
-    "target": "http://localhost:55150",
-    "secure": false,
-    "changeOrigin": true,
-    "logLevel": "debug",
-    "pathRewrite": { "^/paymentapi": "/api" }
   }
 ]

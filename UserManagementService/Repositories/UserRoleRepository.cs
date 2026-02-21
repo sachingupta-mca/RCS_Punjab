@@ -51,34 +51,38 @@ namespace UserManagementService.Repositories
                 throw new ArgumentException("Scope level is required", nameof(scopeLevel));
 
             var actor = await _db.QueryFirstOrDefaultAsync<User>(@"
-                SELECT country, state, district, block FROM users WHERE id = @actorUserId",
+                SELECT id, country, state, division, district, block, circle 
+                FROM users WHERE id = @actorUserId",
                 new { actorUserId });
 
-            if (actor == null)
-                return Enumerable.Empty<User>();
+            if (actor == null) return Enumerable.Empty<User>();
 
             var normalizedScope = scopeLevel.Trim().ToLowerInvariant();
 
-            var (column, value) = normalizedScope switch
+            // For each scope level, find users who share any of the actor's comma-separated values
+            // e.g. actor.Division = "1,3"  →  find users WHERE division && ARRAY['1','3']
+            string? actorValue = normalizedScope switch
             {
-                "country" => ("country", actor.Country),
-                "state" => ("state", actor.State),
-                "district" => ("district", actor.District),
-                "block" => ("block", actor.Block),
-                _ => (null, null) 
+                "country"  => actor.Country,
+                "state"    => actor.State,
+                "division" => actor.Division,
+                "district" => actor.District,
+                "block"    => actor.Block,
+                "circle"   => actor.Circle,
+                _          => null
             };
 
-            if (column == null || value == null)
-            {
-                // Log invalid scope level if possible, otherwise just return empty to fail safe
-                return Enumerable.Empty<User>();
-            }
-
-            if (string.IsNullOrWhiteSpace(value))
+            if (string.IsNullOrWhiteSpace(actorValue))
                 return Enumerable.Empty<User>();
 
-            var sql = $"SELECT * FROM users WHERE is_active = true AND {column} = @value";
-            return await _db.QueryAsync<User>(sql, new { value });
+            // Split actor's comma-separated codes, match users who share at least one
+            var codes = actorValue.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            var sql = $@"SELECT * FROM users WHERE is_active = true
+                AND EXISTS (
+                    SELECT 1 FROM unnest(string_to_array({normalizedScope}, ',')) AS c
+                    WHERE c = ANY(@Codes)
+                )";
+            return await _db.QueryAsync<User>(sql, new { Codes = codes });
         }
 
         public async Task<(IEnumerable<User> Items, int TotalCount)> GetUsersUnderScopePaged(
@@ -92,50 +96,42 @@ namespace UserManagementService.Repositories
         {
             if (string.IsNullOrWhiteSpace(scopeLevel))
                 throw new ArgumentException("Scope level is required", nameof(scopeLevel));
-                    
+
             var actor = await _db.QueryFirstOrDefaultAsync<User>(@"
-                SELECT
-                    r.role_name,
-                    u.id,
-                    u.country,
-                    u.state,
-                    u.district,
-                    u.block
-                FROM users u
-                INNER JOIN user_roles ur ON ur.user_id = u.id
-                LEFT JOIN roles r ON r.id = ur.role_id
-                WHERE u.id = @actorUserId;",
+                SELECT id, country, state, division, district, block, circle
+                FROM users WHERE id = @actorUserId",
                 new { actorUserId });
-    
-            if (actor == null)
-                return (Enumerable.Empty<User>(), 0);
+
+            if (actor == null) return (Enumerable.Empty<User>(), 0);
 
             var normalizedScope = scopeLevel.Trim().ToLowerInvariant();
 
-            var (column, value) = normalizedScope switch
+            string? actorValue = normalizedScope switch
             {
-                "country" => ("country", actor.Country),
-                "state" => ("state", actor.State),
-                "district" => ("district", actor.District),
-                "block" => ("block", actor.Block),
-                _ => (null, null) 
+                "country"  => actor.Country,
+                "state"    => actor.State,
+                "division" => actor.Division,
+                "district" => actor.District,
+                "block"    => actor.Block,
+                "circle"   => actor.Circle,
+                _          => null
             };
-            
-            if (column == null || value == null)
-            {
-                return (Enumerable.Empty<User>(), 0);
-            }
 
-            if (string.IsNullOrWhiteSpace(value))
+            if (string.IsNullOrWhiteSpace(actorValue))
                 return (Enumerable.Empty<User>(), 0);
+
+            var codes = actorValue.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
             var normalizedSearch = string.IsNullOrWhiteSpace(search)
                 ? null
                 : $"%{search.Trim().ToLowerInvariant()}%";
 
-            var whereClauses = new List<string> { $"{column} = @ScopeValue" };
+            var whereClauses = new List<string>
+            {
+                $"EXISTS (SELECT 1 FROM unnest(string_to_array({normalizedScope}, ',')) AS c WHERE c = ANY(@Codes))"
+            };
             var parameters = new DynamicParameters();
-            parameters.Add("ScopeValue", value);
+            parameters.Add("Codes", codes);
 
             if (isActive.HasValue)
             {
@@ -145,18 +141,13 @@ namespace UserManagementService.Repositories
 
             if (!string.IsNullOrWhiteSpace(normalizedSearch))
             {
-                whereClauses.Add(
-                    "(LOWER(name) LIKE @Search OR LOWER(email) LIKE @Search OR LOWER(mobile) LIKE @Search OR LOWER(district) LIKE @Search)"
-                );
+                whereClauses.Add("(LOWER(name) LIKE @Search OR LOWER(email) LIKE @Search OR LOWER(mobile) LIKE @Search OR LOWER(district) LIKE @Search)");
                 parameters.Add("Search", normalizedSearch);
             }
 
             var whereSql = $"WHERE {string.Join(" AND ", whereClauses)}";
             var countSql = $"SELECT COUNT(*) FROM users {whereSql}";
-            var itemsSql = $@"SELECT * FROM users
-                {whereSql}
-                ORDER BY name ASC
-                LIMIT @PageSize OFFSET @Offset";
+            var itemsSql = $@"SELECT * FROM users {whereSql} ORDER BY name ASC LIMIT @PageSize OFFSET @Offset";
 
             var offset = (page - 1) * pageSize;
             parameters.Add("PageSize", pageSize);
@@ -164,7 +155,6 @@ namespace UserManagementService.Repositories
 
             var total = await _db.ExecuteScalarAsync<int>(countSql, parameters);
             var items = await _db.QueryAsync<User>(itemsSql, parameters);
-
             return (items, total);
         }
     }

@@ -16,7 +16,9 @@ namespace UserManagementService.Repositories
         {
             entry.Id = Guid.NewGuid();
             entry.CreatedAt = DateTime.UtcNow;
-            await _db.ExecuteAsync("INSERT INTO otps (id, target, channel, otp, ip_address, is_verified, created_at) VALUES (@Id, @Target, @Channel, @Otp, @IPAddress, false, @CreatedAt)", entry);
+            await _db.ExecuteAsync(
+                "INSERT INTO otps (id, target, channel, otp_code, ip_address, is_used, expires_at, created_at) VALUES (@Id, @Target, @Channel, @OtpCode, @IPAddress, false, @ExpiresAt, @CreatedAt)",
+                entry);
         }
         public async Task<IEnumerable<OtpEntry>> GetOtpsInLast24HoursAsync(string target, string channel)
         {
@@ -26,12 +28,14 @@ namespace UserManagementService.Repositories
         }
         public async Task<OtpEntry?> GetLatestOtpAsync(string target, string channel, string otp)
         {
-            return await _db.QueryFirstOrDefaultAsync<OtpEntry>("SELECT * FROM otps WHERE target = @target AND channel = @channel AND is_verified = false ORDER BY created_at DESC LIMIT 1", new { target, channel });
+            return await _db.QueryFirstOrDefaultAsync<OtpEntry>(
+                "SELECT * FROM otps WHERE target = @target AND channel = @channel AND is_used = false ORDER BY created_at DESC LIMIT 1",
+                new { target, channel });
         }
 
         public async Task MarkVerifiedAsync(Guid id)
         {
-            await _db.ExecuteAsync("UPDATE otps SET is_verified = true WHERE id = @id", new { id });
+            await _db.ExecuteAsync("UPDATE otps SET is_used = true WHERE id = @id", new { id });
         }
     }
 }
