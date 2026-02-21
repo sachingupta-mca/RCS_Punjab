@@ -19,5 +19,6 @@
         public string District { get; set; } = string.Empty;
         public string Block { get; set; } = string.Empty;
         public string Circle { get; set; } = string.Empty;
+        public string? RolesString { get; set; }
     }
 }

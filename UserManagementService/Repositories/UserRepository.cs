@@ -147,7 +147,13 @@ namespace UserManagementService.Repositories
         public async Task<IEnumerable<User>> GetAllUserAsync()
         {
             // var sql = $"SELECT * FROM users Where is_active = true";
-            var sql = $"SELECT * FROM users";
+            var sql = @"
+                SELECT users.*, 
+                    (SELECT string_agg(r.role_name, ',') 
+                     FROM user_roles ur 
+                     JOIN roles r ON ur.role_id = r.id 
+                     WHERE ur.user_id = users.id) AS RolesString
+                FROM users";
 
             return await _db.QueryAsync<User>(sql);
         }
@@ -182,7 +188,13 @@ namespace UserManagementService.Repositories
 
             var whereSql = $"WHERE {string.Join(" AND ", whereClauses)}";
             var countSql = $"SELECT COUNT(*) FROM users {whereSql}";
-            var itemsSql = $@"SELECT * FROM users
+            var itemsSql = $@"
+                SELECT users.*, 
+                    (SELECT string_agg(r.role_name, ',') 
+                     FROM user_roles ur 
+                     JOIN roles r ON ur.role_id = r.id 
+                     WHERE ur.user_id = users.id) AS RolesString
+                FROM users
                 {whereSql}
                 ORDER BY name ASC
                 LIMIT @PageSize OFFSET @Offset";

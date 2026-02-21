@@ -77,7 +77,13 @@ namespace UserManagementService.Repositories
 
             // Split actor's comma-separated codes, match users who share at least one
             var codes = actorValue.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            var sql = $@"SELECT * FROM users WHERE is_active = true
+            var sql = $@"
+                SELECT users.*, 
+                    (SELECT string_agg(r.role_name, ',') 
+                     FROM user_roles ur 
+                     JOIN roles r ON ur.role_id = r.id 
+                     WHERE ur.user_id = users.id) AS RolesString
+                FROM users WHERE is_active = true
                 AND EXISTS (
                     SELECT 1 FROM unnest(string_to_array({normalizedScope}, ',')) AS c
                     WHERE c = ANY(@Codes)
@@ -147,7 +153,15 @@ namespace UserManagementService.Repositories
 
             var whereSql = $"WHERE {string.Join(" AND ", whereClauses)}";
             var countSql = $"SELECT COUNT(*) FROM users {whereSql}";
-            var itemsSql = $@"SELECT * FROM users {whereSql} ORDER BY name ASC LIMIT @PageSize OFFSET @Offset";
+            var itemsSql = $@"
+                SELECT users.*, 
+                    (SELECT string_agg(r.role_name, ',') 
+                     FROM user_roles ur 
+                     JOIN roles r ON ur.role_id = r.id 
+                     WHERE ur.user_id = users.id) AS RolesString
+                FROM users {whereSql} 
+                ORDER BY name ASC 
+                LIMIT @PageSize OFFSET @Offset";
 
             var offset = (page - 1) * pageSize;
             parameters.Add("PageSize", pageSize);

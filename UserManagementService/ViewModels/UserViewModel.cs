@@ -10,5 +10,6 @@
         public required string State { get; set; }
         public string? District { get; set; }
         public string? Block { get; set; }
+        public List<string>? Roles { get; set; }
     }
 }

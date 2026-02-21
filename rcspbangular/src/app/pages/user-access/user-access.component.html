@@ -100,8 +100,8 @@
               <tr>
                 <th class="px-4 py-3">User</th>
                 <th class="px-4 py-3">Contact</th>
-                <th class="px-4 py-3">Role Type</th>
                 <th class="px-4 py-3">District</th>
+                <th class="px-4 py-3">Role</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 bg-white">
@@ -121,6 +121,9 @@
                 </td>
                 <td class="px-4 py-3 text-slate-1000">
                   {{ user.district || 'State wide' }}
+                </td>
+                <td class="px-4 py-3 text-slate-1000">
+                  {{ user.roles?.length ? user.roles?.join(', ') : '—' }}
                 </td>
               </tr>
               } @empty {

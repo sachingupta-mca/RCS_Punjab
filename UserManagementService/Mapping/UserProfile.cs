@@ -10,7 +10,12 @@ namespace UserManagementService.Mapping
         public UserProfile()
         {
             CreateMap<UserDto, User>();
-            CreateMap<User, UserViewModel>();
+            CreateMap<User, UserViewModel>()
+                .ForMember(dest => dest.Roles, opt => opt.MapFrom(src => 
+                    string.IsNullOrWhiteSpace(src.RolesString) 
+                        ? new List<string>() 
+                        : src.RolesString.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToList()
+                ));
         }
     }
 }
