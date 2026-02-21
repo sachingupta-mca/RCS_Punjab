@@ -136,6 +136,36 @@
             </tbody>
           </table>
         </div>
+        @if (totalCount()) {
+        <div
+          class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-6 py-4 text-sm"
+        >
+          <p class="text-slate-1000">
+            Showing {{ pageStart() }}-{{ pageEnd() }} of {{ totalCount() }}
+          </p>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              class="border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-1000 transition hover:border-sky-300 hover:text-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
+              (click)="previousPage()"
+              [disabled]="currentPage() === 1"
+            >
+              Prev
+            </button>
+            <span class="text-xs text-slate-1000">
+              Page {{ currentPage() }} of {{ totalPages() }}
+            </span>
+            <button
+              type="button"
+              class="border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-1000 transition hover:border-sky-300 hover:text-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
+              (click)="nextPage()"
+              [disabled]="currentPage() === totalPages()"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+        }
         }
       </article>
 

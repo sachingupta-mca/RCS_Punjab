@@ -84,6 +84,11 @@ namespace UserManagementService.Repositories
                      JOIN roles r ON ur.role_id = r.id 
                      WHERE ur.user_id = users.id) AS RolesString
                 FROM users WHERE is_active = true
+                AND NOT EXISTS (
+                    SELECT 1 FROM user_roles ur2 
+                    JOIN roles r2 ON ur2.role_id = r2.id 
+                    WHERE ur2.user_id = users.id AND r2.role_name = 'Applicant'
+                )
                 AND EXISTS (
                     SELECT 1 FROM unnest(string_to_array({normalizedScope}, ',')) AS c
                     WHERE c = ANY(@Codes)
@@ -138,6 +143,13 @@ namespace UserManagementService.Repositories
             };
             var parameters = new DynamicParameters();
             parameters.Add("Codes", codes);
+
+            // Exclude Applicant role
+            whereClauses.Add(@"NOT EXISTS (
+                SELECT 1 FROM user_roles ur2 
+                JOIN roles r2 ON ur2.role_id = r2.id 
+                WHERE ur2.user_id = users.id AND r2.role_name = 'Applicant'
+            )");
 
             if (isActive.HasValue)
             {

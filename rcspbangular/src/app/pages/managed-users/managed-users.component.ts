@@ -33,6 +33,8 @@ import { hasSystemWideAccess } from '../../core/utils/user-access';
 import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
 import { Router } from '@angular/router';
 import { LocationService } from '../../core/services/location.service';
+import { RoleService } from '../../core/services/role.service';
+import { SystemRole } from '../../core/models/role.models';
 
 type ViewMode = 'scope' | 'global';
 type StatusFilter = 'all' | 'active' | 'inactive';
@@ -57,8 +59,22 @@ export class ManagedUsersComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly locationService = inject(LocationService);
+  private readonly roleService = inject(RoleService);
   private searchDebounceId: ReturnType<typeof setTimeout> | null = null;
   private readonly searchDebounceMs = 300;
+
+  readonly roles = signal<SystemRole[]>([]);
+  readonly rolesLoading = signal(true);
+  readonly rolesError = signal('');
+
+  readonly availableRoles = computed(() =>
+    [...this.roles()]
+      .filter((role) => {
+        const name = role.roleName?.toUpperCase() ?? '';
+        return !name.includes('APPLICANT') && !name.includes('SOCIETY USER');
+      })
+      .sort((a, b) => (a.hierarchyLevel ?? 0) - (b.hierarchyLevel ?? 0)),
+  );
 
   readonly currentUser = toSignal(this.authService.currentUser$, {
     initialValue: null,
@@ -170,6 +186,7 @@ export class ManagedUsersComponent implements OnInit {
   ngOnInit(): void {
     this.registerLocationListeners();
     this.loadLocationHierarchy();
+    this.loadRoles();
     this.loadUsers('scope');
     this.authService
       .loadCurrentUser()
@@ -459,6 +476,25 @@ export class ManagedUsersComponent implements OnInit {
         this.totalCount.set(0);
       },
     });
+  }
+
+  private loadRoles(): void {
+    this.rolesLoading.set(true);
+    this.rolesError.set('');
+    this.roleService
+      .getAllRoles()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (roles) => {
+          this.roles.set(roles ?? []);
+          this.rolesLoading.set(false);
+        },
+        error: () => {
+          this.roles.set([]);
+          this.rolesLoading.set(false);
+          this.rolesError.set('Unable to retrieve roles directory.');
+        },
+      });
   }
 
   toggleActionMenu(userId: string): void {

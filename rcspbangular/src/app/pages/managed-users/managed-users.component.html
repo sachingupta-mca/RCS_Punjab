@@ -589,12 +589,11 @@
                 class="mt-1 w-full border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-sky-400 focus:bg-white focus:outline-none"
               >
                 <option value="" disabled>Select internal role</option>
-                <option value="admin">System Admin</option>
-                <option value="nodalofficer">Nodal Officer</option>
-                <option value="jointregistrar">Joint Registrar (Division)</option>
-                <option value="deputyregistrar">Deputy Registrar (District)</option>
-                <option value="assistantregistrar">Assistant Registrar (Block)</option>
-                <option value="inspector">Inspector (Circle)</option>
+                @for (role of availableRoles(); track role.roleName ?? role.id) {
+                <option [value]="role.roleKey ?? ''">
+                  {{ role.roleName }}
+                </option>
+                }
               </select>
             </label>
           </div>

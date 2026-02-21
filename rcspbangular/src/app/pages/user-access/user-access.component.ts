@@ -57,6 +57,11 @@ export class UserAccessComponent implements OnInit {
   readonly rolesLoading = signal(true);
   readonly rolesError = signal('');
 
+  readonly currentPage = signal(1);
+  readonly pageSize = signal(10);
+  readonly totalCount = signal(0);
+  readonly statusFilter = signal<string>('');
+
   readonly selectedUser = signal<ManagedUserSummary | null>(null);
   readonly userRoles = signal<SystemRole[]>([]);
   readonly userRolesLoading = signal(false);
@@ -72,24 +77,31 @@ export class UserAccessComponent implements OnInit {
     hasSystemWideAccess(this.currentUser()),
   );
 
+  readonly totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.totalCount() / this.pageSize())),
+  );
+
+  readonly pageStart = computed(() => {
+    const tc = this.totalCount();
+    return tc ? (this.currentPage() - 1) * this.pageSize() + 1 : 0;
+  });
+
+  readonly pageEnd = computed(() => {
+    const tc = this.totalCount();
+    return tc
+      ? Math.min(
+          tc,
+          (this.currentPage() - 1) * this.pageSize() +
+            this.activeUsers().length,
+        )
+      : 0;
+  });
+
   readonly activeUsers = computed(() =>
     this.viewMode() === 'global' ? this.globalUsers() : this.scopeUsers(),
   );
 
-  readonly filteredUsers = computed(() => {
-    const search = this.searchTerm().trim().toLowerCase();
-    const list = this.activeUsers();
-    if (!search) {
-      return list;
-    }
-    return list.filter((user) => {
-      return (
-        user.name.toLowerCase().includes(search) ||
-        (user.email ?? '').toLowerCase().includes(search) ||
-        (user.mobile ?? '').toLowerCase().includes(search)
-      );
-    });
-  });
+  readonly filteredUsers = computed(() => this.activeUsers());
 
   readonly availableRoles = computed(() =>
     [...this.roles()]
@@ -120,16 +132,34 @@ export class UserAccessComponent implements OnInit {
       this.trySelectPendingUser();
       return;
     }
+    this.currentPage.set(1);
     this.loadUsers(mode);
   }
 
   refreshUsers(): void {
+    this.currentPage.set(1);
     this.loadUsers(this.viewMode());
   }
 
   handleSearch(event: Event): void {
     const input = event.target as HTMLInputElement | null;
     this.searchTerm.set(input?.value ?? '');
+    this.currentPage.set(1);
+    this.loadUsers(this.viewMode());
+  }
+
+  previousPage(): void {
+    if (this.currentPage() > 1) {
+      this.currentPage.update((p) => p - 1);
+      this.loadUsers(this.viewMode());
+    }
+  }
+
+  nextPage(): void {
+    if (this.currentPage() < this.totalPages()) {
+      this.currentPage.update((p) => p + 1);
+      this.loadUsers(this.viewMode());
+    }
   }
 
   selectUser(user: ManagedUserSummary): void {
@@ -264,19 +294,46 @@ export class UserAccessComponent implements OnInit {
       this.selectedUserState.setUser(null);
       this.selectedUserState.setRoles([]);
     }
+    const page = this.currentPage();
+    const pageSize = this.pageSize();
+    const search = this.searchTerm().trim();
+    const status = this.statusFilter();
+
     const source$ =
       mode === 'global'
-        ? this.userService.getAllUsers()
-        : this.userService.getAllUsersUnderMe();
+        ? this.userService.getAllUsersPaged({
+            page,
+            pageSize,
+            search,
+            status,
+          })
+        : this.userService.getAllUsersUnderMePaged({
+            page,
+            pageSize,
+            search,
+            status,
+          });
 
     source$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (users) => {
-        const list = users ?? [];
+      next: (result) => {
+        const totalCount = result?.totalCount ?? 0;
+        const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+
+        if (totalCount > 0 && page > totalPages) {
+          this.currentPage.set(totalPages);
+          this.loadUsers(mode);
+          return;
+        }
+
+        const list = result?.items ?? [];
         if (mode === 'global') {
           this.globalUsers.set(list);
         } else {
           this.scopeUsers.set(list);
         }
+
+        this.totalCount.set(totalCount);
+        this.currentPage.set(result?.page ?? page);
         this.usersLoading.set(false);
         this.trySelectPendingUser();
       },
@@ -292,6 +349,7 @@ export class UserAccessComponent implements OnInit {
         } else {
           this.scopeUsers.set([]);
         }
+        this.totalCount.set(0);
       },
     });
   }
