@@ -477,18 +477,11 @@ namespace UserManagementService.Services
             var state = (await _locationRepository.GetStatesAsync())
                 .FirstOrDefault(s => s.StateCode == stateCode.ToString());
 
-            // Fetch all four levels in parallel
-            var divisionsTask  = _locationRepository.GetFullHierarchyDivisionsAsync(stateCode);
-            var districtsTask  = _locationRepository.GetDistrictsWithDivisionAsync(stateCode);
-            var blocksTask     = _locationRepository.GetAllBlocksByStateAsync(stateCode);
-            var circlesTask    = _locationRepository.GetAllCirclesByStateAsync(stateCode);
-
-            await Task.WhenAll(divisionsTask, districtsTask, blocksTask, circlesTask);
-
-            var divisions  = (await divisionsTask).ToList();
-            var districts  = (await districtsTask).ToList();
-            var blocks     = (await blocksTask).ToList();
-            var circles    = (await circlesTask).ToList();
+            // Fetch all four levels sequentially (Postgres/Npgsql doesn't support concurrent queries on the same connection)
+            var divisions  = (await _locationRepository.GetFullHierarchyDivisionsAsync(stateCode)).ToList();
+            var districts  = (await _locationRepository.GetDistrictsWithDivisionAsync(stateCode)).ToList();
+            var blocks     = (await _locationRepository.GetAllBlocksByStateAsync(stateCode)).ToList();
+            var circles    = (await _locationRepository.GetAllCirclesByStateAsync(stateCode)).ToList();
 
             if (!divisions.Any()) return null;
 
@@ -515,6 +508,8 @@ namespace UserManagementService.Services
             {
                 var distDto = MapFullDistrict(district);
                 districtDtoMap[district.DistrictCode] = distDto;
+
+                result.Districts.Add(distDto);
 
                 if (divisionDtoMap.TryGetValue(district.DivisionCode, out var divDto))
                 {

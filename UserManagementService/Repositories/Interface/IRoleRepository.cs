@@ -7,6 +7,7 @@ namespace UserManagementService.Repositories.Interface
         Task<IEnumerable<Role>> GetAllAsync();
         Task<Role?> GetByIdAsync(int id);
         Task<Role?> CheckBeforeCreateAsync(string roleName);
+        Task<Role?> GetByKeyAsync(string roleKey);
         Task CreateAsync(Role role);
         Task UpdateAsync(Role role);
         Task DeleteAsync(int id);

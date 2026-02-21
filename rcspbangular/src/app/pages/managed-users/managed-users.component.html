@@ -3,11 +3,21 @@
   breadcrumbLabel="Team Directory"
 >
   <ng-container shell-header-actions>
+    <button
+      type="button"
+      (click)="openCreateModal()"
+      class="inline-flex items-center gap-2 border border-sky-400 bg-sky-50 px-4 py-2 text-sm font-semibold text-sky-800 shadow-sm transition hover:bg-sky-100"
+    >
+      <span class="ux-icon ux-icon--sm" aria-hidden="true">person_add</span>
+      Create User
+    </button>
     <a
       routerLink="/dashboard/users/access"
-      class="inline-flex items-center gap-2  border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-1000 shadow-sm transition hover:border-sky-300 hover:text-sky-700"
+      class="inline-flex items-center gap-2 border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-1000 shadow-sm transition hover:border-sky-300 hover:text-sky-700"
     >
-      <span class="ux-icon ux-icon--sm" aria-hidden="true">workspace_premium</span>
+      <span class="ux-icon ux-icon--sm" aria-hidden="true"
+        >workspace_premium</span
+      >
       Assign Roles
     </a>
   </ng-container>
@@ -516,3 +526,254 @@
     </section>
   </div>
 </app-portal-shell>
+
+<!-- Create User Modal -->
+@if (showCreateModal()) {
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+  <!-- Backdrop -->
+  <div
+    class="absolute inset-0 bg-slate-1000/40 backdrop-blur-sm"
+    (click)="closeCreateModal()"
+  ></div>
+
+  <!-- Modal Dialog -->
+  <div
+    class="relative flex w-full max-w-2xl max-h-[90vh] flex-col bg-white shadow-2xl overflow-hidden"
+  >
+    <!-- Header -->
+    <header
+      class="flex items-center justify-between border-b border-slate-100 px-6 py-4 bg-slate-50"
+    >
+      <div>
+        <h2 class="text-lg font-semibold text-slate-1000">Create Internal User</h2>
+        <p class="text-xs text-slate-600">
+          Provision a new account for RCS staff. Password will be set manually.
+        </p>
+      </div>
+      <button
+        type="button"
+        class="text-slate-400 hover:text-slate-1000 transition"
+        (click)="closeCreateModal()"
+      >
+        <span class="ux-icon">close</span>
+      </button>
+    </header>
+
+    <!-- Content/Form -->
+    <div class="flex-1 overflow-y-auto px-6 py-4">
+      <form
+        [formGroup]="createForm"
+        id="createUserForm"
+        (ngSubmit)="submitCreateUser()"
+        class="space-y-6"
+      >
+        <!-- Basic Info -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-semibold uppercase text-slate-1000 border-b pb-2">
+            1. Basic Information
+          </h3>
+          <div class="grid gap-4 md:grid-cols-2">
+            <label class="block text-sm font-semibold text-slate-1000">
+              Full Name <span class="text-rose-500">*</span>
+              <input
+                type="text"
+                formControlName="name"
+                class="mt-1 w-full border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-sky-400 focus:bg-white focus:outline-none"
+                placeholder="Name"
+              />
+            </label>
+            <label class="block text-sm font-semibold text-slate-1000">
+              Role To Assign <span class="text-rose-500">*</span>
+              <select
+                formControlName="roleKey"
+                class="mt-1 w-full border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-sky-400 focus:bg-white focus:outline-none"
+              >
+                <option value="" disabled>Select internal role</option>
+                <option value="admin">System Admin</option>
+                <option value="nodalofficer">Nodal Officer</option>
+                <option value="jointregistrar">Joint Registrar (Division)</option>
+                <option value="deputyregistrar">Deputy Registrar (District)</option>
+                <option value="assistantregistrar">Assistant Registrar (Block)</option>
+                <option value="inspector">Inspector (Circle)</option>
+              </select>
+            </label>
+          </div>
+          <div class="grid gap-4 md:grid-cols-2">
+            <label class="block text-sm font-semibold text-slate-1000">
+              Email Address
+              <input
+                type="email"
+                formControlName="email"
+                class="mt-1 w-full border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-sky-400 focus:bg-white focus:outline-none"
+                placeholder="Optional if mobile is given"
+              />
+            </label>
+            <label class="block text-sm font-semibold text-slate-1000">
+              Mobile Number
+              <input
+                type="tel"
+                formControlName="mobileNumber"
+                class="mt-1 w-full border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-sky-400 focus:bg-white focus:outline-none"
+                placeholder="Optional if email is given"
+              />
+            </label>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-semibold uppercase text-slate-1000 border-b pb-2">
+            2. Authentication
+          </h3>
+          <div class="grid gap-4 md:grid-cols-2">
+            <label class="block text-sm font-semibold text-slate-1000">
+              Password <span class="text-rose-500">*</span>
+              <input
+                type="password"
+                formControlName="password"
+                class="mt-1 w-full border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-sky-400 focus:bg-white focus:outline-none"
+              />
+            </label>
+            <label class="block text-sm font-semibold text-slate-1000">
+              Confirm Password <span class="text-rose-500">*</span>
+              <input
+                type="password"
+                formControlName="confirmPassword"
+                class="mt-1 w-full border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-sky-400 focus:bg-white focus:outline-none"
+              />
+            </label>
+          </div>
+        </div>
+
+        <!-- Geography Assignment -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-semibold uppercase text-slate-1000 border-b pb-2">
+            3. Geographic Jurisdiction <span class="text-rose-500">*</span>
+          </h3>
+          <div class="grid gap-4 md:grid-cols-2">
+            <!-- Division -->
+            <div class="space-y-1">
+              <p class="text-xs font-semibold text-slate-700">Division(s)</p>
+              <div
+                class="max-h-32 overflow-y-auto rounded border border-slate-200 p-2 space-y-1 bg-white"
+              >
+                @for (div of divisionOptions(); track div.id) {
+                <label
+                  class="flex cursor-pointer items-center gap-2 text-xs text-slate-700 hover:text-sky-700"
+                >
+                  <input
+                    type="checkbox"
+                    class="rounded border-slate-300"
+                    [checked]="isDivisionSelected(div.id)"
+                    (change)="toggleDivision(div.id)"
+                  />
+                  {{ div.name }}
+                </label>
+                } @empty {
+                <p class="text-xs text-slate-400">Loading divisions...</p>
+                }
+              </div>
+            </div>
+
+            <!-- District -->
+            <div class="space-y-1">
+              <p class="text-xs font-semibold text-slate-700">District(s)</p>
+              <div
+                class="max-h-32 overflow-y-auto rounded border border-slate-200 p-2 space-y-1 bg-white"
+              >
+                @for (dist of districtOptions(); track dist.id) {
+                <label
+                  class="flex cursor-pointer items-center gap-2 text-xs text-slate-700 hover:text-sky-700"
+                >
+                  <input
+                    type="checkbox"
+                    class="rounded border-slate-300"
+                    [checked]="isDistrictSelected(dist.id)"
+                    (change)="toggleDistrict(dist.id)"
+                  />
+                  {{ dist.name }}
+                </label>
+                } @empty {
+                <p class="text-xs text-slate-400 italic">No districts available.</p>
+                }
+              </div>
+            </div>
+
+            <!-- Block -->
+            <div class="space-y-1">
+              <p class="text-xs font-semibold text-slate-700">Block(s)</p>
+              <div
+                class="max-h-32 overflow-y-auto rounded border border-slate-200 p-2 space-y-1 bg-white"
+              >
+                @for (blk of blockOptions(); track blk.id) {
+                <label
+                  class="flex cursor-pointer items-center gap-2 text-xs text-slate-700 hover:text-sky-700"
+                >
+                  <input
+                    type="checkbox"
+                    class="rounded border-slate-300"
+                    [checked]="isBlockSelected(blk.id)"
+                    (change)="toggleBlock(blk.id)"
+                  />
+                  {{ blk.name }}
+                </label>
+                }
+              </div>
+            </div>
+
+            <!-- Circle -->
+            <div class="space-y-1">
+              <p class="text-xs font-semibold text-slate-700">Circle(s)</p>
+              <div
+                class="max-h-32 overflow-y-auto rounded border border-slate-200 p-2 space-y-1 bg-white"
+              >
+                @for (circ of circleOptions(); track circ.id) {
+                <label
+                  class="flex cursor-pointer items-center gap-2 text-xs text-slate-700 hover:text-sky-700"
+                >
+                  <input
+                    type="checkbox"
+                    class="rounded border-slate-300"
+                    [checked]="isCircleSelected(circ.id)"
+                    (change)="toggleCircle(circ.id)"
+                  />
+                  {{ circ.name }}
+                </label>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+
+        @if (createError()) {
+        <div class="rounded bg-rose-50 p-3 text-sm text-rose-700 border border-rose-200">
+          {{ createError() }}
+        </div>
+        }
+      </form>
+    </div>
+
+    <!-- Footer Actions -->
+    <footer
+      class="flex items-center justify-end gap-3 border-t border-slate-100 bg-slate-50 px-6 py-4"
+    >
+      <button
+        type="button"
+        class="border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-1000 shadow-sm transition hover:bg-slate-50"
+        (click)="closeCreateModal()"
+        [disabled]="createSaving()"
+      >
+        Cancel
+      </button>
+      <button
+        type="submit"
+        form="createUserForm"
+        class="bg-sky-600 px-6 py-2 text-sm font-semibold text-white shadow transition hover:bg-sky-700 disabled:opacity-50 disabled:cursor-not-allowed"
+        [disabled]="createSaving()"
+      >
+        {{ createSaving() ? "Creating User..." : "Create User" }}
+      </button>
+    </footer>
+  </div>
+</div>
+}

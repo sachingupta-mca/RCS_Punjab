@@ -21,6 +21,7 @@ namespace UserManagementService.Services
         public async Task<IEnumerable<RoleDto>> GetAllAsync() => _mapper.Map<IEnumerable<RoleDto>>(await _repo.GetAllAsync());
         public async Task<RoleDto?> GetByIdAsync(int id) => _mapper.Map<RoleDto?>(await _repo.GetByIdAsync(id));
         public async Task<RoleDto?> CheckBeforeCreateAsync(string roleName) => _mapper.Map<RoleDto?>(await _repo.CheckBeforeCreateAsync(roleName));
+        public async Task<RoleDto?> GetByKeyAsync(string roleKey) => _mapper.Map<RoleDto?>(await _repo.GetByKeyAsync(roleKey));
         public async Task CreateAsync(RoleDto dto) => await _repo.CreateAsync(_mapper.Map<Role>(dto));
         
         public async Task UpdateAsync(int id, RoleDto dto)

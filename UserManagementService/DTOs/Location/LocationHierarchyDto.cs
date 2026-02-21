@@ -39,6 +39,7 @@ namespace UserManagementService.DTOs.Location
         public string StateName { get; set; } = string.Empty;
         public string CountryName { get; set; } = "India";
         public IList<FullDivisionDto> Divisions { get; set; } = new List<FullDivisionDto>();
+        public IList<FullDistrictDto> Districts { get; set; } = new List<FullDistrictDto>();
     }
 
     public class FullDivisionDto

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Collections;
 using System.Security.Claims;
 using UserManagementService.DTOs;
+using UserManagementService.DTOs.User;
 using UserManagementService.Entities;
 using UserManagementService.Repositories.Interface;
 using UserManagementService.Services.Interface;
@@ -20,14 +21,26 @@ namespace UserManagementService.Controllers
         private readonly ILoginSessionService _loginSessionService;
         private readonly ISessionEventService _sessionEventService;
         private readonly IPasswordService _passwordService;
+        private readonly IRoleService _roleService;
+        private readonly ILocationService _locationService;
         private const int MaxPageSize = 100;
-        public UserController(IUserService userService, IUserRoleService userRoleService, ILoginSessionService loginSessionService,ISessionEventService sessionEventService , IPasswordService passwordService)
+
+        public UserController(
+            IUserService userService, 
+            IUserRoleService userRoleService, 
+            ILoginSessionService loginSessionService,
+            ISessionEventService sessionEventService, 
+            IPasswordService passwordService,
+            IRoleService roleService,
+            ILocationService locationService)
         {
             _userService = userService;
             _userRoleService = userRoleService;
             _sessionEventService = sessionEventService;
             _loginSessionService = loginSessionService;
             _passwordService = passwordService;
+            _roleService = roleService;
+            _locationService = locationService;
         }
 
         [Authorize(Policy = AppPermissions.UserViewByMobile)]
@@ -202,8 +215,8 @@ namespace UserManagementService.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterOfficerDto model)
         {
-            var normalizedChannel = "";
-            normalizedChannel = model.MobileNumber != null ? OtpChannel.mobile.ToString() : OtpChannel.email.ToString();
+            var normalizedChannel = model.MobileNumber != null ? OtpChannel.mobile.ToString() : OtpChannel.email.ToString();
+            
             try
             {
                 await _userService.ValidatePasswordAsync(model.Password, model.ConfirmPassword);
@@ -213,72 +226,62 @@ namespace UserManagementService.Controllers
                 return BadRequest(ex.Message);
             }
 
-            if (!string.IsNullOrWhiteSpace(model.MobileNumber))
+            // Verify role exists before creating user
+            var role = await _roleService.GetByKeyAsync(model.RoleKey);
+            if (role == null || !int.TryParse(role.Id, out var roleId))
             {
-
-                var mobileUser = await _userService.GetUserByChannelAsync(model.MobileNumber, normalizedChannel);
-                if (mobileUser == null)
-                {
-                    var newUser = new UserDto
-                    {
-                        Name = model.Name,
-                        Mobile = model.MobileNumber,
-                        Email = model.Email,
-                        Country = "India",
-                        State = "Punjab",
-                        District = model.District,
-                        Block = model.Block,
-
-                        Password = _passwordService.Hash(model.Password),
-                        ConfirmPassword = model.ConfirmPassword,
-                    };
-                    newUser.ConfirmPassword = string.Empty;
-                    mobileUser = await _userService.RegisterAsync(newUser);
-
-                    // assign a default role to the user.
-
-                    return Ok(new { message = "User Registered Successfully", mobileUser });
-                }
-                else
-                {
-                    return BadRequest("User Already Exists with this Mobile Number");
-                }
-            }
-            else if (!string.IsNullOrWhiteSpace(model.Email))
-            {
-                //check the number of unverified otps for a channel after last successful attempt in a day or hour. if it is higher than 3 then throw lockedout for 1 hour message.
-
-                var emailUser = await _userService.GetUserByChannelAsync(model.Email, normalizedChannel);
-                if (emailUser == null)
-                {
-                    var newUser = new UserDto
-                    {
-                        Name = model.Name,
-                        Mobile = model.MobileNumber,
-                        Email = model.Email,
-                        Country = "India",
-                        State = "Punjab",
-                        District = model.District,
-                        Block = model.Block,
-
-                        Password = _passwordService.Hash(model.Password),
-                        ConfirmPassword = model.ConfirmPassword,
-                    };
-                    newUser.ConfirmPassword = string.Empty;
-                    emailUser = await _userService.RegisterAsync(newUser);
-
-                    // assign a default role to the user.
-
-                    return Ok(new { message = "User Registered Successfully" });
-
-                }
-                else
-                {
-                    return BadRequest("User Already Exists with this Email Id");
-                }
+                return BadRequest($"Invalid RoleKey '{model.RoleKey}'.");
             }
 
-            return BadRequest("Invalid Request");
+            var target = !string.IsNullOrWhiteSpace(model.MobileNumber) ? model.MobileNumber : model.Email;
+            
+            if (string.IsNullOrWhiteSpace(target))
+            {
+                return BadRequest("Mobile number or Email is required.");
+            }
+
+            var existingUser = await _userService.GetUserByChannelAsync(target, normalizedChannel);
+            if (existingUser != null)
+            {
+                return BadRequest($"User already exists with this {normalizedChannel}.");
+            }
+
+            var newUser = new UserDto
+            {
+                Name = model.Name,
+                Mobile = model.MobileNumber,
+                Email = model.Email,
+                Country = "India",
+                State = "Punjab",
+                District = "", // Stored via SaveUserAssignmentsAsync instead
+                Block = "",    // Stored via SaveUserAssignmentsAsync instead
+                Password = _passwordService.Hash(model.Password),
+                ConfirmPassword = string.Empty,
+            };
+
+            var createdUser = await _userService.RegisterAsync(newUser);
+            
+            if (createdUser == null)
+            {
+                return StatusCode(500, "Failed to create user");
+            }
+
+            // 1. Assign Role
+            await _userRoleService.AssignRoleAsync(createdUser.Id, roleId);
+
+            // 2. Assign Locations
+            var locationRequest = new UserLocationAssignmentRequest
+            {
+                StateCodes = model.StateCodes ?? "",
+                DivisionCodes = model.DivisionCodes ?? "",
+                DistrictCodes = model.DistrictCodes ?? "",
+                BlockCodes = model.BlockCodes ?? "",
+                CircleCodes = model.CircleCodes ?? ""
+            };
+            
+            await _locationService.SaveUserAssignmentsAsync(createdUser.Id, locationRequest);
+
+            return Ok(new { message = "User Registered Successfully", user = createdUser, roleAssigned = role.RoleName });
         }
 
         [Authorize(Policy = AppPermissions.UserResetPassword)]

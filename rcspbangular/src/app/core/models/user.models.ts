@@ -58,3 +58,17 @@ export interface PagedResult<T> {
   page: number;
   pageSize: number;
 }
+
+export interface RegisterOfficerPayload {
+  name: string;
+  mobileNumber?: string;
+  email?: string;
+  password?: string;
+  confirmPassword?: string;
+  roleKey: string;
+  stateCodes?: string;
+  divisionCodes?: string;
+  districtCodes?: string;
+  blockCodes?: string;
+  circleCodes?: string;
+}

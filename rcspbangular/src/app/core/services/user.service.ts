@@ -6,6 +6,7 @@ import {
   AdminUserUpdatePayload,
   ManagedUserSummary,
   PagedResult,
+  RegisterOfficerPayload,
   UserProfile,
   UserUpdatePayload,
   UserUpdateResponse,
@@ -18,20 +19,20 @@ export class UserService {
 
   getUserById(userId: string) {
     return this.http.get<UserProfile>(
-      this.buildUrl(`/User/GetUserById/${userId}`)
+      this.buildUrl(`/User/GetUserById/${userId}`),
     );
   }
 
   updateUser(payload: UserUpdatePayload) {
     return this.http.put<UserUpdateResponse>(
       this.buildUrl('/auth/update'),
-      payload
+      payload,
     );
   }
 
   getAllUsersUnderMe() {
     return this.http.get<ManagedUserSummary[]>(
-      this.buildUrl('/User/GetAllUsersUnderMe')
+      this.buildUrl('/User/GetAllUsersUnderMe'),
     );
   }
 
@@ -43,13 +44,13 @@ export class UserService {
   }) {
     return this.http.get<PagedResult<ManagedUserSummary>>(
       this.buildUrl('/User/GetAllUsersUnderMePaged'),
-      { params: this.buildQueryParams(params) }
+      { params: this.buildQueryParams(params) },
     );
   }
 
   getAllUsers() {
     return this.http.get<ManagedUserSummary[]>(
-      this.buildUrl('/User/GetAllUsers')
+      this.buildUrl('/User/GetAllUsers'),
     );
   }
 
@@ -61,42 +62,46 @@ export class UserService {
   }) {
     return this.http.get<PagedResult<ManagedUserSummary>>(
       this.buildUrl('/User/GetAllUsersPaged'),
-      { params: this.buildQueryParams(params) }
+      { params: this.buildQueryParams(params) },
     );
   }
 
   updateUserByAdmin(userId: string, payload: AdminUserUpdatePayload) {
     return this.http.put<UserUpdateResponse>(
       this.buildUrl(`/User/Update/${userId}`),
-      payload
+      payload,
     );
   }
 
   resetPasswordByAdmin(userId: string, payload: AdminPasswordResetPayload) {
     return this.http.put<{ message: string }>(
       this.buildUrl(`/User/password-reset/${userId}`),
-      payload
+      payload,
     );
   }
 
   deactivateUser(userId: string) {
     return this.http.put<{ message: string }>(
       this.buildUrl(`/User/deactivate/${userId}`),
-      {}
+      {},
     );
   }
 
   activateUser(userId: string) {
     return this.http.put<{ message: string }>(
       this.buildUrl(`/User/Activate/${userId}`),
-      {}
+      {},
     );
   }
 
   deleteUser(userId: string) {
     return this.http.delete<{ message: string }>(
-      this.buildUrl(`/User/${userId}`)
+      this.buildUrl(`/User/${userId}`),
     );
+  }
+
+  registerInternalUser(payload: RegisterOfficerPayload) {
+    return this.http.post<any>(this.buildUrl('/User/register'), payload);
   }
 
   private buildUrl(path: string): string {

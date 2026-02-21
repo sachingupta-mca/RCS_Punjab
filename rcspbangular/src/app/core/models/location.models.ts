@@ -52,6 +52,7 @@ export interface FullLocationHierarchy {
   stateName: string;
   countryName: string;
   divisions: DivisionOption[];
+  districts: DistrictOption[];
 }
 
 // ── Payloads ──────────────────────────────────────────────────────────────

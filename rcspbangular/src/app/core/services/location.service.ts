@@ -133,23 +133,30 @@ export class LocationService {
   private normalizeFullHierarchy(
     h: FullLocationHierarchy,
   ): FullLocationHierarchy {
+    const mapBlock = (blk: any) => ({
+      ...blk,
+      id: String(blk.blockId ?? blk.id),
+      name: blk.blockName ?? blk.name,
+      circles: (blk.circles ?? []).map((c: any) => ({
+        ...c,
+        id: String(c.id),
+      })),
+    });
+
+    const mapDistrict = (dist: any) => ({
+      ...dist,
+      id: String(dist.districtId ?? dist.id),
+      name: dist.districtName ?? dist.name,
+      blocks: (dist.blocks ?? []).map(mapBlock),
+    });
+
     return {
       ...h,
+      districts: (h.districts ?? []).map(mapDistrict),
       divisions: (h.divisions ?? []).map((div) => ({
         ...div,
         id: String(div.id),
-        districts: (div.districts ?? []).map((dist) => ({
-          ...dist,
-          id: String((dist as any).districtId ?? dist.id),
-          blocks: (dist.blocks ?? []).map((blk) => ({
-            ...blk,
-            id: String((blk as any).blockId ?? blk.id),
-            circles: (blk.circles ?? []).map((c) => ({
-              ...c,
-              id: String(c.id),
-            })),
-          })),
-        })),
+        districts: (div.districts ?? []).map(mapDistrict),
       })),
     } as any;
   }

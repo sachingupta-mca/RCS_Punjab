@@ -20,6 +20,7 @@ import {
   AdminPasswordResetPayload,
   AdminUserUpdatePayload,
   ManagedUserSummary,
+  RegisterOfficerPayload,
 } from '../../core/models/user.models';
 import {
   DivisionOption,
@@ -86,8 +87,22 @@ export class ManagedUsersComponent implements OnInit {
     confirmPassword: ['', [Validators.required, Validators.minLength(8)]],
   });
 
+  // ── Create User signals & form ──────────────────────────────────────────
+  readonly showCreateModal = signal(false);
+  readonly createSaving = signal(false);
+  readonly createError = signal('');
+  readonly createForm = this.fb.group({
+    name: ['', [Validators.required, Validators.maxLength(256)]],
+    mobileNumber: ['', [Validators.pattern('^[0-9]{10}$')]],
+    email: ['', [Validators.email]],
+    password: ['', [Validators.required, Validators.minLength(8)]],
+    confirmPassword: ['', [Validators.required, Validators.minLength(8)]],
+    roleKey: ['', [Validators.required]],
+  });
+
   // ── Location cascade signals ───────────────────────────────────────────
   readonly divisionOptions = signal<DivisionOption[]>([]);
+  allDistricts = signal<DistrictOption[]>([]);
   readonly districtOptions = signal<DistrictOption[]>([]);
   readonly blockOptions = signal<BlockOption[]>([]);
   readonly circleOptions = signal<CircleOption[]>([]);
@@ -264,6 +279,98 @@ export class ManagedUsersComponent implements OnInit {
         error: () => {
           this.locationSaving.set(false);
           this.actionError.set('Location save failed.');
+        },
+      });
+  }
+
+  // ── Create User Modal Actions ──────────────────────────────────────────
+
+  openCreateModal(): void {
+    this.createForm.reset({
+      name: '',
+      mobileNumber: '',
+      email: '',
+      password: '',
+      confirmPassword: '',
+      roleKey: '',
+    });
+    this.createError.set('');
+    this.showCreateModal.set(true);
+    // Reset location selections for new user
+    this.selectedDivisionIds.set(new Set());
+    this.selectedDistrictIds.set(new Set());
+    this.selectedBlockIds.set(new Set());
+    this.selectedCircleIds.set(new Set());
+    this.updateCascadeOptions();
+  }
+
+  closeCreateModal(): void {
+    this.showCreateModal.set(false);
+  }
+
+  submitCreateUser(): void {
+    if (this.createForm.invalid) {
+      this.createForm.markAllAsTouched();
+      this.createError.set('Please fill out all required fields correctly.');
+      return;
+    }
+
+    const value = this.createForm.getRawValue();
+
+    if (!value.mobileNumber && !value.email) {
+      this.createError.set('Either Mobile Number or Email is required.');
+      return;
+    }
+
+    if (value.password !== value.confirmPassword) {
+      this.createError.set('Passwords do not match.');
+      return;
+    }
+
+    const hasLocation =
+      this.selectedDivisionIds().size > 0 ||
+      this.selectedDistrictIds().size > 0 ||
+      this.selectedBlockIds().size > 0 ||
+      this.selectedCircleIds().size > 0;
+
+    if (!hasLocation) {
+      this.createError.set(
+        'Please select at least one geographic jurisdiction.',
+      );
+      return;
+    }
+
+    this.createError.set('');
+    this.createSaving.set(true);
+
+    const payload: RegisterOfficerPayload = {
+      name: value.name,
+      mobileNumber: value.mobileNumber || undefined,
+      email: value.email || undefined,
+      password: value.password,
+      confirmPassword: value.confirmPassword,
+      roleKey: value.roleKey,
+      stateCodes: '3', // Default Punjab
+      divisionCodes: [...this.selectedDivisionIds()].join(',') || undefined,
+      districtCodes: [...this.selectedDistrictIds()].join(',') || undefined,
+      blockCodes: [...this.selectedBlockIds()].join(',') || undefined,
+      circleCodes: [...this.selectedCircleIds()].join(',') || undefined,
+    };
+
+    this.userService
+      .registerInternalUser(payload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.createSaving.set(false);
+          this.closeCreateModal();
+          this.refresh();
+        },
+        error: (err) => {
+          this.createSaving.set(false);
+          this.createError.set(
+            err?.error || err?.message || 'Failed to create user.',
+          );
         },
       });
   }
@@ -484,6 +591,7 @@ export class ManagedUsersComponent implements OnInit {
         next: (hierarchy) => {
           this.locationLoading.set(false);
           this.divisionOptions.set(hierarchy.divisions ?? []);
+          this.allDistricts.set(hierarchy.districts ?? []);
         },
         error: () => {
           this.locationLoading.set(false);
@@ -581,16 +689,8 @@ export class ManagedUsersComponent implements OnInit {
   }
 
   private updateCascadeOptions(): void {
-    const divIds = this.selectedDivisionIds();
-    const allDivisions = this.divisionOptions();
-
-    // Filter districts by selected divisions (if none selected, show all)
-    const districts =
-      divIds.size > 0
-        ? allDivisions
-            .filter((d) => divIds.has(d.id))
-            .flatMap((d) => d.districts)
-        : allDivisions.flatMap((d) => d.districts);
+    // Show all districts directly from the root hierarchy (not filtered by divisions)
+    const districts = this.allDistricts();
     this.districtOptions.set(districts);
 
     // Filter blocks by selected districts (if none selected, show all districts' blocks)

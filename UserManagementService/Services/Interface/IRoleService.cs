@@ -8,6 +8,7 @@ namespace UserManagementService.Services.Interface
         Task<IEnumerable<RoleDto>> GetAllAsync();
         Task<RoleDto?> GetByIdAsync(int id);
         Task<RoleDto?> CheckBeforeCreateAsync(string roleName);
+        Task<RoleDto?> GetByKeyAsync(string roleKey);
         Task CreateAsync(RoleDto dto);
         Task UpdateAsync(int id, RoleDto dto);
         Task DeleteAsync(int id);
