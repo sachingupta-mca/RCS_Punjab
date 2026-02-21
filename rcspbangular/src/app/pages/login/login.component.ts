@@ -7,12 +7,13 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslateModule } from '@ngx-translate/core';
 import { AuthService } from '../../core/services/auth.service';
 import { OtpChannel } from '../../core/models/auth.models';
 
 @Component({
   selector: 'app-login',
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, TranslateModule],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
 })
@@ -25,7 +26,7 @@ export class LoginComponent {
   readonly OtpChannel = OtpChannel;
   private readonly defaultDashboardRoute = '/dashboard';
   private readonly returnUrl = this.normalizeReturnUrl(
-    this.route.snapshot.queryParamMap.get('returnUrl')
+    this.route.snapshot.queryParamMap.get('returnUrl'),
   );
 
   readonly loginForm = this.fb.group({
@@ -42,12 +43,12 @@ export class LoginComponent {
   readonly statusMessage = signal('');
   readonly errorMessage = signal('');
   readonly selectedChannel = signal<OtpChannel>(
-    this.loginForm.controls.channel.value ?? OtpChannel.Email
+    this.loginForm.controls.channel.value ?? OtpChannel.Email,
   );
   readonly channelLabel = computed(() =>
     this.selectedChannel() === OtpChannel.Email
       ? 'Email Address'
-      : 'Mobile Number'
+      : 'Mobile Number',
   );
 
   constructor() {
@@ -63,7 +64,7 @@ export class LoginComponent {
 
     if (!this.otpSent()) {
       this.errorMessage.set(
-        'Please request and validate an OTP before logging in.'
+        'Please request and validate an OTP before logging in.',
       );
       return;
     }
@@ -90,7 +91,7 @@ export class LoginComponent {
       .subscribe({
         next: () => {
           this.statusMessage.set(
-            'Login successful. Redirecting to your dashboard...'
+            'Login successful. Redirecting to your dashboard...',
           );
           this.errorMessage.set('');
           this.authenticating.set(false);
@@ -99,7 +100,7 @@ export class LoginComponent {
         },
         error: (err) => {
           this.errorMessage.set(
-            err?.error ?? 'Unable to login with the provided OTP.'
+            err?.error ?? 'Unable to login with the provided OTP.',
           );
           this.authenticating.set(false);
         },
@@ -133,13 +134,13 @@ export class LoginComponent {
           this.otpSent.set(true);
           this.sendingOtp.set(false);
           this.statusMessage.set(
-            res?.message ?? 'OTP sent successfully. Check your inbox/SMS.'
+            res?.message ?? 'OTP sent successfully. Check your inbox/SMS.',
           );
         },
         error: (err) => {
           this.sendingOtp.set(false);
           this.errorMessage.set(
-            err?.error ?? 'Unable to send OTP. Please retry.'
+            err?.error ?? 'Unable to send OTP. Please retry.',
           );
         },
       });

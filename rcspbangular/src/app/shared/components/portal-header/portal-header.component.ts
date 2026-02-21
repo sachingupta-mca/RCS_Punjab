@@ -4,9 +4,12 @@ import {
   EventEmitter,
   Input,
   Output,
+  inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslateModule } from '@ngx-translate/core';
 import { UserPermission } from '../../../core/models/user.models';
+import { LanguageSwitcherComponent } from '../language-switcher/language-switcher.component';
 
 type PortalUser = {
   name?: string | null;
@@ -19,7 +22,7 @@ type PortalUser = {
 @Component({
   selector: 'app-portal-header',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslateModule, LanguageSwitcherComponent],
   templateUrl: './portal-header.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -30,6 +30,7 @@ import {
 import { ManagedUserSummary } from '../../core/models/user.models';
 import { SystemRole } from '../../core/models/role.models';
 import { Permission } from '../../core/models/permission.models';
+import { TranslateModule } from '@ngx-translate/core';
 import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
 
 type DashboardAlert = {
@@ -53,6 +54,7 @@ type QuickAction = {
     RouterLink,
     ReactiveFormsModule,
     PortalShellComponent,
+    TranslateModule,
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
@@ -61,7 +63,7 @@ type QuickAction = {
 export class DashboardComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly applicationRegistrationService = inject(
-    ApplicationRegistrationService
+    ApplicationRegistrationService,
   );
   private readonly userService = inject(UserService);
   private readonly roleService = inject(RoleService);
@@ -212,35 +214,35 @@ export class DashboardComponent implements OnInit {
   readonly inProgressCount = computed(
     () =>
       this.applications().filter((app) => !this.isTerminalStatus(app.statusId))
-        .length
+        .length,
   );
   readonly completedCount = computed(
     () =>
       this.applications().filter(
-        (app) => app.statusId === ApplicationRegistrationStatus.Approved
-      ).length
+        (app) => app.statusId === ApplicationRegistrationStatus.Approved,
+      ).length,
   );
   readonly queryCount = computed(
     () =>
       this.applications().filter((app) => this.isQueryStatus(app.statusName))
-        .length
+        .length,
   );
   readonly paymentDueAmount = computed(
     () =>
-      this.highlightedApplication()?.feeDetail?.calculatedRegistrationFee ?? 0
+      this.highlightedApplication()?.feeDetail?.calculatedRegistrationFee ?? 0,
   );
   readonly heroSocietyName = computed(
     () =>
       this.highlightedApplication()?.societyContactDetails
-        ?.proposedSocietyName || 'Your Society Name'
+        ?.proposedSocietyName || 'Your Society Name',
   );
   readonly heroApplicantName = computed(
     () =>
       this.highlightedApplication()?.societyContactDetails
-        ?.primaryContactPersonName || 'Citizen'
+        ?.primaryContactPersonName || 'Citizen',
   );
   readonly heroRegistrationNumber = computed(
-    () => this.highlightedApplication()?.applicationNumber || '—'
+    () => this.highlightedApplication()?.applicationNumber || '—',
   );
   readonly heroStatus = computed(() => {
     const highlighted = this.highlightedApplication();
@@ -250,7 +252,7 @@ export class DashboardComponent implements OnInit {
     return this.displayStatusName(highlighted);
   });
   readonly timelineApplications = computed(() =>
-    this.applications().slice(0, 5)
+    this.applications().slice(0, 5),
   );
   readonly currentStepIndex = computed(() => {
     const highlighted = this.highlightedApplication();
@@ -261,7 +263,7 @@ export class DashboardComponent implements OnInit {
     return this.mapStatusToStep(
       highlighted.statusId ?? 0,
       highlighted.statusName ?? '',
-      ...statusHints
+      ...statusHints,
     );
   });
   readonly progressPercent = computed(() => {
@@ -290,7 +292,7 @@ export class DashboardComponent implements OnInit {
       .catch((error) => {
         console.error('Dashboard navigation failed', error);
         this.heroErrorMessage.set(
-          'Unable to open the application detail view.'
+          'Unable to open the application detail view.',
         );
       });
   }
@@ -299,7 +301,7 @@ export class DashboardComponent implements OnInit {
     application:
       | ApplicationRegistrationSummary
       | ApplicationRegistrationDetail
-      | null
+      | null,
   ): void {
     if (!application?.applicationId) {
       return;
@@ -307,12 +309,12 @@ export class DashboardComponent implements OnInit {
     const statusHints = this.extractStatusLabels(application);
     if (!isDraftLikeStatus(application.statusId, ...statusHints)) {
       this.heroErrorMessage.set(
-        'Only draft or returned applications can be deleted.'
+        'Only draft or returned applications can be deleted.',
       );
       return;
     }
     const confirmed = window.confirm(
-      'Delete this draft application? This action cannot be undone.'
+      'Delete this draft application? This action cannot be undone.',
     );
     if (!confirmed) {
       return;
@@ -341,7 +343,7 @@ export class DashboardComponent implements OnInit {
     application?:
       | ApplicationRegistrationSummary
       | ApplicationRegistrationDetail
-      | null
+      | null,
   ): string {
     if (!application) {
       return 'Draft';
@@ -360,7 +362,7 @@ export class DashboardComponent implements OnInit {
 
   trackByApplicationId(
     _: number,
-    application: ApplicationRegistrationSummary
+    application: ApplicationRegistrationSummary,
   ): string {
     return application.applicationId;
   }
@@ -405,14 +407,14 @@ export class DashboardComponent implements OnInit {
         next: (res) => {
           this.resetSubmitting.set(false);
           this.resetStatusMessage.set(
-            res?.message ?? 'Password updated successfully.'
+            res?.message ?? 'Password updated successfully.',
           );
           this.toggleResetPanel();
         },
         error: (error) => {
           this.resetSubmitting.set(false);
           this.resetErrorMessage.set(
-            error?.error ?? 'Unable to reset password. Please try again.'
+            error?.error ?? 'Unable to reset password. Please try again.',
           );
         },
       });
@@ -435,7 +437,9 @@ export class DashboardComponent implements OnInit {
     const parts = name.trim().split(/\s+/);
     const first = parts[0]?.[0]?.toUpperCase() ?? 'A';
     const last =
-      parts.length > 1 ? parts[parts.length - 1][0]?.toUpperCase() ?? 'D' : 'D';
+      parts.length > 1
+        ? (parts[parts.length - 1][0]?.toUpperCase() ?? 'D')
+        : 'D';
     return `${first}${last}`;
   }
 
@@ -444,7 +448,7 @@ export class DashboardComponent implements OnInit {
     if (!applicantUserId) {
       this.loading.set(false);
       this.errorMessage.set(
-        'Please log in to access your applicant dashboard.'
+        'Please log in to access your applicant dashboard.',
       );
       return;
     }
@@ -468,14 +472,14 @@ export class DashboardComponent implements OnInit {
         error: (error) => {
           this.loading.set(false);
           this.errorMessage.set(
-            error?.error ?? 'Unable to load applications right now.'
+            error?.error ?? 'Unable to load applications right now.',
           );
         },
       });
   }
 
   private selectPrimaryApplication(
-    applications: ApplicationRegistrationSummary[]
+    applications: ApplicationRegistrationSummary[],
   ): void {
     const preferred =
       applications.find((app) => !this.isTerminalStatus(app.statusId)) ??
@@ -498,7 +502,7 @@ export class DashboardComponent implements OnInit {
         error: (error) => {
           this.heroLoading.set(false);
           this.heroErrorMessage.set(
-            error?.error ?? 'Unable to fetch application details.'
+            error?.error ?? 'Unable to fetch application details.',
           );
         },
       });
@@ -536,7 +540,7 @@ export class DashboardComponent implements OnInit {
     ...statusHints: (string | null | undefined)[]
   ): boolean {
     return [statusName, ...statusHints].some((label) =>
-      label ? this.isQueryStatus(label) : false
+      label ? this.isQueryStatus(label) : false,
     );
   }
 
@@ -606,7 +610,7 @@ export class DashboardComponent implements OnInit {
     entity:
       | ApplicationRegistrationSummary
       | ApplicationRegistrationDetail
-      | null
+      | null,
   ): (string | null | undefined)[] {
     if (!entity) {
       return [];

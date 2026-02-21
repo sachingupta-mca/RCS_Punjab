@@ -20,6 +20,8 @@ export interface UserProfile {
 
 export interface UserUpdatePayload {
   name: string;
+  district?: string;
+  block?: string;
 }
 
 export interface UserUpdateResponse {

@@ -12,6 +12,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink, NavigationEnd } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
+import { TranslateModule } from '@ngx-translate/core';
 import { AuthService } from '../../../core/services/auth.service';
 import { UserPermission } from '../../../core/models/user.models';
 
@@ -138,7 +139,7 @@ const SUPPORT_ITEMS: AdminSidebarItem[] = [
 @Component({
   selector: 'app-admin-sidebar',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, TranslateModule],
   templateUrl: './admin-sidebar.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -153,9 +154,9 @@ export class AdminSidebarComponent {
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
       map((event) => event.urlAfterRedirects),
-      startWith(this.router.url)
+      startWith(this.router.url),
     ),
-    { initialValue: this.router.url }
+    { initialValue: this.router.url },
   );
 
   private readonly currentUser = toSignal(this.authService.currentUser$, {
@@ -163,7 +164,7 @@ export class AdminSidebarComponent {
   });
 
   private readonly expandedSections = signal(
-    new Set<string>(['Main', 'Management'])
+    new Set<string>(['Main', 'Management']),
   );
 
   readonly permissionKeys = computed(() => {
@@ -207,7 +208,7 @@ export class AdminSidebarComponent {
       return false;
     }
     return item.requiredPermissions.some((permission) =>
-      keys.has(permission.toLowerCase())
+      keys.has(permission.toLowerCase()),
     );
   }
 
@@ -216,7 +217,7 @@ export class AdminSidebarComponent {
   }
 
   private buildPermissionSet(
-    permissions?: UserPermission[] | null
+    permissions?: UserPermission[] | null,
   ): Set<string> {
     const keys = new Set<string>();
     if (!permissions?.length) {

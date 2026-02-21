@@ -5,16 +5,16 @@
     <button
       type="button"
       class=" border border-slate-200 p-2 text-slate-1000 transition hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-slate-500 lg:hidden"
-      aria-label="Toggle navigation"
+      [attr.aria-label]="'HEADER.TOGGLE_NAV' | translate"
       (click)="toggleSidebar.emit()"
     >
       <span class="ux-icon ux-icon--lg" aria-hidden="true">menu</span>
     </button>
     <div>
       <p class="text-xs font-semibold uppercase text-slate-1000">
-        Cooperation Department – Punjab
+        {{ 'PORTAL.DEPT' | translate }}
       </p>
-      <p class="text-lg font-semibold text-slate-1000">Admin Dashboard</p>
+      <p class="text-lg font-semibold text-slate-1000">{{ 'PORTAL.ADMIN_DASHBOARD' | translate }}</p>
     </div>
   </div>
 
@@ -22,7 +22,7 @@
     <form
       class="relative hidden h-11  bg-slate-100 px-3 shadow-inner lg:flex"
       role="search"
-      aria-label="Search admin dashboard"
+      [attr.aria-label]="'PORTAL.SEARCH_LABEL' | translate"
     >
       <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-1000">
         <span class="ux-icon ux-icon--sm">search</span>
@@ -30,7 +30,7 @@
       <input
         type="search"
         class="h-full w-full bg-transparent pl-12 text-sm font-medium text-slate-1000 outline-none"
-        placeholder="Search modules, users, reports…"
+        [placeholder]="'PORTAL.SEARCH_ADMIN_PLACEHOLDER' | translate"
       />
     </form>
     <div
@@ -45,12 +45,12 @@
         <input
           type="search"
           class="flex-1 bg-transparent text-sm font-medium text-slate-1000 outline-none"
-          placeholder="Search…"
+          [placeholder]="'COMMON.SEARCH' | translate"
         />
         <button
           type="button"
           class=" p-1 text-slate-1000 hover:text-slate-1000"
-          aria-label="Close search"
+          [attr.aria-label]="'COMMON.CLOSE' | translate"
           (click)="toggleSearch()"
         >
           <span class="ux-icon">close</span>
@@ -60,20 +60,23 @@
   </div>
 
   <div class="flex items-center gap-3">
+    <!-- Language Switcher -->
+    <app-language-switcher></app-language-switcher>
+
     <button
       type="button"
       class="hidden items-center gap-1  border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-1000 lg:flex"
       (click)="toggleSearch()"
-      aria-label="Open search"
+      [attr.aria-label]="'COMMON.SEARCH' | translate"
     >
       <span class="ux-icon ux-icon--sm">search</span>
-      <span>Search</span>
+      <span>{{ 'COMMON.SEARCH' | translate }}</span>
     </button>
 
     <button
       type="button"
       class=" border border-slate-200 p-2 text-slate-1000 transition hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-emerald-500"
-      aria-label="Notifications"
+      [attr.aria-label]="'HEADER.NOTIFICATIONS' | translate"
     >
       <span class="ux-icon ux-icon--sm">notifications</span>
     </button>
@@ -81,7 +84,7 @@
     <button
       type="button"
       class=" border border-slate-200 p-2 text-slate-1000 transition hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-sky-500"
-      aria-label="Settings"
+      [attr.aria-label]="'HEADER.SETTINGS' | translate"
     >
       <span class="ux-icon ux-icon--sm">settings</span>
     </button>
@@ -97,7 +100,7 @@
           PB
         </span>
         <span class="text-xs uppercase text-slate-1000">
-          Admin
+          {{ 'HEADER.ADMIN_LABEL' | translate }}
         </span>
       </button>
       <div
@@ -109,21 +112,21 @@
           class="block  px-3 py-2 text-sm font-semibold text-slate-1000 hover:bg-slate-50"
           (click)="closeMenu()"
         >
-          Profile
+          {{ 'HEADER.PROFILE' | translate }}
         </a>
         <a
           href="#helpdesk"
           class="block  px-3 py-2 text-sm font-semibold text-slate-1000 hover:bg-slate-50"
           (click)="closeMenu()"
         >
-          Help
+          {{ 'HEADER.HELP' | translate }}
         </a>
         <button
           type="button"
           class="w-full  px-3 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50"
           (click)="closeMenu()"
         >
-          Logout
+          {{ 'COMMON.LOGOUT' | translate }}
         </button>
       </div>
     </div>

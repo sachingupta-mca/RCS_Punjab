@@ -7,11 +7,18 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
+import { LanguageSwitcherComponent } from '../language-switcher/language-switcher.component';
 
 @Component({
   selector: 'app-admin-topbar',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [
+    CommonModule,
+    RouterLink,
+    TranslateModule,
+    LanguageSwitcherComponent,
+  ],
   templateUrl: './admin-topbar.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

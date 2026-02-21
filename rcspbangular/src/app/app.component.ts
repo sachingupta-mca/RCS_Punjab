@@ -17,106 +17,119 @@ import {
 } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthService } from './core/services/auth.service';
 import { resolveWorkspaceRoute } from './core/utils/workspace-route';
+import { LanguageSwitcherComponent } from './shared/components/language-switcher/language-switcher.component';
 
 type NavMenuItem = {
-  label: string;
+  label: string; // i18n key, e.g. 'NAV.ABOUT_MENU.INTRODUCTION'
   href: string;
 };
 
 type NavigationItem = {
   id: string;
-  label: string;
+  labelKey: string; // i18n key, e.g. 'NAV.ABOUT'
   href?: string;
   menuItems?: NavMenuItem[];
 };
 
 type RoleOption = {
   code: string;
-  title: string;
+  titleKey: string; // i18n key, e.g. 'ROLES.APPL'
   accent: string;
 };
 
 @Component({
   selector: 'app-root',
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [
+    CommonModule,
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    TranslateModule,
+    LanguageSwitcherComponent,
+  ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })
 export class AppComponent implements OnDestroy {
-  readonly title = 'Registrar of Cooperative Societies';
+  readonly title = 'APP.TITLE'; // i18n key — used via translate pipe in template
+
   readonly navigation: NavigationItem[] = [
     {
       id: 'about',
-      label: 'About Us',
+      labelKey: 'NAV.ABOUT',
       menuItems: [
-        { label: 'Introduction', href: '#' },
-        { label: 'Mission & Vision', href: '#' },
-        { label: 'Objective', href: '#' },
-        { label: 'Innovative Co-operative & Success Stories', href: '#' },
-        { label: 'Organization Structure', href: '#' },
-        { label: 'Achievements', href: '#' },
+        { label: 'NAV.ABOUT_MENU.INTRODUCTION', href: '#' },
+        { label: 'NAV.ABOUT_MENU.MISSION_VISION', href: '#' },
+        { label: 'NAV.ABOUT_MENU.OBJECTIVE', href: '#' },
+        { label: 'NAV.ABOUT_MENU.INNOVATIVE', href: '#' },
+        { label: 'NAV.ABOUT_MENU.ORG_STRUCTURE', href: '#' },
+        { label: 'NAV.ABOUT_MENU.ACHIEVEMENTS', href: '#' },
       ],
     },
-    { id: 'schemes', label: 'Schemes', href: '#' },
+    { id: 'schemes', labelKey: 'NAV.SCHEMES', href: '#' },
     {
       id: 'services',
-      label: 'Services',
-      menuItems: [{ label: 'Modules And Portal', href: '#' }],
+      labelKey: 'NAV.SERVICES',
+      menuItems: [{ label: 'NAV.SERVICES_MENU.MODULES_PORTAL', href: '#' }],
     },
     {
       id: 'media',
-      label: 'Media',
+      labelKey: 'NAV.MEDIA',
       menuItems: [
-        { label: 'Photo Gallery', href: '#' },
-        { label: 'Video Gallery', href: '#' },
+        { label: 'NAV.MEDIA_MENU.PHOTO_GALLERY', href: '#' },
+        { label: 'NAV.MEDIA_MENU.VIDEO_GALLERY', href: '#' },
       ],
     },
     {
       id: 'ecitizen',
-      label: 'E-Citizen',
+      labelKey: 'NAV.ECITIZEN',
       menuItems: [
-        { label: 'Publications', href: '#' },
-        { label: 'Citizen Charter', href: '#' },
-        { label: 'Model Bylaws', href: '#' },
-        { label: 'Right To Information', href: '#' },
-        { label: 'Acts & Rules', href: '#' },
-        { label: 'Important Judgment', href: '#' },
-        { label: 'Government Resolution', href: '#' },
+        { label: 'NAV.ECITIZEN_MENU.PUBLICATIONS', href: '#' },
+        { label: 'NAV.ECITIZEN_MENU.CITIZEN_CHARTER', href: '#' },
+        { label: 'NAV.ECITIZEN_MENU.MODEL_BYLAWS', href: '#' },
+        { label: 'NAV.ECITIZEN_MENU.RTI', href: '#' },
+        { label: 'NAV.ECITIZEN_MENU.ACTS_RULES', href: '#' },
+        { label: 'NAV.ECITIZEN_MENU.IMPORTANT_JUDGMENT', href: '#' },
+        { label: 'NAV.ECITIZEN_MENU.GOVT_RESOLUTION', href: '#' },
       ],
     },
-    { id: 'contacts', label: 'Contacts', href: '#footer' },
+    { id: 'contacts', labelKey: 'NAV.CONTACTS', href: '#footer' },
   ];
+
   readonly roleOptions: RoleOption[] = [
-    { code: 'APPL', title: 'Applicant / Society User', accent: '#dbeafe' },
-    { code: 'CIT', title: 'Citizen (Grievance)', accent: '#fef3c7' },
-    { code: 'INS', title: 'Inspector', accent: '#ffe4e6' },
-    { code: 'AR', title: 'Assistant Registrar', accent: '#ede9fe' },
-    { code: 'DR', title: 'Deputy Registrar', accent: '#fbcfe8' },
-    { code: 'JR', title: 'Joint Registrar', accent: '#fde68a' },
-    { code: 'ADR', title: 'Additional Registrar', accent: '#c7d2fe' },
-    { code: 'RCS', title: 'Registrar Coop. Societies', accent: '#bae6fd' },
-    { code: 'SECY', title: 'Secretary Cooperation', accent: '#fee2e2' },
-    { code: 'AUDO', title: 'Auditor', accent: '#e0f2fe' },
-    { code: 'LIQ', title: 'Liquidator', accent: '#fef9c3' },
-    { code: 'RO', title: 'Returning Officer', accent: '#f3e8ff' },
-    { code: 'ADM', title: 'System Admin', accent: '#f1f5f9' },
+    { code: 'APPL', titleKey: 'ROLES.APPL', accent: '#dbeafe' },
+    { code: 'CIT', titleKey: 'ROLES.CIT', accent: '#fef3c7' },
+    { code: 'INS', titleKey: 'ROLES.INS', accent: '#ffe4e6' },
+    { code: 'AR', titleKey: 'ROLES.AR', accent: '#ede9fe' },
+    { code: 'DR', titleKey: 'ROLES.DR', accent: '#fbcfe8' },
+    { code: 'JR', titleKey: 'ROLES.JR', accent: '#fde68a' },
+    { code: 'ADR', titleKey: 'ROLES.ADR', accent: '#c7d2fe' },
+    { code: 'RCS', titleKey: 'ROLES.RCS', accent: '#bae6fd' },
+    { code: 'SECY', titleKey: 'ROLES.SECY', accent: '#fee2e2' },
+    { code: 'AUDO', titleKey: 'ROLES.AUDO', accent: '#e0f2fe' },
+    { code: 'LIQ', titleKey: 'ROLES.LIQ', accent: '#fef9c3' },
+    { code: 'RO', titleKey: 'ROLES.RO', accent: '#f3e8ff' },
+    { code: 'ADM', titleKey: 'ROLES.ADM', accent: '#f1f5f9' },
   ];
+
   readonly currentYear = new Date().getFullYear();
 
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
+  private readonly translateService = inject(TranslateService);
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
       map((event) => event.urlAfterRedirects),
-      startWith(this.router.url)
+      startWith(this.router.url),
     ),
-    { initialValue: this.router.url }
+    { initialValue: this.router.url },
   );
   readonly isDashboardView = linkedSignal<boolean>(() =>
-    this.isWorkspaceRoute(this.currentUrl())
+    this.isWorkspaceRoute(this.currentUrl()),
   );
   readonly isHeaderVisible = linkedSignal<boolean>(() => {
     const url = this.currentUrl();
@@ -177,13 +190,13 @@ export class AppComponent implements OnDestroy {
     event?.stopPropagation();
     const nextMode = !this.isDarkMode();
     this.isDarkMode.set(nextMode);
-    this.showActionMessage(
-      nextMode ? 'Dark theme enabled.' : 'Light theme enabled.'
-    );
+    const key = nextMode ? 'THEME.DARK_ENABLED' : 'THEME.LIGHT_ENABLED';
+    this.showActionMessage(this.translateService.instant(key));
   }
 
   simulateLogin(role: RoleOption): void {
-    this.showActionMessage(`Login triggered for ${role.title}.`);
+    const title = this.translateService.instant(role.titleKey);
+    this.showActionMessage(`Login triggered for ${title}.`);
     this.isRoleMenuOpen.set(false);
   }
 
@@ -250,7 +263,7 @@ export class AppComponent implements OnDestroy {
       return true;
     }
     return this.workspaceRoutePrefixes.some(
-      (prefix) => url === prefix || url.startsWith(`${prefix}/`)
+      (prefix) => url === prefix || url.startsWith(`${prefix}/`),
     );
   }
 

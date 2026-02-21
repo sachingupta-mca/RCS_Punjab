@@ -1,4 +1,4 @@
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<a class="skip-link" href="#main-content">{{ 'APP.SKIP_LINK' | translate }}</a>
 <div class="app-shell" [class.dark]="isDarkMode()">
   @if (isHeaderVisible()) {
   <header class="site-header">
@@ -12,13 +12,10 @@
         >
           <span class="crest" aria-hidden="true">PB</span>
           <span>
-            <strong>{{ title }}</strong>
-            <small>Government of Punjab</small>
+            <strong>{{ 'APP.TITLE' | translate }}</strong>
+            <small>{{ 'APP.GOVT' | translate }}</small>
           </span>
         </a>
-        <!-- <p class="service-badge">
-          Public Service Guarantee Act compliant services
-        </p> -->
       </div>
       <div class="site-header__bottom">
         <button
@@ -58,12 +55,12 @@
                   [attr.aria-expanded]="openMenu() === item.id"
                   [attr.aria-controls]="item.id + '-menu'"
                 >
-                  {{ item.label }}
+                  {{ item.labelKey | translate }}
                   <span class="chevron" aria-hidden="true"></span>
                 </button>
                 } @else {
                 <a [attr.href]="item.href" (click)="handleNavLinkClick()">{{
-                  item.label
+                  item.labelKey | translate
                 }}</a>
                 } @if (item.menuItems?.length) {
                 <div
@@ -74,7 +71,7 @@
                 >
                   @for (link of item.menuItems; track link.label) {
                   <a [attr.href]="link.href" (click)="handleNavLinkClick()">{{
-                    link.label
+                    link.label | translate
                   }}</a>
                   }
                 </div>
@@ -84,18 +81,21 @@
             </ul>
           </nav>
           <div class="nav-actions" (click)="$event.stopPropagation()">
+            <!-- Language Switcher -->
+            <app-language-switcher></app-language-switcher>
+
             <a
               routerLink="/register"
               class="btn ghost small"
               (click)="handleNavLinkClick()"
-              >Register</a
+              >{{ 'COMMON.REGISTER' | translate }}</a
             >
             <div class="role-menu" [class.open]="isRoleMenuOpen()">
               <a
                 routerLink="/login"
                 class="btn ghost small"
                 (click)="handleNavLinkClick()"
-                >Login</a
+                >{{ 'COMMON.LOGIN' | translate }}</a
               >
             </div>
           </div>
@@ -109,7 +109,7 @@
     <button
       type="button"
       (click)="dismissActionMessage()"
-      aria-label="Dismiss alert"
+      [attr.aria-label]="'COMMON.DISMISS' | translate"
     >
       ✕
     </button>
@@ -124,35 +124,30 @@
   <footer class="site-footer" id="footer">
     <div class="container footer-grid">
       <div>
-        <h4>About Us</h4>
-        <p>
-          The Department of Cooperation is dedicated to the growth of the
-          cooperative sector in Punjab through transparent and efficient digital
-          governance.
-        </p>
+        <h4>{{ 'FOOTER.ABOUT_TITLE' | translate }}</h4>
+        <p>{{ 'FOOTER.ABOUT_DESC' | translate }}</p>
       </div>
       <div>
-        <h4>Important Links</h4>
+        <h4>{{ 'FOOTER.IMPORTANT_LINKS' | translate }}</h4>
         <ul>
-          <li><a href="#">Govt. of Punjab</a></li>
-          <li><a href="#">RTI Information</a></li>
-          <li><a href="#">Terms & Conditions</a></li>
-          <li><a href="#">Accessibility</a></li>
+          <li><a href="#">{{ 'FOOTER.LINKS.GOVT_PUNJAB' | translate }}</a></li>
+          <li><a href="#">{{ 'FOOTER.LINKS.RTI' | translate }}</a></li>
+          <li><a href="#">{{ 'FOOTER.LINKS.TERMS' | translate }}</a></li>
+          <li><a href="#">{{ 'FOOTER.LINKS.ACCESSIBILITY' | translate }}</a></li>
         </ul>
       </div>
       <div>
-        <h4>Contact</h4>
+        <h4>{{ 'FOOTER.CONTACT_TITLE' | translate }}</h4>
         <ul>
-          <li>Department of Cooperation, Punjab</li>
-          <li>SCO No. 77-B, Sector 17-C, Chandigarh</li>
-          <li>+91-172-2743751</li>
-          <li>contact&#64;punjabcoop.gov.in</li>
+          <li>{{ 'FOOTER.CONTACT_DEPT' | translate }}</li>
+          <li>{{ 'FOOTER.CONTACT_ADDRESS' | translate }}</li>
+          <li>{{ 'FOOTER.CONTACT_PHONE' | translate }}</li>
+          <li>{{ 'FOOTER.CONTACT_EMAIL' | translate }}</li>
         </ul>
       </div>
     </div>
     <p class="copyright">
-      © {{ currentYear }} Registrar of Cooperative Societies, Government of
-      Punjab. All rights reserved.
+      {{ 'FOOTER.COPYRIGHT' | translate : { year: currentYear } }}
     </p>
   </footer>
   }
