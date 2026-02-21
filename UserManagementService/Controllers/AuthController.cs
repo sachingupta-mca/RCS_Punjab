@@ -24,9 +24,11 @@ namespace UserManagementService.Controllers
         private readonly ILoginSessionService _loginSessionService;
         private readonly ISessionEventService _sessionEventService;
         private readonly IPasswordService _passwordService;
+        private readonly IRoleService _roleService;
 
         public AuthController(IUserRoleService userRoleService, IUserService userService, IOtpService otpService, ITokenService tokenService,
-            ILoginSessionService loginSessionService, ISessionEventService sessionEventService, IPasswordService passwordService)
+            ILoginSessionService loginSessionService, ISessionEventService sessionEventService, IPasswordService passwordService,
+            IRoleService roleService)
         {
             _userRoleService = userRoleService;
             _userService = userService;
@@ -35,6 +37,7 @@ namespace UserManagementService.Controllers
             _loginSessionService = loginSessionService;
             _sessionEventService = sessionEventService;
             _passwordService = passwordService;
+            _roleService = roleService;
         }
         [HttpPost("send-otp")]
         public async Task<IActionResult> SendOtp([FromBody] OtpEntryDto request)
@@ -106,9 +109,10 @@ namespace UserManagementService.Controllers
                     var UserData = await _userService.GetUserByMobileNumberAsync(normalizedMobileNumber);
                     if (UserData != null)
                     {
-                        await _userRoleService.AssignRoleAsync(UserData.Id, 17);
+                        var applicantRole = await _roleService.CheckBeforeCreateAsync("Applicant");
+                        if (applicantRole != null && int.TryParse(applicantRole.Id, out var applicantRoleId))
+                            await _userRoleService.AssignRoleAsync(UserData.Id, applicantRoleId);
                     }
-                    //await _userRoleService.AssignRoleAsync(UserData.Id, model.RoleID);
                     return Ok(new { message = "User Registered Successfully", mobileUser });
                 }else
                 {
@@ -143,7 +147,9 @@ namespace UserManagementService.Controllers
                     var UserData = await _userService.GetUserByEmailAsync(normalizedEmail);
                     if (UserData != null)
                     {
-                        await _userRoleService.AssignRoleAsync(UserData.Id, 17);
+                        var applicantRole = await _roleService.CheckBeforeCreateAsync("Applicant");
+                        if (applicantRole != null && int.TryParse(applicantRole.Id, out var applicantRoleId))
+                            await _userRoleService.AssignRoleAsync(UserData.Id, applicantRoleId);
                     }
                     return Ok(new { message = "User Registered Successfully",emailUser });
                     
