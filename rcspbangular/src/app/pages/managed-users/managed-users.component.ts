@@ -71,7 +71,18 @@ export class ManagedUsersComponent implements OnInit {
     [...this.roles()]
       .filter((role) => {
         const name = role.roleName?.toUpperCase() ?? '';
-        return !name.includes('APPLICANT') && !name.includes('SOCIETY USER');
+        // console.log(name);
+        // remove the !name.includes('LIQUIDATOR') if you want to show liquidator in the list
+        return (
+          !name.includes('ADMIN') &&
+          !name.includes('SYSTEM ADMINISTRATOR') &&
+          !name.includes('NODALOFFICER') &&
+          !name.includes('LIQUIDATOR') &&
+          !name.includes('RETURNING OFFICER') &&
+          !name.includes('SR AUDITOR') &&
+          !name.includes('APPLICANT') &&
+          !name.includes('SOCIETY USER')
+        );
       })
       .sort((a, b) => (a.hierarchyLevel ?? 0) - (b.hierarchyLevel ?? 0)),
   );
@@ -727,8 +738,15 @@ export class ManagedUsersComponent implements OnInit {
   }
 
   private updateCascadeOptions(): void {
-    // Show all districts directly from the root hierarchy (not filtered by divisions)
-    const districts = this.allDistricts();
+    const divIds = this.selectedDivisionIds();
+    const divisions = this.divisionOptions();
+
+    // Filter districts by selected divisions
+    // If no divisions are selected, show all districts
+    const districts =
+      divIds.size > 0
+        ? divisions.filter((d) => divIds.has(d.id)).flatMap((d) => d.districts)
+        : this.allDistricts();
     this.districtOptions.set(districts);
 
     // Filter blocks by selected districts (if none selected, show all districts' blocks)

@@ -483,8 +483,6 @@ namespace UserManagementService.Services
             var blocks     = (await _locationRepository.GetAllBlocksByStateAsync(stateCode)).ToList();
             var circles    = (await _locationRepository.GetAllCirclesByStateAsync(stateCode)).ToList();
 
-            if (!divisions.Any()) return null;
-
             // Build lookup dictionaries
             var divisionLookup = divisions.ToDictionary(d => d.DivisionCode);
             var districtDtoMap = new Dictionary<int, FullDistrictDto>();

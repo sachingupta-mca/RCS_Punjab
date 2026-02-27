@@ -20,7 +20,7 @@ export class LocationService {
   private readonly apiBase = environment.apiBaseUrl.replace(/\/$/, '');
 
   // ── Legacy flat hierarchy (State→District→Block) ─────────────────────────
-  private readonly hierarchy$ = this.http
+  private readonly hierarchy$: Observable<LocationHierarchy> = this.http
     .get<LocationHierarchy>(`${this.apiBase}/locations/hierarchy/3`)
     .pipe(
       map((h) => this.normalizeLegacyHierarchy(h)),
@@ -28,7 +28,7 @@ export class LocationService {
     );
 
   // ── Full hierarchy (State→Division→District→Block→Circle) ────────────────
-  private readonly fullHierarchy$ = this.http
+  private readonly fullHierarchy$: Observable<FullLocationHierarchy> = this.http
     .get<FullLocationHierarchy>(`${this.apiBase}/locations/full-hierarchy/3`)
     .pipe(
       map((h) => this.normalizeFullHierarchy(h)),

@@ -298,7 +298,7 @@ namespace UserManagementService.Controllers
         /// Returns the full nested State → Division → District → Block → Circle tree.
         /// Used by the Angular frontend cascade selects.
         /// </summary>
-        [HttpGet("full-hierarchy/{stateCode:int}")]
+        [HttpGet("full-hierarchy/{stateCode}")]
         public async Task<IActionResult> GetFullHierarchy(int stateCode)
         {
             var hierarchy = await _locationService.GetFullHierarchyAsync(stateCode);
