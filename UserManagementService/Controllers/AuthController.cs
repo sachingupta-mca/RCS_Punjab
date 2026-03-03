@@ -11,6 +11,7 @@ using UserManagementService.Entities;
 using UserManagementService.Services.Interface;
 using UserManagementService.Enums;
 
+//[Route("api/[controller]")] for anonymous user creation like APPLICANT User
 namespace UserManagementService.Controllers
 {
     [ApiController]

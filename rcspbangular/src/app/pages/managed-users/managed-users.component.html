@@ -937,6 +937,14 @@
               }
             </div>
             }
+
+            <!-- Scope validation hint -->
+            @if (createJurisdictionHint()) {
+            <div class="flex items-center gap-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700 font-medium">
+              <span class="ux-icon" style="font-size:14px">warning</span>
+              {{ createJurisdictionHint() }}
+            </div>
+            }
           </div>
           }
 
@@ -1116,7 +1124,8 @@
         type="submit"
         form="createUserForm"
         class="bg-sky-600 px-6 py-2 text-sm font-semibold text-white shadow transition hover:bg-sky-700 disabled:opacity-50 disabled:cursor-not-allowed"
-        [disabled]="createSaving()"
+        [disabled]="createSaving() || !isCreateJurisdictionValid()"
+        [title]="!isCreateJurisdictionValid() ? createJurisdictionHint() : ''"
       >
         {{ createSaving() ? "Creating User..." : "Create User" }}
       </button>

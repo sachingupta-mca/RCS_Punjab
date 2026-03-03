@@ -10,6 +10,7 @@ using UserManagementService.Repositories.Interface;
 using UserManagementService.Services.Interface;
 using UserManagementService.Enums;
 
+//[Route("api/[controller]")] for Internal user creation like OFFICER, ADMIN, SUPERADMIN, JR, DR, AR, Dealing Hand, etc. User
 namespace UserManagementService.Controllers
 {
     [ApiController]

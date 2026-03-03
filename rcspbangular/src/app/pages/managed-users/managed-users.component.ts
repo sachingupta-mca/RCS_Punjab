@@ -185,6 +185,34 @@ export class ManagedUsersComponent implements OnInit {
     () => (this.scopeRank[this.createSelectedScopeLevel()] ?? 0) >= 3,
   );
 
+  /**
+   * True when the Main Jurisdiction selection satisfies the role's scope:
+   *  - state   → no restriction (always valid once division picked)
+   *  - division → division must be selected
+   *  - district → division AND district must be selected
+   *  - block    → division AND district AND block must be selected
+   */
+  readonly isCreateJurisdictionValid = computed<boolean>(() => {
+    const rank = this.scopeRank[this.createSelectedScopeLevel()] ?? 0;
+    if (rank === 0) return true; // state-level: no geo restriction
+    if (!this.mainDivisionId()) return false; // division always required
+    if (rank >= 2 && !this.mainDistrictId()) return false; // district required
+    if (rank >= 3 && !this.mainBlockId()) return false; // block required
+    return true;
+  });
+
+  /** Hint text shown below the section when jurisdiction is incomplete */
+  readonly createJurisdictionHint = computed<string>(() => {
+    const rank = this.scopeRank[this.createSelectedScopeLevel()] ?? 0;
+    if (rank === 0 || this.isCreateJurisdictionValid()) return '';
+    if (!this.mainDivisionId()) return 'Please select a Division.';
+    if (rank >= 2 && !this.mainDistrictId())
+      return 'Please also select a District for this role.';
+    if (rank >= 3 && !this.mainBlockId())
+      return 'Please also select a Block for this role.';
+    return '';
+  });
+
   /** The scopeLevel of the currently selected user being edited */
   readonly editUserScopeLevel = computed<string>(() => {
     const user = this.selectedUser();
