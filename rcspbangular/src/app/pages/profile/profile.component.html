@@ -177,70 +177,58 @@
             </label>
           </div>
 
+
+          <!-- ── Geographic Jurisdiction (Read-Only) ───────────────────── -->
           <div class="space-y-3">
-            <div class="grid gap-6 md:grid-cols-3">
-              <label class="text-sm font-medium text-slate-1000">
-                <span class="mb-1 block text-xs uppercase">
-                  District
-                </span>
-                <select
-                  formControlName="district"
-                  class="w-full  border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-1000 outline-none focus:border-sky-500 focus:bg-white disabled:bg-slate-100"
-                  [ngClass]="{
-                    'border-rose-300 focus:border-rose-400 bg-rose-50':
-                      hasProfileFieldError('district')
-                  }"
-                  [disabled]="profileSaving() || locationLoading()"
-                >
-                  <option value="" disabled>Select district</option>
-                  @for (district of districtOptions(); track district.id) {
-                  <option [value]="district.id">{{ district.name }}</option>
-                  }
-                </select>
-                @if (hasProfileFieldError('district')) {
-                <span class="mt-1 block text-xs text-rose-600">
-                  District is required.
-                </span>
-                }
-              </label>
-
-              <label class="text-sm font-medium text-slate-1000">
-                <span class="mb-1 block text-xs uppercase">
-                  Block
-                </span>
-                <select
-                  formControlName="block"
-                  class="w-full  border border-slate-200 bg-[#eef4ff] px-4 py-2 text-sm text-slate-1000 outline-none focus:border-sky-500 focus:bg-white disabled:bg-slate-100"
-                  [ngClass]="{
-                    'border-rose-300 focus:border-rose-400 bg-rose-50':
-                      hasProfileFieldError('block')
-                  }"
-                  [disabled]="
-                    profileSaving() ||
-                    locationLoading() ||
-                    !blockOptions().length
-                  "
-                >
-                  <option value="" disabled>Select block</option>
-                  @for (block of blockOptions(); track block.id) {
-                  <option [value]="block.id">{{ block.name }}</option>
-                  }
-                </select>
-                @if (hasProfileFieldError('block')) {
-                <span class="mt-1 block text-xs text-rose-600">
-                  Block is required.
-                </span>
-                }
-              </label>
-
-
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase text-slate-500 tracking-wide">Geographic Jurisdiction</span>
+              <span class="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-500">Managed by administrator</span>
             </div>
-            @if (locationError()) {
-            <p class="text-xs text-rose-600 font-semibold">
-              {{ locationError() }}
-            </p>
+
+            @if (locationLoading()) {
+            <div class="h-14 animate-pulse rounded bg-slate-100"></div>
+            } @else if (locationError()) {
+            <p class="text-xs text-rose-600">{{ locationError() }}</p>
+            } @else {
+
+            <!-- Main Jurisdiction chips -->
+            <div class="rounded border border-sky-100 bg-sky-50 px-4 py-3 space-y-2">
+              <p class="text-xs font-semibold text-sky-800 uppercase tracking-wide">Main Jurisdiction</p>
+              @if (profileMainDivisionName()) {
+              <div class="flex flex-wrap gap-2">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-white border border-sky-200 px-3 py-1 text-xs font-semibold text-sky-800 shadow-sm">
+                  <span class="ux-icon text-sky-500" style="font-size:13px">map</span>
+                  {{ profileMainDivisionName() }}
+                </span>
+                @if (profileShowDistrict() && profileMainDistrictName()) {
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-white border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-800 shadow-sm">
+                  <span class="ux-icon text-emerald-500" style="font-size:13px">location_city</span>
+                  {{ profileMainDistrictName() }}
+                </span>
+                }
+                @if (profileShowBlock() && profileMainBlockName()) {
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-white border border-amber-200 px-3 py-1 text-xs font-semibold text-amber-800 shadow-sm">
+                  <span class="ux-icon text-amber-500" style="font-size:13px">home_work</span>
+                  {{ profileMainBlockName() }}
+                </span>
+                }
+              </div>
+              } @else {
+              <p class="text-xs text-slate-400 italic">No main jurisdiction assigned yet.</p>
+              }
+            </div>
+
+            <!-- Additional Jurisdiction -->
+            @if (profileAdditionalJurisdictions()) {
+            <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 space-y-1">
+              <p class="text-xs font-semibold text-slate-600 uppercase tracking-wide">Additional Jurisdictions</p>
+              <p class="text-xs text-slate-700">{{ profileAdditionalJurisdictions() }}</p>
+            </div>
+            }
+
             }
           </div>
+
 
           <div class="flex flex-wrap items-center justify-end gap-3">
             <button

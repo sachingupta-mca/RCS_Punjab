@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   OnInit,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -22,7 +23,13 @@ import { UserService } from '../../core/services/user.service';
 import { OtpChannel } from '../../core/models/auth.models';
 import { UserProfile, UserUpdatePayload } from '../../core/models/user.models';
 import { LocationService } from '../../core/services/location.service';
-import { DistrictOption, BlockOption } from '../../core/models/location.models';
+import {
+  DivisionOption,
+  DistrictOption,
+  BlockOption,
+} from '../../core/models/location.models';
+import { SystemRole } from '../../core/models/role.models';
+import { RoleService } from '../../core/services/role.service';
 import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
 
 @Component({
@@ -42,6 +49,7 @@ export class ProfileComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly userService = inject(UserService);
   private readonly locationService = inject(LocationService);
+  private readonly roleService = inject(RoleService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly router = inject(Router);
@@ -55,10 +63,6 @@ export class ProfileComponent implements OnInit {
 
   readonly profileForm = this.fb.group({
     name: ['', [Validators.required]],
-    email: ['', [Validators.email]],
-    mobileNumber: ['', [Validators.required]],
-    district: ['', [Validators.required]],
-    block: ['', [Validators.required]],
   });
 
   readonly showResetPanel = signal(false);
@@ -114,19 +118,105 @@ export class ProfileComponent implements OnInit {
   readonly profileSaving = signal(false);
   readonly profileStatusMessage = signal('');
   readonly profileErrorMessage = signal('');
-  readonly districtOptions = signal<DistrictOption[]>([]);
-  readonly blockOptions = signal<BlockOption[]>([]);
+
+  // ── Stored raw profile for read-only jurisdiction display ─────────────
+  private readonly storedProfile = signal<UserProfile | null>(null);
+
+  // All location options for name lookups
+  private readonly allDivisions = signal<DivisionOption[]>([]);
+  readonly allDistricts = signal<DistrictOption[]>([]);
+  readonly allBlocks = signal<BlockOption[]>([]);
+  private readonly allRoles = signal<SystemRole[]>([]);
 
   readonly locationLoading = signal(true);
   readonly locationError = signal('');
   readonly stateLabel = 'Punjab';
   readonly countryLabel = 'India';
-  private locationOptionsReady = false;
+
+  // Scope rank map (mirrors managed-users component)
+  private readonly scopeRank: Record<string, number> = {
+    state: 0,
+    division: 1,
+    district: 2,
+    block: 3,
+  };
+
+  /** The scope level derived from the logged-in user's first role */
+  readonly profileScopeLevel = computed<string>(() => {
+    const profile = this.storedProfile();
+    const roleNames = (profile as unknown as { roles?: string[] | null })
+      ?.roles;
+    if (!roleNames?.length) return 'state';
+    const firstName = roleNames[0];
+    const match = this.allRoles().find(
+      (r) =>
+        r.roleName?.toLowerCase() === firstName?.toLowerCase() ||
+        r.roleKey?.toLowerCase() === firstName?.toLowerCase(),
+    );
+    return match?.scopeLevel ?? 'state';
+  });
+
+  readonly profileShowDistrict = computed(
+    () => (this.scopeRank[this.profileScopeLevel()] ?? 0) >= 2,
+  );
+  readonly profileShowBlock = computed(
+    () => (this.scopeRank[this.profileScopeLevel()] ?? 0) >= 3,
+  );
+
+  // ── Main & Additional jurisdiction resolved names ────────────────────
+  readonly profileMainDivisionName = computed<string>(() => {
+    const div = (
+      this.storedProfile() as unknown as { division?: string | null }
+    )?.division;
+    const id = div?.split(',')[0]?.trim();
+    return id ? (this.allDivisions().find((d) => d.id === id)?.name ?? id) : '';
+  });
+
+  readonly profileMainDistrictName = computed<string>(() => {
+    const id = this.storedProfile()?.district?.split(',')[0]?.trim();
+    return id ? (this.allDistricts().find((d) => d.id === id)?.name ?? id) : '';
+  });
+
+  readonly profileMainBlockName = computed<string>(() => {
+    const id = this.storedProfile()?.block?.split(',')[0]?.trim();
+    return id ? (this.allBlocks().find((b) => b.id === id)?.name ?? id) : '';
+  });
+
+  readonly profileAdditionalJurisdictions = computed<string>(() => {
+    const rest = (codes: string | null | undefined) =>
+      codes
+        ? codes
+            .split(',')
+            .slice(1)
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : [];
+    const divRest = rest(
+      (this.storedProfile() as unknown as { division?: string | null })
+        ?.division,
+    );
+    const distRest = rest(this.storedProfile()?.district);
+    const blkRest = rest(this.storedProfile()?.block);
+    const parts: string[] = [];
+    for (const id of divRest) {
+      const n = this.allDivisions().find((d) => d.id === id)?.name;
+      if (n) parts.push(n);
+    }
+    for (const id of distRest) {
+      const n = this.allDistricts().find((d) => d.id === id)?.name;
+      if (n) parts.push(n);
+    }
+    for (const id of blkRest) {
+      const n = this.allBlocks().find((b) => b.id === id)?.name;
+      if (n) parts.push(n);
+    }
+    return parts.join(', ');
+  });
 
   ngOnInit(): void {
-    this.registerLocationListeners();
-    this.registerOtpListeners();
     this.loadLocationHierarchy();
+    this.loadAllRoles();
+    this.registerOtpListeners();
     this.authService
       .loadCurrentUser()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -333,8 +423,6 @@ export class ProfileComponent implements OnInit {
     const raw = this.profileForm.getRawValue();
     return {
       name: raw.name.trim(),
-      district: raw.district?.trim() ?? '',
-      block: raw.block?.trim() ?? '',
     };
   }
 
@@ -370,24 +458,10 @@ export class ProfileComponent implements OnInit {
   }
 
   private populateProfileForm(profile: UserProfile): void {
+    this.storedProfile.set(profile);
     this.profileForm.patchValue({
       name: profile.name ?? '',
-      email: profile.email ?? '',
-      mobileNumber: profile.mobile ?? '',
-      district: profile.district ?? profile.city ?? '',
-      block: profile.block ?? '',
     });
-    this.syncLocationSelections();
-  }
-
-  private registerLocationListeners(): void {
-    this.profileForm.controls.district.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((districtId) => this.handleDistrictSelection(districtId));
-
-    this.profileForm.controls.block.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((blockId) => this.handleBlockSelection(blockId));
   }
 
   private registerOtpListeners(): void {
@@ -417,109 +491,37 @@ export class ProfileComponent implements OnInit {
   private loadLocationHierarchy(): void {
     this.locationLoading.set(true);
     this.locationService
-      .getPunjabHierarchy()
+      .getFullHierarchy()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (hierarchy) => {
           this.locationLoading.set(false);
           this.locationError.set('');
-          this.locationOptionsReady = true;
-          this.districtOptions.set(hierarchy.districts ?? []);
-          this.syncLocationSelections();
+          this.allDivisions.set(hierarchy.divisions ?? []);
+          this.allDistricts.set(hierarchy.districts ?? []);
+          this.allBlocks.set(
+            (hierarchy.divisions ?? [])
+              .flatMap((d) => d.districts)
+              .flatMap((d) => d.blocks),
+          );
         },
         error: () => {
           this.locationLoading.set(false);
           this.locationError.set(
             'Unable to load Punjab location options right now.',
           );
-          this.districtOptions.set([]);
-          this.blockOptions.set([]);
-          this.blockOptions.set([]);
         },
       });
   }
 
-  private handleDistrictSelection(districtValue: string | null): void {
-    if (!this.locationOptionsReady) {
-      return;
-    }
-    const district = this.findDistrictOption(districtValue);
-    if (district && districtValue !== district.id) {
-      this.profileForm.controls.district.setValue(district.id, {
-        emitEvent: false,
+  private loadAllRoles(): void {
+    this.roleService
+      .getAllRoles()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (roles) => this.allRoles.set(roles),
+        error: () => {},
       });
-      districtValue = district.id;
-    }
-    const blocks = district?.blocks ?? [];
-    this.blockOptions.set(blocks);
-    const blockControl = this.profileForm.controls.block;
-    const blockMatch = blocks.find((option) =>
-      this.matchesOption(blockControl.value, option),
-    );
-    if (blockMatch) {
-      if (blockControl.value !== blockMatch.id) {
-        blockControl.setValue(blockMatch.id, { emitEvent: false });
-      }
-      this.handleBlockSelection(blockMatch.id);
-    } else {
-      blockControl.setValue('', { emitEvent: false });
-      this.handleBlockSelection('');
-    }
-  }
-
-  private handleBlockSelection(blockValue: string | null): void {
-    if (!this.locationOptionsReady) {
-      return;
-    }
-    const block = this.findBlockOption(blockValue);
-    if (block && blockValue !== block.id) {
-      this.profileForm.controls.block.setValue(block.id, {
-        emitEvent: false,
-      });
-      blockValue = block.id;
-    }
-  }
-
-  private syncLocationSelections(): void {
-    this.handleDistrictSelection(this.profileForm.controls.district.value);
-  }
-
-  private findDistrictOption(value: string | null): DistrictOption | undefined {
-    const normalized = this.normalizeValue(value);
-    if (!normalized) {
-      return undefined;
-    }
-    return this.districtOptions().find((option) =>
-      this.matchesOption(normalized, option),
-    );
-  }
-
-  private findBlockOption(value: string | null): BlockOption | undefined {
-    const normalized = this.normalizeValue(value);
-    if (!normalized) {
-      return undefined;
-    }
-    return this.blockOptions().find((option) =>
-      this.matchesOption(normalized, option),
-    );
-  }
-
-  private matchesOption(
-    value: string | null | undefined,
-    option: { id: string; name: string },
-  ): boolean {
-    const normalized = this.normalizeValue(value);
-    if (!normalized) {
-      return false;
-    }
-    return (
-      normalized === this.normalizeValue(option.id) ||
-      normalized === this.normalizeValue(option.name)
-    );
-  }
-
-  private normalizeValue(value: string | number | null | undefined): string {
-    return value?.toString().trim().toLowerCase() ?? '';
   }
 
   submitNumberReset(): void {

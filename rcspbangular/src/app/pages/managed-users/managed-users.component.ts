@@ -135,7 +135,7 @@ export class ManagedUsersComponent implements OnInit {
   readonly blockOptions = signal<BlockOption[]>([]);
   readonly circleOptions = signal<CircleOption[]>([]);
 
-  // Selected IDs (multi-select — stored as Set<string> for O(1) toggle)
+  // Selected IDs (multi-select for edit panel — stored as Set<string> for O(1) toggle)
   readonly selectedDivisionIds = signal<Set<string>>(new Set());
   readonly selectedDistrictIds = signal<Set<string>>(new Set());
   readonly selectedBlockIds = signal<Set<string>>(new Set());
@@ -144,6 +144,219 @@ export class ManagedUsersComponent implements OnInit {
   readonly locationLoading = signal(false);
   readonly locationError = signal('');
   readonly locationSaving = signal(false);
+
+  // ── Create Modal: Jurisdiction tab ────────────────────────────────────
+  /** Tracks which tab is active in the Create User modal */
+  readonly createJurisdictionTab = signal<'main' | 'additional'>('main');
+
+  // ── Scope Level Enforcement ────────────────────────────────────────────
+  // Maps a scopeLevel string from the DB to a numeric rank for comparison.
+  // state=0 (no restriction), division=1, district=2, block=3 (max)
+  private readonly scopeRank: Record<string, number> = {
+    state: 0,
+    division: 1,
+    district: 2,
+    block: 3,
+  };
+
+  /** Reactive signal that tracks the currently selected roleKey in the Create form */
+  private readonly createRoleKey = toSignal(
+    this.createForm.controls['roleKey'].valueChanges,
+    { initialValue: '' },
+  );
+
+  /** The scopeLevel of the role chosen in the Create User modal */
+  readonly createSelectedScopeLevel = computed<string>(() => {
+    const key = this.createRoleKey();
+    if (!key) return 'state';
+    return this.roles().find((r) => r.roleKey === key)?.scopeLevel ?? 'state';
+  });
+
+  /** Whether District selection is shown in the Create modal */
+  readonly createShowDistrict = computed(
+    () => (this.scopeRank[this.createSelectedScopeLevel()] ?? 0) >= 2,
+  );
+  /** Whether Block selection is shown in the Create modal */
+  readonly createShowBlock = computed(
+    () => (this.scopeRank[this.createSelectedScopeLevel()] ?? 0) >= 3,
+  );
+  /** Whether Circle selection is shown in the Create modal */
+  readonly createShowCircle = computed(
+    () => (this.scopeRank[this.createSelectedScopeLevel()] ?? 0) >= 3,
+  );
+
+  /** The scopeLevel of the currently selected user being edited */
+  readonly editUserScopeLevel = computed<string>(() => {
+    const user = this.selectedUser();
+    if (!user?.roles?.length) return 'state';
+    // Match first role name against loaded roles
+    const firstName = user.roles[0];
+    const match = this.roles().find(
+      (r) =>
+        r.roleName?.toLowerCase() === firstName?.toLowerCase() ||
+        r.roleKey?.toLowerCase() === firstName?.toLowerCase(),
+    );
+    return match?.scopeLevel ?? 'state';
+  });
+
+  /** Whether District selection is shown in the Edit panel */
+  readonly editShowDistrict = computed(
+    () => (this.scopeRank[this.editUserScopeLevel()] ?? 0) >= 2,
+  );
+  /** Whether Block selection is shown in the Edit panel */
+  readonly editShowBlock = computed(
+    () => (this.scopeRank[this.editUserScopeLevel()] ?? 0) >= 3,
+  );
+  /** Whether Circle selection is shown in the Edit panel */
+  readonly editShowCircle = computed(
+    () => (this.scopeRank[this.editUserScopeLevel()] ?? 0) >= 3,
+  );
+
+  // Main Jurisdiction — single-select (radio) cascade
+  readonly mainDivisionId = signal<string>('');
+  readonly mainDistrictId = signal<string>('');
+  readonly mainBlockId = signal<string>('');
+  readonly mainCircleId = signal<string>('');
+
+  // Additional Jurisdiction — multi-select (checkbox) cascade; main items locked in
+  readonly additionalDivisionIds = signal<Set<string>>(new Set());
+  readonly additionalDistrictIds = signal<Set<string>>(new Set());
+  readonly additionalBlockIds = signal<Set<string>>(new Set());
+  readonly additionalCircleIds = signal<Set<string>>(new Set());
+
+  // Computed cascade for Main tab
+  readonly mainDistrictOptions = computed<DistrictOption[]>(() => {
+    const divId = this.mainDivisionId();
+    if (!divId) return [];
+    const div = this.divisionOptions().find((d) => d.id === divId);
+    return div?.districts ?? [];
+  });
+
+  readonly mainBlockOptions = computed<BlockOption[]>(() => {
+    const distId = this.mainDistrictId();
+    if (!distId) return [];
+    const dist = this.mainDistrictOptions().find((d) => d.id === distId);
+    return dist?.blocks ?? [];
+  });
+
+  readonly mainCircleOptions = computed<CircleOption[]>(() => {
+    const blkId = this.mainBlockId();
+    if (!blkId) return [];
+    const blk = this.mainBlockOptions().find((b) => b.id === blkId);
+    return blk?.circles ?? [];
+  });
+
+  // Computed cascade for Additional tab (filtered by additional selections)
+  readonly additionalDistrictOptions = computed<DistrictOption[]>(() => {
+    const addDivIds = this.additionalDivisionIds();
+    const mainDiv = this.mainDivisionId();
+    const allSelectedDivs = new Set([
+      ...addDivIds,
+      ...(mainDiv ? [mainDiv] : []),
+    ]);
+    if (allSelectedDivs.size === 0) return this.allDistricts();
+    return this.divisionOptions()
+      .filter((d) => allSelectedDivs.has(d.id))
+      .flatMap((d) => d.districts);
+  });
+
+  readonly additionalBlockOptions = computed<BlockOption[]>(() => {
+    const addDistIds = this.additionalDistrictIds();
+    const mainDist = this.mainDistrictId();
+    const allSelectedDists = new Set([
+      ...addDistIds,
+      ...(mainDist ? [mainDist] : []),
+    ]);
+    const districts = this.additionalDistrictOptions();
+    if (allSelectedDists.size === 0) return districts.flatMap((d) => d.blocks);
+    return districts
+      .filter((d) => allSelectedDists.has(d.id))
+      .flatMap((d) => d.blocks);
+  });
+
+  readonly additionalCircleOptions = computed<CircleOption[]>(() => {
+    const addBlkIds = this.additionalBlockIds();
+    const mainBlk = this.mainBlockId();
+    const allSelectedBlks = new Set([
+      ...addBlkIds,
+      ...(mainBlk ? [mainBlk] : []),
+    ]);
+    const blocks = this.additionalBlockOptions();
+    if (allSelectedBlks.size === 0) return blocks.flatMap((b) => b.circles);
+    return blocks
+      .filter((b) => allSelectedBlks.has(b.id))
+      .flatMap((b) => b.circles);
+  });
+
+  // ── Edit Panel: Jurisdiction tab ───────────────────────────────────────
+  /** Tracks which tab is active in the Edit Profile panel */
+  readonly editJurisdictionTab = signal<'main' | 'additional'>('main');
+
+  // Edit – Main Jurisdiction (locked, loaded from first assignment code)
+  readonly editMainDivisionId = signal<string>('');
+  readonly editMainDistrictId = signal<string>('');
+  readonly editMainBlockId = signal<string>('');
+  readonly editMainCircleId = signal<string>('');
+
+  // Edit – Additional Jurisdiction (editable multi-select)
+  readonly editAdditionalDivisionIds = signal<Set<string>>(new Set());
+  readonly editAdditionalDistrictIds = signal<Set<string>>(new Set());
+  readonly editAdditionalBlockIds = signal<Set<string>>(new Set());
+  readonly editAdditionalCircleIds = signal<Set<string>>(new Set());
+
+  // Computed cascades for Edit Main tab
+  readonly editMainDistrictOptions = computed<DistrictOption[]>(() => {
+    const divId = this.editMainDivisionId();
+    if (!divId) return [];
+    const div = this.divisionOptions().find((d) => d.id === divId);
+    return div?.districts ?? [];
+  });
+
+  readonly editMainBlockOptions = computed<BlockOption[]>(() => {
+    const distId = this.editMainDistrictId();
+    if (!distId) return [];
+    const dist = this.editMainDistrictOptions().find((d) => d.id === distId);
+    return dist?.blocks ?? [];
+  });
+
+  readonly editMainCircleOptions = computed<CircleOption[]>(() => {
+    const blkId = this.editMainBlockId();
+    if (!blkId) return [];
+    const blk = this.editMainBlockOptions().find((b) => b.id === blkId);
+    return blk?.circles ?? [];
+  });
+
+  // Computed cascades for Edit Additional tab
+  readonly editAdditionalDistrictOptions = computed<DistrictOption[]>(() => {
+    const addDivIds = this.editAdditionalDivisionIds();
+    const mainDiv = this.editMainDivisionId();
+    const allDivIds = new Set([...addDivIds, ...(mainDiv ? [mainDiv] : [])]);
+    if (allDivIds.size === 0) return this.allDistricts();
+    return this.divisionOptions()
+      .filter((d) => allDivIds.has(d.id))
+      .flatMap((d) => d.districts);
+  });
+
+  readonly editAdditionalBlockOptions = computed<BlockOption[]>(() => {
+    const addDistIds = this.editAdditionalDistrictIds();
+    const mainDist = this.editMainDistrictId();
+    const allDistIds = new Set([
+      ...addDistIds,
+      ...(mainDist ? [mainDist] : []),
+    ]);
+    const dists = this.editAdditionalDistrictOptions();
+    if (allDistIds.size === 0) return dists.flatMap((d) => d.blocks);
+    return dists.filter((d) => allDistIds.has(d.id)).flatMap((d) => d.blocks);
+  });
+
+  readonly editAdditionalCircleOptions = computed<CircleOption[]>(() => {
+    const addBlkIds = this.editAdditionalBlockIds();
+    const mainBlk = this.editMainBlockId();
+    const allBlkIds = new Set([...addBlkIds, ...(mainBlk ? [mainBlk] : [])]);
+    const blks = this.editAdditionalBlockOptions();
+    if (allBlkIds.size === 0) return blks.flatMap((b) => b.circles);
+    return blks.filter((b) => allBlkIds.has(b.id)).flatMap((b) => b.circles);
+  });
 
   readonly canViewGlobal = computed(() =>
     hasSystemWideAccess(this.currentUser()),
@@ -291,13 +504,38 @@ export class ManagedUsersComponent implements OnInit {
       this.userService.updateUserByAdmin(user.id, payload),
     );
 
-    // Build comma-separated location codes from selected IDs
+    // Merge edit main + additional jurisdiction IDs
+    // IMPORTANT: main ID must come FIRST so that on reload, arr[0] is always the main.
+    const mergeEditCodes = (
+      mainId: string,
+      additionalIds: Set<string>,
+    ): string => {
+      const parts: string[] = [];
+      if (mainId) parts.push(mainId);
+      for (const id of additionalIds) {
+        if (id !== mainId) parts.push(id); // skip if same as main (de-dup)
+      }
+      return parts.join(',');
+    };
+
     const locationPayload = {
-      stateCodes: '3', // Punjab — fixed for this deployment
-      divisionCodes: [...this.selectedDivisionIds()].join(','),
-      districtCodes: [...this.selectedDistrictIds()].join(','),
-      blockCodes: [...this.selectedBlockIds()].join(','),
-      circleCodes: [...this.selectedCircleIds()].join(','),
+      stateCodes: '3',
+      divisionCodes: mergeEditCodes(
+        this.editMainDivisionId(),
+        this.editAdditionalDivisionIds(),
+      ),
+      districtCodes: mergeEditCodes(
+        this.editMainDistrictId(),
+        this.editAdditionalDistrictIds(),
+      ),
+      blockCodes: mergeEditCodes(
+        this.editMainBlockId(),
+        this.editAdditionalBlockIds(),
+      ),
+      circleCodes: mergeEditCodes(
+        this.editMainCircleId(),
+        this.editAdditionalCircleIds(),
+      ),
     };
     this.locationSaving.set(true);
     this.locationService
@@ -331,6 +569,16 @@ export class ManagedUsersComponent implements OnInit {
     this.selectedBlockIds.set(new Set());
     this.selectedCircleIds.set(new Set());
     this.updateCascadeOptions();
+    // Reset jurisdiction tab + main/additional signals
+    this.createJurisdictionTab.set('main');
+    this.mainDivisionId.set('');
+    this.mainDistrictId.set('');
+    this.mainBlockId.set('');
+    this.mainCircleId.set('');
+    this.additionalDivisionIds.set(new Set());
+    this.additionalDistrictIds.set(new Set());
+    this.additionalBlockIds.set(new Set());
+    this.additionalCircleIds.set(new Set());
   }
 
   closeCreateModal(): void {
@@ -356,21 +604,30 @@ export class ManagedUsersComponent implements OnInit {
       return;
     }
 
-    const hasLocation =
-      this.selectedDivisionIds().size > 0 ||
-      this.selectedDistrictIds().size > 0 ||
-      this.selectedBlockIds().size > 0 ||
-      this.selectedCircleIds().size > 0;
-
-    if (!hasLocation) {
+    // Require at least a Main Division to be selected
+    if (!this.mainDivisionId()) {
       this.createError.set(
-        'Please select at least one geographic jurisdiction.',
+        'Please select a Main Jurisdiction Division before creating the user.',
       );
       return;
     }
 
     this.createError.set('');
     this.createSaving.set(true);
+
+    // Merge main + additional IDs into final comma-separated codes.
+    // IMPORTANT: main ID must come FIRST so that on reload, arr[0] is always the main.
+    const mergeCodes = (
+      mainId: string,
+      additionalIds: Set<string>,
+    ): string | undefined => {
+      const parts: string[] = [];
+      if (mainId) parts.push(mainId);
+      for (const id of additionalIds) {
+        if (id !== mainId) parts.push(id);
+      }
+      return parts.length > 0 ? parts.join(',') : undefined;
+    };
 
     const payload: RegisterOfficerPayload = {
       name: value.name,
@@ -380,10 +637,16 @@ export class ManagedUsersComponent implements OnInit {
       confirmPassword: value.confirmPassword,
       roleKey: value.roleKey,
       stateCodes: '3', // Default Punjab
-      divisionCodes: [...this.selectedDivisionIds()].join(',') || undefined,
-      districtCodes: [...this.selectedDistrictIds()].join(',') || undefined,
-      blockCodes: [...this.selectedBlockIds()].join(',') || undefined,
-      circleCodes: [...this.selectedCircleIds()].join(',') || undefined,
+      divisionCodes: mergeCodes(
+        this.mainDivisionId(),
+        this.additionalDivisionIds(),
+      ),
+      districtCodes: mergeCodes(
+        this.mainDistrictId(),
+        this.additionalDistrictIds(),
+      ),
+      blockCodes: mergeCodes(this.mainBlockId(), this.additionalBlockIds()),
+      circleCodes: mergeCodes(this.mainCircleId(), this.additionalCircleIds()),
     };
 
     this.userService
@@ -651,25 +914,45 @@ export class ManagedUsersComponent implements OnInit {
 
   private loadUserAssignments(userId: string): void {
     this.locationLoading.set(true);
+    // Reset edit tab to main on each user select
+    this.editJurisdictionTab.set('main');
     this.locationService
       .getUserAssignments(userId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resp) => {
-          // Parse comma-separated codes into Sets for the cascade UI
-          const toSet = (s: string) =>
-            new Set(
-              s
-                ? s
-                    .split(',')
-                    .map((c) => c.trim())
-                    .filter(Boolean)
-                : [],
-            );
-          this.selectedDivisionIds.set(toSet(resp.divisionCodes));
-          this.selectedDistrictIds.set(toSet(resp.districtCodes));
-          this.selectedBlockIds.set(toSet(resp.blockCodes));
-          this.selectedCircleIds.set(toSet(resp.circleCodes));
+          // Helper: parse comma-separated string into ordered array
+          const toArr = (s: string): string[] =>
+            s
+              ? s
+                  .split(',')
+                  .map((c) => c.trim())
+                  .filter(Boolean)
+              : [];
+
+          // First code = main jurisdiction; rest = additional
+          const divArr = toArr(resp.divisionCodes);
+          const distArr = toArr(resp.districtCodes);
+          const blkArr = toArr(resp.blockCodes);
+          const circArr = toArr(resp.circleCodes);
+
+          this.editMainDivisionId.set(divArr[0] ?? '');
+          this.editMainDistrictId.set(distArr[0] ?? '');
+          this.editMainBlockId.set(blkArr[0] ?? '');
+          this.editMainCircleId.set(circArr[0] ?? '');
+
+          this.editAdditionalDivisionIds.set(new Set(divArr.slice(1)));
+          this.editAdditionalDistrictIds.set(new Set(distArr.slice(1)));
+          this.editAdditionalBlockIds.set(new Set(blkArr.slice(1)));
+          this.editAdditionalCircleIds.set(new Set(circArr.slice(1)));
+
+          // Keep legacy sets in sync (used by edit-panel cascade helpers)
+          const toSet = (arr: string[]) => new Set(arr);
+          this.selectedDivisionIds.set(toSet(divArr));
+          this.selectedDistrictIds.set(toSet(distArr));
+          this.selectedBlockIds.set(toSet(blkArr));
+          this.selectedCircleIds.set(toSet(circArr));
+
           this.locationLoading.set(false);
           this.updateCascadeOptions();
         },
@@ -677,7 +960,7 @@ export class ManagedUsersComponent implements OnInit {
       });
   }
 
-  // ── Cascade toggle helpers ──────────────────────────────────────────────
+  // ── Edit-panel Cascade toggle helpers ──────────────────────────────────
 
   toggleDivision(id: string): void {
     this.selectedDivisionIds.update((s) => {
@@ -719,6 +1002,312 @@ export class ManagedUsersComponent implements OnInit {
       next.has(id) ? next.delete(id) : next.add(id);
       return next;
     });
+  }
+
+  // ── Create Modal: Main Jurisdiction (single-select) helpers ─────────────
+
+  selectMainDivision(id: string): void {
+    this.mainDivisionId.set(id);
+    // Clear downstream on change
+    this.mainDistrictId.set('');
+    this.mainBlockId.set('');
+    this.mainCircleId.set('');
+  }
+
+  selectMainDistrict(id: string): void {
+    this.mainDistrictId.set(id);
+    this.mainBlockId.set('');
+    this.mainCircleId.set('');
+  }
+
+  selectMainBlock(id: string): void {
+    this.mainBlockId.set(id);
+    this.mainCircleId.set('');
+  }
+
+  selectMainCircle(id: string): void {
+    this.mainCircleId.set(id);
+  }
+
+  // ── Create Modal: Additional Jurisdiction (multi-select) helpers ────────
+
+  toggleAdditionalDivision(id: string): void {
+    // Cannot remove main division from additional tab
+    if (id === this.mainDivisionId()) return;
+
+    const wasSelected = this.additionalDivisionIds().has(id);
+    this.additionalDivisionIds.update((s) => {
+      const next = new Set(s);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+
+    // When removing a division, prune only its child districts/blocks/circles
+    if (wasSelected) {
+      const div = this.divisionOptions().find((d) => d.id === id);
+      const divDistrictIds = new Set((div?.districts ?? []).map((d) => d.id));
+      const divBlockIds = new Set(
+        (div?.districts ?? []).flatMap((d) => d.blocks).map((b) => b.id),
+      );
+      const divCircleIds = new Set(
+        (div?.districts ?? [])
+          .flatMap((d) => d.blocks)
+          .flatMap((b) => b.circles)
+          .map((c) => c.id),
+      );
+      this.additionalDistrictIds.update((s) => {
+        const next = new Set(s);
+        for (const dId of divDistrictIds) next.delete(dId);
+        return next;
+      });
+      this.additionalBlockIds.update((s) => {
+        const next = new Set(s);
+        for (const bId of divBlockIds) next.delete(bId);
+        return next;
+      });
+      this.additionalCircleIds.update((s) => {
+        const next = new Set(s);
+        for (const cId of divCircleIds) next.delete(cId);
+        return next;
+      });
+    }
+  }
+
+  toggleAdditionalDistrict(id: string): void {
+    if (id === this.mainDistrictId()) return;
+
+    const wasSelected = this.additionalDistrictIds().has(id);
+    this.additionalDistrictIds.update((s) => {
+      const next = new Set(s);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+
+    // When removing a district, prune only its child blocks/circles
+    if (wasSelected) {
+      const dist = this.additionalDistrictOptions().find((d) => d.id === id);
+      const distBlockIds = new Set((dist?.blocks ?? []).map((b) => b.id));
+      const distCircleIds = new Set(
+        (dist?.blocks ?? []).flatMap((b) => b.circles).map((c) => c.id),
+      );
+      this.additionalBlockIds.update((s) => {
+        const next = new Set(s);
+        for (const bId of distBlockIds) next.delete(bId);
+        return next;
+      });
+      this.additionalCircleIds.update((s) => {
+        const next = new Set(s);
+        for (const cId of distCircleIds) next.delete(cId);
+        return next;
+      });
+    }
+  }
+
+  toggleAdditionalBlock(id: string): void {
+    if (id === this.mainBlockId()) return;
+    const wasSelected = this.additionalBlockIds().has(id);
+    this.additionalBlockIds.update((s) => {
+      const next = new Set(s);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+    // When removing a block, remove its circles
+    if (wasSelected) {
+      const blk = this.additionalBlockOptions().find((b) => b.id === id);
+      const blkCircleIds = new Set((blk?.circles ?? []).map((c) => c.id));
+      this.additionalCircleIds.update((s) => {
+        const next = new Set(s);
+        for (const cId of blkCircleIds) next.delete(cId);
+        return next;
+      });
+    }
+  }
+
+  toggleAdditionalCircle(id: string): void {
+    if (id === this.mainCircleId()) return;
+    this.additionalCircleIds.update((s) => {
+      const next = new Set(s);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  }
+
+  isAdditionalDivisionChecked(id: string): boolean {
+    return id === this.mainDivisionId() || this.additionalDivisionIds().has(id);
+  }
+
+  isAdditionalDistrictChecked(id: string): boolean {
+    return id === this.mainDistrictId() || this.additionalDistrictIds().has(id);
+  }
+
+  isAdditionalBlockChecked(id: string): boolean {
+    return id === this.mainBlockId() || this.additionalBlockIds().has(id);
+  }
+
+  isAdditionalCircleChecked(id: string): boolean {
+    return id === this.mainCircleId() || this.additionalCircleIds().has(id);
+  }
+
+  isMainLocked(
+    type: 'division' | 'district' | 'block' | 'circle',
+    id: string,
+  ): boolean {
+    switch (type) {
+      case 'division':
+        return id === this.mainDivisionId();
+      case 'district':
+        return id === this.mainDistrictId();
+      case 'block':
+        return id === this.mainBlockId();
+      case 'circle':
+        return id === this.mainCircleId();
+    }
+  }
+
+  // ── Edit Panel: Additional Jurisdiction toggle/checker helpers ───────────
+
+  toggleEditAdditionalDivision(id: string): void {
+    if (id === this.editMainDivisionId()) return; // locked
+
+    const wasSelected = this.editAdditionalDivisionIds().has(id);
+    this.editAdditionalDivisionIds.update((s) => {
+      const next = new Set(s);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+
+    // When removing a division, prune its child districts/blocks/circles
+    if (wasSelected) {
+      const div = this.divisionOptions().find((d) => d.id === id);
+      const divDistrictIds = new Set((div?.districts ?? []).map((d) => d.id));
+      const divBlockIds = new Set(
+        (div?.districts ?? []).flatMap((d) => d.blocks).map((b) => b.id),
+      );
+      const divCircleIds = new Set(
+        (div?.districts ?? [])
+          .flatMap((d) => d.blocks)
+          .flatMap((b) => b.circles)
+          .map((c) => c.id),
+      );
+      this.editAdditionalDistrictIds.update((s) => {
+        const next = new Set(s);
+        for (const dId of divDistrictIds) next.delete(dId);
+        return next;
+      });
+      this.editAdditionalBlockIds.update((s) => {
+        const next = new Set(s);
+        for (const bId of divBlockIds) next.delete(bId);
+        return next;
+      });
+      this.editAdditionalCircleIds.update((s) => {
+        const next = new Set(s);
+        for (const cId of divCircleIds) next.delete(cId);
+        return next;
+      });
+    }
+  }
+
+  toggleEditAdditionalDistrict(id: string): void {
+    if (id === this.editMainDistrictId()) return;
+
+    const wasSelected = this.editAdditionalDistrictIds().has(id);
+    this.editAdditionalDistrictIds.update((s) => {
+      const next = new Set(s);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+
+    // When removing a district, prune its child blocks/circles
+    if (wasSelected) {
+      const dist = this.editAdditionalDistrictOptions().find(
+        (d) => d.id === id,
+      );
+      const distBlockIds = new Set((dist?.blocks ?? []).map((b) => b.id));
+      const distCircleIds = new Set(
+        (dist?.blocks ?? []).flatMap((b) => b.circles).map((c) => c.id),
+      );
+      this.editAdditionalBlockIds.update((s) => {
+        const next = new Set(s);
+        for (const bId of distBlockIds) next.delete(bId);
+        return next;
+      });
+      this.editAdditionalCircleIds.update((s) => {
+        const next = new Set(s);
+        for (const cId of distCircleIds) next.delete(cId);
+        return next;
+      });
+    }
+  }
+
+  toggleEditAdditionalBlock(id: string): void {
+    if (id === this.editMainBlockId()) return;
+    const wasSelected = this.editAdditionalBlockIds().has(id);
+    this.editAdditionalBlockIds.update((s) => {
+      const next = new Set(s);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+    // When removing a block, remove its circles
+    if (wasSelected) {
+      const blk = this.editAdditionalBlockOptions().find((b) => b.id === id);
+      const blkCircleIds = new Set((blk?.circles ?? []).map((c) => c.id));
+      this.editAdditionalCircleIds.update((s) => {
+        const next = new Set(s);
+        for (const cId of blkCircleIds) next.delete(cId);
+        return next;
+      });
+    }
+  }
+
+  toggleEditAdditionalCircle(id: string): void {
+    if (id === this.editMainCircleId()) return;
+    this.editAdditionalCircleIds.update((s) => {
+      const next = new Set(s);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  }
+
+  isEditMainLocked(
+    type: 'division' | 'district' | 'block' | 'circle',
+    id: string,
+  ): boolean {
+    switch (type) {
+      case 'division':
+        return id === this.editMainDivisionId();
+      case 'district':
+        return id === this.editMainDistrictId();
+      case 'block':
+        return id === this.editMainBlockId();
+      case 'circle':
+        return id === this.editMainCircleId();
+    }
+  }
+
+  isEditAdditionalDivisionChecked(id: string): boolean {
+    return (
+      id === this.editMainDivisionId() ||
+      this.editAdditionalDivisionIds().has(id)
+    );
+  }
+
+  isEditAdditionalDistrictChecked(id: string): boolean {
+    return (
+      id === this.editMainDistrictId() ||
+      this.editAdditionalDistrictIds().has(id)
+    );
+  }
+
+  isEditAdditionalBlockChecked(id: string): boolean {
+    return (
+      id === this.editMainBlockId() || this.editAdditionalBlockIds().has(id)
+    );
+  }
+
+  isEditAdditionalCircleChecked(id: string): boolean {
+    return (
+      id === this.editMainCircleId() || this.editAdditionalCircleIds().has(id)
+    );
   }
 
   isDivisionSelected(id: string): boolean {
@@ -789,5 +1378,105 @@ export class ManagedUsersComponent implements OnInit {
       .map((id) => this.allBlocks().find((b) => b.id === id)?.name)
       .filter(Boolean);
     return names.length > 0 ? names.join(', ') : blockCodes;
+  }
+
+  // ── Display helpers for Edit Profile Main Jurisdiction chip ──────────────
+
+  getDivisionName(id: string): string {
+    return this.divisionOptions().find((d) => d.id === id)?.name ?? id;
+  }
+
+  getDistrictNameById(id: string): string {
+    return this.allDistricts().find((d) => d.id === id)?.name ?? id;
+  }
+
+  getBlockNameById(id: string): string {
+    return this.allBlocks().find((b) => b.id === id)?.name ?? id;
+  }
+
+  getCircleNameById(id: string): string {
+    for (const blk of this.allBlocks()) {
+      const circ = blk.circles?.find((c) => c.id === id);
+      if (circ) return circ.name;
+    }
+    return id;
+  }
+
+  // ── Table column helpers: Main & Additional Jurisdiction ─────────────────
+
+  /**
+   * Returns the display label for a user's MAIN jurisdiction.
+   * Derived from the first division / district / block code in each field.
+   */
+  getUserMainJurisdiction(user: {
+    district?: string | null;
+    block?: string | null;
+  }): string {
+    const firstId = (codes: string | null | undefined) =>
+      codes ? codes.split(',')[0]?.trim() : null;
+
+    const divisionId = firstId(
+      // division is stored in the division field; fallback: derive from district
+      (user as { division?: string | null }).division ?? null,
+    );
+    const districtId = firstId(user.district);
+    const blockId = firstId(user.block);
+
+    const parts: string[] = [];
+    if (divisionId) {
+      const name = this.divisionOptions().find(
+        (d) => d.id === divisionId,
+      )?.name;
+      if (name) parts.push(name);
+    }
+    if (districtId) {
+      const name = this.allDistricts().find((d) => d.id === districtId)?.name;
+      if (name) parts.push(name);
+    }
+    if (blockId) {
+      const name = this.allBlocks().find((b) => b.id === blockId)?.name;
+      if (name) parts.push(name);
+    }
+    return parts.length > 0 ? parts.join(' › ') : '—';
+  }
+
+  /**
+   * Returns the display label for a user's ADDITIONAL jurisdiction.
+   * Derived from all codes AFTER the first one in each field.
+   */
+  getUserAdditionalJurisdiction(user: {
+    district?: string | null;
+    block?: string | null;
+  }): string {
+    const restIds = (codes: string | null | undefined): string[] =>
+      codes
+        ? codes
+            .split(',')
+            .slice(1)
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : [];
+
+    const divisionRest = restIds(
+      (user as { division?: string | null }).division ?? null,
+    );
+    const districtRest = restIds(user.district);
+    const blockRest = restIds(user.block);
+
+    const parts: string[] = [];
+
+    for (const id of divisionRest) {
+      const name = this.divisionOptions().find((d) => d.id === id)?.name;
+      if (name) parts.push(name);
+    }
+    for (const id of districtRest) {
+      const name = this.allDistricts().find((d) => d.id === id)?.name;
+      if (name) parts.push(name);
+    }
+    for (const id of blockRest) {
+      const name = this.allBlocks().find((b) => b.id === id)?.name;
+      if (name) parts.push(name);
+    }
+    return parts.length > 0 ? parts.join(', ') : '—';
   }
 }

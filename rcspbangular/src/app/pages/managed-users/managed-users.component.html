@@ -155,7 +155,8 @@
             <tr>
               <th class="px-6 py-3">Name</th>
               <th class="px-6 py-3">Contact</th>
-              <th class="px-6 py-3">Block</th>
+              <th class="px-6 py-3">Main Jurisdiction</th>
+              <th class="px-6 py-3">Additional Jurisdiction</th>
               <th class="px-6 py-3">Role</th>
               <th class="px-6 py-3">Status</th>
               <th class="px-6 py-3">Last Login</th>
@@ -183,8 +184,13 @@
                   {{ getDistrictNames(user.district) }}
                 </div>
               </td>
-              <td class="px-6 py-3 text-slate-1000">
-                {{ getBlockNames(user.block) }}
+              <!-- Main Jurisdiction -->
+              <td class="px-6 py-3 text-slate-1000 text-xs">
+                {{ getUserMainJurisdiction(user) }}
+              </td>
+              <!-- Additional Jurisdiction -->
+              <td class="px-6 py-3 text-slate-500 text-xs">
+                {{ getUserAdditionalJurisdiction(user) }}
               </td>
               <td class="px-6 py-3 text-slate-1000">
                 {{ user.roles?.length ? user.roles?.join(', ') : '—' }}
@@ -356,99 +362,231 @@
                 />
               </label>
 
-              <!-- Location Cascade: Division → District → Block → Circle -->
+              <!-- Location Tabs: Main & Additional Jurisdiction -->
               @if (locationLoading()) {
                 <p class="text-xs text-slate-400 py-2">Loading locations…</p>
               } @else if (locationError()) {
                 <p class="text-xs text-rose-600">{{ locationError() }}</p>
               } @else {
 
-              <!-- ── Division (Joint Registrar scope) ── -->
-              <div class="space-y-1">
-                <p class="text-xs font-semibold text-slate-700">Division(s)</p>
-                <div class="max-h-32 overflow-y-auto rounded border border-slate-200 p-2 space-y-1">
-                  @for (div of divisionOptions(); track div.id) {
-                  <label class="flex cursor-pointer items-center gap-2 text-xs text-slate-700 hover:text-sky-700">
-                    <input
-                      type="checkbox"
-                      class="rounded border-slate-300"
-                      [checked]="isDivisionSelected(div.id)"
-                      (change)="toggleDivision(div.id)"
-                    />
-                    {{ div.name }}
-                  </label>
-                  } @empty {
-                  <p class="text-xs text-slate-400">No divisions available</p>
-                  }
-                </div>
+              <!-- Tab Switcher -->
+              <div class="flex border border-slate-200 rounded overflow-hidden text-xs font-semibold w-fit mt-2">
+                <button
+                  type="button"
+                  class="px-3 py-1.5 transition"
+                  [ngClass]="editJurisdictionTab() === 'main'
+                    ? 'bg-sky-600 text-white'
+                    : 'bg-white text-slate-600 hover:bg-slate-50'"
+                  (click)="editJurisdictionTab.set('main')"
+                >
+                  Main Jurisdiction
+                </button>
+                <button
+                  type="button"
+                  class="px-3 py-1.5 border-l border-slate-200 transition"
+                  [ngClass]="editJurisdictionTab() === 'additional'
+                    ? 'bg-sky-600 text-white'
+                    : 'bg-white text-slate-600 hover:bg-slate-50'"
+                  (click)="editJurisdictionTab.set('additional')"
+                >
+                  Additional
+                </button>
               </div>
 
-              <!-- ── District (Deputy Registrar scope) ── -->
-              @if (districtOptions().length) {
-              <div class="space-y-1">
-                <p class="text-xs font-semibold text-slate-700">District(s)</p>
-                <div class="max-h-32 overflow-y-auto rounded border border-slate-200 p-2 space-y-1">
-                  @for (dist of districtOptions(); track dist.id) {
-                  <label class="flex cursor-pointer items-center gap-2 text-xs text-slate-700 hover:text-sky-700">
-                    <input
-                      type="checkbox"
-                      class="rounded border-slate-300"
-                      [checked]="isDistrictSelected(dist.id)"
-                      (change)="toggleDistrict(dist.id)"
-                    />
-                    {{ dist.name }}
-                  </label>
-                  }
+              <!-- ── MAIN JURISDICTION TAB (read-only display) ── -->
+              @if (editJurisdictionTab() === 'main') {
+              <div class="space-y-2 mt-2">
+                <p class="text-xs text-slate-500">Primary jurisdiction assigned to this user. This cannot be changed here.</p>
+
+                @if (editMainDivisionId()) {
+
+                <!-- Division chip -->
+                <div class="space-y-1">
+                  <p class="text-xs font-semibold text-slate-700">Division</p>
+                  <div class="flex items-center gap-2 rounded border border-sky-200 bg-sky-50 px-2.5 py-1.5">
+                    <span class="ux-icon text-sky-600" style="font-size:14px">lock</span>
+                    <span class="text-xs font-semibold text-sky-800">{{ getDivisionName(editMainDivisionId()) }}</span>
+                  </div>
                 </div>
+
+                <!-- District chip (scope: district or above) -->
+                @if (editShowDistrict() && editMainDistrictId()) {
+                <div class="space-y-1">
+                  <p class="text-xs font-semibold text-slate-700">District</p>
+                  <div class="flex items-center gap-2 rounded border border-sky-200 bg-sky-50 px-2.5 py-1.5">
+                    <span class="ux-icon text-sky-600" style="font-size:14px">lock</span>
+                    <span class="text-xs font-semibold text-sky-800">{{ getDistrictNameById(editMainDistrictId()) }}</span>
+                  </div>
+                </div>
+                }
+
+                <!-- Block chip (scope: block or above) -->
+                @if (editShowBlock() && editMainBlockId()) {
+                <div class="space-y-1">
+                  <p class="text-xs font-semibold text-slate-700">Block / Tehsil</p>
+                  <div class="flex items-center gap-2 rounded border border-sky-200 bg-sky-50 px-2.5 py-1.5">
+                    <span class="ux-icon text-sky-600" style="font-size:14px">lock</span>
+                    <span class="text-xs font-semibold text-sky-800">{{ getBlockNameById(editMainBlockId()) }}</span>
+                  </div>
+                </div>
+                }
+
+                <!-- Circle chip (scope: block or above) -->
+                @if (editShowCircle() && editMainCircleId()) {
+                <div class="space-y-1">
+                  <p class="text-xs font-semibold text-slate-700">Circle</p>
+                  <div class="flex items-center gap-2 rounded border border-sky-200 bg-sky-50 px-2.5 py-1.5">
+                    <span class="ux-icon text-sky-600" style="font-size:14px">lock</span>
+                    <span class="text-xs font-semibold text-sky-800">{{ getCircleNameById(editMainCircleId()) }}</span>
+                  </div>
+                </div>
+                }
+
+                } @else {
+                <p class="text-xs text-amber-600 font-medium">⚠ No main jurisdiction assigned yet.</p>
+                }
               </div>
               }
 
-              <!-- ── Block (Asst. Registrar scope) ── -->
-              @if (blockOptions().length) {
-              <div class="space-y-1">
-                <p class="text-xs font-semibold text-slate-700">Block(s)</p>
-                <div class="max-h-32 overflow-y-auto rounded border border-slate-200 p-2 space-y-1">
-                  @for (blk of blockOptions(); track blk.id) {
-                  <label class="flex cursor-pointer items-center gap-2 text-xs text-slate-700 hover:text-sky-700">
-                    <input
-                      type="checkbox"
-                      class="rounded border-slate-300"
-                      [checked]="isBlockSelected(blk.id)"
-                      (change)="toggleBlock(blk.id)"
-                    />
-                    {{ blk.name }}
-                  </label>
-                  }
+              <!-- ── ADDITIONAL JURISDICTION TAB (multi-select editable) ── -->
+              @if (editJurisdictionTab() === 'additional') {
+              <div class="space-y-2 mt-2">
+
+                <!-- Info banner -->
+                <div class="flex items-start gap-2 rounded border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-xs text-sky-800">
+                  <span class="ux-icon ux-icon--sm mt-0.5 shrink-0" aria-hidden="true">info</span>
+                  <span>Main jurisdiction is <strong>locked</strong>. You may add or remove additional locations.</span>
                 </div>
+
+                <!-- Division checkboxes -->
+                <div class="space-y-1">
+                  <p class="text-xs font-semibold text-slate-700">Divisions</p>
+                  <div class="max-h-28 overflow-y-auto rounded border border-slate-200 p-2 space-y-1">
+                    @for (div of divisionOptions(); track div.id) {
+                    <label
+                      class="flex items-center gap-2 text-xs"
+                      [ngClass]="isEditMainLocked('division', div.id)
+                        ? 'cursor-not-allowed text-sky-700 font-semibold opacity-80'
+                        : 'cursor-pointer text-slate-700 hover:text-sky-700'"
+                      [title]="isEditMainLocked('division', div.id) ? 'Main jurisdiction – locked' : ''"
+                    >
+                      <input
+                        type="checkbox"
+                        class="rounded border-slate-300"
+                        [checked]="isEditAdditionalDivisionChecked(div.id)"
+                        [disabled]="isEditMainLocked('division', div.id)"
+                        (change)="toggleEditAdditionalDivision(div.id)"
+                      />
+                      {{ div.name }}
+                      @if (isEditMainLocked('division', div.id)) {
+                      <span class="ux-icon" style="font-size:11px;color:#0284c7">lock</span>
+                      }
+                    </label>
+                    } @empty {
+                    <p class="text-xs text-slate-400">No divisions available.</p>
+                    }
+                  </div>
+                </div>
+
+                <!-- District checkboxes (scope: district or above) -->
+                @if (editShowDistrict() && editAdditionalDistrictOptions().length) {
+                <div class="space-y-1">
+                  <p class="text-xs font-semibold text-slate-700">Districts</p>
+                  <div class="max-h-28 overflow-y-auto rounded border border-slate-200 p-2 space-y-1">
+                    @for (dist of editAdditionalDistrictOptions(); track dist.id) {
+                    <label
+                      class="flex items-center gap-2 text-xs"
+                      [ngClass]="isEditMainLocked('district', dist.id)
+                        ? 'cursor-not-allowed text-sky-700 font-semibold opacity-80'
+                        : 'cursor-pointer text-slate-700 hover:text-sky-700'"
+                      [title]="isEditMainLocked('district', dist.id) ? 'Main jurisdiction – locked' : ''"
+                    >
+                      <input
+                        type="checkbox"
+                        class="rounded border-slate-300"
+                        [checked]="isEditAdditionalDistrictChecked(dist.id)"
+                        [disabled]="isEditMainLocked('district', dist.id)"
+                        (change)="toggleEditAdditionalDistrict(dist.id)"
+                      />
+                      {{ dist.name }}
+                      @if (isEditMainLocked('district', dist.id)) {
+                      <span class="ux-icon" style="font-size:11px;color:#0284c7">lock</span>
+                      }
+                    </label>
+                    }
+                  </div>
+                </div>
+                }
+
+                <!-- Block checkboxes (scope: block or above) -->
+                @if (editShowBlock() && editAdditionalBlockOptions().length) {
+                <div class="space-y-1">
+                  <p class="text-xs font-semibold text-slate-700">Blocks / Tehsils</p>
+                  <div class="max-h-28 overflow-y-auto rounded border border-slate-200 p-2 space-y-1">
+                    @for (blk of editAdditionalBlockOptions(); track blk.id) {
+                    <label
+                      class="flex items-center gap-2 text-xs"
+                      [ngClass]="isEditMainLocked('block', blk.id)
+                        ? 'cursor-not-allowed text-sky-700 font-semibold opacity-80'
+                        : 'cursor-pointer text-slate-700 hover:text-sky-700'"
+                      [title]="isEditMainLocked('block', blk.id) ? 'Main jurisdiction – locked' : ''"
+                    >
+                      <input
+                        type="checkbox"
+                        class="rounded border-slate-300"
+                        [checked]="isEditAdditionalBlockChecked(blk.id)"
+                        [disabled]="isEditMainLocked('block', blk.id)"
+                        (change)="toggleEditAdditionalBlock(blk.id)"
+                      />
+                      {{ blk.name }}
+                      @if (isEditMainLocked('block', blk.id)) {
+                      <span class="ux-icon" style="font-size:11px;color:#0284c7">lock</span>
+                      }
+                    </label>
+                    }
+                  </div>
+                </div>
+                }
+
+                <!-- Circle checkboxes (scope: block or above) -->
+                @if (editShowCircle() && editAdditionalCircleOptions().length) {
+                <div class="space-y-1">
+                  <p class="text-xs font-semibold text-slate-700">Circles</p>
+                  <div class="max-h-28 overflow-y-auto rounded border border-slate-200 p-2 space-y-1">
+                    @for (circ of editAdditionalCircleOptions(); track circ.id) {
+                    <label
+                      class="flex items-center gap-2 text-xs"
+                      [ngClass]="isEditMainLocked('circle', circ.id)
+                        ? 'cursor-not-allowed text-sky-700 font-semibold opacity-80'
+                        : 'cursor-pointer text-slate-700 hover:text-sky-700'"
+                      [title]="isEditMainLocked('circle', circ.id) ? 'Main jurisdiction – locked' : ''"
+                    >
+                      <input
+                        type="checkbox"
+                        class="rounded border-slate-300"
+                        [checked]="isEditAdditionalCircleChecked(circ.id)"
+                        [disabled]="isEditMainLocked('circle', circ.id)"
+                        (change)="toggleEditAdditionalCircle(circ.id)"
+                      />
+                      {{ circ.name }}
+                      @if (isEditMainLocked('circle', circ.id)) {
+                      <span class="ux-icon" style="font-size:11px;color:#0284c7">lock</span>
+                      }
+                    </label>
+                    }
+                  </div>
+                </div>
+                }
               </div>
               }
 
-              <!-- ── Circle (Inspector scope) ── -->
-              @if (circleOptions().length) {
-              <div class="space-y-1">
-                <p class="text-xs font-semibold text-slate-700">Circle(s)</p>
-                <div class="max-h-32 overflow-y-auto rounded border border-slate-200 p-2 space-y-1">
-                  @for (circ of circleOptions(); track circ.id) {
-                  <label class="flex cursor-pointer items-center gap-2 text-xs text-slate-700 hover:text-sky-700">
-                    <input
-                      type="checkbox"
-                      class="rounded border-slate-300"
-                      [checked]="isCircleSelected(circ.id)"
-                      (change)="toggleCircle(circ.id)"
-                    />
-                    {{ circ.name }}
-                  </label>
-                  }
-                </div>
-              </div>
-              }
-
-              }
+              } <!-- end @else (not loading/error) -->
 
               <button
                 type="submit"
-                class="w-full  bg-sky-600 px-4 py-2 text-xs font-semibold text-white shadow hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
-                [disabled]="actionBusyUserId() === user.id || locationSaving()"
+                class="w-full bg-sky-600 px-4 py-2 text-xs font-semibold text-white shadow hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+                [disabled]="actionBusyUserId() === user.id || locationSaving() || !editMainDivisionId()"
+                [title]="!editMainDivisionId() ? 'Cannot save until main jurisdiction is loaded' : ''"
               >
                 {{ locationSaving() ? 'Saving locations…' : actionBusyUserId() === user.id ? 'Saving...' : 'Save Profile' }}
               </button>
@@ -649,99 +787,309 @@
           <h3 class="text-sm font-semibold uppercase text-slate-1000 border-b pb-2">
             3. Geographic Jurisdiction <span class="text-rose-500">*</span>
           </h3>
-          <div class="grid gap-4 md:grid-cols-2">
-            <!-- Division -->
+
+          <!-- Tab Switcher -->
+          <div class="flex border border-slate-200 rounded overflow-hidden text-xs font-semibold w-fit">
+            <button
+              type="button"
+              class="px-4 py-2 transition"
+              [ngClass]="createJurisdictionTab() === 'main'
+                ? 'bg-sky-600 text-white'
+                : 'bg-white text-slate-600 hover:bg-slate-50'"
+              (click)="createJurisdictionTab.set('main')"
+            >
+              Main Jurisdiction
+            </button>
+            <button
+              type="button"
+              class="px-4 py-2 border-l border-slate-200 transition"
+              [ngClass]="createJurisdictionTab() === 'additional'
+                ? 'bg-sky-600 text-white'
+                : 'bg-white text-slate-600 hover:bg-slate-50'"
+              (click)="createJurisdictionTab.set('additional')"
+            >
+              Additional Jurisdiction
+            </button>
+          </div>
+
+          <!-- ═══════════════════ MAIN JURISDICTION TAB ═══════════════════ -->
+          @if (createJurisdictionTab() === 'main') {
+          <div class="space-y-3">
+            <p class="text-xs text-slate-500">
+              Select your <strong>primary</strong> jurisdiction. Only one entry
+              per level is allowed.
+            </p>
+
+            <!-- Division (required) -->
             <div class="space-y-1">
-              <p class="text-xs font-semibold text-slate-700">JR Master Division's</p>
-              <div
-                class="max-h-32 overflow-y-auto rounded border border-slate-200 p-2 space-y-1 bg-white"
-              >
+              <p class="text-xs font-semibold text-slate-700">
+                Division <span class="text-rose-500">*</span>
+              </p>
+              <div class="max-h-36 overflow-y-auto rounded border border-slate-200 p-2 space-y-1 bg-white">
                 @for (div of divisionOptions(); track div.id) {
                 <label
-                  class="flex cursor-pointer items-center gap-2 text-xs text-slate-700 hover:text-sky-700"
+                  class="flex cursor-pointer items-center gap-2 text-xs hover:text-sky-700"
+                  [ngClass]="mainDivisionId() === div.id ? 'text-sky-700 font-semibold' : 'text-slate-700'"
                 >
                   <input
-                    type="checkbox"
-                    class="rounded border-slate-300"
-                    [checked]="isDivisionSelected(div.id)"
-                    (change)="toggleDivision(div.id)"
+                    type="radio"
+                    name="mainDivision"
+                    class="border-slate-300 text-sky-600"
+                    [checked]="mainDivisionId() === div.id"
+                    (change)="selectMainDivision(div.id)"
                   />
                   {{ div.name }}
                 </label>
                 } @empty {
-                <p class="text-xs text-slate-400">Loading divisions...</p>
+                <p class="text-xs text-slate-400">Loading divisions…</p>
                 }
               </div>
             </div>
 
-            <!-- District -->
+            <!-- District (shown after division picked AND scope allows district) -->
+            @if (createShowDistrict() && mainDivisionId() && mainDistrictOptions().length) {
             <div class="space-y-1">
-              <p class="text-xs font-semibold text-slate-700">DR Master District's</p>
-              <div
-                class="max-h-32 overflow-y-auto rounded border border-slate-200 p-2 space-y-1 bg-white"
-              >
-                @for (dist of districtOptions(); track dist.id) {
+              <p class="text-xs font-semibold text-slate-700">District</p>
+              <div class="max-h-36 overflow-y-auto rounded border border-slate-200 p-2 space-y-1 bg-white">
+                @for (dist of mainDistrictOptions(); track dist.id) {
                 <label
-                  class="flex cursor-pointer items-center gap-2 text-xs text-slate-700 hover:text-sky-700"
+                  class="flex cursor-pointer items-center gap-2 text-xs hover:text-sky-700"
+                  [ngClass]="mainDistrictId() === dist.id ? 'text-sky-700 font-semibold' : 'text-slate-700'"
                 >
                   <input
-                    type="checkbox"
-                    class="rounded border-slate-300"
-                    [checked]="isDistrictSelected(dist.id)"
-                    (change)="toggleDistrict(dist.id)"
+                    type="radio"
+                    name="mainDistrict"
+                    class="border-slate-300 text-sky-600"
+                    [checked]="mainDistrictId() === dist.id"
+                    (change)="selectMainDistrict(dist.id)"
                   />
                   {{ dist.name }}
                 </label>
-                } @empty {
-                <p class="text-xs text-slate-400 italic">No districts available.</p>
                 }
               </div>
             </div>
+            }
 
-            <!-- Block -->
+            <!-- Block (shown after district picked AND scope allows block) -->
+            @if (createShowBlock() && mainDistrictId() && mainBlockOptions().length) {
             <div class="space-y-1">
-              <p class="text-xs font-semibold text-slate-700">Block's / Tehsil's / AR Master Circle</p>
-              <div
-                class="max-h-32 overflow-y-auto rounded border border-slate-200 p-2 space-y-1 bg-white"
-              >
-                @for (blk of blockOptions(); track blk.id) {
+              <p class="text-xs font-semibold text-slate-700">Block / Tehsil / AR Circle</p>
+              <div class="max-h-36 overflow-y-auto rounded border border-slate-200 p-2 space-y-1 bg-white">
+                @for (blk of mainBlockOptions(); track blk.id) {
                 <label
-                  class="flex cursor-pointer items-center gap-2 text-xs text-slate-700 hover:text-sky-700"
+                  class="flex cursor-pointer items-center gap-2 text-xs hover:text-sky-700"
+                  [ngClass]="mainBlockId() === blk.id ? 'text-sky-700 font-semibold' : 'text-slate-700'"
                 >
                   <input
-                    type="checkbox"
-                    class="rounded border-slate-300"
-                    [checked]="isBlockSelected(blk.id)"
-                    (change)="toggleBlock(blk.id)"
+                    type="radio"
+                    name="mainBlock"
+                    class="border-slate-300 text-sky-600"
+                    [checked]="mainBlockId() === blk.id"
+                    (change)="selectMainBlock(blk.id)"
                   />
                   {{ blk.name }}
                 </label>
                 }
               </div>
             </div>
+            }
 
-            <!-- Circle -->
+            <!-- Circle (shown after block picked AND scope allows circle) -->
+            @if (createShowCircle() && mainBlockId() && mainCircleOptions().length) {
             <div class="space-y-1">
-              <p class="text-xs font-semibold text-slate-700">Inspector Master Circle's</p>
-              <div
-                class="max-h-32 overflow-y-auto rounded border border-slate-200 p-2 space-y-1 bg-white"
-              >
-                @for (circ of circleOptions(); track circ.id) {
+              <p class="text-xs font-semibold text-slate-700">Inspector Circle</p>
+              <div class="max-h-36 overflow-y-auto rounded border border-slate-200 p-2 space-y-1 bg-white">
+                @for (circ of mainCircleOptions(); track circ.id) {
                 <label
-                  class="flex cursor-pointer items-center gap-2 text-xs text-slate-700 hover:text-sky-700"
+                  class="flex cursor-pointer items-center gap-2 text-xs hover:text-sky-700"
+                  [ngClass]="mainCircleId() === circ.id ? 'text-sky-700 font-semibold' : 'text-slate-700'"
                 >
                   <input
-                    type="checkbox"
-                    class="rounded border-slate-300"
-                    [checked]="isCircleSelected(circ.id)"
-                    (change)="toggleCircle(circ.id)"
+                    type="radio"
+                    name="mainCircle"
+                    class="border-slate-300 text-sky-600"
+                    [checked]="mainCircleId() === circ.id"
+                    (change)="selectMainCircle(circ.id)"
                   />
                   {{ circ.name }}
                 </label>
                 }
               </div>
             </div>
+            }
+
+            <!-- Summary chip -->
+            @if (mainDivisionId()) {
+            <div class="flex flex-wrap gap-2 pt-1">
+              <span class="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-semibold text-sky-800">
+                <span class="ux-icon" style="font-size:12px">map</span>
+                Division selected
+              </span>
+              @if (mainDistrictId()) {
+              <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                District selected
+              </span>
+              }
+              @if (mainBlockId()) {
+              <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                Block selected
+              </span>
+              }
+            </div>
+            }
           </div>
+          }
+
+          <!-- ═══════════════════ ADDITIONAL JURISDICTION TAB ════════════════ -->
+          @if (createJurisdictionTab() === 'additional') {
+          <div class="space-y-3">
+
+            <!-- Info banner -->
+            <div class="flex items-start gap-2 rounded border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-800">
+              <span class="ux-icon ux-icon--sm mt-0.5 shrink-0" aria-hidden="true">info</span>
+              <span>
+                Your <strong>Main Jurisdiction</strong> is locked and shown pre-selected below.
+                You may add more divisions, districts, blocks, or circles here.
+              </span>
+            </div>
+
+            @if (!mainDivisionId()) {
+            <p class="text-xs text-amber-600 font-medium">
+              ⚠ Please select a Main Jurisdiction first (go to the Main Jurisdiction tab).
+            </p>
+            } @else {
+
+            <div class="grid gap-4 md:grid-cols-2">
+              <!-- Additional Divisions -->
+              <div class="space-y-1">
+                <p class="text-xs font-semibold text-slate-700">Divisions</p>
+                <div class="max-h-36 overflow-y-auto rounded border border-slate-200 p-2 space-y-1 bg-white">
+                  @for (div of divisionOptions(); track div.id) {
+                  <label
+                    class="flex items-center gap-2 text-xs"
+                    [ngClass]="isMainLocked('division', div.id)
+                      ? 'cursor-not-allowed text-sky-700 font-semibold opacity-80'
+                      : 'cursor-pointer text-slate-700 hover:text-sky-700'"
+                    [title]="isMainLocked('division', div.id) ? 'Main jurisdiction — cannot be removed' : ''"
+                  >
+                    <input
+                      type="checkbox"
+                      class="rounded border-slate-300"
+                      [checked]="isAdditionalDivisionChecked(div.id)"
+                      [disabled]="isMainLocked('division', div.id)"
+                      (change)="toggleAdditionalDivision(div.id)"
+                    />
+                    {{ div.name }}
+                    @if (isMainLocked('division', div.id)) {
+                    <span class="ux-icon" style="font-size:11px;color:#0284c7" title="Main jurisdiction">lock</span>
+                    }
+                  </label>
+                  } @empty {
+                  <p class="text-xs text-slate-400">No divisions available.</p>
+                  }
+                </div>
+              </div>
+
+              <!-- Additional Districts (scope: district or above) -->
+              @if (createShowDistrict()) {
+              <div class="space-y-1">
+                <p class="text-xs font-semibold text-slate-700">Districts</p>
+                <div class="max-h-36 overflow-y-auto rounded border border-slate-200 p-2 space-y-1 bg-white">
+                  @for (dist of additionalDistrictOptions(); track dist.id) {
+                  <label
+                    class="flex items-center gap-2 text-xs"
+                    [ngClass]="isMainLocked('district', dist.id)
+                      ? 'cursor-not-allowed text-sky-700 font-semibold opacity-80'
+                      : 'cursor-pointer text-slate-700 hover:text-sky-700'"
+                    [title]="isMainLocked('district', dist.id) ? 'Main jurisdiction — cannot be removed' : ''"
+                  >
+                    <input
+                      type="checkbox"
+                      class="rounded border-slate-300"
+                      [checked]="isAdditionalDistrictChecked(dist.id)"
+                      [disabled]="isMainLocked('district', dist.id)"
+                      (change)="toggleAdditionalDistrict(dist.id)"
+                    />
+                    {{ dist.name }}
+                    @if (isMainLocked('district', dist.id)) {
+                    <span class="ux-icon" style="font-size:11px;color:#0284c7">lock</span>
+                    }
+                  </label>
+                  } @empty {
+                  <p class="text-xs text-slate-400 italic">Select divisions above to see districts.</p>
+                  }
+                </div>
+              </div>
+              }
+
+              <!-- Additional Blocks (scope: block or above) -->
+              @if (createShowBlock()) {
+              <div class="space-y-1">
+                <p class="text-xs font-semibold text-slate-700">Blocks / Tehsils / AR Circles</p>
+                <div class="max-h-36 overflow-y-auto rounded border border-slate-200 p-2 space-y-1 bg-white">
+                  @for (blk of additionalBlockOptions(); track blk.id) {
+                  <label
+                    class="flex items-center gap-2 text-xs"
+                    [ngClass]="isMainLocked('block', blk.id)
+                      ? 'cursor-not-allowed text-sky-700 font-semibold opacity-80'
+                      : 'cursor-pointer text-slate-700 hover:text-sky-700'"
+                    [title]="isMainLocked('block', blk.id) ? 'Main jurisdiction — cannot be removed' : ''"
+                  >
+                    <input
+                      type="checkbox"
+                      class="rounded border-slate-300"
+                      [checked]="isAdditionalBlockChecked(blk.id)"
+                      [disabled]="isMainLocked('block', blk.id)"
+                      (change)="toggleAdditionalBlock(blk.id)"
+                    />
+                    {{ blk.name }}
+                    @if (isMainLocked('block', blk.id)) {
+                    <span class="ux-icon" style="font-size:11px;color:#0284c7">lock</span>
+                    }
+                  </label>
+                  } @empty {
+                  <p class="text-xs text-slate-400 italic">Select districts above to see blocks.</p>
+                  }
+                </div>
+              </div>
+              }
+
+              <!-- Additional Circles (scope: block or above) -->
+              @if (createShowCircle()) {
+              <div class="space-y-1">
+                <p class="text-xs font-semibold text-slate-700">Inspector Circles</p>
+                <div class="max-h-36 overflow-y-auto rounded border border-slate-200 p-2 space-y-1 bg-white">
+                  @for (circ of additionalCircleOptions(); track circ.id) {
+                  <label
+                    class="flex items-center gap-2 text-xs"
+                    [ngClass]="isMainLocked('circle', circ.id)
+                      ? 'cursor-not-allowed text-sky-700 font-semibold opacity-80'
+                      : 'cursor-pointer text-slate-700 hover:text-sky-700'"
+                    [title]="isMainLocked('circle', circ.id) ? 'Main jurisdiction — cannot be removed' : ''"
+                  >
+                    <input
+                      type="checkbox"
+                      class="rounded border-slate-300"
+                      [checked]="isAdditionalCircleChecked(circ.id)"
+                      [disabled]="isMainLocked('circle', circ.id)"
+                      (change)="toggleAdditionalCircle(circ.id)"
+                    />
+                    {{ circ.name }}
+                    @if (isMainLocked('circle', circ.id)) {
+                    <span class="ux-icon" style="font-size:11px;color:#0284c7">lock</span>
+                    }
+                  </label>
+                  } @empty {
+                  <p class="text-xs text-slate-400 italic">Select blocks above to see circles.</p>
+                  }
+                </div>
+              </div>
+              }
+            </div>
+            }
+          </div>
+          }
+
         </div>
 
         @if (createError()) {
