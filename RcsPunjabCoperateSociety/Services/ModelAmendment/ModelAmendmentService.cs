@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Threading.Tasks;
-using Repositories.Interfaces;
-using Services.ModelAmendment;
+using RcsPunjabCoperateSociety.Repositories.Interfaces;
+using RcsPunjabCoperateSociety.Services.ModelAmendment;
 
-namespace Services.ModelAmendment
+namespace RcsPunjabCoperateSociety.Services.ModelAmendment
 {
     public class ModelAmendmentService : IModelAmendmentService
     {

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace Services.ModelAmendment
+namespace RcsPunjabCoperateSociety.Services.ModelAmendment
 {
     public interface IModelAmendmentService
     {

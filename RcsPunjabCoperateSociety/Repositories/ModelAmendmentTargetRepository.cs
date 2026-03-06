@@ -3,9 +3,9 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Threading.Tasks;
-using Repositories.Interfaces;
+using RcsPunjabCoperateSociety.Repositories.Interfaces;
 
-namespace Repositories
+namespace RcsPunjabCoperateSociety.Repositories
 {
     public class ModelAmendmentTargetRepository : IModelAmendmentTargetRepository
     {

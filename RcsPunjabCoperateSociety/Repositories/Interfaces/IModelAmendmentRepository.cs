@@ -1,7 +1,7 @@
 using System;
 using System.Threading.Tasks;
 
-namespace Repositories.Interfaces
+namespace RcsPunjabCoperateSociety.Repositories.Interfaces
 {
     public interface IModelAmendmentRepository
     {

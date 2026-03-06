@@ -2,7 +2,7 @@ using Authorization.Common.Authorization;
 using DTOs.Amendments;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Services.ModelAmendment;
+using RcsPunjabCoperateSociety.Services.ModelAmendment;
 using System;
 using System.IO;
 using System.Linq;

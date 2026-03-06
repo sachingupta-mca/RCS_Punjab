@@ -15,9 +15,7 @@ using RcsPunjabCoperateSociety.Services.Interfaces;
 
 using RcsPunjabCoperateSociety.Repositories.SocietyAmendment;
 using RcsPunjabCoperateSociety.Services.SocietyAmendment;
-using Repositories.Interfaces;
-using Repositories;
-using Services.ModelAmendment;
+using RcsPunjabCoperateSociety.Services.ModelAmendment;
 
 
 
