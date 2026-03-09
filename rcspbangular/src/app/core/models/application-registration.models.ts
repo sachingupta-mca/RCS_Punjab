@@ -232,3 +232,226 @@ export function isDraftLikeStatus(
   }
   return statusLabels.some((label) => isReturnedToApplicantStatus(label));
 }
+
+// ══════════════════════════════════════════════════════════════════════════════
+// v2 – 7-Step Registration Interfaces
+// ══════════════════════════════════════════════════════════════════════════════
+
+/** Step 1: 50 NCD common Details */
+export interface ApplicationCommonFieldsRequest {
+  applicationId?: string | null;
+  applicantUserId: string;
+  updatedByUserId: string;
+
+  cooperativeSocietyName?: string | null;
+  localLangaugeSocietyName?: string | null;
+  registrationAuthoritieId?: number | null;
+  referenceYear?: number | null;
+  dateRegistration?: string | null;
+  registrationNumber?: string | null;
+  cooperativeSocietyTypeId?: number | null;
+  areaOfOperationId?: number | null;
+  waterBodyTypeId?: number | null;
+  sectorOfOperationType?: number | null;
+  sectorOfOperation?: number | null;
+  functionalStatus?: number | null;
+  locationOfHeadQuarter?: number | null;
+  stateCode?: number | null;
+  districtCode?: number | null;
+  blockCode?: number | null;
+  gramPanchayatCode?: number | null;
+  isCoastal?: number | null;
+  villageCode?: number | null;
+  urbanLocalBodyTypeCode?: number | null;
+  urbanLocalBodyCode?: number | null;
+  localityWardCode?: number | null;
+  pincode?: number | null;
+  fullAddress?: string | null;
+  contactPerson?: string | null;
+  designation?: number | null;
+  mobile?: string | null;
+  landline?: string | null;
+  email?: string | null;
+  membersOfSociety?: number | null;
+  financialAudit?: number | null;
+  auditCompleteYear?: number | null;
+  categoryAudit?: number | null;
+  isProfitMaking?: number | null;
+  annualTurnover?: number | null;
+  annualLoss?: number | null;
+  isDividendPaid?: number | null;
+  dividendRate?: number | null;
+  operationAreaLocation?: number | null;
+  bankType?: string | null;
+  cooperativeSocietyBankId?: string | null;
+  otherBank?: string | null;
+  cooperativeId?: string | null;
+  pacsId?: string | null;
+  panNo?: string | null;
+  gstNo?: string | null;
+  howManyBranches?: number | null;
+  fullTimeSecretary?: string | null;
+  mobileNumberOfSecretary?: string | null;
+  alternateContactNoForPacs?: string | null;
+  isAffiliatedUnion?: number | null;
+  affiliatedUnionLevel?: string | null;
+  affiliatedUnionName?: string | null;
+  memberMaleGeneral?: number | null;
+  memberMaleSc?: number | null;
+  memberMaleSt?: number | null;
+  memberMaleObc?: number | null;
+  memberFemaleGeneral?: number | null;
+  memberFemaleSc?: number | null;
+  memberFemaleSt?: number | null;
+  memberFemaleObc?: number | null;
+  memberTransGeneral?: number | null;
+  memberTransSc?: number | null;
+  memberTransSt?: number | null;
+  memberTransObc?: number | null;
+}
+
+export interface ApplicationCommonFieldsDto {
+  applicationId: string;
+  cooperativeSocietyName?: string | null;
+  localLangaugeSocietyName?: string | null;
+  registrationAuthoritieId?: number | null;
+  referenceYear?: number | null;
+  dateRegistration?: string | null;
+  registrationNumber?: string | null;
+  cooperativeSocietyTypeId?: number | null;
+  areaOfOperationId?: number | null;
+  waterBodyTypeId?: number | null;
+  sectorOfOperationType?: number | null;
+  sectorOfOperation?: number | null;
+  functionalStatus?: number | null;
+  locationOfHeadQuarter?: number | null;
+  stateCode?: number | null;
+  districtCode?: number | null;
+  blockCode?: number | null;
+  gramPanchayatCode?: number | null;
+  isCoastal?: number | null;
+  villageCode?: number | null;
+  urbanLocalBodyTypeCode?: number | null;
+  urbanLocalBodyCode?: number | null;
+  localityWardCode?: number | null;
+  pincode?: number | null;
+  fullAddress?: string | null;
+  contactPerson?: string | null;
+  designation?: number | null;
+  mobile?: string | null;
+  landline?: string | null;
+  email?: string | null;
+  membersOfSociety?: number | null;
+  financialAudit?: number | null;
+  auditCompleteYear?: number | null;
+  categoryAudit?: number | null;
+  isProfitMaking?: number | null;
+  annualTurnover?: number | null;
+  annualLoss?: number | null;
+  isDividendPaid?: number | null;
+  dividendRate?: number | null;
+  operationAreaLocation?: number | null;
+  bankType?: string | null;
+  cooperativeSocietyBankId?: string | null;
+  otherBank?: string | null;
+  cooperativeId?: string | null;
+  pacsId?: string | null;
+  panNo?: string | null;
+  gstNo?: string | null;
+  howManyBranches?: number | null;
+  fullTimeSecretary?: string | null;
+  mobileNumberOfSecretary?: string | null;
+  alternateContactNoForPacs?: string | null;
+  isAffiliatedUnion?: number | null;
+  affiliatedUnionLevel?: string | null;
+  affiliatedUnionName?: string | null;
+  memberMaleGeneral?: number | null;
+  memberMaleSc?: number | null;
+  memberMaleSt?: number | null;
+  memberMaleObc?: number | null;
+  memberFemaleGeneral?: number | null;
+  memberFemaleSc?: number | null;
+  memberFemaleSt?: number | null;
+  memberFemaleObc?: number | null;
+  memberTransGeneral?: number | null;
+  memberTransSc?: number | null;
+  memberTransSt?: number | null;
+  memberTransObc?: number | null;
+}
+
+/** Step 2: Society-specific form data */
+export interface ApplicationSocietyFormDataRequest {
+  applicationId: string;
+  societyTypeId: number;
+  societyTypeCode: string;
+  formData: Record<string, unknown>; // dynamic JSON
+  updatedByUserId: string;
+}
+
+export interface ApplicationSocietyFormDataDto {
+  applicationId: string;
+  societyTypeId: number;
+  societyTypeCode: string;
+  formData: string; // raw JSON string from backend
+  updatedOn?: string | null;
+}
+
+/** Step 5: Payment */
+export interface InitiatePaymentRequest {
+  applicationId: string;
+  paymentType: 'PROCESSING_FEE' | 'REGISTRATION_FEE';
+  initiatedByUserId: string;
+  paymentMethod?: string | null;
+  gateway?: string | null;
+  gatewayOrderId?: string | null;
+}
+
+export interface ConfirmPaymentRequest {
+  applicationId: string;
+  paymentType: 'PROCESSING_FEE' | 'REGISTRATION_FEE';
+  transactionId: string;
+  gatewayResponse?: string | null;
+  confirmedByUserId: string;
+}
+
+export interface PaymentStatusDto {
+  paymentId: string;
+  applicationId: string;
+  paymentType: string;
+  amount: number;
+  paymentStatus: 'PENDING' | 'SUCCESS' | 'FAILED' | 'CANCELLED';
+  paymentMethod?: string | null;
+  transactionId?: string | null;
+  gateway?: string | null;
+  initiatedOn: string;
+  completedOn?: string | null;
+  isPaid: boolean;
+}
+
+export interface ApplicationPaymentSummaryDto {
+  processingFeePaid: boolean;
+  processingFeeAmount: number;
+  processingFeeTransactionId?: string | null;
+  registrationFeePaid: boolean;
+  registrationFeeAmount: number;
+  registrationFeeTransactionId?: string | null;
+  registrationFeeUnlocked: boolean;
+}
+
+/** Extended summary with new step data */
+export interface ApplicationRegistrationDetailV2 extends ApplicationRegistrationDetail {
+  commonFields?: ApplicationCommonFieldsDto | null;
+  societyFormData?: ApplicationSocietyFormDataDto | null;
+  paymentSummary?: ApplicationPaymentSummaryDto | null;
+}
+
+/** Workflow status codes for two-phase payment */
+export const WorkflowStatus = {
+  Draft: 'DRAFT',
+  ProcessingFeePaid: 'PROCESSING_FEE_PAID',
+  Submitted: 'SUBMITTED',
+  ApprovedPendingRegFee: 'APPROVED_PENDING_REG_FEE',
+  RegistrationFeePaid: 'REGISTRATION_FEE_PAID',
+  SubmittedWithRegFee: 'SUBMITTED_WITH_REG_FEE',
+  ApprovedFinal: 'APPROVED_FINAL',
+} as const;

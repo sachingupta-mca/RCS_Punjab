@@ -603,4 +603,255 @@ public class ApplicationRegistrationService : IApplicationRegistrationService
             WorkflowStatusCodes.ReturnedApplicant,
             StringComparison.OrdinalIgnoreCase);
     }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // v2 – 7-Step Registration Methods
+    // ══════════════════════════════════════════════════════════════════════════
+
+    private static string? Truncate(string? value, int maxLength)
+    {
+        if (string.IsNullOrEmpty(value)) return value;
+        return value.Length <= maxLength ? value : value.Substring(0, maxLength);
+    }
+
+    public async Task<ApplicationRegistrationSummaryDto> SaveCommonFieldsAsync(
+        ApplicationCommonFieldsRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var commonFields = new Models.ApplicationCommonFields
+        {
+            ApplicationId              = request.ApplicationId ?? Guid.Empty,
+            CooperativeSocietyName     = request.CooperativeSocietyName,
+            LocalLangaugeSocietyName   = request.LocalLangaugeSocietyName,
+            RegistrationAuthoritieId   = request.RegistrationAuthoritieId,
+            ReferenceYear              = request.ReferenceYear,
+            DateRegistration           = request.DateRegistration,
+            RegistrationNumber         = request.RegistrationNumber,
+            CooperativeSocietyTypeId   = request.CooperativeSocietyTypeId,
+            AreaOfOperationId          = request.AreaOfOperationId,
+            WaterBodyTypeId            = request.WaterBodyTypeId,
+            SectorOfOperationType      = request.SectorOfOperationType,
+            SectorOfOperation          = request.SectorOfOperation,
+            FunctionalStatus           = request.FunctionalStatus,
+            LocationOfHeadQuarter      = request.LocationOfHeadQuarter,
+            StateCode                  = request.StateCode,
+            DistrictCode               = request.DistrictCode,
+            BlockCode                  = request.BlockCode,
+            GramPanchayatCode          = request.GramPanchayatCode,
+            IsCoastal                  = request.IsCoastal,
+            VillageCode                = request.VillageCode,
+            UrbanLocalBodyTypeCode     = request.UrbanLocalBodyTypeCode,
+            UrbanLocalBodyCode         = request.UrbanLocalBodyCode,
+            LocalityWardCode           = request.LocalityWardCode,
+            Pincode                    = request.Pincode,
+            FullAddress                = request.FullAddress,
+            ContactPerson              = request.ContactPerson,
+            Designation                = request.Designation,
+            Mobile                     = Truncate(request.Mobile, 15),
+            Landline                   = Truncate(request.Landline, 17),
+            Email                      = request.Email,
+            MembersOfSociety           = request.MembersOfSociety,
+            FinancialAudit             = request.FinancialAudit,
+            AuditCompleteYear          = request.AuditCompleteYear,
+            CategoryAudit              = request.CategoryAudit,
+            IsProfitMaking             = request.IsProfitMaking,
+            AnnualTurnover             = request.AnnualTurnover,
+            AnnualLoss                 = request.AnnualLoss,
+            IsDividendPaid             = request.IsDividendPaid,
+            DividendRate               = request.DividendRate,
+            OperationAreaLocation      = request.OperationAreaLocation,
+            BankType                   = Truncate(request.BankType, 10),
+            CooperativeSocietyBankId   = Truncate(request.CooperativeSocietyBankId, 150),
+            OtherBank                  = request.OtherBank,
+            CooperativeId              = Truncate(request.CooperativeId, 40),
+            PacsId                     = Truncate(request.PacsId, 40),
+            PanNo                      = Truncate(request.PanNo, 12),
+            GstNo                      = Truncate(request.GstNo, 40),
+            HowManyBranches            = request.HowManyBranches,
+            FullTimeSecretary          = Truncate(request.FullTimeSecretary, 3),
+            MobileNumberOfSecretary    = Truncate(request.MobileNumberOfSecretary, 15),
+            AlternateContactNoForPacs  = Truncate(request.AlternateContactNoForPacs, 15),
+            IsAffiliatedUnion          = request.IsAffiliatedUnion,
+            AffiliatedUnionLevel       = Truncate(request.AffiliatedUnionLevel, 255),
+            AffiliatedUnionName        = Truncate(request.AffiliatedUnionName, 255),
+            MemberMaleGeneral          = request.MemberMaleGeneral,
+            MemberMaleSc               = request.MemberMaleSc,
+            MemberMaleSt               = request.MemberMaleSt,
+            MemberMaleObc              = request.MemberMaleObc,
+            MemberFemaleGeneral        = request.MemberFemaleGeneral,
+            MemberFemaleSc             = request.MemberFemaleSc,
+            MemberFemaleSt             = request.MemberFemaleSt,
+            MemberFemaleObc            = request.MemberFemaleObc,
+            MemberTransGeneral         = request.MemberTransGeneral,
+            MemberTransSc              = request.MemberTransSc,
+            MemberTransSt              = request.MemberTransSt,
+            MemberTransObc             = request.MemberTransObc
+        };
+
+
+        var application = await _repository.UpsertCommonFieldsAsync(
+            commonFields, request.ApplicantUserId, request.UpdatedByUserId, cancellationToken);
+
+        _logger.LogInformation("Common Details saved for application {ApplicationId}", application.ApplicationId);
+        return _mapper.Map<ApplicationRegistrationSummaryDto>(application);
+    }
+
+    public async Task<ApplicationRegistrationSummaryDto> SaveSocietyFormDataAsync(
+        ApplicationSocietyFormDataRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var formData = new Models.ApplicationSocietyFormData
+        {
+            ApplicationId   = request.ApplicationId,
+            SocietyTypeId   = request.SocietyTypeId,
+            SocietyTypeCode = request.SocietyTypeCode,
+            FormData        = request.FormData.GetRawText(),
+            UpdatedBy       = request.UpdatedByUserId,
+            UpdatedOn       = DateTime.UtcNow
+        };
+
+        var application = await _repository.UpsertSocietyFormDataAsync(formData, cancellationToken);
+        _logger.LogInformation("Society form data saved for application {ApplicationId} (type: {SocietyType})",
+            application.ApplicationId, request.SocietyTypeCode);
+        return _mapper.Map<ApplicationRegistrationSummaryDto>(application);
+    }
+
+    public async Task<PaymentStatusDto> InitiateProcessingFeeAsync(
+        InitiatePaymentRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var existing = await _repository.GetPaymentAsync(
+            request.ApplicationId, PaymentTypes.ProcessingFee, cancellationToken);
+
+        if (existing is not null && existing.PaymentStatus == PaymentStatuses.Success)
+        {
+            return MapPaymentToDto(existing);
+        }
+
+        var payment = new Models.ApplicationPaymentLog
+        {
+            PaymentId     = Guid.NewGuid(),
+            ApplicationId = request.ApplicationId,
+            PaymentType   = PaymentTypes.ProcessingFee,
+            Amount        = 600,   // Fixed processing fee
+            PaymentStatus = PaymentStatuses.Pending,
+            PaymentMethod = request.PaymentMethod,
+            Gateway       = request.Gateway,
+            GatewayOrderId = request.GatewayOrderId,
+            InitiatedBy   = request.InitiatedByUserId,
+            InitiatedOn   = DateTime.UtcNow
+        };
+
+        var saved = await _repository.SavePaymentAsync(payment, cancellationToken);
+        _logger.LogInformation("Processing fee initiated for application {ApplicationId}", request.ApplicationId);
+        return MapPaymentToDto(saved);
+    }
+
+    public async Task<PaymentStatusDto> InitiateRegistrationFeeAsync(
+        InitiatePaymentRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        // Validate: processing fee must be paid first
+        var processingFee = await _repository.GetPaymentAsync(
+            request.ApplicationId, PaymentTypes.ProcessingFee, cancellationToken);
+
+        if (processingFee is null || processingFee.PaymentStatus != PaymentStatuses.Success)
+        {
+            throw new Exceptions.BadRequestException(
+                "Processing fee (Rs 600) must be paid before initiating registration fee payment.");
+        }
+
+        // Validate: application must be in DR-approved status
+        var application = await _repository.GetAsync(request.ApplicationId, cancellationToken);
+        if (application is null)
+        {
+            throw new Exceptions.NotFoundException($"Application {request.ApplicationId} not found.");
+        }
+
+        const string approvedPendingRegFeeStatus = "APPROVED_PENDING_REG_FEE";
+        if (!string.Equals(application.CurrentStatusCode, approvedPendingRegFeeStatus, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new Exceptions.ConflictException(
+                $"Registration fee can only be paid after DR approval. Current status: '{application.CurrentStatusCode}'.");
+        }
+
+        // Get registration fee from applicable act (or fee detail)
+        decimal regFee = application.FeeDetail?.CalculatedRegistrationFee ?? 0;
+
+        var payment = new Models.ApplicationPaymentLog
+        {
+            PaymentId     = Guid.NewGuid(),
+            ApplicationId = request.ApplicationId,
+            PaymentType   = PaymentTypes.RegistrationFee,
+            Amount        = regFee,
+            PaymentStatus = PaymentStatuses.Pending,
+            PaymentMethod = request.PaymentMethod,
+            Gateway       = request.Gateway,
+            GatewayOrderId = request.GatewayOrderId,
+            InitiatedBy   = request.InitiatedByUserId,
+            InitiatedOn   = DateTime.UtcNow
+        };
+
+        var saved = await _repository.SavePaymentAsync(payment, cancellationToken);
+        _logger.LogInformation("Registration fee (Rs {Amount}) initiated for application {ApplicationId}",
+            regFee, request.ApplicationId);
+        return MapPaymentToDto(saved);
+    }
+
+    public async Task<PaymentStatusDto> ConfirmPaymentAsync(
+        ConfirmPaymentRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var confirmed = await _repository.ConfirmPaymentAsync(
+            request.ApplicationId,
+            request.PaymentType,
+            request.TransactionId,
+            request.GatewayResponse,
+            request.ConfirmedByUserId,
+            cancellationToken);
+
+        _logger.LogInformation("{PaymentType} confirmed for application {ApplicationId} (txId: {TxId})",
+            request.PaymentType, request.ApplicationId, request.TransactionId);
+        return MapPaymentToDto(confirmed);
+    }
+
+    public async Task<ApplicationPaymentSummaryDto> GetPaymentSummaryAsync(
+        Guid applicationId,
+        CancellationToken cancellationToken)
+    {
+        var processingFee   = await _repository.GetPaymentAsync(applicationId, PaymentTypes.ProcessingFee, cancellationToken);
+        var registrationFee = await _repository.GetPaymentAsync(applicationId, PaymentTypes.RegistrationFee, cancellationToken);
+        var application     = await _repository.GetAsync(applicationId, cancellationToken);
+
+        const string approvedPendingStatus = "APPROVED_PENDING_REG_FEE";
+        var regFeeUnlocked = string.Equals(
+            application?.CurrentStatusCode,
+            approvedPendingStatus,
+            StringComparison.OrdinalIgnoreCase);
+
+        return new ApplicationPaymentSummaryDto
+        {
+            ProcessingFeePaid       = processingFee?.PaymentStatus == PaymentStatuses.Success,
+            ProcessingFeeAmount     = 600,
+            ProcessingFeeTransactionId = processingFee?.TransactionId,
+            RegistrationFeePaid     = registrationFee?.PaymentStatus == PaymentStatuses.Success,
+            RegistrationFeeAmount   = registrationFee?.Amount ?? application?.FeeDetail?.CalculatedRegistrationFee ?? 0,
+            RegistrationFeeTransactionId = registrationFee?.TransactionId,
+            RegistrationFeeUnlocked = regFeeUnlocked
+        };
+    }
+
+    private static PaymentStatusDto MapPaymentToDto(Models.ApplicationPaymentLog log) => new()
+    {
+        PaymentId     = log.PaymentId,
+        ApplicationId = log.ApplicationId,
+        PaymentType   = log.PaymentType,
+        Amount        = log.Amount,
+        PaymentStatus = log.PaymentStatus,
+        PaymentMethod = log.PaymentMethod,
+        TransactionId = log.TransactionId,
+        Gateway       = log.Gateway,
+        InitiatedOn   = log.InitiatedOn,
+        CompletedOn   = log.CompletedOn
+    };
 }

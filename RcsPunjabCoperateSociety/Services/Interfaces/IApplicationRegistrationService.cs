@@ -26,4 +26,12 @@ public interface IApplicationRegistrationService
     Task<bool> DeleteDraftAsync(Guid applicationId, CancellationToken cancellationToken);
     Task<IssueCertificateResponseDto> IssueCertificateAsync(Guid applicationId, IssueCertificateRequestDto request, Guid issuedByUserId, CancellationToken cancellationToken);
     Task<(string FileName, byte[] Content, string ContentType)?> GetCertificateAsync(Guid applicationId, CancellationToken cancellationToken);
+
+    // ── v2: 7-step registration ─────────────────────────────────────────────
+    Task<ApplicationRegistrationSummaryDto> SaveCommonFieldsAsync(ApplicationCommonFieldsRequestDto request, CancellationToken cancellationToken);
+    Task<ApplicationRegistrationSummaryDto> SaveSocietyFormDataAsync(ApplicationSocietyFormDataRequestDto request, CancellationToken cancellationToken);
+    Task<PaymentStatusDto> InitiateProcessingFeeAsync(InitiatePaymentRequestDto request, CancellationToken cancellationToken);
+    Task<PaymentStatusDto> InitiateRegistrationFeeAsync(InitiatePaymentRequestDto request, CancellationToken cancellationToken);
+    Task<PaymentStatusDto> ConfirmPaymentAsync(ConfirmPaymentRequestDto request, CancellationToken cancellationToken);
+    Task<ApplicationPaymentSummaryDto> GetPaymentSummaryAsync(Guid applicationId, CancellationToken cancellationToken);
 }

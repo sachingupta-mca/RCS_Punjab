@@ -22,10 +22,22 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IApplicationRegistrationService, ApplicationRegistrationService>();
         services.AddScoped<ITypeOfSocietyRepository, TypeOfSocietyRepository>();
         services.AddScoped<ITypeOfSocietyService, TypeOfSocietyService>();
+        services.AddScoped<IPrimaryActivityRepository, PrimaryActivityRepository>();
+        services.AddScoped<IPrimaryActivityService, PrimaryActivityService>();
+        
+        services.AddScoped<ISectorOperationRepository, SectorOperationRepository>();
+        services.AddScoped<ISectorOperationService, SectorOperationService>();
+        
+        services.AddScoped<IRegistrationAuthorityRepository, RegistrationAuthorityRepository>();
+        services.AddScoped<IRegistrationAuthorityService, RegistrationAuthorityService>();
         services.AddScoped<IApplicableActRepository, ApplicableActRepository>();
         services.AddScoped<IApplicableActService, ApplicableActService>();
         services.AddScoped<ISocietyMasterRepository, SocietyMasterRepository>();
         services.AddScoped<ISocietyMasterService, SocietyMasterService>();
+        services.AddScoped<IUrbanLocalBodyRepository, UrbanLocalBodyRepository>();
+        services.AddScoped<IUrbanLocalBodyService, UrbanLocalBodyService>();
+        services.AddScoped<IDesignationMasterRepository, DesignationMasterRepository>();
+        services.AddScoped<IDesignationMasterService, DesignationMasterService>();
 
         services.AddScoped<IAuditCalendarRepository, AuditCalendarRepository>();
         services.AddScoped<IAuditCalendarService, AuditCalendarService>();

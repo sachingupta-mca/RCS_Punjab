@@ -880,7 +880,7 @@ WHERE ur.user_id = au.user_id
                 scd.application_id AS ApplicationId,
                 scd.proposed_society_name AS ProposedSocietyName,
                 scd.type_of_society_id AS TypeOfSocietyId,
-                COALESCE(tos.type_name, '') AS TypeOfSocietyName,
+                COALESCE(tos.name, '') AS TypeOfSocietyName,
                 scd.applicable_act_id AS ApplicableActId,
                 COALESCE(aact.act_name, '') AS ApplicableActName,
                 scd.area_of_operations AS AreaOfOperations,
@@ -892,7 +892,7 @@ WHERE ur.user_id = au.user_id
                 scd.proposed_registered_address AS ProposedRegisteredAddress,
                 scd.pin_code AS PinCode
             FROM society_contact_details scd
-            LEFT JOIN type_of_society tos ON tos.type_id = scd.type_of_society_id
+            LEFT JOIN primary_activities_master tos ON tos.id = scd.type_of_society_id
             LEFT JOIN applicable_acts aact ON aact.act_id = scd.applicable_act_id
             LEFT JOIN districts_master dst ON dst.district_code = scd.district_id
             WHERE scd.application_id = @ApplicationId;
@@ -1034,14 +1034,363 @@ WHERE ur.user_id = au.user_id
         
         if (!id.HasValue)
         {
-            // Fallback for FIELD_REPORT if not seeded, assuming ID 5 or 6 based on enum list order? 
-            // 'BYE_LAWS','MEMBER_PROOF','AFFIDAVIT','IDENTITY_PROOF','FIELD_REPORT','OTHER'
-            // But I shouldn't guess. 
-            // If the user says "FIELD_REPORT", and it's not in DB, we have a problem.
             throw new InvalidOperationException($"Document type '{documentTypeName}' not found.");
         }
         
         return id.Value;
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // v2 – 7-Step Registration Methods
+    // ══════════════════════════════════════════════════════════════════════════
+
+    public async Task<ApplicationRegistration> UpsertCommonFieldsAsync(
+        ApplicationCommonFields commonFields,
+        Guid applicantUserId,
+        Guid updatedByUserId,
+        CancellationToken cancellationToken)
+    {
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+        using var transaction = connection.BeginTransaction();
+        try
+        {
+            // Ensure application_registration row exists first
+            var applicationId = commonFields.ApplicationId == Guid.Empty ? Guid.NewGuid() : commonFields.ApplicationId;
+            commonFields.ApplicationId = applicationId;
+            var applicationNumber = $"RCS-{DateTime.UtcNow:yyyyMMddHHmmssfff}";
+
+            const string upsertAppSql = @"
+                INSERT INTO application_registration (
+                    application_id, applicant_user_id, status_id, current_status_code,
+                    assigned_role, created_on, created_by, application_number,
+                    last_updated_on, last_updated_by)
+                VALUES (
+                    @ApplicationId, @ApplicantUserId, @StatusId, @CurrentStatusCode,
+                    @AssignedRole, NOW(), @CreatedBy, @ApplicationNumber, NOW(), @CreatedBy)
+                ON CONFLICT (application_id)
+                DO UPDATE SET
+                    last_updated_on = NOW(),
+                    last_updated_by = EXCLUDED.last_updated_by;";
+
+            await connection.ExecuteAsync(upsertAppSql, new
+            {
+                ApplicationId = applicationId,
+                ApplicantUserId = applicantUserId,
+                StatusId = ApplicationStatusConstants.Draft,
+                CurrentStatusCode = WorkflowStatusCodes.Draft,
+                AssignedRole = WorkflowActorRoles.Applicant,
+                CreatedBy = updatedByUserId,
+                ApplicationNumber = applicationNumber
+            }, transaction);
+
+            const string upsertCommonSql = @"
+                INSERT INTO application_common_fields (
+                    application_id, cooperative_society_name, local_langauge_society_name, registration_authoritie_id,
+                    reference_year, date_registration, registration_number, cooperative_society_type_id, area_of_operation_id,
+                    water_body_type_id, sector_of_operation_type, sector_of_operation, functional_status, location_of_head_quarter,
+                    state_code, district_code, block_code, gram_panchayat_code, is_coastal, village_code,
+                    urban_local_body_type_code, urban_local_body_code, locality_ward_code, pincode, full_address,
+                    contact_person, designation, mobile, landline, email, members_of_society,
+                    financial_audit, audit_complete_year, category_audit, is_profit_making, annual_turnover,
+                    annual_loss, is_dividend_paid, dividend_rate, operation_area_location, bank_type,
+                    cooperative_society_bank_id, other_bank, cooperative_id, pacs_id, pan_no, gst_no,
+                    how_many_branches, full_time_secretary, mobile_number_of_secretary, alternate_contact_no_for_pacs,
+                    created_by, created_on, updated_by, updated_on)
+                VALUES (
+                    @ApplicationId, @CooperativeSocietyName, @LocalLangaugeSocietyName, @RegistrationAuthoritieId,
+                    @ReferenceYear, @DateRegistration, @RegistrationNumber, @CooperativeSocietyTypeId, @AreaOfOperationId,
+                    @WaterBodyTypeId, @SectorOfOperationType, @SectorOfOperation, @FunctionalStatus, @LocationOfHeadQuarter,
+                    @StateCode, @DistrictCode, @BlockCode, @GramPanchayatCode, @IsCoastal, @VillageCode,
+                    @UrbanLocalBodyTypeCode, @UrbanLocalBodyCode, @LocalityWardCode, @Pincode, @FullAddress,
+                    @ContactPerson, @Designation, @Mobile, @Landline, @Email, @MembersOfSociety,
+                    @FinancialAudit, @AuditCompleteYear, @CategoryAudit, @IsProfitMaking, @AnnualTurnover,
+                    @AnnualLoss, @IsDividendPaid, @DividendRate, @OperationAreaLocation, @BankType,
+                    @CooperativeSocietyBankId, @OtherBank, @CooperativeId, @PacsId, @PanNo, @GstNo,
+                    @HowManyBranches, @FullTimeSecretary, @MobileNumberOfSecretary, @AlternateContactNoForPacs,
+                    @UpdatedBy, NOW(), @UpdatedBy, NOW())
+                ON CONFLICT (application_id)
+                DO UPDATE SET
+                    cooperative_society_name = EXCLUDED.cooperative_society_name,
+                    local_langauge_society_name = EXCLUDED.local_langauge_society_name,
+                    registration_authoritie_id = EXCLUDED.registration_authoritie_id,
+                    reference_year = EXCLUDED.reference_year,
+                    date_registration = EXCLUDED.date_registration,
+                    registration_number = EXCLUDED.registration_number,
+                    cooperative_society_type_id = EXCLUDED.cooperative_society_type_id,
+                    area_of_operation_id = EXCLUDED.area_of_operation_id,
+                    water_body_type_id = EXCLUDED.water_body_type_id,
+                    sector_of_operation_type = EXCLUDED.sector_of_operation_type,
+                    sector_of_operation = EXCLUDED.sector_of_operation,
+                    functional_status = EXCLUDED.functional_status,
+                    location_of_head_quarter = EXCLUDED.location_of_head_quarter,
+                    state_code = EXCLUDED.state_code,
+                    district_code = EXCLUDED.district_code,
+                    block_code = EXCLUDED.block_code,
+                    gram_panchayat_code = EXCLUDED.gram_panchayat_code,
+                    is_coastal = EXCLUDED.is_coastal,
+                    village_code = EXCLUDED.village_code,
+                    urban_local_body_type_code = EXCLUDED.urban_local_body_type_code,
+                    urban_local_body_code = EXCLUDED.urban_local_body_code,
+                    locality_ward_code = EXCLUDED.locality_ward_code,
+                    pincode = EXCLUDED.pincode,
+                    full_address = EXCLUDED.full_address,
+                    contact_person = EXCLUDED.contact_person,
+                    designation = EXCLUDED.designation,
+                    mobile = EXCLUDED.mobile,
+                    landline = EXCLUDED.landline,
+                    email = EXCLUDED.email,
+                    members_of_society = EXCLUDED.members_of_society,
+                    financial_audit = EXCLUDED.financial_audit,
+                    audit_complete_year = EXCLUDED.audit_complete_year,
+                    category_audit = EXCLUDED.category_audit,
+                    is_profit_making = EXCLUDED.is_profit_making,
+                    annual_turnover = EXCLUDED.annual_turnover,
+                    annual_loss = EXCLUDED.annual_loss,
+                    is_dividend_paid = EXCLUDED.is_dividend_paid,
+                    dividend_rate = EXCLUDED.dividend_rate,
+                    operation_area_location = EXCLUDED.operation_area_location,
+                    bank_type = EXCLUDED.bank_type,
+                    cooperative_society_bank_id = EXCLUDED.cooperative_society_bank_id,
+                    other_bank = EXCLUDED.other_bank,
+                    cooperative_id = EXCLUDED.cooperative_id,
+                    pacs_id = EXCLUDED.pacs_id,
+                    pan_no = EXCLUDED.pan_no,
+                    gst_no = EXCLUDED.gst_no,
+                    how_many_branches = EXCLUDED.how_many_branches,
+                    full_time_secretary = EXCLUDED.full_time_secretary,
+                    mobile_number_of_secretary = EXCLUDED.mobile_number_of_secretary,
+                    alternate_contact_no_for_pacs = EXCLUDED.alternate_contact_no_for_pacs,
+                    updated_on = NOW(),
+                    updated_by = EXCLUDED.updated_by;";
+
+            await connection.ExecuteAsync(upsertCommonSql, new
+            {
+                commonFields.ApplicationId,
+                commonFields.CooperativeSocietyName,
+                commonFields.LocalLangaugeSocietyName,
+                commonFields.RegistrationAuthoritieId,
+                commonFields.ReferenceYear,
+                commonFields.DateRegistration,
+                commonFields.RegistrationNumber,
+                commonFields.CooperativeSocietyTypeId,
+                commonFields.AreaOfOperationId,
+                commonFields.WaterBodyTypeId,
+                commonFields.SectorOfOperationType,
+                commonFields.SectorOfOperation,
+                commonFields.FunctionalStatus,
+                commonFields.LocationOfHeadQuarter,
+                commonFields.StateCode,
+                commonFields.DistrictCode,
+                commonFields.BlockCode,
+                commonFields.GramPanchayatCode,
+                commonFields.IsCoastal,
+                commonFields.VillageCode,
+                commonFields.UrbanLocalBodyTypeCode,
+                commonFields.UrbanLocalBodyCode,
+                commonFields.LocalityWardCode,
+                commonFields.Pincode,
+                commonFields.FullAddress,
+                commonFields.ContactPerson,
+                commonFields.Designation,
+                commonFields.Mobile,
+                commonFields.Landline,
+                commonFields.Email,
+                commonFields.MembersOfSociety,
+                commonFields.FinancialAudit,
+                commonFields.AuditCompleteYear,
+                commonFields.CategoryAudit,
+                commonFields.IsProfitMaking,
+                commonFields.AnnualTurnover,
+                commonFields.AnnualLoss,
+                commonFields.IsDividendPaid,
+                commonFields.DividendRate,
+                commonFields.OperationAreaLocation,
+                commonFields.BankType,
+                commonFields.CooperativeSocietyBankId,
+                commonFields.OtherBank,
+                commonFields.CooperativeId,
+                commonFields.PacsId,
+                commonFields.PanNo,
+                commonFields.GstNo,
+                commonFields.HowManyBranches,
+                commonFields.FullTimeSecretary,
+                commonFields.MobileNumberOfSecretary,
+                commonFields.AlternateContactNoForPacs,
+                UpdatedBy = updatedByUserId
+            }, transaction);
+
+            transaction.Commit();
+            return await GetInternalAsync(connection, applicationId, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error upserting common Details for application {ApplicationId}", commonFields.ApplicationId);
+            transaction.Rollback();
+            throw;
+        }
+    }
+
+    public async Task<ApplicationRegistration> UpsertSocietyFormDataAsync(
+        ApplicationSocietyFormData formData,
+        CancellationToken cancellationToken)
+    {
+        const string sql = @"
+            INSERT INTO application_society_form_data (
+                application_id, society_type_id, society_type_code, form_data, updated_on, updated_by)
+            VALUES (
+                @ApplicationId, @SocietyTypeId, @SocietyTypeCode, @FormData::jsonb, NOW(), @UpdatedBy)
+            ON CONFLICT (application_id)
+            DO UPDATE SET
+                society_type_id   = EXCLUDED.society_type_id,
+                society_type_code = EXCLUDED.society_type_code,
+                form_data         = EXCLUDED.form_data,
+                updated_on        = NOW(),
+                updated_by        = EXCLUDED.updated_by;";
+
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+        await connection.ExecuteAsync(sql, new
+        {
+            formData.ApplicationId,
+            formData.SocietyTypeId,
+            formData.SocietyTypeCode,
+            FormData = formData.FormData,
+            UpdatedBy = formData.UpdatedBy
+        });
+
+        return await GetInternalAsync(connection, formData.ApplicationId, cancellationToken);
+    }
+
+    public async Task<ApplicationPaymentLog> SavePaymentAsync(
+        ApplicationPaymentLog payment,
+        CancellationToken cancellationToken)
+    {
+        const string sql = @"
+            INSERT INTO application_payment_log (
+                payment_id, application_id, payment_type, amount, payment_status,
+                payment_method, gateway, gateway_order_id, initiated_on, initiated_by, remarks)
+            VALUES (
+                @PaymentId, @ApplicationId, @PaymentType, @Amount, @PaymentStatus,
+                @PaymentMethod, @Gateway, @GatewayOrderId, NOW(), @InitiatedBy, @Remarks)
+            ON CONFLICT (application_id, payment_type)
+            DO UPDATE SET
+                amount         = EXCLUDED.amount,
+                payment_status = CASE WHEN application_payment_log.payment_status = 'SUCCESS' THEN 'SUCCESS'
+                                      ELSE EXCLUDED.payment_status END,
+                payment_method = EXCLUDED.payment_method,
+                gateway        = EXCLUDED.gateway,
+                gateway_order_id = EXCLUDED.gateway_order_id,
+                initiated_on   = NOW(),
+                initiated_by   = EXCLUDED.initiated_by,
+                remarks        = EXCLUDED.remarks
+            RETURNING payment_id, application_id, payment_type, amount, payment_status,
+                      payment_method, transaction_id, gateway, gateway_order_id,
+                      initiated_on, completed_on, initiated_by, remarks;";
+
+        if (payment.PaymentId == Guid.Empty)
+            payment.PaymentId = Guid.NewGuid();
+
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+        var result = await connection.QuerySingleAsync<ApplicationPaymentLog>(sql, new
+        {
+            payment.PaymentId,
+            payment.ApplicationId,
+            payment.PaymentType,
+            payment.Amount,
+            payment.PaymentStatus,
+            payment.PaymentMethod,
+            payment.Gateway,
+            payment.GatewayOrderId,
+            payment.InitiatedBy,
+            payment.Remarks
+        });
+        return result;
+    }
+
+    public async Task<ApplicationPaymentLog?> GetPaymentAsync(
+        Guid applicationId,
+        string paymentType,
+        CancellationToken cancellationToken)
+    {
+        const string sql = @"
+            SELECT payment_id AS PaymentId, application_id AS ApplicationId,
+                   payment_type AS PaymentType, amount AS Amount,
+                   payment_status AS PaymentStatus, payment_method AS PaymentMethod,
+                   transaction_id AS TransactionId, gateway AS Gateway,
+                   gateway_order_id AS GatewayOrderId, initiated_on AS InitiatedOn,
+                   completed_on AS CompletedOn, initiated_by AS InitiatedBy, remarks AS Remarks
+            FROM application_payment_log
+            WHERE application_id = @ApplicationId AND payment_type = @PaymentType
+            LIMIT 1;";
+
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+        return await connection.QueryFirstOrDefaultAsync<ApplicationPaymentLog>(sql, new
+        {
+            ApplicationId = applicationId,
+            PaymentType = paymentType
+        });
+    }
+
+    public async Task<ApplicationPaymentLog> ConfirmPaymentAsync(
+        Guid applicationId,
+        string paymentType,
+        string transactionId,
+        string? gatewayResponse,
+        Guid confirmedByUserId,
+        CancellationToken cancellationToken)
+    {
+        using var connection = _connectionFactory.CreateConnection();
+        await OpenConnectionAsync(connection, cancellationToken);
+        using var transaction = connection.BeginTransaction();
+        try
+        {
+            const string confirmSql = @"
+                UPDATE application_payment_log
+                SET payment_status  = 'SUCCESS',
+                    transaction_id  = @TransactionId,
+                    gateway_response = @GatewayResponse::jsonb,
+                    completed_on    = NOW()
+                WHERE application_id = @ApplicationId AND payment_type = @PaymentType
+                RETURNING payment_id, application_id, payment_type, amount, payment_status,
+                          payment_method, transaction_id, gateway, initiated_on, completed_on, initiated_by;";
+
+            var result = await connection.QuerySingleAsync<ApplicationPaymentLog>(confirmSql, new
+            {
+                ApplicationId = applicationId,
+                PaymentType = paymentType,
+                TransactionId = transactionId,
+                GatewayResponse = gatewayResponse ?? "{}"
+            }, transaction);
+
+            // Cache the paid flag on application_registration for fast lookups
+            var paidFlagColumn = paymentType == PaymentTypes.ProcessingFee
+                ? "processing_fee_paid = TRUE, processing_fee_tx_id = @TxId"
+                : "registration_fee_paid = TRUE, registration_fee_tx_id = @TxId";
+
+            var updateAppSql = $@"
+                UPDATE application_registration
+                SET {paidFlagColumn}, last_updated_on = NOW(), last_updated_by = @UpdatedBy
+                WHERE application_id = @ApplicationId;";
+
+            await connection.ExecuteAsync(updateAppSql, new
+            {
+                ApplicationId = applicationId,
+                TxId = transactionId,
+                UpdatedBy = confirmedByUserId
+            }, transaction);
+
+            transaction.Commit();
+            return result;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error confirming {PaymentType} payment for application {ApplicationId}", paymentType, applicationId);
+            transaction.Rollback();
+            throw;
+        }
     }
 
     private static async Task OpenConnectionAsync(IDbConnection connection, CancellationToken cancellationToken)

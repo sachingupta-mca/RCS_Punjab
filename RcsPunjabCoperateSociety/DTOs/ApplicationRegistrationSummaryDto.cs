@@ -14,10 +14,26 @@ public class ApplicationRegistrationSummaryDto
     public string? LatestReturnRemarks { get; set; }
     public DateTime CreatedOn { get; set; }
     public DateTime? SubmittedOn { get; set; }
+
+    // ── Step 1: Common Details ──────────────────────────────────────────
+    public ApplicationCommonFieldsDto? CommonFields { get; set; }
+
+    // ── Step 2: Society Form Data ─────────────────────────────────────
+    public ApplicationSocietyFormDataDto? SocietyFormData { get; set; }
+
+    // ── Legacy Step 1 (retained for backward compat) ──────────────────
     public SocietyContactDetailsDto? SocietyContactDetails { get; set; }
+
+    // ── Step 3: Members ───────────────────────────────────────────────
     public IList<MemberDetailDto> Members { get; set; } = new List<MemberDetailDto>();
+
+    // ── Step 4: Documents ─────────────────────────────────────────────
     public IList<DocumentUploadDto> Documents { get; set; } = new List<DocumentUploadDto>();
     public FeeDetailDto? FeeDetail { get; set; }
+
+    // ── Step 5: Payment Summary ───────────────────────────────────────
+    public ApplicationPaymentSummaryDto? PaymentSummary { get; set; }
+
     public SocietyMasterDto? SocietyDetails { get; set; }
 }
 

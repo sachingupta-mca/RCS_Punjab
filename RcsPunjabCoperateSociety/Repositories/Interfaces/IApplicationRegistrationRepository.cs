@@ -25,4 +25,11 @@ public interface IApplicationRegistrationRepository
     Task<bool> DeleteAsync(Guid applicationId, CancellationToken cancellationToken);
     Task<Guid> CreateSocietyFromApplicationAsync(Guid applicationId, DateTime registrationDate, string certificateNumber, string? certificatePath, DateTime? certificateIssuedOn, Guid issuedByUserId, CancellationToken cancellationToken);
     Task<int> GetDocumentTypeIdAsync(string documentTypeName, CancellationToken cancellationToken);
+
+    // ── v2: 7-step registration ─────────────────────────────────────────────────
+    Task<ApplicationRegistration> UpsertCommonFieldsAsync(ApplicationCommonFields commonFields, Guid applicantUserId, Guid updatedByUserId, CancellationToken cancellationToken);
+    Task<ApplicationRegistration> UpsertSocietyFormDataAsync(ApplicationSocietyFormData formData, CancellationToken cancellationToken);
+    Task<ApplicationPaymentLog> SavePaymentAsync(ApplicationPaymentLog payment, CancellationToken cancellationToken);
+    Task<ApplicationPaymentLog?> GetPaymentAsync(Guid applicationId, string paymentType, CancellationToken cancellationToken);
+    Task<ApplicationPaymentLog> ConfirmPaymentAsync(Guid applicationId, string paymentType, string transactionId, string? gatewayResponse, Guid confirmedByUserId, CancellationToken cancellationToken);
 }
