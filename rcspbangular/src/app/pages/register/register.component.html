@@ -213,12 +213,12 @@
             <label
               class="flex flex-col text-sm font-semibold text-slate-1000 space-y-1"
             >
-              <span>Block</span>
+              <span>Tehsil / AR Circle</span>
               <select
                 formControlName="block"
                 class=" border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-1000 focus:border-sky-400 focus:bg-white focus:outline-none disabled:bg-slate-100"
               >
-                <option value="" disabled>Select block</option>
+                <option value="" disabled>Select Tehsil / AR Circle</option>
                 @for (block of blockOptions(); track block.id) {
                 <option [value]="block.id">{{ block.name }}</option>
                 }

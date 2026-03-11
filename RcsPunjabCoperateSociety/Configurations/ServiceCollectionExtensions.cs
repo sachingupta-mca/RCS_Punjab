@@ -38,6 +38,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IUrbanLocalBodyService, UrbanLocalBodyService>();
         services.AddScoped<IDesignationMasterRepository, DesignationMasterRepository>();
         services.AddScoped<IDesignationMasterService, DesignationMasterService>();
+        services.AddScoped<IAreaOfOperationMasterRepository, AreaOfOperationMasterRepository>();
+        services.AddScoped<IAreaOfOperationMasterService, AreaOfOperationMasterService>();
 
         services.AddScoped<IAuditCalendarRepository, AuditCalendarRepository>();
         services.AddScoped<IAuditCalendarService, AuditCalendarService>();

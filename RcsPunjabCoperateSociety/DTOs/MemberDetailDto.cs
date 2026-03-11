@@ -11,9 +11,7 @@ public class MemberDetailDto
     [MaxLength(256)]
     public string FullName { get; set; } = string.Empty;
 
-    [Required]
-    [RegularExpression(@"^\d{12}$")]
-    public string Aadhaar { get; set; } = string.Empty;
+    public string? Aadhaar { get; set; }
 
     [MaxLength(512)]
     public string? FullAddress { get; set; }
@@ -34,4 +32,10 @@ public class MemberDetailDto
 
     [MaxLength(50)]
     public string? Gender { get; set; }
+
+    [MaxLength(1024)]
+    public string? PhotoUrl { get; set; }
+
+    [MaxLength(1024)]
+    public string? SignatureUrl { get; set; }
 }

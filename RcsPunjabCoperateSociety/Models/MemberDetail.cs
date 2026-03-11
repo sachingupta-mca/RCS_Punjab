@@ -7,7 +7,7 @@ public class MemberDetail
     public Guid MemberId { get; set; }
     public Guid ApplicationId { get; set; }
     public string FullName { get; set; } = string.Empty;
-    public string Aadhaar { get; set; } = string.Empty;
+    public string? Aadhaar { get; set; }
     public string? FullAddress { get; set; }
     public decimal ShareCapital { get; set; }
     public int DesignationId { get; set; }
@@ -18,4 +18,6 @@ public class MemberDetail
     public int? Age { get; set; }
     public string? Occupation { get; set; }
     public string? Gender { get; set; }
+    public string? PhotoUrl { get; set; }
+    public string? SignatureUrl { get; set; }
 }

@@ -12,6 +12,7 @@ public interface IApplicationRegistrationService
     Task<ApplicationRegistrationSummaryDto> SaveDocumentsAndFeesAsync(DocumentsAndFeeRequestDto request, CancellationToken cancellationToken);
     Task<IReadOnlyCollection<DocumentRequirementStatusDto>> GetDocumentRequirementsAsync(Guid applicationId, CancellationToken cancellationToken);
     Task<DocumentUploadDto> UploadDocumentAsync(Guid applicationId, Guid uploadedByUserId, int documentTypeId, IFormFile file, Guid? documentId, CancellationToken cancellationToken);
+    Task<string> UploadMemberDocumentAsync(Guid applicationId, Guid memberId, string documentType, IFormFile file, CancellationToken cancellationToken);
     Task<(string FileName, byte[] Content, string ContentType)?> GetDocumentAsync(Guid applicationId, Guid documentId, CancellationToken cancellationToken);
     Task<bool> DeleteDocumentAsync(Guid applicationId, Guid documentId, CancellationToken cancellationToken);
     Task<ApplicationRegistrationSummaryDto> SubmitApplicationAsync(ApplicationSubmissionRequestDto request, CancellationToken cancellationToken);

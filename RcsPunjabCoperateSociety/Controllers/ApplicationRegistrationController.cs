@@ -133,6 +133,19 @@ public class ApplicationRegistrationController : ControllerBase
         return Ok(result);
     }
 
+    [HttpPost("{applicationId:guid}/members/{memberId:guid}/documents/{documentType}")]
+    [Consumes("multipart/form-data")]
+    public async Task<ActionResult<string>> UploadMemberDocumentAsync(
+        Guid applicationId,
+        Guid memberId,
+        string documentType,
+        [FromForm] MemberDocumentUploadDto request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _applicationRegistrationService.UploadMemberDocumentAsync(applicationId, memberId, documentType, request.File, cancellationToken);
+        return Ok(result);
+    }
+
     // ══════════════════════════════════════════════════════════════════════════
     // v2: Step 5 – Two-Phase Payments
     // ══════════════════════════════════════════════════════════════════════════

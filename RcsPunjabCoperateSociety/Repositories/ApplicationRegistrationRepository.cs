@@ -133,7 +133,7 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
 
             const string upsertMembersSql = @"
                 INSERT INTO members_details (
-                    member_id, application_id, full_name, aadhaar, full_address, share_capital, designation_id, fathers_name, age, occupation, gender, created_on, created_by, updated_on, updated_by)
+                    member_id, application_id, full_name, aadhaar, full_address, share_capital, designation_id, fathers_name, age, occupation, gender, photo_url, signature_url, created_on, created_by, updated_on, updated_by)
                 SELECT  
                     (x.member_id)::uuid, 
                     (x.application_id)::uuid, 
@@ -146,6 +146,8 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
                     x.age,
                     x.occupation,
                     x.gender, 
+                    x.photo_url,
+                    x.signature_url,
                     COALESCE((x.created_on)::timestamp, NOW()), 
                     (x.created_by)::uuid, 
                     NOW(), 
@@ -162,6 +164,8 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
                     age int,
                     occupation text,
                     gender text,
+                    photo_url text,
+                    signature_url text,
                     created_on text, 
                     created_by text)
                 ON CONFLICT (member_id)
@@ -175,6 +179,8 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
                     age = EXCLUDED.age,
                     occupation = EXCLUDED.occupation,
                     gender = EXCLUDED.gender,
+                    photo_url = EXCLUDED.photo_url,
+                    signature_url = EXCLUDED.signature_url,
                     updated_on = NOW(), 
                     updated_by = EXCLUDED.updated_by;";
 
@@ -191,6 +197,8 @@ public class ApplicationRegistrationRepository : IApplicationRegistrationReposit
                 age = m.Age,
                 occupation = m.Occupation,
                 gender = m.Gender,
+                photo_url = m.PhotoUrl,
+                signature_url = m.SignatureUrl,
                 created_on = m.CreatedOn == default ? (DateTime?)null : m.CreatedOn,
                 created_by = m.CreatedBy
             }));
@@ -1320,7 +1328,7 @@ WHERE ur.user_id = au.user_id
                    payment_status AS PaymentStatus, payment_method AS PaymentMethod,
                    transaction_id AS TransactionId, gateway AS Gateway,
                    gateway_order_id AS GatewayOrderId, initiated_on AS InitiatedOn,
-                   completed_on AS CompletedOn, initiated_by AS InitiatedBy, remarks AS Remarks
+                   completed_on AS CompletedOn, initiated_by AS InitiatedBy
             FROM application_payment_log
             WHERE application_id = @ApplicationId AND payment_type = @PaymentType
             LIMIT 1;";

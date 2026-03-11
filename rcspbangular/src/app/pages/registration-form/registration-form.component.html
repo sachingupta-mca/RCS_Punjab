@@ -103,32 +103,35 @@
                   }
                </select>
              </label>
-             <label class="form-field">
-               <span>1(d). Registration Authority</span>
-               <select formControlName="registrationAuthoritieId" class="form-input">
-                  <option value="">Select Authority</option>
-                  @for (ra of filteredRegistrationAuthorities(); track ra.id) {
-                     <option [value]="ra.id">{{ ra.name }}</option>
-                  }
-               </select>
-             </label>
-             <label class="form-field">
-               <span>1(e). Registration Number</span>
-               <input type="text" formControlName="registrationNumber" class="form-input" />
-             </label>
-             <label class="form-field">
-               <span>1(f). Date of Registration</span>
-               <input type="date" formControlName="dateRegistration" class="form-input" />
-             </label>
-             <label class="form-field">
-               <span>1(g). Present Functional Status</span>
-               <select formControlName="functionalStatus" class="form-input">
-                  <option value="">Select Status</option>
-                  <option value="1">Functional</option>
-                  <option value="2">Non-functional</option>
-                  <option value="3">Under liquidation</option>
-               </select>
-             </label>
+              <!-- Fields 1(d)-1(g) hidden as per requirement -->
+              <div class="hidden">
+              <label class="form-field">
+                <span>1(d). Registration Authority</span>
+                <select formControlName="registrationAuthoritieId" class="form-input">
+                   <option value="">Select Authority</option>
+                   @for (ra of filteredRegistrationAuthorities(); track ra.id) {
+                      <option [value]="ra.id">{{ ra.name }}</option>
+                   }
+                </select>
+              </label>
+              <label class="form-field">
+                <span>1(e). Registration Number</span>
+                <input type="text" formControlName="registrationNumber" class="form-input" />
+              </label>
+              <label class="form-field">
+                <span>1(f). Date of Registration</span>
+                <input type="date" formControlName="dateRegistration" class="form-input" />
+              </label>
+              <label class="form-field">
+                <span>1(g). Present Functional Status</span>
+                <select formControlName="functionalStatus" class="form-input">
+                   <option value="">Select Status</option>
+                   <option value="1">Functional</option>
+                   <option value="2">Non-functional</option>
+                   <option value="3">Under liquidation</option>
+                </select>
+              </label>
+              </div>
            </div>
         </fieldset>
 
@@ -283,7 +286,12 @@
                    <label class="form-field col-span-1 md:col-span-3">
                      <span>4(b)(i). Area of Operation Urban</span>
                      <!-- Assuming AreaOfOperationId or another field is used here. Let's map to AreaOfOperationId for now -->
-                     <input type="number" formControlName="areaOfOperationId" class="form-input" />
+                     <select formControlName="areaOfOperationId" class="form-input">
+                       <option value="">Select Area of Operation</option>
+                       @for (opt of areaOfOperationsUrban(); track opt.id) {
+                         <option [value]="opt.id">{{ opt.name }}</option>
+                       }
+                     </select>
                    </label>
                    <label class="form-field">
                      <span>4(c)(i). District *</span>
@@ -296,30 +304,15 @@
                    </label>
                    <label class="form-field">
                      <span>4(c)(ii). Category of Urban Local Body</span>
-                     <select formControlName="urbanLocalBodyTypeCode" class="form-input">
-                       <option value="">Select Category</option>
-                       @for (cat of ulbCategories(); track cat.localbodyTypeCode) {
-                         <option [value]="cat.localbodyTypeCode">{{ cat.localbodyTypeName }}</option>
-                       }
-                     </select>
+                     <input type="number" formControlName="urbanLocalBodyTypeCode" class="form-input" />
                    </label>
                    <label class="form-field">
                      <span>4(c)(iii). Urban Local Body</span>
-                     <select formControlName="urbanLocalBodyCode" class="form-input">
-                       <option value="">Select Local Body</option>
-                       @for (body of ulbLocalBodies(); track body.localbodyCode) {
-                         <option [value]="body.localbodyCode">{{ body.localBodyName }}</option>
-                       }
-                     </select>
+                     <input type="number" formControlName="urbanLocalBodyCode" class="form-input" />
                    </label>
                    <label class="form-field">
                      <span>4(c)(iv). Locality or Ward</span>
-                     <select formControlName="localityWardCode" class="form-input">
-                       <option value="">Select Locality/Ward</option>
-                       @for (ward of ulbWards(); track ward.wardCode) {
-                         <option [value]="ward.wardCode">{{ ward.wardName }}</option>
-                       }
-                     </select>
+                     <input type="number" formControlName="localityWardCode" class="form-input" />
                    </label>
                  </div>
                </div>
@@ -332,8 +325,13 @@
                  <div class="grid gap-4 md:grid-cols-3">
                    <label class="form-field col-span-1 md:col-span-3">
                      <span>4(b)(i). Area of Operation Rural</span>
-                     <!-- Mapping to sectorOfOperation for Rural Area since areaOfOperationId is used above? Or maybe SectorOfOperationType? -->
-                     <input type="number" formControlName="sectorOfOperationType" class="form-input" />
+                     <!-- Mapping to sectorOfOperationType for Rural Area -->
+                     <select formControlName="sectorOfOperationType" class="form-input">
+                       <option value="">Select Area of Operation</option>
+                       @for (opt of areaOfOperationsRural(); track opt.id) {
+                         <option [value]="opt.id">{{ opt.name }}</option>
+                       }
+                     </select>
                    </label>
                    <label class="form-field">
                      <span>4(c)(i). District *</span>
@@ -402,150 +400,131 @@
              }
            </div>
         </fieldset>
-
-                        <!-- 5.0 Members -->
-        <fieldset class="border border-green-200 p-4 rounded bg-[#eaf4e5] mt-4 shadow-sm">
-           <legend class="text-sm font-bold text-slate-800 px-2 bg-transparent">5. Number of Members of the Cooperative Society</legend>
-           <div class="mt-2 text-sm text-slate-700">
-             <div class="mb-4">
-               <input type="number" formControlName="membersOfSociety" class="form-input w-48 text-left bg-white border border-slate-300 rounded" placeholder="0" />
-             </div>
-             <div class="overflow-x-auto">
-               <table class="w-full text-left border-none bg-transparent">
-                 <thead>
-                   <tr class="text-xs text-slate-600 font-semibold border-b border-green-300">
-                     <th class="px-2 py-2 font-semibold"></th>
-                     <th class="px-2 py-2 font-semibold text-center">General</th>
-                     <th class="px-2 py-2 font-semibold text-center">SC</th>
-                     <th class="px-2 py-2 font-semibold text-center">ST</th>
-                     <th class="px-2 py-2 font-semibold text-center">OBC</th>
-                     <th class="px-2 py-2 font-semibold text-center">Total</th>
-                   </tr>
-                 </thead>
-                 <tbody class="text-sm">
-                   <!-- Male Row -->
-                   <tr>
-                     <td class="px-2 py-2 text-slate-600">Male</td>
-                     <td class="px-2 py-2"><input type="number" formControlName="memberMaleGeneral" class="form-input text-center w-full bg-white border border-slate-200 rounded py-1" min="0" /></td>
-                     <td class="px-2 py-2"><input type="number" formControlName="memberMaleSc" class="form-input text-center w-full bg-white border border-slate-200 rounded py-1" min="0" /></td>
-                     <td class="px-2 py-2"><input type="number" formControlName="memberMaleSt" class="form-input text-center w-full bg-white border border-slate-200 rounded py-1" min="0" /></td>
-                     <td class="px-2 py-2"><input type="number" formControlName="memberMaleObc" class="form-input text-center w-full bg-white border border-slate-200 rounded py-1" min="0" /></td>
-                     <td class="px-2 py-2 font-semibold text-center text-slate-700">
-                       {{ getMemberCount('memberMaleGeneral') + getMemberCount('memberMaleSc') + getMemberCount('memberMaleSt') + getMemberCount('memberMaleObc') }}
-                     </td>
-                   </tr>
-                   <!-- Female Row -->
-                   <tr>
-                     <td class="px-2 py-2 text-slate-600">Female</td>
-                     <td class="px-2 py-2"><input type="number" formControlName="memberFemaleGeneral" class="form-input text-center w-full bg-white border border-slate-200 rounded py-1" min="0" /></td>
-                     <td class="px-2 py-2"><input type="number" formControlName="memberFemaleSc" class="form-input text-center w-full bg-white border border-slate-200 rounded py-1" min="0" /></td>
-                     <td class="px-2 py-2"><input type="number" formControlName="memberFemaleSt" class="form-input text-center w-full bg-white border border-slate-200 rounded py-1" min="0" /></td>
-                     <td class="px-2 py-2"><input type="number" formControlName="memberFemaleObc" class="form-input text-center w-full bg-white border border-slate-200 rounded py-1" min="0" /></td>
-                     <td class="px-2 py-2 font-semibold text-center text-slate-700">
-                       {{ getMemberCount('memberFemaleGeneral') + getMemberCount('memberFemaleSc') + getMemberCount('memberFemaleSt') + getMemberCount('memberFemaleObc') }}
-                     </td>
-                   </tr>
-                   <!-- Transgender Row -->
-                   <tr>
-                     <td class="px-2 py-2 text-slate-600">Transgender</td>
-                     <td class="px-2 py-2"><input type="number" formControlName="memberTransGeneral" class="form-input text-center w-full bg-white border border-slate-200 rounded py-1" min="0" /></td>
-                     <td class="px-2 py-2"><input type="number" formControlName="memberTransSc" class="form-input text-center w-full bg-white border border-slate-200 rounded py-1" min="0" /></td>
-                     <td class="px-2 py-2"><input type="number" formControlName="memberTransSt" class="form-input text-center w-full bg-white border border-slate-200 rounded py-1" min="0" /></td>
-                     <td class="px-2 py-2"><input type="number" formControlName="memberTransObc" class="form-input text-center w-full bg-white border border-slate-200 rounded py-1" min="0" /></td>
-                     <td class="px-2 py-2 font-semibold text-center text-slate-700">
-                       {{ getMemberCount('memberTransGeneral') + getMemberCount('memberTransSc') + getMemberCount('memberTransSt') + getMemberCount('memberTransObc') }}
-                     </td>
-                   </tr>
-                   <!-- Grand Total Row -->
-                   <tr class="border-t border-green-300">
-                     <td class="px-2 py-3 font-semibold text-slate-700">Total</td>
-                     <td class="px-2 py-3 font-semibold text-center text-slate-700">
-                       {{ getMemberCount('memberMaleGeneral') + getMemberCount('memberFemaleGeneral') + getMemberCount('memberTransGeneral') }}
-                     </td>
-                     <td class="px-2 py-3 font-semibold text-center text-slate-700">
-                       {{ getMemberCount('memberMaleSc') + getMemberCount('memberFemaleSc') + getMemberCount('memberTransSc') }}
-                     </td>
-                     <td class="px-2 py-3 font-semibold text-center text-slate-700">
-                       {{ getMemberCount('memberMaleSt') + getMemberCount('memberFemaleSt') + getMemberCount('memberTransSt') }}
-                     </td>
-                     <td class="px-2 py-3 font-semibold text-center text-slate-700">
-                       {{ getMemberCount('memberMaleObc') + getMemberCount('memberFemaleObc') + getMemberCount('memberTransObc') }}
-                     </td>
-                     <td class="px-2 py-3 font-semibold text-center text-slate-700">
-                       {{ 
-                          getMemberCount('memberMaleGeneral') + getMemberCount('memberMaleSc') + getMemberCount('memberMaleSt') + getMemberCount('memberMaleObc') +
-                          getMemberCount('memberFemaleGeneral') + getMemberCount('memberFemaleSc') + getMemberCount('memberFemaleSt') + getMemberCount('memberFemaleObc') +
-                          getMemberCount('memberTransGeneral') + getMemberCount('memberTransSc') + getMemberCount('memberTransSt') + getMemberCount('memberTransObc') 
-                       }}
-                     </td>
-                   </tr>
-                 </tbody>
-               </table>
-             </div>
-           </div>
-        </fieldset>
+         <!-- Member count table is shown automatically in Step 3 from member entries -->
 
         <!-- 6.0 Financials, 7.0 Dividends, 8.0 Bank Details -->
         <fieldset class="border border-slate-200 p-4 rounded bg-slate-50 mt-4">
            <legend class="text-lg font-semibold text-slate-700 px-2">6.0 Financials, 7.0 Dividends, 8.0 Bank Details</legend>
-           <div class="grid gap-4 md:grid-cols-3 mt-2">
+           <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mt-2">
+
+             <label class="form-field col-span-1 md:col-span-2 lg:col-span-3">
+               <span class="font-semibold text-base">Financial Audit</span>
+             </label>
 
              <label class="form-field">
-               <span>6(a) Financial Audit Done? (1=Yes, 0=No)</span>
+               <span>6(a). Whether Financial Audit has been done?</span>
                <select formControlName="financialAudit" class="form-input">
                  <option value="">Select</option>
                  <option value="1">Yes</option>
                  <option value="0">No</option>
                </select>
              </label>
+
+             @if (commonFieldsForm.get('financialAudit')?.value === '1') {
+               <label class="form-field">
+                 <span>6(b). Year of Latest Audit Completed</span>
+                 <select formControlName="auditCompleteYear" class="form-input">
+                   <option value="">Select</option>
+                   @for (year of auditYears; track year) {
+                     <option [value]="year">{{ year }}</option>
+                   }
+                 </select>
+                 <div class="text-xs text-slate-500 mt-1">Note: - Data after 8(b) will be based on Latest Audit Year</div>
+               </label>
+               <label class="form-field">
+                 <span>6(c). Category of Audit</span>
+                 <select formControlName="categoryAudit" class="form-input">
+                   <option value="">Select</option>
+                   @for (cat of auditCategories(); track cat.id) {
+                     <option [value]="cat.id">{{ cat.name }}</option>
+                   }
+                 </select>
+               </label>
+             }
+
+             <label class="form-field col-span-1 md:col-span-2 lg:col-span-3 mt-4 border-t pt-2 border-slate-200">
+               <span class="font-semibold text-base">Turnover & Profit</span>
+             </label>
+
              <label class="form-field">
-               <span>6(b) Audit Complete Year</span>
-               <input type="number" formControlName="auditCompleteYear" class="form-input" />
+               <span>7(a). Annual Turnover of the Cooperative Society (in Rs.)</span>
+               <input type="number" step="0.01" formControlName="annualTurnover" class="form-input" />
              </label>
              <label class="form-field">
-               <span>6(c) Category of Audit</span>
-               <input type="number" formControlName="categoryAudit" class="form-input" />
-             </label>
-             <label class="form-field">
-               <span>7(a) Profit Making? (1=Yes, 0=No)</span>
+               <span>7(b). Whether the Cooperative Society is profit making?</span>
                <select formControlName="isProfitMaking" class="form-input">
                  <option value="">Select</option>
                  <option value="1">Yes</option>
                  <option value="0">No</option>
                </select>
              </label>
-             <label class="form-field">
-               <span>7(b) Annual Turnover (Rs)</span>
-               <input type="number" step="0.01" formControlName="annualTurnover" class="form-input" />
+             
+             @if (commonFieldsForm.get('isProfitMaking')?.value === '0') {
+               <label class="form-field">
+                 <span>7(c). Net Loss of the Cooperative Society (in Rs.)</span>
+                 <input type="number" step="0.01" formControlName="annualLoss" class="form-input" />
+               </label>
+             }
+
+             <label class="form-field col-span-1 md:col-span-2 lg:col-span-3 mt-4 border-t pt-2 border-slate-200">
+               <span class="font-semibold text-base">Dividends</span>
              </label>
+
              <label class="form-field">
-               <span>7(c) Annual Loss (Rs)</span>
-               <input type="number" step="0.01" formControlName="annualLoss" class="form-input" />
-             </label>
-             <label class="form-field">
-               <span>8(a) Dividend Paid? (1=Yes, 0=No)</span>
+               <span>8(a). Whether the dividend is paid by the Cooperative Society?</span>
                <select formControlName="isDividendPaid" class="form-input">
                  <option value="">Select</option>
                  <option value="1">Yes</option>
                  <option value="0">No</option>
                </select>
              </label>
+
+             @if (commonFieldsForm.get('isDividendPaid')?.value === '1') {
+               <label class="form-field">
+                 <span>8(b). Dividend Rate (%)</span>
+                 <input type="number" step="0.01" formControlName="dividendRate" class="form-input" />
+               </label>
+             }
+
+             <label class="form-field col-span-1 md:col-span-2 lg:col-span-3 mt-4 border-t pt-2 border-slate-200">
+               <span class="font-semibold text-base">Bank & Other Details</span>
+             </label>
+
              <label class="form-field">
-               <span>8(b) Dividend Rate (%)</span>
-               <input type="number" step="0.01" formControlName="dividendRate" class="form-input" />
+               <span>9(a). Select the type of bank where the cooperative society have a bank account?</span>
+               <select formControlName="bankType" class="form-input">
+                 <option value="">Select ALL</option>
+                 <option value="1">Cooperative Bank</option>
+                 <option value="2">Commercial Bank</option>
+               </select>
              </label>
              <label class="form-field">
-               <span>9(a) Bank Type</span>
-               <input type="text" formControlName="bankType" class="form-input" />
+               <span>9(b). Select bank name where the cooperative society has its bank account: -</span>
+               <select formControlName="cooperativeSocietyBankId" class="form-input">
+                 <option value="">Select ALL</option>
+                 <option value="STCB">Stcb</option>
+                 <option value="DCCB">DCCB</option>
+                 <option value="OTHER">Other (Please write the name)</option>
+               </select>
              </label>
+
+             @if (commonFieldsForm.get('cooperativeSocietyBankId')?.value === 'OTHER') {
+               <label class="form-field">
+                 <span>Other Bank Name</span>
+                 <input type="text" formControlName="otherBank" class="form-input" />
+               </label>
+             }
+
              <label class="form-field">
-               <span>9(b) Bank Name / ID</span>
-               <input type="text" formControlName="cooperativeSocietyBankId" class="form-input" />
+               <span>9(d). is MSME Registered?</span>
+               <select formControlName="isMsmeRegistered" class="form-input">
+                 <option value="">Select</option>
+                 <option value="1">Yes</option>
+                 <option value="0">No</option>
+               </select>
              </label>
-             <label class="form-field">
-               <span>Other Bank Name</span>
-               <input type="text" formControlName="otherBank" class="form-input" />
-             </label>
+             
+             <!-- Keeping PAN and GST fields from previous schema just in case, but they are visually below MSME -->
              <label class="form-field">
                <span>PAN No</span>
                <input type="text" formControlName="panNo" class="form-input" />
@@ -639,7 +618,41 @@
     <section class="border border-slate-200 bg-white shadow-sm">
       <div class="border-b border-slate-100 px-6 py-4">
         <h2 class="text-xl font-semibold text-slate-800">Step 3: Member Details</h2>
-        <p class="text-sm text-slate-500">Minimum {{ minMembersRequired }} members required. Currently: <strong [ngClass]="memberCountClasses()">{{ members().length }}</strong></p>
+        <p class="text-sm text-slate-500 mb-3">Minimum {{ minMembersRequired }} members required. Currently: <strong [ngClass]="memberCountClasses()">{{ members().length }}</strong></p>
+        <!-- Dynamic member count summary table -->
+        @if (members().length > 0) {
+        <div class="overflow-x-auto mb-1">
+          <table class="text-xs text-left border border-slate-200 rounded bg-white">
+            <thead class="bg-slate-100 text-slate-600 font-semibold">
+              <tr>
+                <th class="px-3 py-1.5"></th>
+                @for (cat of memberStats().cats; track cat) {
+                  <th class="px-3 py-1.5 text-center">{{ cat }}</th>
+                }
+                <th class="px-3 py-1.5 text-center font-bold">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (gender of memberStats().genders; track gender) {
+              <tr class="border-t border-slate-100">
+                <td class="px-3 py-1.5 text-slate-600 font-medium">{{ gender }}</td>
+                @for (cat of memberStats().cats; track cat) {
+                  <td class="px-3 py-1.5 text-center">{{ memberStats().count(gender, cat) }}</td>
+                }
+                <td class="px-3 py-1.5 text-center font-semibold">{{ memberStats().rowTotal(gender) }}</td>
+              </tr>
+              }
+              <tr class="border-t-2 border-slate-300 bg-slate-50 font-semibold">
+                <td class="px-3 py-1.5">Total</td>
+                @for (cat of memberStats().cats; track cat) {
+                  <td class="px-3 py-1.5 text-center">{{ memberStats().colTotal(cat) }}</td>
+                }
+                <td class="px-3 py-1.5 text-center font-bold">{{ memberStats().grandTotal }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        }
       </div>
       <!-- Add member form -->
       <div [formGroup]="newMemberForm" class="grid gap-4 px-6 py-5 md:grid-cols-3 border-b border-slate-100">
@@ -647,9 +660,13 @@
           <input type="text" formControlName="name" class="form-input" />
           @if (hasMemberError('name')) {<small class="error-text">Name required.</small>}
         </label>
-        <label class="form-field"><span>Aadhaar (12 digits) *</span>
-          <input type="text" formControlName="aadhaar" class="form-input" inputmode="numeric" maxlength="12" />
-          @if (hasMemberError('aadhaar')) {<small class="error-text">Valid 12-digit Aadhaar required.</small>}
+        <label class="form-field"><span>Photo *</span>
+          <input type="file" (change)="onFileChange($event, 'photoFile')" accept="image/*" class="form-input text-xs" />
+          @if (hasMemberError('photoFile')) {<small class="error-text">Photo is required.</small>}
+        </label>
+        <label class="form-field"><span>Signature *</span>
+          <input type="file" (change)="onFileChange($event, 'signatureFile')" accept="image/*" class="form-input text-xs" />
+          @if (hasMemberError('signatureFile')) {<small class="error-text">Signature is required.</small>}
         </label>
         <label class="form-field"><span>Father's Name *</span>
           <input type="text" formControlName="fathersName" class="form-input" />
@@ -662,7 +679,15 @@
             <option value="">Select</option>
             <option value="Male">Male</option>
             <option value="Female">Female</option>
-            <option value="Other">Other</option>
+            <option value="Other">Other (Transgender)</option>
+          </select>
+        </label>
+        <label class="form-field"><span>Category *</span>
+          <select formControlName="category" class="form-input">
+            <option value="General">General</option>
+            <option value="SC">SC</option>
+            <option value="ST">ST</option>
+            <option value="OBC">OBC</option>
           </select>
         </label>
         <label class="form-field"><span>Occupation *</span>
@@ -681,43 +706,101 @@
         <label class="form-field md:col-span-2"><span>Full Address *</span>
           <textarea rows="2" formControlName="address" class="form-input"></textarea>
         </label>
-        <div class="md:col-span-2">
-          <button type="button" class="bg-sky-600 px-5 py-2 text-sm font-semibold text-white hover:bg-sky-700" (click)="addMember()">+ Add Member</button>
+        <div class="md:col-span-3 flex items-center gap-3">
+          <button type="button" class="bg-sky-600 px-5 py-2 text-sm font-semibold text-white hover:bg-sky-700"
+            (click)="addMember()">
+            {{ editingMemberId() ? '✓ Update Member' : '+ Add Member' }}
+          </button>
+          @if (editingMemberId()) {
+            <button type="button" class="border border-slate-300 px-5 py-2 text-sm text-slate-600 hover:text-slate-800"
+              (click)="cancelEdit()">
+              Cancel
+            </button>
+          }
         </div>
       </div>
       <!-- Members table -->
       @if (members().length > 0) {
-      <div class="overflow-x-auto">
-        <table class="min-w-full text-sm text-left">
-          <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+      <div class="overflow-x-auto px-0">
+        <table class="min-w-full text-xs text-left border border-slate-200 rounded bg-white">
+          <thead class="bg-slate-100 text-xs uppercase text-slate-500 border-b border-slate-200">
             <tr>
-              <th class="px-4 py-2">#</th>
-              <th class="px-4 py-2">Name</th>
-              <th class="px-4 py-2">Aadhaar</th>
-              <th class="px-4 py-2">Designation</th>
-              <th class="px-4 py-2 text-right">Share ₹</th>
-              <th class="px-4 py-2"></th>
+              <th class="px-3 py-2">#</th>
+              <th class="px-3 py-2">Name</th>
+              <th class="px-3 py-2">Gender</th>
+              <th class="px-3 py-2">Category</th>
+              <th class="px-3 py-2">Designation</th>
+              <th class="px-3 py-2 text-right">Share ₹</th>
+              <th class="px-3 py-2 text-center">Files</th>
+              <th class="px-3 py-2 text-center">Actions</th>
             </tr>
           </thead>
           <tbody>
             @for (m of members(); track trackMember($index, m); let i = $index) {
-            <tr class="border-t border-slate-100">
-              <td class="px-4 py-2 text-slate-400">{{ i + 1 }}</td>
-              <td class="px-4 py-2 font-medium">{{ m.name }}</td>
-              <td class="px-4 py-2 font-mono">{{ m.aadhaar }}</td>
-              <td class="px-4 py-2">{{ m.designation }}</td>
-              <td class="px-4 py-2 text-right">₹{{ m.shareCapital | number:'1.0-2' }}</td>
-              <td class="px-4 py-2 text-right">
-                <button type="button" class="text-xs text-rose-500 hover:text-rose-700" (click)="removeMember(m.id)">Remove</button>
+            <tr class="border-t border-slate-100 hover:bg-slate-50 transition-colors">
+              <td class="px-3 py-2 text-slate-400 font-mono">{{ i + 1 }}</td>
+              <td class="px-3 py-2 font-medium text-slate-800">
+                {{ m.name }}
+                <div class="text-[10px] text-slate-400 mt-0.5">{{ m.fathersName ? 'S/O ' + m.fathersName : '' }}</div>
+              </td>
+              <td class="px-3 py-2 text-slate-600">{{ m.gender }}</td>
+              <td class="px-3 py-2">
+                <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold"
+                  [ngClass]="{
+                    'bg-blue-100 text-blue-700': m.category === 'General',
+                    'bg-amber-100 text-amber-700': m.category === 'SC',
+                    'bg-green-100 text-green-700': m.category === 'ST',
+                    'bg-purple-100 text-purple-700': m.category === 'OBC'
+                  }">
+                  {{ m.category ?? 'General' }}
+                </span>
+              </td>
+              <td class="px-3 py-2 text-slate-600">{{ m.designation }}</td>
+              <td class="px-3 py-2 text-right font-medium">₹{{ m.shareCapital | number:'1.0-2' }}</td>
+              <td class="px-3 py-2 text-center">
+                <div class="flex gap-1.5 justify-center">
+                  @if (m.photoFile) {
+                    <button type="button"
+                      class="text-[10px] bg-sky-50 border border-sky-200 text-sky-600 px-1.5 py-0.5 rounded hover:bg-sky-100"
+                      (click)="viewFile(m.photoFile, m.name + ' Photo')">
+                      📷 Photo
+                    </button>
+                  } @else {
+                    <span class="text-[10px] text-slate-300">No photo</span>
+                  }
+                  @if (m.signatureFile) {
+                    <button type="button"
+                      class="text-[10px] bg-emerald-50 border border-emerald-200 text-emerald-600 px-1.5 py-0.5 rounded hover:bg-emerald-100"
+                      (click)="viewFile(m.signatureFile, m.name + ' Signature')">
+                      ✍️ Sign
+                    </button>
+                  } @else {
+                    <span class="text-[10px] text-slate-300">No sign</span>
+                  }
+                </div>
+              </td>
+              <td class="px-3 py-2 text-center">
+                <div class="flex gap-2 justify-center">
+                  <button type="button"
+                    class="text-xs text-sky-600 hover:text-sky-800 font-medium"
+                    (click)="editMember(m)">
+                    Edit
+                  </button>
+                  <button type="button"
+                    class="text-xs text-rose-500 hover:text-rose-700 font-medium"
+                    (click)="removeMember(m.id)">
+                    Remove
+                  </button>
+                </div>
               </td>
             </tr>
             }
           </tbody>
-          <tfoot class="bg-slate-50 text-sm font-semibold">
+          <tfoot class="bg-slate-50 text-xs font-semibold border-t border-slate-200">
             <tr>
-              <td colspan="4" class="px-4 py-2">Total: {{ members().length }} members</td>
-              <td class="px-4 py-2 text-right">₹{{ totalShareCapital() | number:'1.0-2' }}</td>
-              <td></td>
+              <td colspan="5" class="px-3 py-2 text-slate-600">Total: {{ members().length }} members</td>
+              <td class="px-3 py-2 text-right">₹{{ totalShareCapital() | number:'1.0-2' }}</td>
+              <td colspan="2"></td>
             </tr>
           </tfoot>
         </table>

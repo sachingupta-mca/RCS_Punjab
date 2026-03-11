@@ -215,6 +215,33 @@ public class ApplicationRegistrationService : IApplicationRegistrationService
         }
     }
 
+    public async Task<string> UploadMemberDocumentAsync(Guid applicationId, Guid memberId, string documentType, IFormFile file, CancellationToken cancellationToken)
+    {
+        if (file is null || file.Length == 0)
+            throw new ArgumentException("A file must be provided for upload.", nameof(file));
+
+        if (string.IsNullOrWhiteSpace(documentType))
+            throw new ArgumentException("Document type is required.", nameof(documentType));
+
+        var application = await _repository.GetAsync(applicationId, cancellationToken);
+        if (application is null)
+            throw new InvalidOperationException($"Application {applicationId} was not found.");
+
+        var sanitizedName = SanitizeFileName(file.FileName);
+        var extension = Path.GetExtension(sanitizedName);
+        var savedFileName = $"member_{memberId}_{documentType}{extension}";
+        var relativePath = BuildRelativeStoragePath(applicationId, savedFileName);
+        var absolutePath = GetAbsolutePath(relativePath);
+
+        Directory.CreateDirectory(Path.GetDirectoryName(absolutePath)!);
+        await using (var destination = new FileStream(absolutePath, FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            await file.CopyToAsync(destination, cancellationToken);
+        }
+
+        return NormalizeRelativePath(relativePath);
+    }
+
     public async Task<(string FileName, byte[] Content, string ContentType)?> GetDocumentAsync(Guid applicationId, Guid documentId, CancellationToken cancellationToken)
     {
         var document = await _repository.GetDocumentAsync(applicationId, documentId, cancellationToken);

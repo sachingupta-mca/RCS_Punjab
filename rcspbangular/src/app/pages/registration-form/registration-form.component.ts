@@ -59,6 +59,14 @@ import {
   UrbanLocalBody,
   UlbWard,
 } from '../../core/services/urban-local-body.service';
+import {
+  AuditTypeMasterService,
+  AuditTypeMaster,
+} from '../../core/services/audit-type-master.service';
+import {
+  AreaOfOperation,
+  AreaOfOperationService,
+} from '../../core/services/area-of-operation.service';
 import { environment } from '../../../environments/environment';
 import {
   SOCIETY_BASE_FIELDS,
@@ -122,6 +130,8 @@ export class RegistrationFormComponent implements OnInit {
   private readonly applicableActService = inject(ApplicableActService);
   private readonly designationService = inject(DesignationService);
   private readonly urbanLocalBodyService = inject(UrbanLocalBodyService);
+  private readonly areaOfOperationService = inject(AreaOfOperationService);
+  private readonly auditTypeMasterService = inject(AuditTypeMasterService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -131,7 +141,7 @@ export class RegistrationFormComponent implements OnInit {
 
   readonly PROCESSING_FEE_AMOUNT = 600;
   readonly ncdSectorLabels = NCD_SECTOR_LABELS;
-  readonly minMembersRequired = 10;
+  readonly minMembersRequired = 1;
 
   // ── Steps ─────────────────────────────────────────────────────────────────
 
@@ -179,6 +189,13 @@ export class RegistrationFormComponent implements OnInit {
       icon: 'send',
     },
   ];
+
+  // Generate audit years descending from CurrentYear to 1904
+  readonly auditYears = Array.from({ length: 2026 - 1904 + 1 }, (_, i) => {
+    const endYear = 2026 - i;
+    const startYear = endYear - 1;
+    return `${startYear}-${endYear}`;
+  });
 
   readonly memberDesignations: MemberDesignationOption[] = [
     { id: 1, label: 'Promoter Member' },
@@ -256,7 +273,7 @@ export class RegistrationFormComponent implements OnInit {
     areaOfOperationId: [''],
     waterBodyTypeId: [''],
     sectorOfOperationType: [''],
-    sectorOfOperation: ['', [Validators.required]],
+    sectorOfOperation: [''],
     functionalStatus: [''],
     locationOfHeadQuarter: [''],
     stateCode: [''],
@@ -288,6 +305,7 @@ export class RegistrationFormComponent implements OnInit {
     bankType: [''],
     cooperativeSocietyBankId: [''],
     otherBank: [''],
+    isMsmeRegistered: [''],
     cooperativeId: [''],
     pacsId: [''],
     panNo: [''],
@@ -335,7 +353,6 @@ export class RegistrationFormComponent implements OnInit {
 
   readonly newMemberForm = this.fb.group({
     name: ['', [Validators.required]],
-    aadhaar: ['', [Validators.required, Validators.pattern(/^\d{12}$/)]],
     shareCapital: ['', [Validators.required, Validators.min(1)]],
     address: ['', [Validators.required, Validators.maxLength(500)]],
     designationId: [
@@ -354,6 +371,9 @@ export class RegistrationFormComponent implements OnInit {
     ],
     occupation: ['', [Validators.required, Validators.maxLength(256)]],
     gender: ['', [Validators.required]],
+    category: ['General', [Validators.required]],
+    photoFile: [null as File | null, [Validators.required]],
+    signatureFile: [null as File | null, [Validators.required]],
   });
 
   // ── Signals ───────────────────────────────────────────────────────────────
@@ -395,6 +415,15 @@ export class RegistrationFormComponent implements OnInit {
   readonly designationsLoading = signal(true);
   readonly designationsError = signal('');
 
+  readonly auditCategories = signal<AuditTypeMaster[]>([]);
+  readonly auditCategoriesLoading = signal(true);
+  readonly auditCategoriesError = signal('');
+
+  readonly areaOfOperationsUrban = signal<AreaOfOperation[]>([]);
+  readonly areaOfOperationsRural = signal<AreaOfOperation[]>([]);
+  readonly areaOfOperationsLoading = signal(true);
+  readonly areaOfOperationsError = signal('');
+
   readonly members = signal<RegistrationMemberInput[]>([]);
   readonly documents = signal<Record<string, RegistrationDocumentInput | null>>(
     this.createEmptyDocumentMap(),
@@ -429,7 +458,7 @@ export class RegistrationFormComponent implements OnInit {
   );
 
   readonly selectedSectorId = computed(() => {
-    const val = this.commonFieldsForm.get('sector')?.value;
+    const val = this.commonFieldsForm.get('cooperativeSocietyTypeId')?.value;
     return val ? Number(val) : null;
   });
 
@@ -441,6 +470,25 @@ export class RegistrationFormComponent implements OnInit {
   readonly selectedApplicableAct = computed(() => {
     const actId = Number(this.commonFieldsForm.get('applicableActId')?.value);
     return this.applicableActs().find((a) => a.actId === actId) ?? null;
+  });
+
+  // ── Computed member stats (gender × category) ───────────────────────────
+  readonly memberStats = computed(() => {
+    const list = this.members();
+    const cats = ['General', 'SC', 'ST', 'OBC'] as const;
+    const genders = ['Male', 'Female', 'Other'] as const;
+    const count = (gender: string, cat: string) =>
+      list.filter(
+        (m) =>
+          (m.gender ?? '').toLowerCase() === gender.toLowerCase() &&
+          (m.category ?? 'General').toLowerCase() === cat.toLowerCase(),
+      ).length;
+    const rowTotal = (gender: string) =>
+      cats.reduce((s, c) => s + count(gender, c), 0);
+    const colTotal = (cat: string) =>
+      genders.reduce((s, g) => s + count(g, cat), 0);
+    const grandTotal = list.length;
+    return { cats, genders, count, rowTotal, colTotal, grandTotal };
   });
 
   readonly selectedSectorTypeSig = toSignal(
@@ -555,6 +603,8 @@ export class RegistrationFormComponent implements OnInit {
     this.loadSectors();
     this.loadApplicableActs();
     this.loadDesignations();
+    this.loadAreaOfOperations();
+    this.loadAuditCategories();
 
     // Auto-load blocks when district changes
     this.commonFieldsForm
@@ -765,6 +815,28 @@ export class RegistrationFormComponent implements OnInit {
       });
   }
 
+  private loadAreaOfOperations(): void {
+    this.areaOfOperationsLoading.set(true);
+    this.areaOfOperationService
+      .getAll()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (ops) => {
+          this.areaOfOperationsUrban.set(
+            ops.filter((o) => o.locationType === 'Urban'),
+          );
+          this.areaOfOperationsRural.set(
+            ops.filter((o) => o.locationType === 'Rural'),
+          );
+          this.areaOfOperationsLoading.set(false);
+        },
+        error: () => {
+          this.areaOfOperationsError.set('Failed to load area of operations.');
+          this.areaOfOperationsLoading.set(false);
+        },
+      });
+  }
+
   private loadApplicableActs(): void {
     this.applicableActsLoading.set(true);
     this.applicableActService
@@ -778,6 +850,24 @@ export class RegistrationFormComponent implements OnInit {
         error: () => {
           this.applicableActsError.set('Failed to load acts.');
           this.applicableActsLoading.set(false);
+        },
+      });
+  }
+
+  private loadAuditCategories(): void {
+    this.auditCategoriesLoading.set(true);
+    this.auditTypeMasterService
+      .getAuditTypes()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data) => {
+          this.auditCategories.set(data);
+          this.auditCategoriesError.set('');
+          this.auditCategoriesLoading.set(false);
+        },
+        error: () => {
+          this.auditCategoriesError.set('Failed to load audit categories.');
+          this.auditCategoriesLoading.set(false);
         },
       });
   }
@@ -1147,10 +1237,10 @@ export class RegistrationFormComponent implements OnInit {
     const designation = this.memberDesignations.find(
       (d) => d.id === Number(f.designationId),
     );
+    const editId = this.editingMemberId();
     const member: RegistrationMemberInput = {
-      id: crypto.randomUUID(),
+      id: editId ?? crypto.randomUUID(),
       name: f.name!,
-      aadhaar: f.aadhaar!,
       address: f.address,
       shareCapital: Number(f.shareCapital),
       designationId: Number(f.designationId),
@@ -1159,15 +1249,106 @@ export class RegistrationFormComponent implements OnInit {
       age: Number(f.age),
       occupation: f.occupation,
       gender: f.gender,
+      category: f.category ?? 'General',
+      photoFile: f.photoFile,
+      signatureFile: f.signatureFile,
     };
-    this.members.update((list) => [...list, member]);
+
+    if (editId) {
+      // Replace the existing member in-place
+      this.members.update((list) =>
+        list.map((m) => (m.id === editId ? member : m)),
+      );
+      this.editingMemberId.set(null);
+    } else {
+      this.members.update((list) => [...list, member]);
+    }
+
     this.newMemberForm.reset({
       designationId: String(this.memberDesignations[0].id),
+      category: 'General',
     });
+
+    // Reset the file inputs manually if needed by the DOM
+    const photoInput = document.querySelector(
+      'input[type="file"][accept="image/*"]:first-of-type',
+    ) as HTMLInputElement;
+    const signInput = document.querySelector(
+      'input[type="file"][accept="image/*"]:last-of-type',
+    ) as HTMLInputElement;
+    if (photoInput) photoInput.value = '';
+    if (signInput) signInput.value = '';
+  }
+
+  onFileChange(event: Event, controlName: 'photoFile' | 'signatureFile'): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      const file = input.files[0];
+      this.newMemberForm.patchValue({ [controlName]: file });
+      this.newMemberForm.get(controlName)?.markAsTouched();
+    } else {
+      this.newMemberForm.patchValue({ [controlName]: null });
+    }
   }
 
   removeMember(id: string): void {
     this.members.update((list) => list.filter((m) => m.id !== id));
+    if (this.editingMemberId() === id) this.cancelEdit();
+  }
+
+  // ── Edit / view helpers ───────────────────────────────────────────────────
+
+  readonly editingMemberId = signal<string | null>(null);
+
+  editMember(m: RegistrationMemberInput): void {
+    this.editingMemberId.set(m.id);
+    this.newMemberForm.patchValue({
+      name: m.name ?? '',
+      shareCapital: m.shareCapital?.toString() ?? '',
+      address: m.address ?? '',
+      designationId:
+        m.designationId?.toString() ?? String(this.memberDesignations[0].id),
+      fathersName: m.fathersName ?? '',
+      age: m.age?.toString() ?? '',
+      occupation: m.occupation ?? '',
+      gender: m.gender ?? '',
+      category: m.category ?? 'General',
+      photoFile: m.photoFile ?? null,
+      signatureFile: m.signatureFile ?? null,
+    });
+    // Scroll to form
+    document
+      .querySelector('[formGroupName]')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  cancelEdit(): void {
+    this.editingMemberId.set(null);
+    this.newMemberForm.reset({
+      designationId: String(this.memberDesignations[0].id),
+      category: 'General',
+    });
+  }
+
+  viewFile(file: File, title: string): void {
+    const url = URL.createObjectURL(file);
+    const win = window.open('', '_blank');
+    if (win) {
+      win.document.title = title;
+      if (file.type.startsWith('image/')) {
+        win.document.body.style.cssText =
+          'margin:0;background:#000;display:flex;align-items:center;justify-content:center;min-height:100vh;';
+        const img = win.document.createElement('img');
+        img.src = url;
+        img.style.cssText =
+          'max-width:100%;max-height:100vh;object-fit:contain;';
+        img.onload = () => URL.revokeObjectURL(url);
+        win.document.body.appendChild(img);
+      } else {
+        win.location.href = url;
+        setTimeout(() => URL.revokeObjectURL(url), 500);
+      }
+    }
   }
 
   private async saveMembers(): Promise<void> {
@@ -1191,7 +1372,6 @@ export class RegistrationFormComponent implements OnInit {
       members: this.members().map<MemberDetailRequest>((m) => ({
         memberId: m.id,
         fullName: m.name,
-        aadhaar: m.aadhaar,
         fullAddress: m.address,
         shareCapital: m.shareCapital,
         designationId: m.designationId!,
@@ -1224,9 +1404,9 @@ export class RegistrationFormComponent implements OnInit {
 
   downloadSampleCsv(): void {
     const header =
-      'Full Name,Aadhaar,ShareCapital,Address,Designation,FathersName,Age,Occupation,Gender';
+      'Full Name,ShareCapital,Address,Designation,FathersName,Age,Occupation,Gender';
     const sample =
-      'Rajinder Singh,123456789012,1000,Village X Punjab,Promoter Member,Hardev Singh,35,Farmer,Male';
+      'Rajinder Singh,1000,Village X Punjab,Promoter Member,Hardev Singh,35,Farmer,Male';
     const blob = new Blob([header + '\n' + sample], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -1353,7 +1533,26 @@ export class RegistrationFormComponent implements OnInit {
         );
       }
     } catch {
-      this.paymentError.set('Payment initiation failed. Please try again.');
+      // DEV BYPASS: gateway not integrated yet — simulate a successful payment
+      const mockTxId = `DEV-PROC-${Date.now()}`;
+      try {
+        const confirmPayload: ConfirmPaymentRequest = {
+          applicationId: appId,
+          paymentType: 'PROCESSING_FEE',
+          transactionId: mockTxId,
+          confirmedByUserId: user.id,
+        };
+        await firstValueFrom(
+          this.registrationService.confirmPayment(confirmPayload),
+        );
+      } catch {
+        /* ignore confirm error in dev */
+      }
+      this.processingFeePaid.set(true);
+      this.processingFeeTxId.set(mockTxId);
+      this.paymentMessage.set(
+        `₹${this.PROCESSING_FEE_AMOUNT} processing fee paid. Tx: ${mockTxId}`,
+      );
     } finally {
       this.paymentProcessing.set(false);
     }

@@ -8,6 +8,8 @@ using Microsoft.AspNetCore.Authorization;
 using System.Data;
 using Npgsql;
 using System.Text;
+using Swashbuckle.AspNetCore.SwaggerGen;
+using Microsoft.OpenApi.Any;
 using RcsPunjabCoperateSociety.Repositories;
 using RcsPunjabCoperateSociety.Repositories.Interfaces;
 using RcsPunjabCoperateSociety.Services;
@@ -74,6 +76,7 @@ builder.Services.AddSwaggerGen(options =>
             Array.Empty<string>()
         }
     });
+    options.OperationFilter<FileUploadOperationFilter>();
 });
 
 // Authorization for custom permissions check
@@ -180,6 +183,9 @@ builder.Services.AddHttpClient("PaymentGateway", client =>
 builder.Services.AddScoped<ITypeOfAuditRepository, TypeOfAuditRepository>();
 builder.Services.AddScoped<ITypeOfAuditService, TypeOfAuditService>();
 
+builder.Services.AddScoped<IAuditTypeMasterRepository, AuditTypeMasterRepository>();
+builder.Services.AddScoped<IAuditTypeMasterService, AuditTypeMasterService>();
+
 builder.Services.AddScoped<IApplicationRegistrationService, ApplicationRegistrationService>();
 builder.Services.AddScoped<ICertificateGenerationService, CertificateGenerationService>();
 
@@ -207,3 +213,40 @@ app.MapControllers();
 Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;
 
 app.Run();
+
+// ── Swagger helper: describe IFormFile params as multipart binary ──────────
+public class FileUploadOperationFilter : IOperationFilter
+{
+    public void Apply(OpenApiOperation operation, OperationFilterContext context)
+    {
+        var hasFormFile = context.ApiDescription.ParameterDescriptions
+            .Any(p => p.ModelMetadata?.ModelType == typeof(IFormFile) ||
+                      (p.ModelMetadata?.ModelType?.GetProperties()
+                          .Any(prop => prop.PropertyType == typeof(IFormFile)) ?? false));
+
+        if (!hasFormFile) return;
+
+        operation.RequestBody = new OpenApiRequestBody
+        {
+            Required = true,
+            Content = new Dictionary<string, OpenApiMediaType>
+            {
+                ["multipart/form-data"] = new OpenApiMediaType
+                {
+                    Schema = new OpenApiSchema
+                    {
+                        Type = "object",
+                        Properties = new Dictionary<string, OpenApiSchema>
+                        {
+                            ["file"] = new OpenApiSchema
+                            {
+                                Type = "string",
+                                Format = "binary"
+                            }
+                        }
+                    }
+                }
+            }
+        };
+    }
+}

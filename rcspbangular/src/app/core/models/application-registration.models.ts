@@ -129,7 +129,7 @@ export interface SocietyContactDetailsRequest {
 export interface MemberDetailRequest {
   memberId?: string | null;
   fullName: string;
-  aadhaar: string;
+  aadhaar?: string | null;
   fullAddress?: string | null;
   shareCapital: number;
   designationId: number;
@@ -137,6 +137,8 @@ export interface MemberDetailRequest {
   age?: number;
   occupation?: string;
   gender?: string;
+  photoUrl?: string | null;
+  signatureUrl?: string | null;
 }
 
 export interface MembersUpsertRequest {
@@ -177,7 +179,7 @@ export interface ApplicationSubmissionRequest {
 export interface RegistrationMemberInput {
   id: string;
   name: string;
-  aadhaar: string;
+  aadhaar?: string | null;
   address?: string;
   designationId?: number;
   designation: string;
@@ -186,6 +188,11 @@ export interface RegistrationMemberInput {
   age?: number;
   occupation?: string;
   gender?: string;
+  category?: string;
+  photoFile?: File | null;
+  signatureFile?: File | null;
+  photoUrl?: string | null;
+  signatureUrl?: string | null;
 }
 
 export interface RegistrationDocumentInput {
