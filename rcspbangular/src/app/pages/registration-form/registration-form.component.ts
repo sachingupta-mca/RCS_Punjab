@@ -276,7 +276,7 @@ export class RegistrationFormComponent implements OnInit {
     sectorOfOperation: [''],
     functionalStatus: [''],
     locationOfHeadQuarter: [''],
-    stateCode: [''],
+    stateCode: ['3'],
     districtCode: ['', [Validators.required]],
     blockCode: ['', [Validators.required]],
     gramPanchayatCode: [''],

@@ -8,7 +8,7 @@ public static class AppPermissions
 
     // Sidebar permissions
     // public const string SidebarRegistration = "sidebar:registration";
-    // public const string SidebarAuditOfCooperativeSocieties = "sidebar:audit_of_cooperative_societies";
+    public const string SidebarAuditOfCooperativeSocieties = "sidebar:audit_of_cooperative_societies";
     // public const string SidebarSettlementOfDisputes = "sidebar:settlement_of_disputes";
     // public const string SidebarAppeals = "sidebar:appeals";
     // public const string SidebarInspections = "sidebar:inspections";
@@ -134,8 +134,8 @@ public static class AppPermissions
     public const string RegistrationIssueCertificate = "actions:issue_certificate";
 
     // Amendment Permissions - Society
-    public const string AmendmentSocietySave = "amendment:society:save";
-    public const string AmendmentSocietyView = "amendment:society:view";
+    // public const string AmendmentSocietySave = "amendment:society:save";
+    // public const string AmendmentSocietyView = "amendment:society:view";
 
     // Amendment Permissions - AR
     // public const string AmendmentArView = "amendment:ar:view";
@@ -144,11 +144,11 @@ public static class AppPermissions
     // public const string AmendmentArReturn = "amendment:ar:return";
 
     // Module 2 : Audit
-    // public const string SidebarAuditCalendar = "sidebar:audit_calendar";
-    // public const string SidebarAuditReports = "sidebar:audit_reports";
-    // public const string SidebarParaRemoval = "sidebar:para_removal";
-    // public const string SidebarAuditFees = "sidebar:audit_fees";
-    // public const string SidebarComplianceCommittees = "sidebar:compliance_committees";
+    public const string SidebarAuditCalendar = "sidebar:audit_calendar";
+    public const string SidebarAuditReports = "sidebar:audit_reports";
+    public const string SidebarParaRemoval = "sidebar:para_removal";
+    public const string SidebarAuditFees = "sidebar:audit_fees";
+    public const string SidebarComplianceCommittees = "sidebar:compliance_committees";
 
     // Module 3 : Disputes
     // public const string DisputeUpdate = "dispute:update";
@@ -194,17 +194,17 @@ public static class AppPermissions
     // Module 9 : Amendments of Bye-Laws
 
     // Module 9 : Amendments of Bye-Laws
-    public const string AmendmentSubmit = "amendment:submit";
-    public const string AmendmentResubmit = "amendment:resubmit";
-    public const string AmendmentReturn = "amendment:return";
-    public const string AmendmentApprove = "amendment:approve";
-    public const string AmendmentReject = "amendment:reject";
+    // public const string AmendmentSubmit = "amendment:submit";
+    // public const string AmendmentResubmit = "amendment:resubmit";
+    // public const string AmendmentReturn = "amendment:return";
+    // public const string AmendmentApprove = "amendment:approve";
+    // public const string AmendmentReject = "amendment:reject";
 
-    // Amendments of Bye-Laws (Registrar Initiated / Model Amendments)
-    public const string AmendmentCreate = "amendment:create";
-    public const string AmendmentView   = "amendment:view";
-    public const string ModelAmendmentCreate = "model_amendment:create";
-    public const string ModelAmendmentView = "model_amendment:view";
+    // // Amendments of Bye-Laws (Registrar Initiated / Model Amendments)
+    // public const string AmendmentCreate = "amendment:create";
+    // public const string AmendmentView   = "amendment:view";
+    // public const string ModelAmendmentCreate = "model_amendment:create";
+    // public const string ModelAmendmentView = "model_amendment:view";
 
     // Module 10 : Liquidation
 

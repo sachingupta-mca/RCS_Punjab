@@ -18,9 +18,9 @@ using RcsPunjabCoperateSociety.Models;
 using RcsPunjabCoperateSociety.Models.Workflow;
 using RcsPunjabCoperateSociety.Repositories.Interfaces;
 using RcsPunjabCoperateSociety.Services.Interfaces;
-using RcsPunjabCoperateSociety.Repositories.SocietyAmendment;
 using System.Data;
 using RcsPunjabCoperateSociety.Helpers;
+using Dapper;
 
 
 namespace RcsPunjabCoperateSociety.Services;
@@ -39,7 +39,6 @@ public class WorkflowCasesService : IWorkflowCasesService
     private readonly ConcurrentDictionary<string, int> _workflowStatusIdCache = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<(string ActionCode, int FromStatusId), int> _workflowActionIdCache = new();
     private bool _initialized;
-    private readonly ISocietyAmendmentRepository _societyAmendmentRepository;
     private readonly Authorization.Common.Authorization.IPermissionApiClient _permissionClient;
     private readonly IDbConnectionFactory _connectionFactory;
     private readonly IApplicationRegistrationRepository _applicationRegistrationRepository;
@@ -68,7 +67,6 @@ public class WorkflowCasesService : IWorkflowCasesService
     IServiceProvider serviceProvider,
     ILogger<WorkflowCasesService> logger,
     IHttpContextAccessor httpContextAccessor,
-    ISocietyAmendmentRepository societyAmendmentRepository,
     Authorization.Common.Authorization.IPermissionApiClient permissionClient,
     IDbConnectionFactory connectionFactory,
     IApplicationRegistrationRepository applicationRegistrationRepository,
@@ -80,7 +78,6 @@ public class WorkflowCasesService : IWorkflowCasesService
         _serviceProvider = serviceProvider;
         _logger = logger;
         _httpContextAccessor = httpContextAccessor;
-        _societyAmendmentRepository = societyAmendmentRepository;
         _permissionClient = permissionClient;
         _connectionFactory = connectionFactory;
         _applicationRegistrationRepository = applicationRegistrationRepository;
@@ -515,14 +512,6 @@ public class WorkflowCasesService : IWorkflowCasesService
 
             switch (moduleCode)
             {
-                case "SOCIETY_AMENDMENT":
-                case "AMENDMENT":
-                    if (moduleCode == "SOCIETY_AMENDMENT" || moduleCode == "AMENDMENT")
-                    {
-                        var statusToUpdate = targetBusinessStatus ?? transitionPlan.ToStatus;
-                        await _societyAmendmentRepository.UpdateStatusAsync(caseId, statusToUpdate, userId, DateTime.UtcNow, transaction);
-                    }
-                    break;
                 case "APPLICATION REGISTRATION":
                 case "REGISTRATION":
                     await _applicationRegistrationRepository.UpdateApplicationStatusAsync(caseId, transitionPlan.ToStatus, transitionPlan.AssignedRole, transitionPlan.RegistrationStatusId, userId, transaction);
@@ -586,43 +575,24 @@ public class WorkflowCasesService : IWorkflowCasesService
                 // Found the document metadata! Now fetch the actual file content from disk.
                 using var scope = _serviceProvider.CreateScope();
 
-                // Handle based on Module type
-                if (string.Equals(state.Detail.Module, "AMENDMENT", StringComparison.OrdinalIgnoreCase))
+                // Registration / Default
+                var appRepo = scope.ServiceProvider.GetRequiredService<IApplicationRegistrationRepository>();
+                if (Guid.TryParse(documentId, out var docGuid) && Guid.TryParse(state.Detail.CaseId.ToString(), out var appGuid))
                 {
-                    var amendRepo = scope.ServiceProvider.GetRequiredService<ISocietyAmendmentDocumentRepository>();
-                    if (Guid.TryParse(state.Detail.CaseId.ToString(), out var amendmentId))
+                    var dbDoc = await appRepo.GetDocumentAsync(appGuid, docGuid, cancellationToken);
+                    if (dbDoc != null)
                     {
-                        // For amendments, the ID we use in DTO is currently DocumentType (string)
-                        // Check EnsureCaseDocumentsAsync logic for Amendment
-                        var amendDoc = await amendRepo.GetByTypeAsync(amendmentId, docDto.Id);
-                        if (amendDoc != null && File.Exists(amendDoc.FilePath))
+                        var fullPath = ResolveDocumentPath(dbDoc.StoragePath);
+                        if (fullPath != null)
                         {
-                            var bytes = await File.ReadAllBytesAsync(amendDoc.FilePath, cancellationToken);
-                            return (amendDoc.OriginalFileName, bytes, amendDoc.MimeType ?? "application/pdf");
-                        }
-                    }
-                }
-                else
-                {
-                    // Registration / Default
-                    var appRepo = scope.ServiceProvider.GetRequiredService<IApplicationRegistrationRepository>();
-                    if (Guid.TryParse(documentId, out var docGuid) && Guid.TryParse(state.Detail.CaseId.ToString(), out var appGuid))
-                    {
-                        var dbDoc = await appRepo.GetDocumentAsync(appGuid, docGuid, cancellationToken);
-                        if (dbDoc != null)
-                        {
-                            var fullPath = ResolveDocumentPath(dbDoc.StoragePath);
-                            if (fullPath != null)
-                            {
-                                var bytes = await File.ReadAllBytesAsync(fullPath, cancellationToken);
-                                // Simple MIME type detection or default
-                                var contentType = "application/octet-stream";
-                                if (dbDoc.OriginalFileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)) contentType = "application/pdf";
-                                else if (dbDoc.OriginalFileName.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)) contentType = "image/jpeg";
-                                else if (dbDoc.OriginalFileName.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) contentType = "image/png";
+                            var bytes = await File.ReadAllBytesAsync(fullPath, cancellationToken);
+                            // Simple MIME type detection or default
+                            var contentType = "application/octet-stream";
+                            if (dbDoc.OriginalFileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)) contentType = "application/pdf";
+                            else if (dbDoc.OriginalFileName.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)) contentType = "image/jpeg";
+                            else if (dbDoc.OriginalFileName.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) contentType = "image/png";
 
-                                return (dbDoc.OriginalFileName, bytes, contentType);
-                            }
+                            return (dbDoc.OriginalFileName, bytes, contentType);
                         }
                     }
                 }
@@ -1163,22 +1133,31 @@ public class WorkflowCasesService : IWorkflowCasesService
         int? fromStatusId,
         CancellationToken cancellationToken)
     {
-        // Use the SocietyAmendmentRepository's GetWorkflowActionAsync method
-        // which already has the proper database connection logic
-        //this calling should be removed
-        var action = await _societyAmendmentRepository.GetWorkflowActionAsync(
-            actionCode,
-            fromStatusId,
-            null); // No transaction needed for read-only query
-
-        return new WorkflowActionWithPermission
+        using var connection = _connectionFactory.CreateConnection();
+        if (connection.State != ConnectionState.Open)
         {
-            ActionId = action.ActionId,
-            FromStatusId = action.FromStatusId,
-            ToStatusId = action.ToStatusId,
-            RemarksRequired = action.RemarksRequired,
-            PermissionKey = action.PermissionKey
-        };
+            connection.Open();
+        }
+
+        const string sql = @"
+            SELECT 
+                a.action_id AS ActionId,
+                a.from_status_id AS FromStatusId,
+                a.to_status_id AS ToStatusId,
+                a.remarks_required AS RemarksRequired,
+                NULL AS PermissionKey
+            FROM application_workflow_action_master a
+            WHERE a.action_code = @ActionCode
+              AND a.from_status_id = @FromStatusId";
+
+        var action = await connection.QueryFirstOrDefaultAsync<WorkflowActionWithPermission>(
+            sql, 
+            new { ActionCode = actionCode, FromStatusId = fromStatusId });
+
+        if (action == null)
+            throw new Exception("Workflow action not found.");
+
+        return action;
     }
 
     private record WorkflowActionWithPermission
@@ -1401,27 +1380,7 @@ public class WorkflowCasesService : IWorkflowCasesService
 
         List<WorkflowDocumentDto> documents = new();
 
-        if (string.Equals(state.Detail.Module, "Amendment", StringComparison.OrdinalIgnoreCase))
-        {
-            using var scope = _serviceProvider.CreateScope();
-            var docRepo = scope.ServiceProvider.GetRequiredService<ISocietyAmendmentDocumentRepository>();
-            var amendmentDocs = await docRepo.GetByAmendmentIdAsync(state.Detail.CaseId);
-
-            if (amendmentDocs != null)
-            {
-                documents = amendmentDocs.Select(doc => new WorkflowDocumentDto
-                {
-                    Id = doc.DocumentType, // Using type as ID since it's unique per amendment
-                    Name = doc.OriginalFileName,
-                    Category = doc.DocumentType,
-                    Status = "Uploaded",
-                    UploadedOn = doc.UploadedAt,
-                    UploadedBy = "Society", // or doc.UploadedBy which is a Guid
-                    DownloadUrl = $"/api/society-amendments/{state.Detail.CaseId}/documents/download?type={Uri.EscapeDataString(doc.DocumentType)}"
-                }).ToList();
-            }
-        }
-        else if (string.Equals(state.Detail.Module, "Audit Calendar", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(state.Detail.Module, "Audit Calendar", StringComparison.OrdinalIgnoreCase))
         {
             return;
         }
@@ -1744,55 +1703,7 @@ public class WorkflowCasesService : IWorkflowCasesService
         };
     }
 
-    private async Task<WorkflowCaseState> LoadAmendmentCaseAsync(
-      Guid amendmentId,
-      CancellationToken cancellationToken)
-    {
-        var amendment = await _societyAmendmentRepository
-            .GetByIdAsync(amendmentId);
 
-        if (amendment == null)
-            throw new WorkflowCaseNotFoundException(amendmentId);
-
-        // Workflow must NOT start from draft
-        if (string.Equals(amendment.Status, "DRAFT", StringComparison.OrdinalIgnoreCase))
-            throw new WorkflowActionValidationException(
-                "Workflow actions are not allowed while amendment is in draft state.");
-
-        //  Business → Workflow status mapping
-        var workflowStatus = amendment.Status switch
-        {
-            "SUBMITTED" => "AMEND_AR_PENDING",
-            "RETURNED" => "AMEND_RETURNED_SOCIETY",
-            "APPROVED" => "AMEND_APPROVED",
-            "REJECTED" => "AMEND_REJECTED",
-            _ => throw new WorkflowActionValidationException(
-                    $"Unsupported amendment status '{amendment.Status}'.")
-        };
-
-        var statusDef = WorkflowMasterDefinitions.GetStatus(workflowStatus);
-
-        var detail = new WorkflowCaseDetailDto
-        {
-            CaseId = amendment.AmendmentId,
-            Module = "AMENDMENT",
-            CurrentStatus = workflowStatus,
-            AssignedRole = statusDef.AssignedRole,
-            // Fallback to updated_at or created_at for legacy amendments
-            SubmittedOn = amendment.SubmittedAt
-                ?? amendment.UpdatedAt
-                ?? amendment.CreatedAt,
-            Timeline = new List<WorkflowHistoryEventDto>(),
-            Documents = new List<WorkflowDocumentDto>(),
-            Checklist = new List<WorkflowChecklistItemDto>(),
-            Notes = new List<WorkflowNoteDto>()
-        };
-
-        return new WorkflowCaseState(
-            detail,
-            new Dictionary<string, WorkflowDocumentDownload>(StringComparer.OrdinalIgnoreCase)
-        );
-    }
 
 
 

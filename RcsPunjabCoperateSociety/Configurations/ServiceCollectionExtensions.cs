@@ -20,8 +20,6 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<IApplicationRegistrationRepository, ApplicationRegistrationRepository>();
         services.AddScoped<IApplicationRegistrationService, ApplicationRegistrationService>();
-        services.AddScoped<ITypeOfSocietyRepository, TypeOfSocietyRepository>();
-        services.AddScoped<ITypeOfSocietyService, TypeOfSocietyService>();
         services.AddScoped<IPrimaryActivityRepository, PrimaryActivityRepository>();
         services.AddScoped<IPrimaryActivityService, PrimaryActivityService>();
         

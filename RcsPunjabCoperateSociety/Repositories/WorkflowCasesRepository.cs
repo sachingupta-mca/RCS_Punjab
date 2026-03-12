@@ -9,7 +9,6 @@ using RcsPunjabCoperateSociety.Helpers;
 using RcsPunjabCoperateSociety.Models;
 using RcsPunjabCoperateSociety.Models.Workflow;
 using RcsPunjabCoperateSociety.Repositories.Interfaces;
-using RcsPunjabCoperateSociety.Repositories.SocietyAmendment;
 
 namespace RcsPunjabCoperateSociety.Repositories;
 

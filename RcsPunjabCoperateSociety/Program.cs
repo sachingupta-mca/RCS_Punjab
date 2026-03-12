@@ -15,11 +15,6 @@ using RcsPunjabCoperateSociety.Repositories.Interfaces;
 using RcsPunjabCoperateSociety.Services;
 using RcsPunjabCoperateSociety.Services.Interfaces;
 
-using RcsPunjabCoperateSociety.Repositories.SocietyAmendment;
-using RcsPunjabCoperateSociety.Services.SocietyAmendment;
-using RcsPunjabCoperateSociety.Services.ModelAmendment;
-
-
 
 using RcsPunjabCoperateSociety.Repositories.AnnualReturn;
 using RcsPunjabCoperateSociety.Services.AnnualReturn;
@@ -144,12 +139,6 @@ builder.Services.AddScoped<IAuditCalendarRepository, AuditCalendarRepository>();
 builder.Services.AddScoped<IAuditCalendarService, AuditCalendarService>();
 builder.Services.AddCooperativeSocietyModule(builder.Configuration);
 
-builder.Services.AddScoped<AmendmentWorkflowService>();
-
-builder.Services.AddScoped<ISocietyAmendmentRepository, SocietyAmendmentRepository>();
-builder.Services.AddScoped<ISocietyAmendmentHistoryRepository, SocietyAmendmentHistoryRepository>();
-builder.Services.AddScoped<ISocietyAmendmentService, SocietyAmendmentService>();
-builder.Services.AddScoped<ISocietyAmendmentDocumentRepository, SocietyAmendmentDocumentRepository>();
 builder.Services.AddScoped<ISocietyMasterRepository, SocietyMasterRepository>();
 
 builder.Services.AddScoped<IModelAmendmentRepository, ModelAmendmentRepository>();
@@ -157,31 +146,23 @@ builder.Services.AddScoped<IModelAmendmentTargetRepository, ModelAmendmentTarget
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 builder.Services.AddScoped<IDashboardTaskRepository, DashboardTaskRepository>();
 
-// Services
-builder.Services.AddScoped<IModelAmendmentService, ModelAmendmentService>();
 
-builder.Services.AddScoped<IAnnualReturnRepository, AnnualReturnRepository>();
-builder.Services.AddScoped<IAnnualReturnDocumentRepository, AnnualReturnDocumentRepository>();
-builder.Services.AddScoped<IAnnualReturnService, AnnualReturnService>();
-builder.Services.AddScoped<IAnnualReturnService, AnnualReturnService>();
 
 builder.Services.AddScoped<IDisputeFeeRepository, DisputeFeeRepository>();
 builder.Services.AddScoped<IDisputeDocumentRepository, DisputeDocumentRepository>();
 builder.Services.AddScoped<IDisputeCaseRepository, DisputeCaseRepository>();
-builder.Services.AddScoped<IDisputeCaseService, DisputeCaseService>();
 
 // Dispute Monitoring & Hearings
 builder.Services.AddScoped<IDisputeMonitoringRepository, DisputeMonitoringRepository>();
 builder.Services.AddScoped<IDisputeHearingRepository, DisputeHearingRepository>();
-builder.Services.AddScoped<IDisputeMonitoringService, DisputeMonitoringService>();
 
 builder.Services.AddHttpClient("PaymentGateway", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["Services:PaymentGatewayServiceBaseUrl"] ?? "http://127.0.0.1:55150");
 });
 
-builder.Services.AddScoped<ITypeOfAuditRepository, TypeOfAuditRepository>();
 builder.Services.AddScoped<ITypeOfAuditService, TypeOfAuditService>();
+builder.Services.AddScoped<ITypeOfAuditRepository, TypeOfAuditRepository>();
 
 builder.Services.AddScoped<IAuditTypeMasterRepository, AuditTypeMasterRepository>();
 builder.Services.AddScoped<IAuditTypeMasterService, AuditTypeMasterService>();
