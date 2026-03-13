@@ -7,7 +7,7 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../core/services/auth.service';
 import { OtpChannel } from '../../core/models/auth.models';
 
@@ -23,6 +23,7 @@ export class LoginComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly translate = inject(TranslateService);
   readonly OtpChannel = OtpChannel;
   private readonly defaultDashboardRoute = '/dashboard';
   private readonly returnUrl = this.normalizeReturnUrl(
@@ -47,14 +48,16 @@ export class LoginComponent {
   );
   readonly channelLabel = computed(() =>
     this.selectedChannel() === OtpChannel.Email
-      ? 'Email Address'
-      : 'Mobile Number',
+      ? this.translate.instant('LOGIN.EMAIL')
+      : this.translate.instant('LOGIN.MOBILE'),
   );
 
   constructor() {
     const registered = this.route.snapshot.queryParamMap.get('registered');
     if (registered === 'true') {
-      this.statusMessage.set('Registration successful. Please log in.');
+      this.statusMessage.set(
+        this.translate.instant('LOGIN.REGISTRATION_SUCCESSFUL'),
+      );
     }
   }
 

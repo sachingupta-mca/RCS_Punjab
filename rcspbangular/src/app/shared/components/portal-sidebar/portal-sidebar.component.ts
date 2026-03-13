@@ -26,7 +26,7 @@ import { filter, of, switchMap } from 'rxjs';
 // make the dynamic dashboard menu items from check the user role and assign the dashboard menu items accordingly
 let DASHBOARD_MENU_ITEMS: DashboardMenuItem[] = [
   {
-    label: 'Dashboard',
+    label: 'SIDEBAR_MENU.DASHBOARD',
     icon: 'space_dashboard',
     accent: 'bg-sky-500/20 text-sky-100',
     requiredPermissions: ['workspace:dashboard'],
@@ -36,7 +36,7 @@ let DASHBOARD_MENU_ITEMS: DashboardMenuItem[] = [
 ];
 let sidebarmenuitem: SidebarMenuItem[] = [
   {
-    label: 'Registration',
+    label: 'SIDEBAR_MENU.REGISTRATION',
     icon: 'app_registration',
     accent: 'bg-emerald-500/20 text-emerald-100',
     requiredPermissions: [
@@ -46,14 +46,14 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     isVisible: false,
     children: [
       {
-        label: 'New Registration',
+        label: 'SIDEBAR_MENU.NEW_REGISTRATION',
         icon: 'add_circle',
         requiredPermissions: ['registration:submit_application'],
         href: '/dashboard/registration/new',
         isVisible: false,
       },
       {
-        label: 'My Applications',
+        label: 'SIDEBAR_MENU.MY_APPLICATIONS',
         icon: 'visibility',
         requiredPermissions: [
           'registration:view_by_id',
@@ -65,49 +65,49 @@ let sidebarmenuitem: SidebarMenuItem[] = [
     ],
   },
   {
-    label: 'Audit of Cooperative Societies',
+    label: 'SIDEBAR_MENU.AUDIT_COOPERATIVE',
     icon: 'fact_check',
     accent: 'bg-purple-500/20 text-purple-100',
     requiredPermissions: ['sidebar:audit_of_cooperative_societies'],
     isVisible: false,
     children: [
       {
-        label: 'Audit Calendar Management',
+        label: 'SIDEBAR_MENU.AUDIT_CALENDAR',
         icon: 'calendar_month',
         requiredPermissions: ['sidebar:audit_calendar'],
         href: '/dashboard/audit/calendar',
         isVisible: false,
       },
       {
-        label: 'Audit Reports',
+        label: 'SIDEBAR_MENU.AUDIT_REPORTS',
         icon: 'description',
         requiredPermissions: ['sidebar:audit_reports'],
         href: '/dashboard/audit/reports',
         isVisible: false,
       },
       {
-        label: 'Audit Compliance Meetings',
+        label: 'SIDEBAR_MENU.AUDIT_COMPLIANCE_MEETINGS',
         icon: 'groups',
         href: '/dashboard/audit-compliance-meeting',
         requiredPermissions: ['sidebar:para_removal'],
         isVisible: false,
       },
       {
-        label: 'Para Removal',
+        label: 'SIDEBAR_MENU.PARA_REMOVAL',
         icon: 'rule',
         requiredPermissions: ['sidebar:para_removal'],
         href: '/dashboard/audit/paras',
         isVisible: false,
       },
       {
-        label: 'Fee Payment',
+        label: 'SIDEBAR_MENU.FEE_PAYMENT',
         icon: 'payments',
         requiredPermissions: ['sidebar:audit_fees'],
         href: '/dashboard/audit/fees',
         isVisible: false,
       },
       {
-        label: 'Compliance Committees',
+        label: 'SIDEBAR_MENU.COMPLIANCE_COMMITTEES',
         icon: 'groups',
         requiredPermissions: ['sidebar:compliance_committees'],
         href: '/dashboard/audit/committees',
@@ -132,14 +132,14 @@ let sidebarmenuitem: SidebarMenuItem[] = [
   //   ],
   // },
   {
-    label: 'Work Centre',
+    label: 'SIDEBAR_MENU.WORK_CENTRE',
     icon: 'work',
     accent: 'bg-sky-500/20 text-sky-100',
     requiredPermissions: ['workscenter:view_all_modules_data'],
     isVisible: false,
     children: [
       {
-        label: 'Application',
+        label: 'SIDEBAR_MENU.APPLICATION',
         icon: 'assignment_turned_in',
         requiredPermissions: ['workscenter:view_all_modules_data'],
         href: '/dashboard/approvals',
@@ -296,7 +296,7 @@ let sidebarmenuitem: SidebarMenuItem[] = [
 
 let sidebarSupport: SidebarSupportItem[] = [
   {
-    label: 'Team Access',
+    label: 'SIDEBAR_MENU.TEAM_ACCESS',
     icon: 'groups',
     accent: 'bg-violet-500/20 text-violet-100',
     requiredPermissions: ['sidebar:team_access'],
@@ -304,7 +304,7 @@ let sidebarSupport: SidebarSupportItem[] = [
     isVisible: false,
   },
   {
-    label: 'User Management',
+    label: 'SIDEBAR_MENU.USER_MANAGEMENT',
     icon: 'manage_accounts',
     accent: 'bg-rose-500/20 text-rose-100',
     href: '/dashboard/user-management',
@@ -312,7 +312,7 @@ let sidebarSupport: SidebarSupportItem[] = [
     isVisible: false,
   },
   {
-    label: 'Role Permissions',
+    label: 'SIDEBAR_MENU.ROLE_PERMISSIONS',
     icon: 'workspace_premium',
     accent: 'bg-amber-500/20 text-amber-100',
     requiredPermissions: [
@@ -323,14 +323,14 @@ let sidebarSupport: SidebarSupportItem[] = [
     isVisible: false,
   },
   {
-    label: 'Payments',
+    label: 'SIDEBAR_MENU.PAYMENTS',
     icon: 'credit_card',
     accent: 'bg-white/15',
     requiredPermissions: ['sidebar:payments'],
     isVisible: false,
   },
   {
-    label: 'Profile',
+    label: 'SIDEBAR_MENU.PROFILE',
     icon: 'account_circle',
     accent: 'bg-white/15',
     href: '/dashboard/profile',
@@ -338,7 +338,7 @@ let sidebarSupport: SidebarSupportItem[] = [
     isVisible: false,
   },
   {
-    label: 'User Access',
+    label: 'SIDEBAR_MENU.USER_ACCESS',
     icon: 'workspace_premium',
     accent: 'bg-white/15',
     href: '/dashboard/users/access',
@@ -346,7 +346,7 @@ let sidebarSupport: SidebarSupportItem[] = [
     isVisible: false,
   },
   {
-    label: 'Applicable Acts',
+    label: 'SIDEBAR_MENU.APPLICABLE_ACTS',
     icon: 'gavel',
     accent: 'bg-white/15',
     href: '/dashboard/applicable-acts',
@@ -354,7 +354,7 @@ let sidebarSupport: SidebarSupportItem[] = [
     isVisible: false,
   },
   {
-    label: 'Locations',
+    label: 'SIDEBAR_MENU.LOCATIONS',
     icon: 'map',
     accent: 'bg-white/15',
     href: '/dashboard/locations',
@@ -362,7 +362,7 @@ let sidebarSupport: SidebarSupportItem[] = [
     isVisible: false,
   },
   {
-    label: 'Help & FAQ',
+    label: 'SIDEBAR_MENU.HELP_FAQ',
     icon: 'contact_support',
     accent: 'bg-white/15',
     requiredPermissions: ['sidebar:help_and_faq'],
@@ -379,9 +379,9 @@ let sidebarSupport: SidebarSupportItem[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PortalSidebarComponent implements OnInit {
-  @Input() headerLabel = 'Punjab e-RCS Portal';
-  @Input() headerTitle = 'e-RCS Portal';
-  @Input() headerSubtitle = 'Dept. of Cooperation, Punjab';
+  @Input() headerLabel = '';
+  @Input() headerTitle = '';
+  @Input() headerSubtitle = '';
   @Input() roles: SystemRole[] | string[] | null = null;
   @Input() dashboardnavItems: DashboardMenuItem[] = DASHBOARD_MENU_ITEMS;
   @Input() navItems: SidebarMenuItem[] = sidebarmenuitem;

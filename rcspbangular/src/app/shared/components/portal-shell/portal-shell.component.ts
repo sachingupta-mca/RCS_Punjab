@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { take } from 'rxjs';
@@ -17,7 +18,12 @@ import { PortalHeaderComponent } from '../portal-header/portal-header.component'
 @Component({
   selector: 'app-portal-shell',
   standalone: true,
-  imports: [CommonModule, PortalSidebarComponent, PortalHeaderComponent],
+  imports: [
+    CommonModule,
+    TranslatePipe,
+    PortalSidebarComponent,
+    PortalHeaderComponent,
+  ],
   templateUrl: './portal-shell.component.html',
   styleUrl: './portal-shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,6 +42,9 @@ export class PortalShellComponent {
   @Input() activeNav: string | null = null;
   @Input() activeSupport: string | null = null;
 
+  /** Single source of truth for the portal label used in header strapline. */
+  readonly portalLabel = 'Punjab e-RCS Portal';
+
   readonly logoutProcessing = signal(false);
   readonly userMenuOpen = signal(false);
 
@@ -49,7 +58,9 @@ export class PortalShellComponent {
     }
     const first = parts[0][0]?.toUpperCase() ?? 'A';
     const last =
-      parts.length > 1 ? parts[parts.length - 1][0]?.toUpperCase() ?? 'D' : '';
+      parts.length > 1
+        ? (parts[parts.length - 1][0]?.toUpperCase() ?? 'D')
+        : '';
     return `${first}${last || 'D'}`;
   }
 

@@ -1,24 +1,24 @@
 <section
-  class="min-h-screen bg-gradient-to-br from-[#f7fbff] via-[#e9f0fb] to-[#dbe8fb] text-[#1b2940]"
+  class="h-screen bg-gradient-to-br from-[#f7fbff] via-[#e9f0fb] to-[#dbe8fb] text-[#1b2940]"
 >
-  <div class="flex min-h-screen">
+  <div class="flex h-full">
     <app-portal-sidebar
-      headerLabel="Punjab e-RCS Portal"
-      headerTitle="e-RCS Portal"
-      headerSubtitle="Dept. of Cooperation, Punjab"
+      [headerLabel]="'PORTAL.LABEL' | translate"
+      [headerTitle]="'PORTAL.TITLE' | translate"
+      [headerSubtitle]="'PORTAL.SUBTITLE' | translate"
       [activeNav]="activeNav"
       [activeSupport]="activeSupport"
       [permissions]="currentUser()?.permissions ?? null"
     >
       <ng-container sidebar-footer>
-        Need help? Contact support.
+        {{ 'SIDEBAR.NEED_HELP' | translate }}
       </ng-container>
     </app-portal-sidebar>
 
     <div class="flex flex-1 flex-col bg-[#e5f3fe]">
       <app-portal-header
-        [title]="pageTitle"
-        [strapline]="'Punjab e-RCS Portal'"
+        [title]="pageTitle | translate"
+        [strapline]="'PORTAL.LABEL' | translate"
         [user]="currentUser()"
         [userMenuOpen]="userMenuOpen()"
         [logoutProcessing]="logoutProcessing()"
