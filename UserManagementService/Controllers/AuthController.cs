@@ -26,10 +26,11 @@ namespace UserManagementService.Controllers
         private readonly ISessionEventService _sessionEventService;
         private readonly IPasswordService _passwordService;
         private readonly IRoleService _roleService;
+        private readonly IAuthorizationService _authorizationService;
 
         public AuthController(IUserRoleService userRoleService, IUserService userService, IOtpService otpService, ITokenService tokenService,
             ILoginSessionService loginSessionService, ISessionEventService sessionEventService, IPasswordService passwordService,
-            IRoleService roleService)
+            IRoleService roleService, IAuthorizationService authorizationService)
         {
             _userRoleService = userRoleService;
             _userService = userService;
@@ -39,6 +40,7 @@ namespace UserManagementService.Controllers
             _sessionEventService = sessionEventService;
             _passwordService = passwordService;
             _roleService = roleService;
+            _authorizationService = authorizationService;
         }
         [HttpPost("send-otp")]
         public async Task<IActionResult> SendOtp([FromBody] OtpEntryDto request)
@@ -98,7 +100,7 @@ namespace UserManagementService.Controllers
                         // AadhaarNumber = string.IsNullOrEmpty(model.AadhaarNumber) ? string.Empty : "********" + model.AadhaarNumber.TakeLast(4),
                         AadhaarNumber = string.IsNullOrEmpty(model.AadhaarNumber) ? string.Empty : "********" + new string(model.AadhaarNumber.TakeLast(4).ToArray()),
                         Country = "India",
-                        State = "Punjab",
+                        State = "3",
                         District = model.District,
                         Block = model.Block,
 
@@ -136,7 +138,7 @@ namespace UserManagementService.Controllers
                         // AadhaarNumber = string.IsNullOrEmpty(model.AadhaarNumber) ? string.Empty : "********" + model.AadhaarNumber.TakeLast(4),
                         AadhaarNumber = string.IsNullOrEmpty(model.AadhaarNumber) ? string.Empty : "********" + new string(model.AadhaarNumber.TakeLast(4).ToArray()),
                         Country = "India",
-                        State = "Punjab",
+                        State = "3",
                         District = model.District,
                         Block = model.Block,
 
@@ -243,7 +245,7 @@ namespace UserManagementService.Controllers
 
             return trimmed;
         }
-
+        [Authorize(Policy = AppPermissions.AuthUpdateJurisdiction)]
         [Authorize(Policy = AppPermissions.AuthUpdateProfile)]
         [HttpPut("Update")]
         public async Task<IActionResult> UpdateUser([FromBody] UserUpdateDto model)
@@ -257,14 +259,34 @@ namespace UserManagementService.Controllers
 
             if (usersResult != null)
             {
+                var requestedDistrict = (model.District ?? string.Empty).Trim();
+                var requestedBlock = (model.Block ?? string.Empty).Trim();
+                var currentDistrict = (usersResult.District ?? string.Empty).Trim();
+                var currentBlock = (usersResult.Block ?? string.Empty).Trim();
+                var wantsJurisdictionChange =
+                    !string.Equals(requestedDistrict, currentDistrict, StringComparison.Ordinal) ||
+                    !string.Equals(requestedBlock, currentBlock, StringComparison.Ordinal);
+
+                if (wantsJurisdictionChange)
+                {
+                    var auth = await _authorizationService.AuthorizeAsync(
+                        User,
+                        AppPermissions.AuthUpdateJurisdiction);
+                    if (!auth.Succeeded)
+                    {
+                        return Forbid();
+                    }
+                }
+
                 var newUser = new UserDto
                 {
                     Name = model.Name,
                     Country = "India",
-                    State = "Punjab",
-                    District = model.District,
-                    Block = model.Block,
-
+                    State = "3",  // Punjab state code (consistent with registration)
+                    // District & Block come from request; frontend only sends them
+                    // when the user holds the auth:update_jurisdiction permission
+                    District = wantsJurisdictionChange ? requestedDistrict : currentDistrict,
+                    Block    = wantsJurisdictionChange ? requestedBlock : currentBlock,
                 };
                 newUser.ConfirmPassword = string.Empty;
 
@@ -319,7 +341,7 @@ namespace UserManagementService.Controllers
             var otpValid = await _otpService.ValidateOtpAsync(model.Target!, normalizedChannel, model.Otp!);
             if (!otpValid)
             {
-                return Unauthorized("Invalid OTP");
+                return BadRequest("Invalid OTP, PLEASE TRY WITH NEW OTP!!!");
             }
 
             var hashedPassword = _passwordService.Hash(model.Password);
@@ -427,7 +449,7 @@ namespace UserManagementService.Controllers
             var otpValid = await _otpService.ValidateOtpAsync(model.Target!, normalizedChannel, model.Otp!);
             if (!otpValid)
             {
-                return Unauthorized("Invalid OTP");
+                return BadRequest("Invalid OTP, PLEASE TRY WITH NEW OTP!!!");
             }
 
             await _userService.UpdateMobileAsync(user.Id, model.Mobile);
@@ -479,7 +501,7 @@ namespace UserManagementService.Controllers
             var otpValid = await _otpService.ValidateOtpAsync(model.Target!, normalizedChannel, model.Otp!);
             if (!otpValid)
             {
-                return Unauthorized("Invalid OTP");
+                return BadRequest("Invalid OTP, PLEASE TRY WITH NEW OTP!!!");
             }
 
             await _userService.UpdateEmailIDAsync(user.Id, model.EmailID);

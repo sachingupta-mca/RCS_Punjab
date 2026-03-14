@@ -40,6 +40,7 @@ public static class AppPermissions
     public const string UserManagementViewPermissions = "usermanagement:view_permissions";
     public const string UserManagementManageSessions = "usermanagement:manage_sessions";
     public const string AuthUpdateProfile = "auth:update_profile";
+    public const string AuthUpdateJurisdiction = "auth:update_jurisdiction";
     public const string AuthPasswordReset = "auth:password_reset";
     public const string AuthMobileReset = "auth:mobile_reset";
     public const string AuthEmailReset = "auth:email_reset";

@@ -964,22 +964,72 @@ export class ManagedUsersComponent implements OnInit {
           const blkArr = toArr(resp.blockCodes);
           const circArr = toArr(resp.circleCodes);
 
-          this.editMainDivisionId.set(divArr[0] ?? '');
-          this.editMainDistrictId.set(distArr[0] ?? '');
-          this.editMainBlockId.set(blkArr[0] ?? '');
-          this.editMainCircleId.set(circArr[0] ?? '');
+          const user = this.selectedUser();
+          const fallbackDistrict = toArr(user?.district ?? '')[0] ?? '';
+          const fallbackBlock = toArr(user?.block ?? '')[0] ?? '';
 
-          this.editAdditionalDivisionIds.set(new Set(divArr.slice(1)));
-          this.editAdditionalDistrictIds.set(new Set(distArr.slice(1)));
-          this.editAdditionalBlockIds.set(new Set(blkArr.slice(1)));
-          this.editAdditionalCircleIds.set(new Set(circArr.slice(1)));
+          const findDivisionIdForDistrict = (districtId: string): string => {
+            if (!districtId) return '';
+            const byDivision = this.divisionOptions().find((div) =>
+              div.districts?.some((dist) => dist.id === districtId),
+            );
+            if (byDivision?.id) return byDivision.id;
+            const district = this.allDistricts().find(
+              (dist) => dist.id === districtId,
+            );
+            if (district?.divisionCode != null) {
+              return String(district.divisionCode);
+            }
+            return '';
+          };
+
+          const findDistrictIdForBlock = (blockId: string): string => {
+            if (!blockId) return '';
+            const block = this.allBlocks().find((blk) => blk.id === blockId);
+            if (block?.districtCode != null) {
+              return String(block.districtCode);
+            }
+            return '';
+          };
+
+          let mainDivisionId = divArr[0] ?? '';
+          let mainDistrictId = distArr[0] ?? fallbackDistrict;
+          let mainBlockId = blkArr[0] ?? fallbackBlock;
+          const mainCircleId = circArr[0] ?? '';
+
+          if (!mainDistrictId && mainBlockId) {
+            mainDistrictId = findDistrictIdForBlock(mainBlockId);
+          }
+          if (!mainDivisionId && mainDistrictId) {
+            mainDivisionId = findDivisionIdForDistrict(mainDistrictId);
+          }
+
+          const buildFinalArr = (mainId: string, source: string[]): string[] => {
+            const rest = source.filter((id) => id && id !== mainId);
+            return mainId ? [mainId, ...rest] : rest;
+          };
+
+          const finalDivArr = buildFinalArr(mainDivisionId, divArr);
+          const finalDistArr = buildFinalArr(mainDistrictId, distArr);
+          const finalBlkArr = buildFinalArr(mainBlockId, blkArr);
+          const finalCircArr = buildFinalArr(mainCircleId, circArr);
+
+          this.editMainDivisionId.set(mainDivisionId);
+          this.editMainDistrictId.set(mainDistrictId);
+          this.editMainBlockId.set(mainBlockId);
+          this.editMainCircleId.set(mainCircleId);
+
+          this.editAdditionalDivisionIds.set(new Set(finalDivArr.slice(1)));
+          this.editAdditionalDistrictIds.set(new Set(finalDistArr.slice(1)));
+          this.editAdditionalBlockIds.set(new Set(finalBlkArr.slice(1)));
+          this.editAdditionalCircleIds.set(new Set(finalCircArr.slice(1)));
 
           // Keep legacy sets in sync (used by edit-panel cascade helpers)
           const toSet = (arr: string[]) => new Set(arr);
-          this.selectedDivisionIds.set(toSet(divArr));
-          this.selectedDistrictIds.set(toSet(distArr));
-          this.selectedBlockIds.set(toSet(blkArr));
-          this.selectedCircleIds.set(toSet(circArr));
+          this.selectedDivisionIds.set(toSet(finalDivArr));
+          this.selectedDistrictIds.set(toSet(finalDistArr));
+          this.selectedBlockIds.set(toSet(finalBlkArr));
+          this.selectedCircleIds.set(toSet(finalCircArr));
 
           this.locationLoading.set(false);
           this.updateCascadeOptions();
