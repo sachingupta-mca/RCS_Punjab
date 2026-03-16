@@ -8,7 +8,7 @@ public static class AppPermissions
 
     // Sidebar permissions
     // public const string SidebarRegistration = "sidebar:registration";
-    // public const string SidebarAuditOfCooperativeSocieties = "sidebar:audit_of_cooperative_societies";
+    public const string SidebarAuditOfCooperativeSocieties = "sidebar:audit_of_cooperative_societies";
     // public const string SidebarSettlementOfDisputes = "sidebar:settlement_of_disputes";
     // public const string SidebarAppeals = "sidebar:appeals";
     // public const string SidebarInspections = "sidebar:inspections";
@@ -40,6 +40,7 @@ public static class AppPermissions
     public const string UserManagementViewPermissions = "usermanagement:view_permissions";
     public const string UserManagementManageSessions = "usermanagement:manage_sessions";
     public const string AuthUpdateProfile = "auth:update_profile";
+    public const string AuthUpdateJurisdiction = "auth:update_jurisdiction";
     public const string AuthPasswordReset = "auth:password_reset";
     public const string AuthMobileReset = "auth:mobile_reset";
     public const string AuthEmailReset = "auth:email_reset";
@@ -118,20 +119,20 @@ public static class AppPermissions
     public const string WorkflowActionsRejected = "actions:rejected";
 
     // Module 1 : Registration
-    // public const string RegistrationUpdate = "registration:update";
-    // public const string RegistrationDelete = "registration:delete";
-    // public const string RegistrationSaveSocietyContactDetails = "registration:save_society_contact_details";
-    // public const string RegistrationUpdateSocietyContactDetails = "registration:update_society_contact_details";
-    // public const string RegistrationSaveMembers = "registration:save_members";
-    // public const string RegistrationSaveDocumentsAndFees = "registration:save_documents_and_fees";
-    // public const string RegistrationSubmitApplication = "registration:submit_application";
-    // public const string RegistrationViewById = "registration:view_by_id";
-    // public const string RegistrationViewByApplicant = "registration:view_by_applicant";
-    // public const string RegistrationDeleteDraft = "actions:delete_draft";
-    // public const string ManageApplications = "Permissions.Applications.Manage";
-    // public const string ReviewApplications = "Permissions.Applications.Review";
-    // public const string ViewApplications = "Permissions.Applications.View";
-    // public const string RegistrationIssueCertificate = "actions:issue_certificate";
+    public const string RegistrationUpdate = "registration:update";
+    public const string RegistrationDelete = "registration:delete";
+    public const string RegistrationSaveSocietyContactDetails = "registration:save_society_contact_details";
+    public const string RegistrationUpdateSocietyContactDetails = "registration:update_society_contact_details";
+    public const string RegistrationSaveMembers = "registration:save_members";
+    public const string RegistrationSaveDocumentsAndFees = "registration:save_documents_and_fees";
+    public const string RegistrationSubmitApplication = "registration:submit_application";
+    public const string RegistrationViewById = "registration:view_by_id";
+    public const string RegistrationViewByApplicant = "registration:view_by_applicant";
+    public const string RegistrationDeleteDraft = "actions:delete_draft";
+    public const string ManageApplications = "Permissions.Applications.Manage";
+    public const string ReviewApplications = "Permissions.Applications.Review";
+    public const string ViewApplications = "Permissions.Applications.View";
+    public const string RegistrationIssueCertificate = "actions:issue_certificate";
 
     // Amendment Permissions - Society
     // public const string AmendmentSocietySave = "amendment:society:save";
@@ -144,11 +145,11 @@ public static class AppPermissions
     // public const string AmendmentArReturn = "amendment:ar:return";
 
     // Module 2 : Audit
-    // public const string SidebarAuditCalendar = "sidebar:audit_calendar";
-    // public const string SidebarAuditReports = "sidebar:audit_reports";
-    // public const string SidebarParaRemoval = "sidebar:para_removal";
-    // public const string SidebarAuditFees = "sidebar:audit_fees";
-    // public const string SidebarComplianceCommittees = "sidebar:compliance_committees";
+    public const string SidebarAuditCalendar = "sidebar:audit_calendar";
+    public const string SidebarAuditReports = "sidebar:audit_reports";
+    public const string SidebarParaRemoval = "sidebar:para_removal";
+    public const string SidebarAuditFees = "sidebar:audit_fees";
+    public const string SidebarComplianceCommittees = "sidebar:compliance_committees";
 
     // Module 3 : Disputes
     // public const string DisputeUpdate = "dispute:update";
@@ -180,15 +181,15 @@ public static class AppPermissions
 
     // Module 8 : Annual Return Filing
     // Society User Actions
-    // public const string AnnualReturnSubmit = "annual_return:society:submit";
-    // public const string AnnualReturnResubmit = "annual_return:society:resubmit";
-    // public const string AnnualReturnView = "annual_return:society:view";
-    // // Dealing Hand Actions
-    // public const string AnnualReturnForwardAr = "annual_return:dh:process";       // Maps to 'annual_return:dh:process'
-    // public const string AnnualReturnReturnToSociety = "annual_return:dh:return"; // Maps to 'annual_return:dh:return'
-    // // Assistant Registrar Actions
-    // public const string AnnualReturnApprove = "annual_return:ar:approve";        // Maps to 'annual_return:ar:approve'
-    // public const string AnnualReturnReturnToDh = "annual_return:ar:return";      // Maps to 'annual_return:ar:return'
+    public const string AnnualReturnSubmit = "annual_return:society:submit";
+    public const string AnnualReturnResubmit = "annual_return:society:resubmit";
+    public const string AnnualReturnView = "annual_return:society:view";
+    // Dealing Hand Actions
+    public const string AnnualReturnForwardAr = "annual_return:dh:process";       // Maps to 'annual_return:dh:process'
+    public const string AnnualReturnReturnToSociety = "annual_return:dh:return"; // Maps to 'annual_return:dh:return'
+    // Assistant Registrar Actions
+    public const string AnnualReturnApprove = "annual_return:ar:approve";        // Maps to 'annual_return:ar:approve'
+    public const string AnnualReturnReturnToDh = "annual_return:ar:return";      // Maps to 'annual_return:ar:return'
 
 
     // Module 9 : Amendments of Bye-Laws
@@ -200,7 +201,7 @@ public static class AppPermissions
     // public const string AmendmentApprove = "amendment:approve";
     // public const string AmendmentReject = "amendment:reject";
 
-    // Amendments of Bye-Laws (Registrar Initiated / Model Amendments)
+    // // Amendments of Bye-Laws (Registrar Initiated / Model Amendments)
     // public const string AmendmentCreate = "amendment:create";
     // public const string AmendmentView   = "amendment:view";
     // public const string ModelAmendmentCreate = "model_amendment:create";
@@ -219,32 +220,32 @@ public static class AppPermissions
     // Audit Calendar Management
 
     //Calendar Management
-    // public const string AuditCalendarActionDraft = "actions:audit_calendar_draft";
-    // public const string AuditCalendarActionSubmit = "actions:audit_calendar_submit";
-    // public const string AuditCalendarActionReturn = "actions:audit_calendar_return";
-    // public const string AuditCalendarActionForwardToAO = "actions:audit_calendar_forward_to_ao";
-    // public const string AuditCalendarActionApproval = "actions:audit_calendar_approval";
+    public const string AuditCalendarActionDraft = "actions:audit_calendar_draft";
+    public const string AuditCalendarActionSubmit = "actions:audit_calendar_submit";
+    public const string AuditCalendarActionReturn = "actions:audit_calendar_return";
+    public const string AuditCalendarActionForwardToAO = "actions:audit_calendar_forward_to_ao";
+    public const string AuditCalendarActionApproval = "actions:audit_calendar_approval";
 
-    // public const string AuditCalendarCreate = "AuditCalendar:Create";
-    // public const string AuditCalendarUpdate = "AuditCalendar:Update";
-    // public const string AuditCalendarInspectorView = "AuditCalendar:InspectorView";
-    // public const string AuditCalendarDelete = "AuditCalendar:Delete";
-    // public const string AuditCalendarSrAuditorStatusUpdate = "AuditCalendar:SrAuditorStatusUpdate";
-    // public const string AuditCalendarAuditOfficerStatusUpdate = "AuditCalendar:AuditOfficerStatusUpdate";
-    // public const string AuditCalendarAuditOfficerReportUpdate = "AuditCalendar:AuditOfficerReportUpdate";
-    // public const string AuditCalendarSrAuditorReportUpdate = "AuditCalendar:SrAuditorReportUpdate";
+    public const string AuditCalendarCreate = "AuditCalendar:Create";
+    public const string AuditCalendarUpdate = "AuditCalendar:Update";
+    public const string AuditCalendarInspectorView = "AuditCalendar:InspectorView";
+    public const string AuditCalendarDelete = "AuditCalendar:Delete";
+    public const string AuditCalendarSrAuditorStatusUpdate = "AuditCalendar:SrAuditorStatusUpdate";
+    public const string AuditCalendarAuditOfficerStatusUpdate = "AuditCalendar:AuditOfficerStatusUpdate";
+    public const string AuditCalendarAuditOfficerReportUpdate = "AuditCalendar:AuditOfficerReportUpdate";
+    public const string AuditCalendarSrAuditorReportUpdate = "AuditCalendar:SrAuditorReportUpdate";
 
-    // public const string AuditReportActionDraft = "actions:audit_report_draft";
-    // public const string AuditReportActionSubmit = "actions:audit_report_submit";
-    // public const string AuditReportActionReturn = "actions:audit_report_return";
-    // public const string AuditReportActionForwardToAR = "actions:audit_report_forward_to_ar";
-    // public const string AuditReportActionApproval = "actions:audit_report_approval";
+    public const string AuditReportActionDraft = "actions:audit_report_draft";
+    public const string AuditReportActionSubmit = "actions:audit_report_submit";
+    public const string AuditReportActionReturn = "actions:audit_report_return";
+    public const string AuditReportActionForwardToAR = "actions:audit_report_forward_to_ar";
+    public const string AuditReportActionApproval = "actions:audit_report_approval";
 
     // Audit Report Verification Management
-    // public const string AuditReportAuditOfficerStatusUpdate = "AuditReport:AuditOfficerStatusUpdate";
-    // public const string AuditReportSrAuditorStatusUpdate = "AuditReport:SrAuditorStatusUpdate";
-    // public const string AuditReportChiefAuditorStatusUpdate = "AuditReport:ChiefAuditorStatusUpdate";
-    // public const string AuditReportSrAuditorView = "AuditReport:SrAuditorView ";
-    // public const string AuditReportAuditOfficerView = "AuditReport:AuditOfficerView";
-    // public const string AuditReportChiefAuditorView = "AuditReport:ChiefAuditorView";
+    public const string AuditReportAuditOfficerStatusUpdate = "AuditReport:AuditOfficerStatusUpdate";
+    public const string AuditReportSrAuditorStatusUpdate = "AuditReport:SrAuditorStatusUpdate";
+    public const string AuditReportChiefAuditorStatusUpdate = "AuditReport:ChiefAuditorStatusUpdate";
+    public const string AuditReportSrAuditorView = "AuditReport:SrAuditorView ";
+    public const string AuditReportAuditOfficerView = "AuditReport:AuditOfficerView";
+    public const string AuditReportChiefAuditorView = "AuditReport:ChiefAuditorView";
 }

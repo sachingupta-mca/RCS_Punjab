@@ -12,16 +12,16 @@
           100 × 100
         </div>
         <div>
-          <h1 class="text-2xl font-semibold text-slate-1000">e-RCS Portal</h1>
+          <h1 class="text-2xl font-semibold text-slate-1000">{{ 'REGISTER.PORTAL_TITLE' | translate }}</h1>
           <p class="text-sm text-slate-1000">
-            Department of Cooperation, Government of Punjab
+            {{ 'REGISTER.DEPT' | translate }}
           </p>
         </div>
         <div class="w-full bg-slate-100  p-1 flex gap-1">
           <a
             routerLink="/register"
             class="flex-1  bg-white py-2 text-sm font-semibold text-slate-1000 shadow-inner shadow-slate-200"
-            >Register</a
+            >{{ 'REGISTER.TITLE' | translate }}</a
           >
         </div>
       </div>
@@ -41,7 +41,7 @@
             [class.text-slate-1000]="selectedChannel() === OtpChannel.Email"
             class="flex-1  py-2 transition"
           >
-            Verify Email
+            {{ 'REGISTER.VERIFY_EMAIL' | translate }}
           </button>
           <button
             type="button"
@@ -50,12 +50,12 @@
             [class.text-slate-1000]="selectedChannel() === OtpChannel.Mobile"
             class="flex-1  py-2 transition"
           >
-            Verify Mobile
+            {{ 'REGISTER.VERIFY_MOBILE' | translate }}
           </button>
         </div>
 
         <label class="block text-sm font-semibold text-slate-1000 space-y-2">
-          <span>Full Name</span>
+          <span>{{ 'REGISTER.FULL_NAME' | translate }}</span>
           <div
             class="flex items-center gap-3  border border-slate-200 bg-slate-50 px-4 py-3 focus-within:border-sky-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-sky-100 transition"
           >
@@ -65,19 +65,19 @@
             <input
               type="text"
               formControlName="fullName"
-              placeholder="Enter your full name"
+              [placeholder]="'REGISTER.FULL_NAME_PLACEHOLDER' | translate"
               class="flex-1 bg-transparent text-base text-slate-1000 placeholder:text-slate-1000 focus:outline-none"
             />
           </div>
           @if (submitAttempted() && registerForm.controls.fullName.invalid) {
           <span class="text-xs font-semibold text-rose-500">
-            Full name is required.
+            {{ 'REGISTER.FULL_NAME_ERROR' | translate }}
           </span>
           }
         </label>
 
         <label class="block text-sm font-semibold text-slate-1000 space-y-2">
-          <span>Email Address</span>
+          <span>{{ 'REGISTER.EMAIL' | translate }}</span>
           <div
             class="flex items-center gap-3  border border-slate-200 bg-slate-50 px-4 py-3 focus-within:border-sky-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-sky-100 transition"
           >
@@ -87,19 +87,19 @@
             <input
               type="email"
               formControlName="email"
-              placeholder="Enter your email"
+              [placeholder]="'REGISTER.EMAIL_PLACEHOLDER' | translate"
               class="flex-1 bg-transparent text-base text-slate-1000 placeholder:text-slate-1000 focus:outline-none"
             />
           </div>
           @if (submitAttempted() && registerForm.controls.email.invalid) {
           <span class="text-xs font-semibold text-rose-500">
-            Enter a valid email address.
+            {{ 'REGISTER.EMAIL_ERROR' | translate }}
           </span>
           }
         </label>
 
         <label class="block text-sm font-semibold text-slate-1000 space-y-2">
-          <span>Mobile Number</span>
+          <span>{{ 'REGISTER.MOBILE' | translate }}</span>
           <div
             class="flex items-center gap-3  border border-slate-200 bg-slate-50 px-4 py-3 focus-within:border-sky-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-sky-100 transition"
           >
@@ -109,13 +109,13 @@
             <input
               type="tel"
               formControlName="phone"
-              placeholder="Enter your 10-digit mobile number"
+              [placeholder]="'REGISTER.MOBILE_PLACEHOLDER' | translate"
               class="flex-1 bg-transparent text-base text-slate-1000 placeholder:text-slate-1000 focus:outline-none"
             />
           </div>
           @if (submitAttempted() && registerForm.controls.phone.invalid) {
           <span class="text-xs font-semibold text-rose-500">
-            Enter a valid 10-digit number.
+            {{ 'REGISTER.MOBILE_ERROR' | translate }}
           </span>
           }
         </label>
@@ -127,60 +127,60 @@
             class="w-full  bg-[#0D63A8] py-3 text-base font-semibold text-white shadow-lg shadow-sky-200 transition hover:bg-[#0b4f8a] disabled:opacity-60 disabled:cursor-not-allowed"
             [disabled]="sendingOtp()"
           >
-            {{ sendingOtp() ? "Sending OTP..." : "Send OTP" }}
+            {{ sendingOtp() ? ('REGISTER.SENDING_OTP' | translate) : ('REGISTER.SEND_OTP' | translate) }}
           </button>
           <p class="text-xs text-slate-1000 text-center">
-            OTP will be sent to the selected channel ({{
-              selectedChannel() === OtpChannel.Email ? "email" : "mobile"
-            }}).
+            {{ selectedChannel() === OtpChannel.Email
+              ? ('REGISTER.OTP_CHANNEL_EMAIL' | translate)
+              : ('REGISTER.OTP_CHANNEL_MOBILE' | translate) }}
           </p>
         </div>
 
         @if (otpSent()) {
         <div class="space-y-4">
           <label class="block text-sm font-semibold text-slate-1000 space-y-2">
-            <span>Enter OTP</span>
+            <span>{{ 'REGISTER.ENTER_OTP' | translate }}</span>
             <input
               type="text"
               formControlName="otp"
               maxlength="6"
               class="w-full  border border-slate-200 bg-slate-50 px-4 py-3 text-base text-slate-1000 placeholder:text-slate-1000 focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100"
-              placeholder="Enter the OTP received"
+              [placeholder]="'REGISTER.OTP_PLACEHOLDER' | translate"
             />
             @if (submitAttempted() && registerForm.controls.otp.invalid) {
             <span class="text-xs font-semibold text-rose-500">
-              OTP must be at least 6 digits.
+              {{ 'REGISTER.OTP_ERROR' | translate }}
             </span>
             }
           </label>
 
           <label class="block text-sm font-semibold text-slate-1000 space-y-2">
-            <span>Create Password</span>
+            <span>{{ 'REGISTER.CREATE_PASSWORD' | translate }}</span>
             <input
               type="password"
               formControlName="password"
-              placeholder="Create a strong password"
+              [placeholder]="'REGISTER.PASSWORD_PLACEHOLDER' | translate"
               class="w-full  border border-slate-200 bg-slate-50 px-4 py-3 text-base text-slate-1000 placeholder:text-slate-1000 focus:border-sky-400 focus:bg-white focus:outline-none"
             />
             @if (submitAttempted() && registerForm.controls.password.invalid) {
             <span class="text-xs font-semibold text-rose-500">
-              Minimum 8 characters required.
+              {{ 'REGISTER.PASSWORD_ERROR' | translate }}
             </span>
             }
           </label>
 
           <label class="block text-sm font-semibold text-slate-1000 space-y-2">
-            <span>Confirm Password</span>
+            <span>{{ 'REGISTER.CONFIRM_PASSWORD' | translate }}</span>
             <input
               type="password"
               formControlName="confirmPassword"
-              placeholder="Re-enter password"
+              [placeholder]="'REGISTER.CONFIRM_PASSWORD_PLACEHOLDER' | translate"
               class="w-full  border border-slate-200 bg-slate-50 px-4 py-3 text-base text-slate-1000 placeholder:text-slate-1000 focus:border-sky-400 focus:bg-white focus:outline-none"
             />
             @if ( submitAttempted() &&
             registerForm.controls.confirmPassword.invalid ) {
             <span class="text-xs font-semibold text-rose-500">
-              Please confirm your password.
+              {{ 'REGISTER.CONFIRM_PASSWORD_ERROR' | translate }}
             </span>
             }
           </label>
@@ -192,12 +192,12 @@
             <label
               class="flex flex-col text-sm font-semibold text-slate-1000 space-y-1"
             >
-              <span>District</span>
+              <span>{{ 'REGISTER.DISTRICT' | translate }}</span>
               <select
                 formControlName="district"
                 class=" border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-1000 focus:border-sky-400 focus:bg-white focus:outline-none disabled:bg-slate-100"
               >
-                <option value="" disabled>Select district</option>
+                <option value="" disabled>{{ 'REGISTER.DISTRICT_PLACEHOLDER' | translate }}</option>
                 @for (district of districtOptions(); track district.id) {
                 <option [value]="district.id">{{ district.name }}</option>
                 }
@@ -205,7 +205,7 @@
               @if (submitAttempted() && registerForm.controls.district.invalid)
               {
               <span class="text-xs font-semibold text-rose-500">
-                Select the district you operate in.
+                {{ 'REGISTER.DISTRICT_ERROR' | translate }}
               </span>
               }
             </label>
@@ -213,25 +213,23 @@
             <label
               class="flex flex-col text-sm font-semibold text-slate-1000 space-y-1"
             >
-              <span>Block</span>
+              <span>{{ 'REGISTER.AR_CIRCLE' | translate }}</span>
               <select
                 formControlName="block"
                 class=" border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-1000 focus:border-sky-400 focus:bg-white focus:outline-none disabled:bg-slate-100"
               >
-                <option value="" disabled>Select block</option>
+                <option value="" disabled>{{ 'REGISTER.AR_CIRCLE_PLACEHOLDER' | translate }}</option>
                 @for (block of blockOptions(); track block.id) {
                 <option [value]="block.id">{{ block.name }}</option>
                 }
               </select>
               @if (submitAttempted() && registerForm.controls.block.invalid) {
               <span class="text-xs font-semibold text-rose-500">
-                Select the block under your district.
+                {{ 'REGISTER.AR_CIRCLE_ERROR' | translate }}
               </span>
               }
             </label>
           </div>
-
-
 
           @if (locationError()) {
           <p class="text-xs font-semibold text-rose-500">
@@ -243,7 +241,7 @@
         <input
           formControlName="aadhaarNumber"
           type="text"
-          placeholder="Aadhaar (optional)"
+          [placeholder]="'REGISTER.AADHAAR_PLACEHOLDER' | translate"
           class="w-full  border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-1000 placeholder:text-slate-1000 focus:border-sky-400 focus:bg-white focus:outline-none"
         />
 
@@ -252,21 +250,21 @@
           class="w-full  bg-[#0D63A8] py-3 text-base font-semibold text-white shadow-lg shadow-sky-200 transition hover:bg-[#0b4f8a] disabled:opacity-60 disabled:cursor-not-allowed"
           [disabled]="creatingAccount()"
         >
-          {{ creatingAccount() ? "Creating Account..." : "Create Account" }}
+          {{ creatingAccount() ? ('REGISTER.CREATING_ACCOUNT' | translate) : ('REGISTER.CREATE_ACCOUNT' | translate) }}
         </button>
 
         <p class="text-center text-xs text-slate-1000">
-          By continuing, you agree to our
+          {{ 'REGISTER.TERMS_TEXT' | translate }}
           <a
             href="#"
             class="font-semibold text-slate-1000 underline-offset-2 hover:underline"
-            >Terms of Service</a
+            >{{ 'REGISTER.TERMS_LINK' | translate }}</a
           >
-          and
+          {{ 'REGISTER.AND' | translate }}
           <a
             href="#"
             class="font-semibold text-slate-1000 underline-offset-2 hover:underline"
-            >Privacy Policy</a
+            >{{ 'REGISTER.PRIVACY_LINK' | translate }}</a
           >.
         </p>
 

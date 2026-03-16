@@ -38,6 +38,14 @@ import { SystemRole } from '../../core/models/role.models';
 
 type ViewMode = 'scope' | 'global';
 type StatusFilter = 'all' | 'active' | 'inactive';
+type JurisdictionLevel = 'state' | 'division' | 'district' | 'block' | 'circle';
+type CreateRolePolicy = {
+  id: string;
+  matchRoleKeys: string[];
+  allowRoleKeys: string[];
+  limit: Exclude<JurisdictionLevel, 'state'>;
+  forceTargetScope?: Partial<Record<string, Exclude<JurisdictionLevel, 'state'>>>;
+};
 
 @Component({
   selector: 'app-managed-users',
@@ -67,13 +75,39 @@ export class ManagedUsersComponent implements OnInit {
   readonly rolesLoading = signal(true);
   readonly rolesError = signal('');
 
-  readonly availableRoles = computed(() =>
-    [...this.roles()]
+  private readonly createRolePolicies: CreateRolePolicy[] = [
+    {
+      id: 'joint-registrar',
+      matchRoleKeys: ['jointregistrar', 'jr'],
+      allowRoleKeys: ['deputyregistrar'],
+      limit: 'district',
+    },
+    {
+      id: 'deputy-registrar',
+      matchRoleKeys: ['deputyregistrar', 'dr'],
+      allowRoleKeys: [
+        'assistantregistrar',
+        'accountofficer',
+        'dealinghand',
+        'inspector',
+      ],
+      limit: 'district',
+      forceTargetScope: {
+        assistantregistrar: 'block',
+      },
+    },
+  ];
+
+  readonly availableRoles = computed(() => {
+    const policy = this.createRolePolicy();
+    const allowed = policy
+      ? new Set(policy.allowRoleKeys.map((key) => key.toLowerCase()))
+      : null;
+    return [...this.roles()]
       .filter((role) => {
         const name = role.roleName?.toUpperCase() ?? '';
-        // console.log(name);
         // remove the !name.includes('LIQUIDATOR') if you want to show liquidator in the list
-        return (
+        const baseAllowed =
           !name.includes('ADMIN') &&
           !name.includes('SYSTEM ADMINISTRATOR') &&
           !name.includes('NODALOFFICER') &&
@@ -81,14 +115,36 @@ export class ManagedUsersComponent implements OnInit {
           !name.includes('RETURNING OFFICER') &&
           !name.includes('SR AUDITOR') &&
           !name.includes('APPLICANT') &&
-          !name.includes('SOCIETY USER')
-        );
+          !name.includes('SOCIETY USER');
+        if (!baseAllowed) return false;
+        if (!allowed) return true;
+        return allowed.has(this.normalizeRoleKey(role.roleKey ?? role.roleName));
       })
-      .sort((a, b) => (a.hierarchyLevel ?? 0) - (b.hierarchyLevel ?? 0)),
-  );
+      .sort((a, b) => (a.hierarchyLevel ?? 0) - (b.hierarchyLevel ?? 0));
+  });
 
   readonly currentUser = toSignal(this.authService.currentUser$, {
     initialValue: null,
+  });
+
+  readonly currentUserRoleKeys = computed<Set<string>>(() => {
+    const roles = this.currentUser()?.roles ?? [];
+    const keys = roles
+      .map((role) => this.normalizeRoleKey(role.roleKey ?? role.roleName))
+      .filter(Boolean);
+    return new Set(keys);
+  });
+
+  readonly createRolePolicy = computed<CreateRolePolicy | null>(() => {
+    const roleKeys = this.currentUserRoleKeys();
+    if (roleKeys.has('admin') || roleKeys.has('systemadministrator')) {
+      return null;
+    }
+    return (
+      this.createRolePolicies.find((policy) =>
+        policy.matchRoleKeys.some((key) => roleKeys.has(key)),
+      ) ?? null
+    );
   });
 
   readonly scopeUsers = signal<ManagedUserSummary[]>([]);
@@ -159,6 +215,76 @@ export class ManagedUsersComponent implements OnInit {
     block: 3,
   };
 
+  readonly currentUserDistrictId = computed(() => {
+    const district = this.currentUser()?.district ?? '';
+    return district ? district.split(',')[0]?.trim() ?? '' : '';
+  });
+
+  readonly currentUserBlockId = computed(() => {
+    const block = this.currentUser()?.block ?? '';
+    return block ? block.split(',')[0]?.trim() ?? '' : '';
+  });
+
+  readonly currentUserDivisionId = computed(() => {
+    const districtId = this.currentUserDistrictId();
+    if (!districtId) return '';
+    const byDivision = this.divisionOptions().find((div) =>
+      div.districts?.some((dist) => dist.id === districtId),
+    );
+    if (byDivision?.id) return byDivision.id;
+    const district = this.allDistricts().find((dist) => dist.id === districtId);
+    if (district?.divisionCode != null) {
+      return String(district.divisionCode);
+    }
+    return '';
+  });
+
+  readonly createJurisdictionLimit = computed(() => {
+    const policy = this.createRolePolicy();
+    if (!policy) {
+      return {};
+    }
+    const divisionId = this.currentUserDivisionId();
+    const districtId = this.currentUserDistrictId();
+    const blockId = this.currentUserBlockId();
+    if (policy.limit === 'division') {
+      return { divisionId };
+    }
+    if (policy.limit === 'district') {
+      return { divisionId, districtId };
+    }
+    if (policy.limit === 'block') {
+      return { divisionId, districtId, blockId };
+    }
+    return { divisionId, districtId, blockId };
+  });
+
+  readonly createDivisionOptions = computed<DivisionOption[]>(() => {
+    const divisions = this.divisionOptions();
+    const limit = this.createJurisdictionLimit() as {
+      divisionId?: string;
+      districtId?: string;
+    };
+    if (limit.divisionId) {
+      return divisions.filter((div) => div.id === limit.divisionId);
+    }
+    if (limit.districtId) {
+      return divisions.filter((div) =>
+        div.districts?.some((dist) => dist.id === limit.districtId),
+      );
+    }
+    return divisions;
+  });
+
+  readonly createAllDistricts = computed<DistrictOption[]>(() => {
+    const limit = this.createJurisdictionLimit() as { districtId?: string };
+    const districts = this.createDivisionOptions().flatMap((d) => d.districts);
+    if (limit.districtId) {
+      return districts.filter((dist) => dist.id === limit.districtId);
+    }
+    return districts;
+  });
+
   /** Reactive signal that tracks the currently selected roleKey in the Create form */
   private readonly createRoleKey = toSignal(
     this.createForm.controls['roleKey'].valueChanges,
@@ -169,7 +295,11 @@ export class ManagedUsersComponent implements OnInit {
   readonly createSelectedScopeLevel = computed<string>(() => {
     const key = this.createRoleKey();
     if (!key) return 'state';
-    return this.roles().find((r) => r.roleKey === key)?.scopeLevel ?? 'state';
+    const role = this.roles().find((r) => r.roleKey === key);
+    const policy = this.createRolePolicy();
+    const override =
+      policy?.forceTargetScope?.[this.normalizeRoleKey(key)] ?? null;
+    return override ?? role?.scopeLevel ?? 'state';
   });
 
   /** Whether District selection is shown in the Create modal */
@@ -256,7 +386,7 @@ export class ManagedUsersComponent implements OnInit {
   readonly mainDistrictOptions = computed<DistrictOption[]>(() => {
     const divId = this.mainDivisionId();
     if (!divId) return [];
-    const div = this.divisionOptions().find((d) => d.id === divId);
+    const div = this.createDivisionOptions().find((d) => d.id === divId);
     return div?.districts ?? [];
   });
 
@@ -282,8 +412,8 @@ export class ManagedUsersComponent implements OnInit {
       ...addDivIds,
       ...(mainDiv ? [mainDiv] : []),
     ]);
-    if (allSelectedDivs.size === 0) return this.allDistricts();
-    return this.divisionOptions()
+    if (allSelectedDivs.size === 0) return this.createAllDistricts();
+    return this.createDivisionOptions()
       .filter((d) => allSelectedDivs.has(d.id))
       .flatMap((d) => d.districts);
   });
@@ -517,6 +647,10 @@ export class ManagedUsersComponent implements OnInit {
     this.loadUsers(this.viewMode());
   }
 
+  private normalizeRoleKey(value: string | null | undefined): string {
+    return (value ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  }
+
   saveProfile(): void {
     const user = this.selectedUser();
     if (!user) return;
@@ -607,6 +741,7 @@ export class ManagedUsersComponent implements OnInit {
     this.additionalDistrictIds.set(new Set());
     this.additionalBlockIds.set(new Set());
     this.additionalCircleIds.set(new Set());
+    this.applyCreateJurisdictionDefaults();
   }
 
   closeCreateModal(): void {
@@ -932,12 +1067,32 @@ export class ManagedUsersComponent implements OnInit {
           this.divisionOptions.set(hierarchy.divisions ?? []);
           this.allDistricts.set(hierarchy.districts ?? []);
           this.allBlocks.set(hierarchy.blocks ?? []);
+          if (this.showCreateModal()) {
+            this.applyCreateJurisdictionDefaults();
+          }
         },
         error: () => {
           this.locationLoading.set(false);
           this.locationError.set('Unable to load locations right now.');
         },
       });
+  }
+
+  private applyCreateJurisdictionDefaults(): void {
+    const limit = this.createJurisdictionLimit() as {
+      divisionId?: string;
+      districtId?: string;
+      blockId?: string;
+    };
+    if (limit.divisionId) {
+      this.mainDivisionId.set(limit.divisionId);
+    }
+    if (limit.districtId) {
+      this.mainDistrictId.set(limit.districtId);
+    }
+    if (limit.blockId) {
+      this.mainBlockId.set(limit.blockId);
+    }
   }
 
   private loadUserAssignments(userId: string): void {
@@ -964,22 +1119,72 @@ export class ManagedUsersComponent implements OnInit {
           const blkArr = toArr(resp.blockCodes);
           const circArr = toArr(resp.circleCodes);
 
-          this.editMainDivisionId.set(divArr[0] ?? '');
-          this.editMainDistrictId.set(distArr[0] ?? '');
-          this.editMainBlockId.set(blkArr[0] ?? '');
-          this.editMainCircleId.set(circArr[0] ?? '');
+          const user = this.selectedUser();
+          const fallbackDistrict = toArr(user?.district ?? '')[0] ?? '';
+          const fallbackBlock = toArr(user?.block ?? '')[0] ?? '';
 
-          this.editAdditionalDivisionIds.set(new Set(divArr.slice(1)));
-          this.editAdditionalDistrictIds.set(new Set(distArr.slice(1)));
-          this.editAdditionalBlockIds.set(new Set(blkArr.slice(1)));
-          this.editAdditionalCircleIds.set(new Set(circArr.slice(1)));
+          const findDivisionIdForDistrict = (districtId: string): string => {
+            if (!districtId) return '';
+            const byDivision = this.divisionOptions().find((div) =>
+              div.districts?.some((dist) => dist.id === districtId),
+            );
+            if (byDivision?.id) return byDivision.id;
+            const district = this.allDistricts().find(
+              (dist) => dist.id === districtId,
+            );
+            if (district?.divisionCode != null) {
+              return String(district.divisionCode);
+            }
+            return '';
+          };
+
+          const findDistrictIdForBlock = (blockId: string): string => {
+            if (!blockId) return '';
+            const block = this.allBlocks().find((blk) => blk.id === blockId);
+            if (block?.districtCode != null) {
+              return String(block.districtCode);
+            }
+            return '';
+          };
+
+          let mainDivisionId = divArr[0] ?? '';
+          let mainDistrictId = distArr[0] ?? fallbackDistrict;
+          let mainBlockId = blkArr[0] ?? fallbackBlock;
+          const mainCircleId = circArr[0] ?? '';
+
+          if (!mainDistrictId && mainBlockId) {
+            mainDistrictId = findDistrictIdForBlock(mainBlockId);
+          }
+          if (!mainDivisionId && mainDistrictId) {
+            mainDivisionId = findDivisionIdForDistrict(mainDistrictId);
+          }
+
+          const buildFinalArr = (mainId: string, source: string[]): string[] => {
+            const rest = source.filter((id) => id && id !== mainId);
+            return mainId ? [mainId, ...rest] : rest;
+          };
+
+          const finalDivArr = buildFinalArr(mainDivisionId, divArr);
+          const finalDistArr = buildFinalArr(mainDistrictId, distArr);
+          const finalBlkArr = buildFinalArr(mainBlockId, blkArr);
+          const finalCircArr = buildFinalArr(mainCircleId, circArr);
+
+          this.editMainDivisionId.set(mainDivisionId);
+          this.editMainDistrictId.set(mainDistrictId);
+          this.editMainBlockId.set(mainBlockId);
+          this.editMainCircleId.set(mainCircleId);
+
+          this.editAdditionalDivisionIds.set(new Set(finalDivArr.slice(1)));
+          this.editAdditionalDistrictIds.set(new Set(finalDistArr.slice(1)));
+          this.editAdditionalBlockIds.set(new Set(finalBlkArr.slice(1)));
+          this.editAdditionalCircleIds.set(new Set(finalCircArr.slice(1)));
 
           // Keep legacy sets in sync (used by edit-panel cascade helpers)
           const toSet = (arr: string[]) => new Set(arr);
-          this.selectedDivisionIds.set(toSet(divArr));
-          this.selectedDistrictIds.set(toSet(distArr));
-          this.selectedBlockIds.set(toSet(blkArr));
-          this.selectedCircleIds.set(toSet(circArr));
+          this.selectedDivisionIds.set(toSet(finalDivArr));
+          this.selectedDistrictIds.set(toSet(finalDistArr));
+          this.selectedBlockIds.set(toSet(finalBlkArr));
+          this.selectedCircleIds.set(toSet(finalCircArr));
 
           this.locationLoading.set(false);
           this.updateCascadeOptions();

@@ -1,8 +1,7 @@
 <aside
   class="hidden h-full min-h-screen w-64 flex-col justify-between bg-[#1c252c] text-white shadow-[0_25px_80px_rgba(1,8,18,0.55)] lg:flex"
 >
-  <div class="flex-1 overflow-y-auto">
-    <div class="px-4 pt-6">
+<div class="px-4 pt-6">
       <div
         class=" border border-white/10 bg-white/5 px-2 py-2 text-center shadow-inner backdrop-blur"
       >
@@ -10,6 +9,7 @@
         <p class="text-sm text-white/70">{{ headerSubtitle }}</p>
       </div>
     </div>
+  <div class="flex-1 overflow-y-auto">
     <nav class="px-4 py-6 overflow">
       @if (dashboardnavItems.length>0) {
       <p class="text-xs uppercase text-white/40">
@@ -40,7 +40,7 @@
                 }}</span>
               </span>
               <div class="flex-1">
-                <p>{{ item.label}}</p>
+                <p>{{ item.label | translate }}</p>
                 <p class="text-[11px] font-normal text-white/60">
                   {{ item.description }}
                 </p>
@@ -61,7 +61,7 @@
                 }}</span>
               </span>
               <div class="flex-1">
-                <p>{{ item.label }}</p>
+                <p>{{ item.label | translate }}</p>
                 <p class="text-[11px] font-normal text-white/60">
                   {{ item.description }}
                 </p>
@@ -80,7 +80,7 @@
                 }}</span>
               </span>
               <div class="flex-1">
-                <p>{{ item.label }}</p>
+                <p>{{ item.label | translate }}</p>
                 <p class="text-[11px] font-normal text-white/60">
                   {{ item.description }}
                 </p>
@@ -118,7 +118,7 @@
               }}</span>
             </span>
             <div class="flex-1">
-              <p>{{ item.label }}</p>
+              <p>{{ item.label | translate }}</p>
               <p class="text-[11px] font-normal text-white/60">
                 {{ item.description }}
               </p>
@@ -153,7 +153,7 @@
                   {{ child.icon || 'chevron_right' }}
                 </span>
                 <div class="flex-1">
-                  <p>{{ child.label }}</p>
+                  <p>{{ child.label | translate }}</p>
                 </div>
               </a>
               } @else if (child.href) {
@@ -167,7 +167,7 @@
                   {{ child.icon || 'chevron_right' }}
                 </span>
                 <div class="flex-1">
-                  <p>{{ child.label }}</p>
+                  <p>{{ child.label | translate }}</p>
                 </div>
               </a>
               } @else {
@@ -179,7 +179,7 @@
                   {{ child.icon || 'chevron_right' }}
                 </span>
                 <div class="flex-1">
-                  <p>{{ child.label }}</p>
+                  <p>{{ child.label | translate }}</p>
                 </div>
               </button>
               }
@@ -210,7 +210,7 @@
               }}</span>
             </span>
             <div class="flex-1">
-              <p>{{ item.label }}</p>
+              <p>{{ item.label | translate }}</p>
               <p class="text-[11px] font-normal text-white/60">
                 {{ item.description }}
               </p>
@@ -246,7 +246,7 @@
               }}</span>
             </span>
             <div class="flex-1">
-              <p>{{ item.label }}</p>
+              <p>{{ item.label | translate }}</p>
               <p class="text-[11px] font-normal text-white/60">
                 {{ item.description }}
               </p>
@@ -266,7 +266,7 @@
               }}</span>
             </span>
             <div class="flex-1">
-              <p>{{ item.label }}</p>
+              <p>{{ item.label | translate }}</p>
               <p class="text-[11px] font-normal text-white/60">
                 {{ item.description }}
               </p>
@@ -308,7 +308,7 @@
               }}</span>
             </span>
             <div class="flex-1">
-              <p>{{ item.label }}</p>
+              <p>{{ item.label | translate }}</p>
               <p class="text-[11px] font-normal text-white/60">
                 {{ item.description }}
               </p>
@@ -329,7 +329,7 @@
               }}</span>
             </span>
             <div class="flex-1">
-              <p>{{ item.label }}</p>
+              <p>{{ item.label | translate }}</p>
               <p class="text-[11px] font-normal text-white/60">
                 {{ item.description }}
               </p>
@@ -348,7 +348,7 @@
               }}</span>
             </span>
             <div class="flex-1">
-              <p>{{ item.label }}</p>
+              <p>{{ item.label | translate }}</p>
               <p class="text-[11px] font-normal text-white/60">
                 {{ item.description }}
               </p>
