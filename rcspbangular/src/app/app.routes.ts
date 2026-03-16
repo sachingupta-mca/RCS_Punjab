@@ -18,7 +18,6 @@ import { RolePermissionsComponent } from './pages/role-permissions/role-permissi
 import { roleGuard } from './core/guards/role.guard';
 import { MyApplicationsComponent } from './pages/my-applications/my-applications.component';
 import { MyApplicationDetailComponent } from './pages/my-application-detail/my-application-detail.component';
-import { TypeOfSocietyComponent } from './pages/type-of-society/type-of-society.component';
 import { LocationManagementComponent } from './pages/location-management/location-management.component';
 import { ApprovalsInboxComponent } from './pages/approvals-inbox/approvals-inbox.component';
 import { ApplicationReviewComponent } from './pages/application-review/application-review.component';
@@ -80,15 +79,6 @@ export const routes: Routes = [
         'usermanagement:manage_user_role_mapping',
         'workspace:dashboard',
       ],
-    },
-  },
-  {
-    path: 'dashboard/type-of-society',
-    component: TypeOfSocietyComponent,
-    canActivate: [authGuard, roleGuard],
-    data: {
-      context: 'admin',
-      permissions: ['sidebar:type_of_society'],
     },
   },
   {
@@ -314,12 +304,12 @@ export const routes: Routes = [
   {
     path: 'dashboard/audit-compliance-meeting',
     component: AuditComplianceMeetingListComponent,
-    title: 'Compliance Meetings'
+    title: 'Compliance Meetings',
   },
   {
-    path: 'dashboard/audit-compliance-meeting/schedule', 
+    path: 'dashboard/audit-compliance-meeting/schedule',
     component: AuditComplianceMeetingComponent,
-    title: 'Schedule Meeting Demo'
+    title: 'Schedule Meeting Demo',
   },
   {
     path: 'dashboard/audit/fees',
@@ -342,12 +332,12 @@ export const routes: Routes = [
   {
     path: 'dashboard/society/compliance',
     component: SocietyComplianceListComponent,
-    title: 'My Audit Observations'
+    title: 'My Audit Observations',
   },
   {
-      path: 'dashboard/society/compliance/:paraId/reply',
-      component: SocietyComplianceReplyComponent,
-      title: 'Submit Reply'
+    path: 'dashboard/society/compliance/:paraId/reply',
+    component: SocietyComplianceReplyComponent,
+    title: 'Submit Reply',
   },
   {
     path: 'nodal/user-management',

@@ -12,10 +12,11 @@ import { AuthService } from '../../core/services/auth.service';
 import { OtpChannel } from '../../core/models/auth.models';
 import { LocationService } from '../../core/services/location.service';
 import { DistrictOption, BlockOption } from '../../core/models/location.models';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-register',
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, TranslatePipe],
   templateUrl: './register.component.html',
   styleUrl: './register.component.scss',
 })

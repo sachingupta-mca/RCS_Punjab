@@ -1,997 +1,1012 @@
 <app-portal-shell
-  [pageTitle]="
-    isEditMode()
-      ? 'Edit Application Draft'
-      : 'New Society Registration'
-  "
+  [pageTitle]="isEditMode() ? 'Edit Application Draft' : 'New Society Registration'"
   breadcrumbLabel="Registration Workflow"
   [activeNav]="'Registration'"
 >
   <ng-container shell-header-actions>
-    <a
-      routerLink="/dashboard"
-      class=" border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-1000 transition hover:border-sky-200 hover:text-sky-700"
-    >
-      Back to Dashboard
+    <a routerLink="/dashboard"
+      class="border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-sky-200 hover:text-sky-700">
+      ← Back to Dashboard
     </a>
   </ng-container>
 
   <div class="mx-auto w-full max-w-8xl space-y-6">
-    <div
-      class=" border border-slate-200 bg-white px-5 py-4 shadow-sm"
-    >
+
+    <!-- Page header -->
+    <div class="border border-slate-200 bg-white px-5 py-4 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p class="text-xs uppercase text-slate-1000">
-            Punjab e-RCS Portal
-          </p>
-          <h1 class="mt-2 text-3xl font-semibold text-slate-1000">
-            {{
-              isEditMode()
-                ? 'Resume Draft Application'
-                : 'New Society Registration'
-            }}
+          <p class="text-xs uppercase text-slate-500">Punjab e-RCS Portal</p>
+          <h1 class="mt-1 text-2xl font-semibold text-slate-800">
+            {{ isEditMode() ? 'Resume Draft Application' : 'New Society Registration' }}
           </h1>
-          <p class="text-sm text-slate-1000 max-w-2xl">
-            Provide society details, promoter member information, and upload
-            supporting documents to create a draft application. You can resume
-            the workflow later from the applicant dashboard.
+          <p class="text-sm text-slate-500 max-w-2xl">
+            Complete all 7 steps to register your cooperative society. You can save progress and resume later.
           </p>
         </div>
-        <a
-          routerLink="/dashboard"
-          class="inline-flex items-center gap-2  border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-1000 shadow-sm transition hover:border-sky-300 hover:text-sky-700"
-        >
-          <span aria-hidden="true">←</span>
-          Back to Dashboard
-        </a>
       </div>
     </div>
 
+    <!-- Alerts -->
     @if (draftLoading()) {
-    <div
-      class=" border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800"
-    >
-      Loading draft application details. Please wait…
-    </div>
-    } @else if (draftLoadError()) {
-    <div
-      class=" border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
-    >
-      {{ draftLoadError() }}
-    </div>
-    } @else if (isEditMode()) {
-    <div
-      class=" border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-slate-1000"
-    >
-      Editing draft
-      <strong>{{ applicationId() || '—' }}</strong
-      >. Update each step and save to keep your draft up to date.
-    </div>
+    <div class="border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800">Loading draft…</div>
     }
-
+    @if (draftLoadError()) {
+    <div class="border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{{ draftLoadError() }}</div>
+    }
     @if (statusMessage()) {
-    <div
-      class=" border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-    >
-      {{ statusMessage() }}
-    </div>
-    } @if (errorMessage()) {
-    <div
-      class=" border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
-    >
-      {{ errorMessage() }}
-    </div>
+    <div class="border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ statusMessage() }}</div>
+    }
+    @if (errorMessage()) {
+    <div class="border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{{ errorMessage() }}</div>
     }
 
-    <div
-      class="grid gap-3  border border-slate-200 bg-white px-4 py-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4"
-    >
+    <!-- 7-Step Progress Bar -->
+    <div class="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7 border border-slate-200 bg-white px-4 py-4 shadow-sm">
       @for (step of steps; track step.key; let idx = $index) {
-      <div
-        class=" border px-3 py-3"
+      <button type="button"
+        class="flex flex-col border px-3 py-3 text-left transition cursor-pointer"
         [ngClass]="{
-          'border-sky-300 bg-sky-50 text-sky-800': idx === currentStepIndex(),
-          'border-emerald-200 bg-emerald-50 text-emerald-800':
-            idx < currentStepIndex(),
-          'border-slate-200 bg-white text-slate-1000': idx > currentStepIndex()
+          'border-sky-400 bg-sky-50 text-sky-800':     idx === currentStepIndex(),
+          'border-emerald-300 bg-emerald-50 text-emerald-700': idx < currentStepIndex(),
+          'border-slate-200 bg-white text-slate-400':  idx > currentStepIndex()
         }"
-      >
-        <div class="flex items-center justify-between text-xs font-semibold">
+        (click)="jumpToStep(idx)">
+        <div class="flex items-center justify-between text-xs font-bold">
           <span>{{ step.title }}</span>
-          <span
-            class="ux-icon text-base"
-            [ngClass]="{
-              'text-emerald-600': idx < currentStepIndex(),
-              'text-sky-600': idx === currentStepIndex(),
-              'text-slate-300': idx > currentStepIndex()
-            }"
-            aria-hidden="true"
-            >{{ idx < currentStepIndex() ? 'check_circle' : 'navigate_next' }}</span
-          >
+          <span class="ux-icon text-base" aria-hidden="true">
+            {{ idx < currentStepIndex() ? 'check_circle' : step.icon }}
+          </span>
         </div>
-        <p class="mt-1 text-[13px] text-slate-1000">{{ step.caption }}</p>
-      </div>
+        <p class="mt-1 text-[11px] hidden sm:block">{{ step.caption }}</p>
+      </button>
       }
     </div>
 
-    <form
-      class="space-y-8 shadow-sm"
-      [formGroup]="societyForm"
-      (ngSubmit)="handleNextStep()"
-      novalidate
-    >
-      @if (currentStep() === 'details') {
-      <section
-        class=" border border-slate-200 bg-white shadow-[0_20px_45px_rgba(15,23,42,0.08)]"
-      >
-        <div class="border-b border-slate-100 px-6 py-5">
-          <div class="flex items-center gap-3 text-slate-1000">
-            <span class="ux-icon text-lg text-sky-600" aria-hidden="true"
-              >description</span
-            >
-            <div>
-              <h2 class="text-xl font-semibold">Society & Contact Details</h2>
-              <p class="text-sm text-slate-1000">
-                Primary information for the proposed society.
-              </p>
-            </div>
-          </div>
-        </div>
-        <div class="grid gap-4 px-6 py-6 md:grid-cols-2">
-          <label class="form-field">
-            <span>Proposed Society Name <span class="text-rose-500"></span>*</span>
-            <input
-              type="text"
-              formControlName="proposedSocietyName"
-              class="form-input"
-              required
-            />
-            @if (hasSocietyError('proposedSocietyName')) {
-            <small class="error-text">Enter the proposed society name.</small>
-            }
-          </label>
-          <label class="form-field">
-            <span>Type of Society <span class="text-rose-500">*</span></span>
-            <select formControlName="sector" class="form-input">
-              <option value="" disabled>Select a sector</option>
-              @for (sector of sectors(); track sector.typeId) {
-              <option [value]="sector.typeId">
-                {{ sector.typeName }}
-              </option>
-              }
-            </select>
-            @if (sectorsLoading()) {
-            <small class="text-xs text-slate-1000">Loading society types…</small>
-            } @else if (sectorsError()) {
-            <small class="text-xs text-amber-600">{{ sectorsError() }}</small>
-            } @else if (hasSocietyError('sector')) {
-            <small class="error-text">Select the most relevant sector.</small>
-            }
-          </label>
-          <label class="form-field">
-            <span>Applicable Act <span class="text-rose-500">*</span></span>
-            <select formControlName="applicableActId" class="form-input">
-              <option value="" disabled>Select an act</option>
-              @for (act of applicableActs(); track act.actId) {
-              <option [value]="act.actId">{{ act.actName }}</option>
-              }
-            </select>
-            @if (applicableActsLoading()) {
-            <small class="text-xs text-slate-1000">Loading applicable acts…</small>
-            } @else if (applicableActsError()) {
-            <small class="text-xs text-amber-600">{{ applicableActsError() }}</small>
-            } @else if (hasSocietyError('applicableActId')) {
-            <small class="error-text">Select the applicable act.</small>
-            } @else if (selectedApplicableAct()) {
-            <small class="text-xs text-slate-1000">
-              Registration Fee:
-              {{
-                selectedApplicableAct()?.registrationFee
-                  | currency : 'INR' : 'symbol' : '1.0-0'
-              }}
-            </small>
-            }
-          </label>
-          <label class="form-field">
-            <span>Area of Operations <span class="text-rose-500">*</span></span>
-            <input
-              type="text"
-              formControlName="areaOfOperations"
-              class="form-input"
-              placeholder="e.g., Ludhiana City, Block A"
-            />
-            @if (hasSocietyError('areaOfOperations')) {
-            <small class="error-text">Specify at least one area.</small>
-            }
-          </label>
-          <label class="form-field">
-            <span>District <span class="text-rose-500">*</span></span>
-            <select formControlName="districtId" class="form-input">
-              <option value="" disabled>Select district</option>
-              @for (district of districtOptions(); track district.id) {
-              <option [value]="district.id">{{ district.name }}</option>
-              }
-            </select>
-            @if (districtsLoading()) {
-            <small class="text-xs text-slate-1000">Loading districts…</small>
-            } @else if (districtsError()) {
-            <small class="text-xs text-amber-600">{{ districtsError() }}</small>
-            } @else if (hasSocietyError('districtId')) {
-            <small class="error-text">Select your society's district.</small>
-            }
-          </label>
-          <label class="form-field">
-            <span>Block <span class="text-rose-500">*</span></span>
-            <select formControlName="blockId" class="form-input">
-              <option value="" disabled>Select block</option>
-              @for (block of blockOptions(); track block.id) {
-              <option [value]="block.id">{{ block.name }}</option>
-              }
-            </select>
-            @if (blocksLoading()) {
-            <small class="text-xs text-slate-1000">Loading blocks…</small>
-            } @else if (districtsError()) {
-            <small class="text-xs text-amber-600">{{ districtsError() }}</small>
-            } @else if (hasSocietyError('districtId')) {
-            <small class="error-text">Select your society's district.</small>
-            }
-          </label>
-          <label class="form-field md:col-span-2">
-            <span>Office Address <span class="text-rose-500">*</span></span>
-            <textarea
-              rows="3"
-              formControlName="officeAddress"
-              class="form-input"
-            ></textarea>
-            @if (hasSocietyError('officeAddress')) {
-            <small class="error-text">Office address is required.</small>
-            }
-          </label>
-          <label class="form-field">
-            <span>Pin Code <span class="text-rose-500">*</span></span>
-            <input type="text" formControlName="pinCode" class="form-input" />
-            @if (hasSocietyError('pinCode')) {
-            <small class="error-text">Enter a valid 6-digit pin code.</small>
-            }
-          </label>
-          <label class="form-field">
-            <span>Primary Contact Person <span class="text-rose-500">*</span></span>
-            <input
-              type="text"
-              formControlName="primaryContactPerson"
-              class="form-input"
-            />
-            @if (hasSocietyError('primaryContactPerson')) {
-            <small class="error-text">Provide a contact person.</small>
-            }
-          </label>
-          <label class="form-field">
-            <span>Contact Email <span class="text-rose-500">*</span></span>
-            <input
-              type="email"
-              formControlName="contactEmail"
-              class="form-input"
-            />
-            @if (hasSocietyError('contactEmail')) {
-            <small class="error-text">Enter a valid email address.</small>
-            }
-          </label>
-          <label class="form-field">
-            <span>Contact Mobile <span class="text-rose-500">*</span></span>
-            <input
-              type="tel"
-              formControlName="contactMobile"
-              class="form-input"
-            />
-            @if (hasSocietyError('contactMobile')) {
-            <small class="error-text"
-              >Enter a valid 10 digit mobile number.</small
-            >
-            }
-          </label>
-        </div>
-      </section>
-      }
 
-      @if (currentStep() === 'members') {
-      <section
-        class=" border border-slate-200 bg-white shadow-[0_20px_45px_rgba(15,23,42,0.08)]"
-      >
-        <div class="border-b border-slate-100 px-6 py-5">
-          <div class="flex items-center gap-3 text-slate-1000">
-            <span class="ux-icon text-lg text-sky-600" aria-hidden="true"
-              >groups</span
-            >
-            <div>
-              <h2 class="text-xl font-semibold">Promoter Members</h2>
-              <p class="text-sm text-slate-1000">
-                Minimum {{ minMembersRequired }} members are recommended for
-                society registration.
-              </p>
-            </div>
-          </div>
-        </div>
-        <div class="px-6 py-6 space-y-6">
-          <div
-            class="space-y-4  border border-dashed border-slate-300 bg-slate-50 px-4 py-4"
-          >
-            <div
-              class="flex flex-wrap items-start justify-between gap-4 text-slate-1000"
-            >
-              <div class="space-y-1">
-                <p class="text-xs font-semibold uppercase text-slate-1000">
-                  Member Details (CSV Upload - Optional)
-                </p>
-                <h3 class="text-lg font-semibold">Upload Member List CSV</h3>
-                <p class="text-sm text-slate-1000 max-w-3xl">
-                  CSV format: Name, Aadhaar, Share Amount, Signature (img URL or
-                  placeholder), Address, Designation.
-                </p>
-              </div>
-              <button
-                type="button"
-                class="text-sm font-semibold text-sky-600 hover:text-sky-700 hover:underline"
-                (click)="downloadSampleCsv()"
-              >
-                Download Sample CSV
-              </button>
-              <label
-                class="inline-flex cursor-pointer items-center justify-center  border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-1000 shadow-sm transition hover:border-sky-300 hover:text-sky-700"
-              >
-                <input
-                  type="file"
-                  accept=".csv"
-                  class="sr-only"
-                  (change)="handleMemberCsvChange($event)"
-                />
-                <span>Choose file</span>
+
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         STEP 1: Common Details
+         ════════════════════════════════════════════════════════════════════ -->
+    @if (currentStep() === 'common-fields') {
+    <section class="border border-slate-200 bg-white shadow-sm" [formGroup]="commonFieldsForm">
+      <div class="border-b border-slate-100 px-6 py-4">
+        <h2 class="text-xl font-semibold text-slate-800">Registration Common Form</h2>
+      </div>
+
+      <div class="px-6 py-6 space-y-8">
+        
+        <!-- 1.0 Basic Details Group -->
+        <fieldset class="border border-slate-200 p-4 rounded bg-slate-50">
+           <legend class="text-lg font-semibold text-slate-700 px-2">1. Basic Detail</legend>
+           <div class="grid gap-4 md:grid-cols-3 mt-2">
+             <label class="form-field">
+               <span>1(a). Name of Cooperative Society *</span>
+               <input type="text" formControlName="cooperativeSocietyName" class="form-input" />
+             </label>
+             <label class="form-field">
+               <span>1(b). Sector of Operation (Credit/Non-Credit)</span>
+               <select formControlName="sectorOfOperationType" class="form-input">
+                  <option value="">Select</option>
+                  @for (so of sectorOperations(); track so.id) {
+                     <option [value]="so.id">{{ so.name }}</option>
+                  }
+               </select>
+             </label>
+             <label class="form-field">
+               <span>1(c). Primary activity (Society Type) *</span>
+               <select formControlName="cooperativeSocietyTypeId" class="form-input">
+                  <option value="">Select Activity</option>
+                  @for (s of filteredSectors(); track s.id) {
+                     <option [value]="s.id">{{ s.name }}</option>
+                  }
+               </select>
+             </label>
+              <!-- Fields 1(d)-1(g) hidden as per requirement -->
+              <div class="hidden">
+              <label class="form-field">
+                <span>1(d). Registration Authority</span>
+                <select formControlName="registrationAuthoritieId" class="form-input">
+                   <option value="">Select Authority</option>
+                   @for (ra of filteredRegistrationAuthorities(); track ra.id) {
+                      <option [value]="ra.id">{{ ra.name }}</option>
+                   }
+                </select>
               </label>
-            </div>
-            @if (memberCsvFile()) {
-            <div
-              class="flex items-center justify-between  bg-white px-3 py-2 text-sm"
-            >
-              <div>
-                <p class="font-semibold text-slate-1000">
-                  {{ memberCsvFile()?.name }}
-                </p>
-                <p class="text-xs text-slate-1000">
-                  Size:
-                  {{
-                    ((memberCsvFile()?.size || 0) / 1024) | number : "1.0-1"
-                  }}
-                  KB
-                </p>
+              <label class="form-field">
+                <span>1(e). Registration Number</span>
+                <input type="text" formControlName="registrationNumber" class="form-input" />
+              </label>
+              <label class="form-field">
+                <span>1(f). Date of Registration</span>
+                <input type="date" formControlName="dateRegistration" class="form-input" />
+              </label>
+              <label class="form-field">
+                <span>1(g). Present Functional Status</span>
+                <select formControlName="functionalStatus" class="form-input">
+                   <option value="">Select Status</option>
+                   <option value="1">Functional</option>
+                   <option value="2">Non-functional</option>
+                   <option value="3">Under liquidation</option>
+                </select>
+              </label>
               </div>
-              <button
-                type="button"
-                class="text-sm font-semibold text-rose-500 hover:text-rose-600"
-                (click)="clearMemberCsv()"
-              >
-                Remove
-              </button>
-            </div>
-            }
-          </div>
+           </div>
+        </fieldset>
 
-          <div class=" border border-slate-200 bg-white shadow-sm">
-            <div class="border-b border-slate-100 px-4 py-3 md:px-6">
-              <p class="text-xs font-semibold uppercase text-slate-1000">
-                - OR -
-              </p>
-              <h3 class="text-lg font-semibold text-slate-1000">
-                Add New Promoter Member Manually
-              </h3>
-              <p class="text-sm text-slate-1000">
-                Provide the details of each promoter as per Aadhaar.
-              </p>
-            </div>
-            <div class="px-4 py-4 md:px-6">
-              <div [formGroup]="newMemberForm" class="grid gap-4 md:grid-cols-2">
-                <label class="form-field">
-                  <span>Full Name <span class="text-rose-500">*</span></span>
-                  <input
-                    type="text"
-                    formControlName="name"
-                    class="form-input"
-                    placeholder="Full name as per Aadhaar"
-                  />
-                  @if (hasMemberError('name')) {
-                  <small class="error-text">Enter the member's name.</small>
+         <!-- 2.0 Location Details of Registered Office -->
+         <fieldset class="border border-slate-200 p-4 rounded bg-slate-50">
+            <legend class="text-lg font-semibold text-slate-700 px-2">2. Location Details of Registered Office</legend>
+            <div class="grid gap-4 md:grid-cols-3 mt-2">
+              <label class="form-field">
+                <span>2(a). Location of Registered Office *</span>
+                <select formControlName="operationAreaLocation" class="form-input">
+                  <option value="">Select</option>
+                  <option value="1">Urban</option>
+                  <option value="2">Rural</option>
+                </select>
+              </label>
+              
+              <label class="form-field md:col-span-2">
+                <span>2(b). Address Line (House No./ Plot No.) *</span>
+                <input type="text" formControlName="fullAddress" class="form-input" />
+              </label>
+
+              <label class="form-field">
+                <span>2(c). State / UT *</span>
+                <select formControlName="stateCode" class="form-input">
+                  <option value="3">PUNJAB</option>
+                </select>
+              </label>
+              <label class="form-field">
+                <span>2(d). District *</span>
+                <select formControlName="districtCode" class="form-input">
+                  <option value="">Select District</option>
+                  @for (d of districtOptions(); track d.id) {
+                    <option [value]="d.id">{{ d.name }}</option>
                   }
-                </label>
+                </select>
+              </label>
+              
+              <!-- Conditional for Urban -->
+              @if (commonFieldsForm.get('operationAreaLocation')?.value === '1') {
                 <label class="form-field">
-                  <span>Father's Name <span class="text-rose-500">*</span></span>
-                  <input
-                    type="text"
-                    formControlName="fathersName"
-                    class="form-input"
-                    placeholder="Father's Name"
-                  />
-                  @if (hasMemberError('fathersName')) {
-                  <small class="error-text">Enter father's name.</small>
-                  }
-                </label>
-                <label class="form-field">
-                  <span>Age <span class="text-rose-500">*</span></span>
-                  <input
-                    type="number"
-                    formControlName="age"
-                    class="form-input"
-                    placeholder="Age"
-                  />
-                  @if (hasMemberError('age')) {
-                  <small class="error-text">Enter valid age (18+).</small>
-                  }
-                </label>
-                <label class="form-field">
-                  <span>Occupation <span class="text-rose-500">*</span></span>
-                  <input
-                    type="text"
-                    formControlName="occupation"
-                    class="form-input"
-                    placeholder="Occupation"
-                  />
-                  @if (hasMemberError('occupation')) {
-                  <small class="error-text">Enter occupation.</small>
-                  }
-                </label>
-                <label class="form-field">
-                  <span>Gender <span class="text-rose-500">*</span></span>
-                  <select formControlName="gender" class="form-input">
-                    <option value="" disabled>Select Gender</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                  </select>
-                  @if (hasMemberError('gender')) {
-                  <small class="error-text">Select gender.</small>
-                  }
-                </label>
-                <label class="form-field">
-                  <span>Aadhaar (12 digits) <span class="text-rose-500">*</span></span>
-                  <input
-                    type="text"
-                    formControlName="aadhaar"
-                    class="form-input"
-                    inputmode="numeric"
-                    placeholder="xxxxxxxxxxxx"
-                    required
-                  />
-                  @if (hasMemberError('aadhaar')) {
-                  <small class="error-text">Enter a valid 12 digit Aadhaar.</small>
-                  }
-                </label>
-                <label class="form-field md:col-span-2">
-                  <span>Full Address <span class="text-rose-500">*</span></span>
-                  <textarea
-                    rows="3"
-                    formControlName="address"
-                    class="form-input"
-                    placeholder="House number, street, village, district"
-                  ></textarea>
-                  @if (hasMemberError('address')) {
-                  <small class="error-text"
-                    >Provide the member's full postal address.</small
-                  >
-                  }
-                </label>
-                <label class="form-field">
-                  <span>Share Capital (₹) <span class="text-rose-500">*</span></span>
-                  <input
-                    type="text"
-                    inputmode="decimal"
-                    formControlName="shareCapital"
-                    class="form-input"
-                  />
-                  @if (hasMemberError('shareCapital')) {
-                  <small class="error-text"
-                    >Enter the amount contributed by the member.</small
-                  >
-                  }
-                </label>
-                <label class="form-field">
-                  <span>Designation <span class="text-rose-500">*</span></span>
-                  <select formControlName="designationId" class="form-input">
-                    @for (
-                      designation of memberDesignations;
-                      track designation.id
-                    ) {
-                    <option [value]="designation.id">
-                      {{ designation.label }}
-                    </option>
+                  <span>2(h). Category of Urban Local Body</span>
+                  <select formControlName="urbanLocalBodyTypeCode" class="form-input">
+                    <option value="">Select Category</option>
+                    @for (cat of ulbCategories(); track cat.localbodyTypeCode) {
+                      <option [value]="cat.localbodyTypeCode">{{ cat.localbodyTypeName }}</option>
                     }
                   </select>
-                  @if (hasMemberError('designationId')) {
-                  <small class="error-text">Select a designation.</small>
-                  }
                 </label>
-                <div
-                  class="md:col-span-2 flex flex-wrap items-center justify-between gap-3"
-                >
-                  <p class="text-sm text-slate-1000">
-                    Add at least {{ minMembersRequired }} members before
-                    continuing.
-                  </p>
-                  <button
-                    type="button"
-                    class=" bg-sky-600 px-5 py-2 text-sm font-semibold text-white shadow hover:bg-sky-700"
-                    (click)="addMember()"
-                  >
-                    Add Member to List
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          @if (members().length === 0) {
-          <p class=" bg-slate-50 px-4 py-3 text-sm text-slate-1000">
-            No members added yet. Use the form above to add promoter members.
-          </p>
-          } @else {
-          <div class="overflow-x-auto">
-            <table class="min-w-full text-left text-sm">
-              <thead>
-                <tr class="text-slate-1000">
-                  <th class="px-3 py-2 font-semibold">Full Name</th>
-                  <th class="px-3 py-2 font-semibold">Aadhaar</th>
-                  <th class="px-3 py-2 font-semibold">Full Address</th>
-                  <th class="px-3 py-2 font-semibold text-right">
-                    Share Capital
-                  </th>
-                  <th class="px-3 py-2 font-semibold">Designation</th>
-                  <th class="px-3 py-2 font-semibold text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (member of members(); track trackMember($index, member)) {
-                <tr class="border-t border-slate-100 align-top">
-                  <td class="px-3 py-2 font-medium text-slate-1000">
-                    {{ member.name }}
-                  </td>
-                  <td class="px-3 py-2 font-mono text-slate-1000">
-                    {{ member.aadhaar }}
-                  </td>
-                  <td class="px-3 py-2 text-slate-1000">
-                    {{ member.address || '—' }}
-                  </td>
-                  <td class="px-3 py-2 text-right font-mono">
-                    ₹{{ member.shareCapital | number : "1.0-2" }}
-                  </td>
-                  <td class="px-3 py-2 text-slate-1000">
-                    {{ member.designation }}
-                  </td>
-                  <td class="px-3 py-2 text-right">
-                    <button
-                      type="button"
-                      class=" border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-1000 hover:text-rose-600"
-                      (click)="removeMember(member.id)"
-                    >
-                      Remove
-                    </button>
-                  </td>
-                </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-          <div
-            class="flex flex-wrap items-center justify-between gap-3  bg-slate-50 px-4 py-3 text-sm font-semibold"
-          >
-            <span [ngClass]="memberCountClasses()"
-              >Total Members: {{ members().length }}</span
-            >
-            <span class="text-slate-1000"
-              >Total Share Capital: ₹{{
-                totalShareCapital() | number : "1.0-2"
-              }}</span
-            >
-          </div>
-          }
-        </div>
-      </section>
-      }
-
-      @if (currentStep() === 'documents') {
-      <section
-        class=" border border-slate-200 bg-white shadow-[0_20px_45px_rgba(15,23,42,0.08)]"
-      >
-        <div class="border-b border-slate-100 px-6 py-5">
-          <div class="flex items-center gap-3 text-slate-1000">
-            <span class="ux-icon text-lg text-sky-600" aria-hidden="true"
-              >file_present</span
-            >
-            <div>
-              <h2 class="text-xl font-semibold">Mandatory Documents</h2>
-              <p class="text-sm text-slate-1000">
-                Upload scans in PDF or image format. Maximum size 5 MB each.
-              </p>
-            </div>
-          </div>
-        </div>
-        <div class="px-6 py-6 grid gap-4 md:grid-cols-2">
-          @for (doc of documentRequirements; track doc.key) {
-          <label
-            class="flex flex-col  border border-slate-200 bg-slate-50 px-4 py-4 text-sm"
-          >
-            <span class="font-semibold text-slate-1000">
-              {{ doc.label }}
-              @if (doc.required) {
-              <span class="text-rose-500">*</span>
+                <label class="form-field">
+                  <span>2(i). Urban Local Body</span>
+                  <select formControlName="urbanLocalBodyCode" class="form-input">
+                    <option value="">Select Local Body</option>
+                    @for (body of ulbLocalBodies(); track body.localbodyCode) {
+                      <option [value]="body.localbodyCode">{{ body.localBodyName }}</option>
+                    }
+                  </select>
+                </label>
+                <label class="form-field">
+                  <span>2(j). Locality or Ward</span>
+                  <select formControlName="localityWardCode" class="form-input">
+                    <option value="">Select Locality/Ward</option>
+                    @for (ward of ulbWards(); track ward.wardCode) {
+                      <option [value]="ward.wardCode">{{ ward.wardName }}</option>
+                    }
+                  </select>
+                </label>
               }
-            </span>
-            <span class="text-xs text-slate-1000">{{
-              doc.helper || "Upload a clear scan."
-            }}</span>
-            <input
-              type="file"
-              class="mt-3 text-xs text-slate-1000"
-              (change)="handleDocumentChange(doc.key, $event)"
-            />
-            @if (documents()[doc.key]) {
-            <div
-              class="mt-3 flex flex-col gap-2  bg-white px-3 py-2 text-xs sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div>
-                <span class="font-medium text-slate-1000">{{
-                  documents()[doc.key]?.name
-                }}</span>
-                @if (documents()[doc.key]?.url) {
-                <div class="text-[11px] text-slate-1000">
-                  <a
-                    class="text-sky-700 underline"
-                    [href]="documents()[doc.key]?.url"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    View saved file
-                  </a>
-                </div>
-                }
-              </div>
-              <button
-                type="button"
-                class="text-rose-500 font-semibold"
-                (click)="clearDocument(doc.key)"
-              >
-                Remove
-              </button>
+
+              <!-- Conditional for Rural -->
+              @if (commonFieldsForm.get('operationAreaLocation')?.value === '2') {
+                <label class="form-field">
+                  <span>2(e). Block *</span>
+                  <select formControlName="blockCode" class="form-input">
+                    <option value="">Select Block</option>
+                    @for (b of blockOptions(); track b.id) {
+                      <option [value]="b.id">{{ b.name }}</option>
+                    }
+                  </select>
+                </label>
+                <label class="form-field">
+                  <span>2(f). Gram Panchayat</span>
+                  <input type="number" formControlName="gramPanchayatCode" class="form-input" />
+                </label>
+                <label class="form-field">
+                  <span>2(g). Village</span>
+                  <input type="number" formControlName="villageCode" class="form-input" />
+                </label>
+              }
+
+              <label class="form-field">
+                <span>2(k). Pin Code *</span>
+                <input type="text" formControlName="pincode" class="form-input" />
+              </label>
+              <label class="form-field col-span-1 md:col-span-2">
+                <span>2(l). Correspondence Address *</span>
+                <input type="text" formControlName="fullAddress" class="form-input" />
+              </label>
             </div>
-            }
-          </label>
+         </fieldset>
+
+        <!-- 3.0 Contact Details -->
+        <fieldset class="border border-slate-200 p-4 rounded bg-slate-50">
+           <legend class="text-lg font-semibold text-slate-700 px-2">3. Contact Details</legend>
+           <div class="grid gap-4 md:grid-cols-3 mt-2">
+             <label class="form-field">
+               <span>3(a). Name *</span>
+               <input type="text" formControlName="contactPerson" class="form-input" />
+             </label>
+             <label class="form-field">
+               <span>3(b). Designation</span>
+               <select formControlName="designation" class="form-input">
+                 <option value="">Select Designation</option>
+                 @for (desig of designations(); track desig.id) {
+                   <option [value]="desig.id">{{ desig.name }}</option>
+                 }
+               </select>
+             </label>
+             <label class="form-field">
+               <span>3(c). Mobile Number *</span>
+               <input type="text" formControlName="mobile" class="form-input" />
+             </label>
+             <label class="form-field">
+               <span>3(d). Landline Number</span>
+               <input type="text" formControlName="landline" class="form-input" />
+             </label>
+             <label class="form-field col-span-1 md:col-span-3">
+               <span>3(e). Email ID *</span>
+               <input type="email" formControlName="email" class="form-input" />
+             </label>
+           </div>
+        </fieldset>
+
+                <!-- 4.0 Sector Details -->
+        <fieldset class="border border-slate-200 p-4 rounded bg-slate-50">
+           <legend class="text-lg font-semibold text-slate-700 px-2">4. Sector Details</legend>
+           <div class="grid gap-4 md:grid-cols-3 mt-2">
+             <label class="form-field col-span-1 md:col-span-3">
+               <span>4(a). Operation Area Location *</span>
+               <select formControlName="operationAreaLocation" class="form-input">
+                 <option value="">Select</option>
+                 <option value="1">Urban</option>
+                 <option value="2">Rural</option>
+                 <option value="3">Both</option>
+               </select>
+             </label>
+
+             <!-- Urban Fields -->
+             @if (commonFieldsForm.get('operationAreaLocation')?.value === '1' || commonFieldsForm.get('operationAreaLocation')?.value === '3') {
+               <div class="col-span-1 md:col-span-3 border-l-4 border-sky-400 pl-4 py-2 space-y-4">
+                 <h4 class="font-semibold text-slate-700">Urban Area Details</h4>
+                 <div class="grid gap-4 md:grid-cols-3">
+                   <label class="form-field col-span-1 md:col-span-3">
+                     <span>4(b)(i). Area of Operation Urban</span>
+                     <!-- Assuming AreaOfOperationId or another field is used here. Let's map to AreaOfOperationId for now -->
+                     <select formControlName="areaOfOperationId" class="form-input">
+                       <option value="">Select Area of Operation</option>
+                       @for (opt of areaOfOperationsUrban(); track opt.id) {
+                         <option [value]="opt.id">{{ opt.name }}</option>
+                       }
+                     </select>
+                   </label>
+                   <label class="form-field">
+                     <span>4(c)(i). District *</span>
+                     <select formControlName="districtCode" class="form-input">
+                       <option value="">Select District</option>
+                       @for (d of districtOptions(); track d.id) {
+                         <option [value]="d.id">{{ d.name }}</option>
+                       }
+                     </select>
+                   </label>
+                   <label class="form-field">
+                     <span>4(c)(ii). Category of Urban Local Body</span>
+                     <input type="number" formControlName="urbanLocalBodyTypeCode" class="form-input" />
+                   </label>
+                   <label class="form-field">
+                     <span>4(c)(iii). Urban Local Body</span>
+                     <input type="number" formControlName="urbanLocalBodyCode" class="form-input" />
+                   </label>
+                   <label class="form-field">
+                     <span>4(c)(iv). Locality or Ward</span>
+                     <input type="number" formControlName="localityWardCode" class="form-input" />
+                   </label>
+                 </div>
+               </div>
+             }
+
+             <!-- Rural Fields -->
+             @if (commonFieldsForm.get('operationAreaLocation')?.value === '2' || commonFieldsForm.get('operationAreaLocation')?.value === '3') {
+               <div class="col-span-1 md:col-span-3 border-l-4 border-emerald-400 pl-4 py-2 space-y-4">
+                 <h4 class="font-semibold text-slate-700">Rural Area Details</h4>
+                 <div class="grid gap-4 md:grid-cols-3">
+                   <label class="form-field col-span-1 md:col-span-3">
+                     <span>4(b)(i). Area of Operation Rural</span>
+                     <!-- Mapping to sectorOfOperationType for Rural Area -->
+                     <select formControlName="sectorOfOperationType" class="form-input">
+                       <option value="">Select Area of Operation</option>
+                       @for (opt of areaOfOperationsRural(); track opt.id) {
+                         <option [value]="opt.id">{{ opt.name }}</option>
+                       }
+                     </select>
+                   </label>
+                   <label class="form-field">
+                     <span>4(c)(i). District *</span>
+                     <select formControlName="districtCode" class="form-input">
+                       <option value="">Select District</option>
+                       @for (d of districtOptions(); track d.id) {
+                         <option [value]="d.id">{{ d.name }}</option>
+                       }
+                     </select>
+                   </label>
+                   <label class="form-field">
+                     <span>4(c)(ii). Block *</span>
+                     <select formControlName="blockCode" class="form-input">
+                       <option value="">Select Block</option>
+                       @for (b of blockOptions(); track b.id) {
+                         <option [value]="b.id">{{ b.name }}</option>
+                       }
+                     </select>
+                   </label>
+                   <label class="form-field">
+                     <span>4(c)(iii). Gram Panchayat</span>
+                     <input type="number" formControlName="gramPanchayatCode" class="form-input" />
+                   </label>
+                   <label class="form-field">
+                     <span>4(c)(iv). Village</span>
+                     <input type="number" formControlName="villageCode" class="form-input" />
+                   </label>
+                 </div>
+               </div>
+             }
+
+             <label class="form-field col-span-1 md:col-span-3 mt-4">
+               <span>4(d). Whether Area of Operation is adjacent to or includes water body? (1=Yes, 0=No)</span>
+               <select formControlName="isCoastal" class="form-input">
+                 <option value="">Select</option>
+                 <option value="1">Yes</option>
+                 <option value="0">No</option>
+               </select>
+             </label>
+
+             @if (commonFieldsForm.get('isCoastal')?.value === '1') {
+               <label class="form-field col-span-1 md:col-span-3">
+                 <span>4(e). Type of water body</span>
+                 <input type="number" formControlName="waterBodyTypeId" class="form-input" />
+               </label>
+             }
+
+             <label class="form-field col-span-1 md:col-span-3 mt-4">
+               <span>4(f). Whether the Society is affiliated to Union/Federation? (1=Yes, 0=No)</span>
+               <select formControlName="isAffiliatedUnion" class="form-input">
+                 <option value="">Select</option>
+                 <option value="1">Yes</option>
+                 <option value="0">No</option>
+               </select>
+             </label>
+
+             @if (commonFieldsForm.get('isAffiliatedUnion')?.value === '1') {
+               <label class="form-field">
+                 <span>4(g). Level of Affiliated Union/Federation</span>
+                 <input type="text" formControlName="affiliatedUnionLevel" class="form-input" />
+               </label>
+               <label class="form-field">
+                 <span>4(h). Name of Affiliated Union/Federation</span>
+                 <input type="text" formControlName="affiliatedUnionName" class="form-input" />
+               </label>
+             }
+           </div>
+        </fieldset>
+         <!-- Member count table is shown automatically in Step 3 from member entries -->
+
+        <!-- 6.0 Financials, 7.0 Dividends, 8.0 Bank Details -->
+        <fieldset class="border border-slate-200 p-4 rounded bg-slate-50 mt-4">
+           <legend class="text-lg font-semibold text-slate-700 px-2">6.0 Financials, 7.0 Dividends, 8.0 Bank Details</legend>
+           <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mt-2">
+
+             <label class="form-field col-span-1 md:col-span-2 lg:col-span-3">
+               <span class="font-semibold text-base">Financial Audit</span>
+             </label>
+
+             <label class="form-field">
+               <span>6(a). Whether Financial Audit has been done?</span>
+               <select formControlName="financialAudit" class="form-input">
+                 <option value="">Select</option>
+                 <option value="1">Yes</option>
+                 <option value="0">No</option>
+               </select>
+             </label>
+
+             @if (commonFieldsForm.get('financialAudit')?.value === '1') {
+               <label class="form-field">
+                 <span>6(b). Year of Latest Audit Completed</span>
+                 <select formControlName="auditCompleteYear" class="form-input">
+                   <option value="">Select</option>
+                   @for (year of auditYears; track year) {
+                     <option [value]="year">{{ year }}</option>
+                   }
+                 </select>
+                 <div class="text-xs text-slate-500 mt-1">Note: - Data after 8(b) will be based on Latest Audit Year</div>
+               </label>
+               <label class="form-field">
+                 <span>6(c). Category of Audit</span>
+                 <select formControlName="categoryAudit" class="form-input">
+                   <option value="">Select</option>
+                   @for (cat of auditCategories(); track cat.id) {
+                     <option [value]="cat.id">{{ cat.name }}</option>
+                   }
+                 </select>
+               </label>
+             }
+
+             <label class="form-field col-span-1 md:col-span-2 lg:col-span-3 mt-4 border-t pt-2 border-slate-200">
+               <span class="font-semibold text-base">Turnover & Profit</span>
+             </label>
+
+             <label class="form-field">
+               <span>7(a). Annual Turnover of the Cooperative Society (in Rs.)</span>
+               <input type="number" step="0.01" formControlName="annualTurnover" class="form-input" />
+             </label>
+             <label class="form-field">
+               <span>7(b). Whether the Cooperative Society is profit making?</span>
+               <select formControlName="isProfitMaking" class="form-input">
+                 <option value="">Select</option>
+                 <option value="1">Yes</option>
+                 <option value="0">No</option>
+               </select>
+             </label>
+             
+             @if (commonFieldsForm.get('isProfitMaking')?.value === '0') {
+               <label class="form-field">
+                 <span>7(c). Net Loss of the Cooperative Society (in Rs.)</span>
+                 <input type="number" step="0.01" formControlName="annualLoss" class="form-input" />
+               </label>
+             }
+
+             <label class="form-field col-span-1 md:col-span-2 lg:col-span-3 mt-4 border-t pt-2 border-slate-200">
+               <span class="font-semibold text-base">Dividends</span>
+             </label>
+
+             <label class="form-field">
+               <span>8(a). Whether the dividend is paid by the Cooperative Society?</span>
+               <select formControlName="isDividendPaid" class="form-input">
+                 <option value="">Select</option>
+                 <option value="1">Yes</option>
+                 <option value="0">No</option>
+               </select>
+             </label>
+
+             @if (commonFieldsForm.get('isDividendPaid')?.value === '1') {
+               <label class="form-field">
+                 <span>8(b). Dividend Rate (%)</span>
+                 <input type="number" step="0.01" formControlName="dividendRate" class="form-input" />
+               </label>
+             }
+
+             <label class="form-field col-span-1 md:col-span-2 lg:col-span-3 mt-4 border-t pt-2 border-slate-200">
+               <span class="font-semibold text-base">Bank & Other Details</span>
+             </label>
+
+             <label class="form-field">
+               <span>9(a). Select the type of bank where the cooperative society have a bank account?</span>
+               <select formControlName="bankType" class="form-input">
+                 <option value="">Select ALL</option>
+                 <option value="1">Cooperative Bank</option>
+                 <option value="2">Commercial Bank</option>
+               </select>
+             </label>
+             <label class="form-field">
+               <span>9(b). Select bank name where the cooperative society has its bank account: -</span>
+               <select formControlName="cooperativeSocietyBankId" class="form-input">
+                 <option value="">Select ALL</option>
+                 <option value="STCB">Stcb</option>
+                 <option value="DCCB">DCCB</option>
+                 <option value="OTHER">Other (Please write the name)</option>
+               </select>
+             </label>
+
+             @if (commonFieldsForm.get('cooperativeSocietyBankId')?.value === 'OTHER') {
+               <label class="form-field">
+                 <span>Other Bank Name</span>
+                 <input type="text" formControlName="otherBank" class="form-input" />
+               </label>
+             }
+
+             <label class="form-field">
+               <span>9(d). is MSME Registered?</span>
+               <select formControlName="isMsmeRegistered" class="form-input">
+                 <option value="">Select</option>
+                 <option value="1">Yes</option>
+                 <option value="0">No</option>
+               </select>
+             </label>
+             
+             <!-- Keeping PAN and GST fields from previous schema just in case, but they are visually below MSME -->
+             <label class="form-field">
+               <span>PAN No</span>
+               <input type="text" formControlName="panNo" class="form-input" />
+             </label>
+             <label class="form-field">
+               <span>GST No</span>
+               <input type="text" formControlName="gstNo" class="form-input" />
+             </label>
+           </div>
+        </fieldset>
+
+      </div>
+
+      <div class="flex items-center justify-between border-t border-slate-100 px-6 py-4">
+        <div></div>
+        <button type="button" class="bg-sky-600 px-6 py-2 text-sm font-semibold text-white shadow hover:bg-sky-700 disabled:bg-slate-300"
+          [disabled]="commonFieldsForm.invalid" (click)="handleNextStep()">
+          Save & Continue →
+        </button>
+      </div>
+    </section>
+    }
+
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         STEP 2: Society-Specific Form
+         ════════════════════════════════════════════════════════════════════ -->
+    @if (currentStep() === 'society-form') {
+    <section class="border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-100 px-6 py-4">
+        <h2 class="text-xl font-semibold text-slate-800">2.0 Society-Specific Form</h2>
+        <p class="text-sm text-slate-500">
+          Sector: <strong>{{ selectedSectorLabel() ?? 'Not selected' }}</strong>
+        </p>
+      </div>
+      <div class="px-6 py-6 space-y-4">
+        <div class="border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <strong>NCD Sector-Specific Fields</strong> — Fill in the fields required for
+          <em>{{ selectedSectorLabel() }}</em> based on NCD API Integration Document.
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-3">
+          @for (field of currentSectorSchema(); track field.key) {
+             @if (field.type === 'text' || field.type === 'number' || field.type === 'date') {
+               <label class="form-field">
+                 <span class="text-sm font-medium text-slate-700">{{ field.label }}</span>
+                 <input [type]="field.type" class="form-input"
+                   [value]="$any(societyFormData())[field.key] ?? ''"
+                   (change)="updateSocietyField(field.key, $any($event.target).value, field.type)" />
+               </label>
+             }
+             @if (field.type === 'boolean') {
+               <label class="form-field">
+                 <span class="text-sm font-medium text-slate-700">{{ field.label }} (1=Yes, 0=No)</span>
+                 <select class="form-input"
+                   [value]="$any(societyFormData())[field.key] ?? ''"
+                   (change)="updateSocietyField(field.key, $any($event.target).value, field.type)">
+                   <option value="">Select</option>
+                   <option value="1">Yes</option>
+                   <option value="0">No</option>
+                 </select>
+               </label>
+             }
+             @if (field.type === 'select') {
+               <label class="form-field">
+                 <span class="text-sm font-medium text-slate-700">{{ field.label }}</span>
+                 <select class="form-input"
+                   [value]="$any(societyFormData())[field.key] ?? ''"
+                   (change)="updateSocietyField(field.key, $any($event.target).value, field.type)">
+                   <option value="">Select</option>
+                   @for (opt of field.options; track opt.value) {
+                     <option [value]="opt.value">{{ opt.label }}</option>
+                   }
+                 </select>
+               </label>
+             }
           }
-        </div>
-        <div class="px-6 pb-6">
-          <div
-            class="space-y-4  border border-slate-200 bg-slate-50 px-5 py-5"
-          >
-            <div
-              class="flex flex-wrap items-start justify-between gap-4 text-slate-1000"
-            >
-              <div>
-                <p class="text-xs uppercasetext-slate-1000">
-                  Estimated Total Payment
-                </p>
-                <p class="mt-2 text-3xl font-semibold">
-                  ₹{{ estimatedRegistrationFee() | number : "1.2-2" }}
-                </p>
-                <p class="text-sm text-slate-1000">
-                  Includes member contribution, share capital levy, and the
-                  applicable act fee.
-                </p>
-              </div>
-              <div class="text-right text-sm text-slate-1000">
-                <p>
-                  <span class="font-semibold text-slate-1000">{{
-                    members().length
-                  }}</span>
-                  members
-                </p>
-                <p>
-                  <span class="font-semibold text-slate-1000"
-                    >₹{{ totalShareCapital() | number : "1.0-2" }}</span
-                  >
-                  total share capital
-                </p>
-              </div>
-            </div>
-            <div class="grid gap-4 md:grid-cols-3 text-sm">
-              <div
-                class=" border border-slate-200 bg-white px-4 py-3"
-              >
-                <p class="text-xs uppercasetext-slate-1000">
-                  Member contribution
-                </p>
-                <p class="mt-2 text-xl font-semibold text-slate-1000">
-                  ₹{{ memberContributionFee() | number : "1.2-2" }}
-                </p>
-                <p class="text-xs text-slate-1000">
-                  ₹10 × {{ members().length }} promoter members
-                </p>
-              </div>
-              <div
-                class=" border border-slate-200 bg-white px-4 py-3"
-              >
-                <p class="text-xs uppercasetext-slate-1000">
-                  Share capital levy
-                </p>
-                <p class="mt-2 text-xl font-semibold text-slate-1000">
-                  ₹{{ shareCapitalAssessmentFee() | number : "1.2-2" }}
-                </p>
-                <p class="text-xs text-slate-1000">
-                  0.1% of ₹{{ totalShareCapital() | number : "1.0-2" }}
-                </p>
-              </div>
-              <div
-                class=" border border-slate-200 bg-white px-4 py-3"
-              >
-                <p class="text-xs uppercasetext-slate-1000">
-                  Applicable Act fee
-                </p>
-                <p class="mt-2 text-xl font-semibold text-slate-1000">
-                  ₹{{ applicableActFeeAmount() | number : "1.2-2" }}
-                </p>
-                <p class="text-xs text-slate-1000">
-                  {{
-                    selectedApplicableAct()
-                      ? selectedApplicableAct()?.actName
-                      : 'Select an act to include its fee.'
-                  }}
-                </p>
-              </div>
-            </div>
-            @if (pendingDocumentsCount()) {
-            <p class=" bg-amber-50 px-4 py-2 text-sm text-amber-700">
-              Upload all required documents before paying.
-              {{ pendingDocumentsCount() }} pending.
-            </p>
-            }
-            <div
-              class="flex flex-wrap items-center justify-between gap-3 text-sm"
-            >
-              <p class="text-slate-1000">
-                Online payments are processed securely via Razorpay sandbox.
-              </p>
-              <!-- <button
-                type="button"
-                class=" bg-emerald-600 px-5 py-2 font-semibold text-white shadow disabled:cursor-not-allowed disabled:bg-slate-300"
-                [disabled]="!canInitiatePayment()"
-                (click)="initiateOnlinePayment()"
-              >
-                {{
-                  paymentProcessing()
-                    ? 'Processing...'
-                    : 'Proceed to Pay Online'
-                }}
-              </button> -->
-              <div class="mt-4">
-                  @if (!paymentDetails()) {
-                  <button
-                    type="button"
-                    class="rounded-md bg-emerald-600 px-5 py-2 font-semibold text-white shadow disabled:cursor-not-allowed disabled:bg-slate-300"
-                    [disabled]="!canInitiatePayment()"
-                    (click)="initiateOnlinePayment()"
-                  >
-                    {{
-                      paymentProcessing()
-                        ? 'Processing...'
-                        : 'Proceed to Pay Online'
-                    }}
-                  </button>
-                  } @else {
-                  <div class="flex items-center gap-2 text-emerald-700 font-semibold">
-                    <span class="ux-icon">check_circle</span>
-                    <span>Payment Completed</span>
-                  </div>
-                  }
-                </div>
-            </div>
-            @if (paymentMessage()) {
-            <p class="text-sm font-semibold text-emerald-600">
-              {{ paymentMessage() }}
-            </p>
-            }
-            @if (paymentError()) {
-            <p class="text-sm font-semibold text-rose-600">
-              {{ paymentError() }}
-            </p>
-            }
-            @if (paymentDetails()) {
-            <div class=" bg-white px-4 py-3 text-sm text-slate-1000">
-              <p>
-                Gateway Reference:
-                <span class="font-semibold text-slate-1000">{{
-                  paymentDetails()?.transactionId
-                }}</span>
-              </p>
-              <p>Share the reference above if support requests it.</p>
-            </div>
-            }
-          </div>
-        </div>
-      </section>
-      }
-
-      @if (currentStep() === 'submit') {
-      <section
-        class=" border border-emerald-200 bg-emerald-50 px-6 py-6 shadow-[0_20px_45px_rgba(15,23,42,0.08)]"
-      >
-        <div class="flex items-center gap-3">
-          <span class="ux-icon text-xl text-emerald-600" aria-hidden="true"
-            >task_alt</span
-          >
-          <div>
-            <h2 class="text-xl font-semibold text-emerald-800">
-              Ready to submit
-            </h2>
-            <p class="text-sm text-emerald-700">
-              Society, members, and documents are captured. Submit to finalize.
-            </p>
-          </div>
-        </div>
-        <div class="mt-4 grid gap-3 text-sm text-emerald-800 md:grid-cols-2">
-          <div class=" bg-white px-4 py-3 shadow-sm">
-            <p class="font-semibold text-slate-1000">Application ID</p>
-            <p class="font-mono text-sm text-slate-1000">
-              {{ applicationId() || 'Not generated' }}
-            </p>
-          </div>
-          <div class=" bg-white px-4 py-3 shadow-sm">
-            <p class="font-semibold text-slate-1000">Members Added</p>
-            <p class="text-slate-1000">{{ members().length }}</p>
-          </div>
-          <div class=" bg-white px-4 py-3 shadow-sm">
-            <p class="font-semibold text-slate-1000">Documents Uploaded</p>
-            <p class="text-slate-1000">
-              {{ uploadedDocumentsCount() }}
-              / {{ documentRequirements.length }}
-            </p>
-          </div>
-          <div class=" bg-white px-4 py-3 shadow-sm">
-            <p class="font-semibold text-slate-1000">Total Share Capital</p>
-            <p class="text-slate-1000">
-              ₹{{ totalShareCapital() | number : "1.0-2" }}
-            </p>
-          </div>
-        </div>
-      </section>
-      }
-
-      <div
-        class="flex flex-wrap items-center justify-between gap-3  border border-slate-200 bg-white px-6 py-5 shadow-sm"
-      >
-        <div>
-          <p class="text-sm font-semibold text-slate-1000">
-            Step {{ currentStepIndex() + 1 }} of {{ steps.length }}
-          </p>
-          <p class="text-xs text-slate-1000">
-            {{ steps[currentStepIndex()]?.caption }}
-          </p>
-        </div>
-        <div class="flex items-center gap-3">
-          <button
-            type="button"
-            class=" border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-1000 shadow-sm hover:border-slate-300 disabled:cursor-not-allowed disabled:opacity-50"
-            (click)="goToPreviousStep()"
-            [disabled]="currentStepIndex() === 0 || isSubmitting()"
-          >
-            Back
-          </button>
-          <button
-            class=" bg-sky-600 px-6 py-2 text-sm font-semibold text-white shadow hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
-            type="submit"
-            [disabled]="isSubmitting()"
-          >
-            {{
-              isSubmitting()
-                ? 'Working...'
-                : currentStep() === 'submit'
-                  ? 'Submit Application'
-                  : 'Save & Continue'
-            }}
-          </button>
         </div>
       </div>
-    </form>
+      <div class="flex items-center justify-between border-t border-slate-100 px-6 py-4">
+        <button type="button" class="border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-600 hover:text-slate-800" (click)="goToPrevStep()">← Back</button>
+        <button type="button" class="bg-sky-600 px-6 py-2 text-sm font-semibold text-white shadow hover:bg-sky-700" (click)="handleNextStep()">Save & Continue →</button>
+      </div>
+    </section>
+    }
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         STEP 3: Members
+         ════════════════════════════════════════════════════════════════════ -->
+    @if (currentStep() === 'members') {
+    <section class="border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-100 px-6 py-4">
+        <h2 class="text-xl font-semibold text-slate-800">Step 3: Member Details</h2>
+        <p class="text-sm text-slate-500 mb-3">Minimum {{ minMembersRequired }} members required. Currently: <strong [ngClass]="memberCountClasses()">{{ members().length }}</strong></p>
+        <!-- Dynamic member count summary table -->
+        @if (members().length > 0) {
+        <div class="overflow-x-auto mb-1">
+          <table class="text-xs text-left border border-slate-200 rounded bg-white">
+            <thead class="bg-slate-100 text-slate-600 font-semibold">
+              <tr>
+                <th class="px-3 py-1.5"></th>
+                @for (cat of memberStats().cats; track cat) {
+                  <th class="px-3 py-1.5 text-center">{{ cat }}</th>
+                }
+                <th class="px-3 py-1.5 text-center font-bold">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (gender of memberStats().genders; track gender) {
+              <tr class="border-t border-slate-100">
+                <td class="px-3 py-1.5 text-slate-600 font-medium">{{ gender }}</td>
+                @for (cat of memberStats().cats; track cat) {
+                  <td class="px-3 py-1.5 text-center">{{ memberStats().count(gender, cat) }}</td>
+                }
+                <td class="px-3 py-1.5 text-center font-semibold">{{ memberStats().rowTotal(gender) }}</td>
+              </tr>
+              }
+              <tr class="border-t-2 border-slate-300 bg-slate-50 font-semibold">
+                <td class="px-3 py-1.5">Total</td>
+                @for (cat of memberStats().cats; track cat) {
+                  <td class="px-3 py-1.5 text-center">{{ memberStats().colTotal(cat) }}</td>
+                }
+                <td class="px-3 py-1.5 text-center font-bold">{{ memberStats().grandTotal }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        }
+      </div>
+      <!-- Add member form -->
+      <div [formGroup]="newMemberForm" class="grid gap-4 px-6 py-5 md:grid-cols-3 border-b border-slate-100">
+        <label class="form-field"><span>Full Name *</span>
+          <input type="text" formControlName="name" class="form-input" />
+          @if (hasMemberError('name')) {<small class="error-text">Name required.</small>}
+        </label>
+        <label class="form-field"><span>Photo *</span>
+          <input type="file" (change)="onFileChange($event, 'photoFile')" accept="image/*" class="form-input text-xs" />
+          @if (hasMemberError('photoFile')) {<small class="error-text">Photo is required.</small>}
+        </label>
+        <label class="form-field"><span>Signature *</span>
+          <input type="file" (change)="onFileChange($event, 'signatureFile')" accept="image/*" class="form-input text-xs" />
+          @if (hasMemberError('signatureFile')) {<small class="error-text">Signature is required.</small>}
+        </label>
+        <label class="form-field"><span>Father's Name *</span>
+          <input type="text" formControlName="fathersName" class="form-input" />
+        </label>
+        <label class="form-field"><span>Age *</span>
+          <input type="number" formControlName="age" class="form-input" min="18" />
+        </label>
+        <label class="form-field"><span>Gender *</span>
+          <select formControlName="gender" class="form-input">
+            <option value="">Select</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other (Transgender)</option>
+          </select>
+        </label>
+        <label class="form-field"><span>Category *</span>
+          <select formControlName="category" class="form-input">
+            <option value="General">General</option>
+            <option value="SC">SC</option>
+            <option value="ST">ST</option>
+            <option value="OBC">OBC</option>
+          </select>
+        </label>
+        <label class="form-field"><span>Occupation *</span>
+          <input type="text" formControlName="occupation" class="form-input" />
+        </label>
+        <label class="form-field"><span>Designation *</span>
+          <select formControlName="designationId" class="form-input">
+            @for (d of memberDesignations; track d.id) {
+            <option [value]="d.id">{{ d.label }}</option>
+            }
+          </select>
+        </label>
+        <label class="form-field"><span>Share Capital (₹) *</span>
+          <input type="number" formControlName="shareCapital" class="form-input" min="1" />
+        </label>
+        <label class="form-field md:col-span-2"><span>Full Address *</span>
+          <textarea rows="2" formControlName="address" class="form-input"></textarea>
+        </label>
+        <div class="md:col-span-3 flex items-center gap-3">
+          <button type="button" class="bg-sky-600 px-5 py-2 text-sm font-semibold text-white hover:bg-sky-700"
+            (click)="addMember()">
+            {{ editingMemberId() ? '✓ Update Member' : '+ Add Member' }}
+          </button>
+          @if (editingMemberId()) {
+            <button type="button" class="border border-slate-300 px-5 py-2 text-sm text-slate-600 hover:text-slate-800"
+              (click)="cancelEdit()">
+              Cancel
+            </button>
+          }
+        </div>
+      </div>
+      <!-- Members table -->
+      @if (members().length > 0) {
+      <div class="overflow-x-auto px-0">
+        <table class="min-w-full text-xs text-left border border-slate-200 rounded bg-white">
+          <thead class="bg-slate-100 text-xs uppercase text-slate-500 border-b border-slate-200">
+            <tr>
+              <th class="px-3 py-2">#</th>
+              <th class="px-3 py-2">Name</th>
+              <th class="px-3 py-2">Gender</th>
+              <th class="px-3 py-2">Category</th>
+              <th class="px-3 py-2">Designation</th>
+              <th class="px-3 py-2 text-right">Share ₹</th>
+              <th class="px-3 py-2 text-center">Files</th>
+              <th class="px-3 py-2 text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (m of members(); track trackMember($index, m); let i = $index) {
+            <tr class="border-t border-slate-100 hover:bg-slate-50 transition-colors">
+              <td class="px-3 py-2 text-slate-400 font-mono">{{ i + 1 }}</td>
+              <td class="px-3 py-2 font-medium text-slate-800">
+                {{ m.name }}
+                <div class="text-[10px] text-slate-400 mt-0.5">{{ m.fathersName ? 'S/O ' + m.fathersName : '' }}</div>
+              </td>
+              <td class="px-3 py-2 text-slate-600">{{ m.gender }}</td>
+              <td class="px-3 py-2">
+                <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold"
+                  [ngClass]="{
+                    'bg-blue-100 text-blue-700': m.category === 'General',
+                    'bg-amber-100 text-amber-700': m.category === 'SC',
+                    'bg-green-100 text-green-700': m.category === 'ST',
+                    'bg-purple-100 text-purple-700': m.category === 'OBC'
+                  }">
+                  {{ m.category ?? 'General' }}
+                </span>
+              </td>
+              <td class="px-3 py-2 text-slate-600">{{ m.designation }}</td>
+              <td class="px-3 py-2 text-right font-medium">₹{{ m.shareCapital | number:'1.0-2' }}</td>
+              <td class="px-3 py-2 text-center">
+                <div class="flex gap-1.5 justify-center">
+                  @if (m.photoFile) {
+                    <button type="button"
+                      class="text-[10px] bg-sky-50 border border-sky-200 text-sky-600 px-1.5 py-0.5 rounded hover:bg-sky-100"
+                      (click)="viewFile(m.photoFile, m.name + ' Photo')">
+                      📷 Photo
+                    </button>
+                  } @else {
+                    <span class="text-[10px] text-slate-300">No photo</span>
+                  }
+                  @if (m.signatureFile) {
+                    <button type="button"
+                      class="text-[10px] bg-emerald-50 border border-emerald-200 text-emerald-600 px-1.5 py-0.5 rounded hover:bg-emerald-100"
+                      (click)="viewFile(m.signatureFile, m.name + ' Signature')">
+                      ✍️ Sign
+                    </button>
+                  } @else {
+                    <span class="text-[10px] text-slate-300">No sign</span>
+                  }
+                </div>
+              </td>
+              <td class="px-3 py-2 text-center">
+                <div class="flex gap-2 justify-center">
+                  <button type="button"
+                    class="text-xs text-sky-600 hover:text-sky-800 font-medium"
+                    (click)="editMember(m)">
+                    Edit
+                  </button>
+                  <button type="button"
+                    class="text-xs text-rose-500 hover:text-rose-700 font-medium"
+                    (click)="removeMember(m.id)">
+                    Remove
+                  </button>
+                </div>
+              </td>
+            </tr>
+            }
+          </tbody>
+          <tfoot class="bg-slate-50 text-xs font-semibold border-t border-slate-200">
+            <tr>
+              <td colspan="5" class="px-3 py-2 text-slate-600">Total: {{ members().length }} members</td>
+              <td class="px-3 py-2 text-right">₹{{ totalShareCapital() | number:'1.0-2' }}</td>
+              <td colspan="2"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      }
+      <div class="flex items-center justify-between border-t border-slate-100 px-6 py-4">
+        <button type="button" class="border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-600 hover:text-slate-800" (click)="goToPrevStep()">← Back</button>
+        <button type="button" class="bg-sky-600 px-6 py-2 text-sm font-semibold text-white shadow hover:bg-sky-700 disabled:bg-slate-300"
+          [disabled]="members().length < minMembersRequired" (click)="handleNextStep()">
+          Save & Continue →
+        </button>
+      </div>
+    </section>
+    }
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         STEP 4: Documents
+         ════════════════════════════════════════════════════════════════════ -->
+    @if (currentStep() === 'documents') {
+    <section class="border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-100 px-6 py-4">
+        <h2 class="text-xl font-semibold text-slate-800">Step 4: Supporting Documents</h2>
+        <p class="text-sm text-slate-500">Upload all mandatory documents (PDF / image, max 5 MB each).</p>
+      </div>
+      <div class="grid gap-4 px-6 py-6 md:grid-cols-3">
+        @for (doc of documentRequirements; track doc.key) {
+        <label class="flex flex-col border border-slate-200 bg-slate-50 px-4 py-4 text-sm cursor-pointer hover:border-sky-300">
+          <span class="font-semibold text-slate-700">{{ doc.label }}
+            @if (doc.required) {<span class="text-rose-500"> *</span>}
+          </span>
+          <span class="text-xs text-slate-400 mt-1">{{ doc.helper ?? 'Upload a clear scan.' }}</span>
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png" class="mt-3 text-xs" (change)="handleDocumentChange(doc.key, $event)" />
+          @if (documents()[doc.key]) {
+          <div class="mt-2 flex items-center justify-between bg-white px-3 py-2 text-xs border border-emerald-200">
+            <span class="text-emerald-700 font-medium">✓ {{ documents()[doc.key]?.name }}</span>
+            <button type="button" class="text-rose-500 hover:text-rose-700" (click)="clearDocument(doc.key)">Remove</button>
+          </div>
+          }
+        </label>
+        }
+      </div>
+      @if (pendingDocumentsCount() > 0) {
+      <div class="mx-6 mb-4 border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+        {{ pendingDocumentsCount() }} required document(s) pending upload.
+      </div>
+      }
+      <div class="flex items-center justify-between border-t border-slate-100 px-6 py-4">
+        <button type="button" class="border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-600" (click)="goToPrevStep()">← Back</button>
+        <button type="button" class="bg-sky-600 px-6 py-2 text-sm font-semibold text-white shadow hover:bg-sky-700 disabled:bg-slate-300"
+          [disabled]="pendingDocumentsCount() > 0" (click)="handleNextStep()">
+          Save & Continue →
+        </button>
+      </div>
+    </section>
+    }
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         STEP 5: Fees & Payment
+         ════════════════════════════════════════════════════════════════════ -->
+    @if (currentStep() === 'fees') {
+    <section class="border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-100 px-6 py-4">
+        <h2 class="text-xl font-semibold text-slate-800">Step 5: Fees & Payment</h2>
+        <p class="text-sm text-slate-500">Two-phase payment: processing fee first, then registration fee after DR approval.</p>
+      </div>
+      <div class="divide-y divide-slate-100">
+
+        <!-- Phase 1: Processing Fee -->
+        <div class="px-6 py-6">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h3 class="text-base font-semibold text-slate-800">Phase 1 — Processing Fee</h3>
+              <p class="mt-1 text-sm text-slate-500">A non-refundable processing fee payable before submission.</p>
+              <p class="mt-3 text-3xl font-bold text-slate-800">₹{{ PROCESSING_FEE_AMOUNT | number }}</p>
+            </div>
+            @if (processingFeePaid()) {
+            <div class="flex items-center gap-2 text-emerald-600 font-semibold text-sm border border-emerald-200 bg-emerald-50 px-4 py-2 rounded">
+              <span class="ux-icon">check_circle</span> Paid
+            </div>
+            } @else {
+            <button type="button"
+              class="bg-emerald-600 px-6 py-2 text-sm font-semibold text-white shadow hover:bg-emerald-700 disabled:bg-slate-300"
+              [disabled]="!canPayProcessingFee()"
+              (click)="initiateProcessingFeePayment()">
+              {{ paymentProcessing() ? 'Processing…' : 'Pay ₹600 Now' }}
+            </button>
+            }
+          </div>
+          @if (processingFeeTxId()) {
+          <p class="mt-2 text-xs text-slate-400">Transaction ID: {{ processingFeeTxId() }}</p>
+          }
+        </div>
+
+        <!-- Phase 2: Registration Fee -->
+        <div class="px-6 py-6" [ngClass]="{'opacity-40 pointer-events-none': !registrationFeeUnlocked()}">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h3 class="text-base font-semibold text-slate-800">Phase 2 — Registration Fee</h3>
+              <p class="mt-1 text-sm text-slate-500">
+                @if (!registrationFeeUnlocked()) {
+                Unlocked after the District Registrar approves your application.
+                } @else {
+                Your application has been approved. Pay the registration fee to complete registration.
+                }
+              </p>
+              @if (registrationFeeAmount() > 0) {
+              <p class="mt-3 text-3xl font-bold text-slate-800">₹{{ registrationFeeAmount() | number }}</p>
+              }
+            </div>
+            @if (registrationFeePaid()) {
+            <div class="flex items-center gap-2 text-emerald-600 font-semibold text-sm border border-emerald-200 bg-emerald-50 px-4 py-2 rounded">
+              <span class="ux-icon">check_circle</span> Paid
+            </div>
+            } @else if (registrationFeeUnlocked()) {
+            <button type="button"
+              class="bg-emerald-600 px-6 py-2 text-sm font-semibold text-white shadow hover:bg-emerald-700 disabled:bg-slate-300"
+              [disabled]="!canPayRegistrationFee()"
+              (click)="initiateRegistrationFeePayment()">
+              {{ paymentProcessing() ? 'Processing…' : 'Pay Registration Fee' }}
+            </button>
+            }
+          </div>
+        </div>
+      </div>
+
+      @if (paymentMessage()) {
+      <div class="mx-6 mb-4 border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{{ paymentMessage() }}</div>
+      }
+      @if (paymentError()) {
+      <div class="mx-6 mb-4 border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{{ paymentError() }}</div>
+      }
+
+      <div class="flex items-center justify-between border-t border-slate-100 px-6 py-4">
+        <button type="button" class="border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-600" (click)="goToPrevStep()">← Back</button>
+        <button type="button"
+          class="bg-sky-600 px-6 py-2 text-sm font-semibold text-white shadow hover:bg-sky-700 disabled:bg-slate-300"
+          [disabled]="!processingFeePaid()"
+          (click)="handleNextStep()">
+          Continue to Review →
+        </button>
+      </div>
+    </section>
+    }
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         STEP 6: Review
+         ════════════════════════════════════════════════════════════════════ -->
+    @if (currentStep() === 'review') {
+    <section class="border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-100 px-6 py-4">
+        <h2 class="text-xl font-semibold text-slate-800">Step 6: Review Application</h2>
+        <p class="text-sm text-slate-500">Application ID: <strong>{{ applicationId() ?? '—' }}</strong></p>
+      </div>
+      <div class="divide-y divide-slate-100">
+        <div class="grid gap-2 px-6 py-4 md:grid-cols-3 text-sm">
+          <div><span class="text-slate-400 text-xs uppercase">Society Name</span><p class="font-medium mt-1">{{ commonFieldsForm.get('cooperativeSocietyName')?.value || '—' }}</p></div>
+          <div><span class="text-slate-400 text-xs uppercase">Type</span><p class="font-medium mt-1">{{ selectedSectorLabel() || '—' }}</p></div>
+          <div><span class="text-slate-400 text-xs uppercase">Members</span><p class="font-medium mt-1">{{ members().length }}</p></div>
+          <div><span class="text-slate-400 text-xs uppercase">Total Share Capital</span><p class="font-medium mt-1">₹{{ totalShareCapital() | number:'1.0-2' }}</p></div>
+          <div><span class="text-slate-400 text-xs uppercase">Processing Fee</span><p class="font-medium mt-1 text-emerald-600">{{ processingFeePaid() ? '✓ Paid' : 'Pending' }}</p></div>
+          <div><span class="text-slate-400 text-xs uppercase">Documents</span><p class="font-medium mt-1">{{ documentRequirements.length - pendingDocumentsCount() }} / {{ documentRequirements.length }} uploaded</p></div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between border-t border-slate-100 px-6 py-4">
+        <button type="button" class="border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-600" (click)="goToPrevStep()">← Back</button>
+        <button type="button" class="bg-sky-600 px-6 py-2 text-sm font-semibold text-white shadow hover:bg-sky-700" (click)="handleNextStep()">
+          Proceed to Submit →
+        </button>
+      </div>
+    </section>
+    }
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         STEP 7: Submit
+         ════════════════════════════════════════════════════════════════════ -->
+    @if (currentStep() === 'submit') {
+    <section class="border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-100 px-6 py-4">
+        <h2 class="text-xl font-semibold text-slate-800">Step 7: Submit Application</h2>
+        <p class="text-sm text-slate-500">Submit your application to the District Registrar for review.</p>
+      </div>
+      <div class="px-6 py-8 text-center space-y-4">
+        <span class="ux-icon text-6xl text-sky-400" aria-hidden="true">send</span>
+        <h3 class="text-xl font-semibold text-slate-800">Ready to Submit?</h3>
+        <p class="text-sm text-slate-500 max-w-lg mx-auto">
+          Once submitted, your application will appear on the District Registrar's dashboard for review.
+          You will be notified when a decision is made.
+        </p>
+        @if (!processingFeePaid()) {
+        <p class="border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 rounded">
+          ⚠ Processing fee of ₹600 must be paid before submission.
+          <button type="button" class="font-semibold underline ml-2" (click)="goToPrevStep()">Go to Fees →</button>
+        </p>
+        }
+      </div>
+      <div class="flex items-center justify-between border-t border-slate-100 px-6 py-4">
+        <button type="button" class="border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-600" (click)="goToPrevStep()">← Back</button>
+        <button type="button"
+          class="bg-emerald-600 px-8 py-2.5 text-sm font-bold text-white shadow hover:bg-emerald-700 disabled:bg-slate-300"
+          [disabled]="!canSubmit()"
+          (click)="handleNextStep()">
+          {{ isSubmitting() ? 'Submitting…' : '✓ Submit Application' }}
+        </button>
+      </div>
+    </section>
+    }
+
   </div>
 </app-portal-shell>
-@if (submitConfirmationOpen()) {
-<div
-  class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 px-4"
-  role="dialog"
-  aria-modal="true"
->
-  <div
-    class="relative w-full max-w-md  bg-white p-8 text-center shadow-[0_25px_60px_rgba(15,23,42,0.2)]"
-  >
-    <button
-      type="button"
-      class="absolute right-4 top-4  p-1 text-slate-1000 hover:text-slate-1000"
-      (click)="closeSubmitConfirmation()"
-    >
-      <span class="ux-icon" aria-hidden="true">close</span>
-      <span class="sr-only">Close</span>
-    </button>
-    <div
-      class="mx-auto mb-4 flex h-16 w-16 items-center justify-center  bg-amber-50 text-amber-600"
-    >
-      <span class="ux-icon text-3xl" aria-hidden="true">help</span>
-    </div>
-    <h3 class="text-xl font-semibold text-slate-1000">Submit application?</h3>
-    <p class="mt-2 text-sm text-slate-1000">
-      Once submitted you won't be able to edit your society details, members,
-      or documents. Please confirm you are ready to proceed.
-    </p>
-    <div class="mt-6 flex flex-col gap-3 sm:flex-row">
-      <button
-        type="button"
-        class=" border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-1000 hover:border-slate-300"
-        (click)="closeSubmitConfirmation()"
-      >
-        Keep Editing
-      </button>
-      <button
-        type="button"
-        class=" bg-sky-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-slate-400"
-        (click)="confirmSubmitApplication()"
-        [disabled]="isSubmitting()"
-      >
-        {{ isSubmitting() ? 'Submitting…' : 'Confirm Submit' }}
-      </button>
-    </div>
-  </div>
-</div>
-}
-
-@if (submitSuccessOpen()) {
-<div
-  class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 px-4"
-  role="dialog"
-  aria-modal="true"
->
-  <div
-    class="relative w-full max-w-md  bg-white p-8 text-center shadow-[0_25px_60px_rgba(15,23,42,0.2)]"
-  >
-    <button
-      type="button"
-      class="absolute right-4 top-4  p-1 text-slate-1000 hover:text-slate-1000"
-      (click)="closeSubmitSuccess()"
-    >
-      <span class="ux-icon" aria-hidden="true">close</span>
-      <span class="sr-only">Close</span>
-    </button>
-    <div
-      class="mx-auto flex h-20 w-20 items-center justify-center  bg-emerald-50 text-emerald-600"
-    >
-      <span class="ux-icon text-4xl" aria-hidden="true">task_alt</span>
-    </div>
-    <h3 class="mt-4 text-2xl font-semibold text-slate-1000">
-      Application submitted
-    </h3>
-    <p class="mt-2 text-sm text-slate-1000">
-      Your application
-      <span class="font-semibold text-slate-1000"
-        >{{ submittedApplicationNumber() || '—' }}</span
-      >
-      has been submitted successfully. We will notify you as it progresses.
-    </p>
-    <div class="mt-6 flex flex-col gap-3 sm:flex-row">
-      <a
-        routerLink="/dashboard/registrations"
-        class=" bg-slate-900 px-5 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-slate-800"
-      >
-        View My Applications
-      </a>
-      <button
-        type="button"
-        class=" border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-1000 hover:border-slate-300"
-        (click)="closeSubmitSuccess()"
-      >
-        Close
-      </button>
-    </div>
-  </div>
-</div>
-}

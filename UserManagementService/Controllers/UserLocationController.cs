@@ -1,3 +1,4 @@
+using Authorization.Common.Authorization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using UserManagementService.DTOs.User;

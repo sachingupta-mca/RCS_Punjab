@@ -63,7 +63,12 @@ export class ProfileComponent implements OnInit {
 
   readonly profileForm = this.fb.group({
     name: ['', [Validators.required]],
+    district: [{ value: '', disabled: true }],
+    block: [{ value: '', disabled: true }],
   });
+
+  /** Block options driven by the selected district */
+  readonly profileBlockOptions = signal<BlockOption[]>([]);
 
   readonly showResetPanel = signal(false);
   readonly resetSubmitting = signal(false);
@@ -228,6 +233,34 @@ export class ProfileComponent implements OnInit {
         const shouldReset = params.get('reset');
         this.showResetPanel.set(shouldReset === '1' || shouldReset === 'true');
       });
+
+    // Update block list whenever district changes
+    this.profileForm.controls.district.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((districtId) => this.onProfileDistrictChange(districtId));
+  }
+
+  /** Called when district dropdown changes — refreshes block options */
+  private onProfileDistrictChange(districtId: string | null): void {
+    const district = this.allDistricts().find((d) => d.id === districtId);
+    const blocks = district?.blocks ?? [];
+    this.profileBlockOptions.set(blocks);
+    const blockControl = this.profileForm.controls.block;
+    if (!blocks.some((b) => b.id === blockControl.value)) {
+      blockControl.setValue('', { emitEvent: false });
+    }
+    this.updateBlockEditState(blocks);
+  }
+
+  private updateDistrictEditState(): void {
+    const canEdit =
+      !this.locationLoading() && this.allDistricts().length > 0;
+    this.setControlDisabledState(this.profileForm.controls.district, !canEdit);
+  }
+
+  private updateBlockEditState(blocks: BlockOption[]): void {
+    const canEdit = !this.locationLoading() && blocks.length > 0;
+    this.setControlDisabledState(this.profileForm.controls.block, !canEdit);
   }
 
   toggleResetPanel(): void {
@@ -421,9 +454,12 @@ export class ProfileComponent implements OnInit {
 
   private buildProfilePayload(): UserUpdatePayload {
     const raw = this.profileForm.getRawValue();
-    return {
+    const payload: UserUpdatePayload = {
       name: raw.name.trim(),
+      district: raw.district ?? '',
+      block: raw.block ?? '',
     };
+    return payload;
   }
 
   private loadUserProfile(): void {
@@ -461,7 +497,12 @@ export class ProfileComponent implements OnInit {
     this.storedProfile.set(profile);
     this.profileForm.patchValue({
       name: profile.name ?? '',
+      district: profile.district ?? '',
+      block: profile.block ?? '',
     });
+    // Trigger block list update based on loaded district
+    this.onProfileDistrictChange(profile.district ?? null);
+    this.updateDistrictEditState();
   }
 
   private registerOtpListeners(): void {
@@ -504,6 +545,10 @@ export class ProfileComponent implements OnInit {
               .flatMap((d) => d.districts)
               .flatMap((d) => d.blocks),
           );
+          // Re-evaluate control states now that location data is available
+          this.updateDistrictEditState();
+          const currentDistrict = this.profileForm.controls.district.value;
+          this.onProfileDistrictChange(currentDistrict || null);
         },
         error: () => {
           this.locationLoading.set(false);
@@ -669,5 +714,16 @@ export class ProfileComponent implements OnInit {
       }
       return matchControl.value === control.value ? null : { [errorKey]: true };
     };
+  }
+
+  private setControlDisabledState(
+    control: AbstractControl,
+    shouldDisable: boolean,
+  ): void {
+    if (shouldDisable && control.enabled) {
+      control.disable({ emitEvent: false });
+    } else if (!shouldDisable && control.disabled) {
+      control.enable({ emitEvent: false });
+    }
   }
 }

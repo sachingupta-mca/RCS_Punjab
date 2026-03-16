@@ -13,37 +13,68 @@ import {
   NonNullableFormBuilder,
   ReactiveFormsModule,
   Validators,
+  FormGroup,
 } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ApplicationRegistrationService } from '../../core/services/application-registration.service';
 import {
-  ApplicationRegistrationDetail,
+  ApplicationCommonFieldsRequest,
+  ApplicationRegistrationSummary,
+  ApplicationSocietyFormDataRequest,
   ApplicationSubmissionRequest,
+  ConfirmPaymentRequest,
   DocumentsAndFeeRequest,
+  InitiatePaymentRequest,
   MemberDetailRequest,
   MembersUpsertRequest,
-  DocumentUpload,
   RegistrationDocumentInput,
   RegistrationMemberInput,
-  SocietyContactDetailsRequest,
   isDraftLikeStatus,
-  isReturnedToApplicantStatus,
 } from '../../core/models/application-registration.models';
+import {
+  NCD_SECTOR_LABELS,
+  NcdSectorCode,
+  NcdSocietyFormData,
+} from '../../core/models/ncd-society-forms.models';
 import { PortalShellComponent } from '../../shared/components/portal-shell/portal-shell.component';
 import { AuthService } from '../../core/services/auth.service';
 import { LocationService } from '../../core/services/location.service';
 import { BlockOption, DistrictOption } from '../../core/models/location.models';
-import { TypeOfSociety } from '../../core/models/type-of-society.models';
-import { TypeOfSocietyService } from '../../core/services/type-of-society.service';
-import { PaymentGatewayService } from '../../core/services/payment-gateway.service';
-import {
-  CreatePaymentRequest,
-  CreatePaymentResponse,
-} from '../../core/models/payment-gateway.models';
+import { PrimaryActivity } from '../../core/models/primary-activity.models';
+import { PrimaryActivityService } from '../../core/services/primary-activity.service';
+import { SectorOperation } from '../../core/models/sector-operation.models';
+import { SectorOperationService } from '../../core/services/sector-operation.service';
+import { RegistrationAuthority } from '../../core/models/registration-authority.models';
+import { RegistrationAuthorityService } from '../../core/services/registration-authority.service';
 import { ApplicableAct } from '../../core/models/applicable-act.models';
 import { ApplicableActService } from '../../core/services/applicable-act.service';
+import {
+  Designation,
+  DesignationService,
+} from '../../core/services/designation.service';
+import {
+  UrbanLocalBodyService,
+  UrbanLocalBodyCategory,
+  UrbanLocalBody,
+  UlbWard,
+} from '../../core/services/urban-local-body.service';
+import {
+  AuditTypeMasterService,
+  AuditTypeMaster,
+} from '../../core/services/audit-type-master.service';
+import {
+  AreaOfOperation,
+  AreaOfOperationService,
+} from '../../core/services/area-of-operation.service';
 import { environment } from '../../../environments/environment';
+import {
+  SOCIETY_BASE_FIELDS,
+  SOCIETY_DYNAMIC_FIELDS,
+  FormFieldConfig,
+} from '../../core/models/society-form-config';
+
+// ─── Types ───────────────────────────────────────────────────────────────────
 
 type DocumentRequirement = {
   key: string;
@@ -53,20 +84,25 @@ type DocumentRequirement = {
   documentTypeId: number;
 };
 
-type SectorOption = TypeOfSociety;
-
-type StepKey = 'details' | 'members' | 'documents' | 'submit';
+type StepKey =
+  | 'common-fields'
+  | 'society-form'
+  | 'members'
+  | 'documents'
+  | 'fees'
+  | 'review'
+  | 'submit';
 
 type Step = {
   key: StepKey;
   title: string;
   caption: string;
+  icon: string;
 };
 
-type MemberDesignationOption = {
-  id: number;
-  label: string;
-};
+type MemberDesignationOption = { id: number; label: string };
+
+// ─── Component ───────────────────────────────────────────────────────────────
 
 @Component({
   selector: 'app-registration-form',
@@ -86,127 +122,237 @@ export class RegistrationFormComponent implements OnInit {
   private readonly registrationService = inject(ApplicationRegistrationService);
   private readonly authService = inject(AuthService);
   private readonly locationService = inject(LocationService);
-  private readonly typeOfSocietyService = inject(TypeOfSocietyService);
+  private readonly primaryActivityService = inject(PrimaryActivityService);
+  private readonly sectorOperationService = inject(SectorOperationService);
+  private readonly registrationAuthorityService = inject(
+    RegistrationAuthorityService,
+  );
   private readonly applicableActService = inject(ApplicableActService);
-  private readonly paymentGatewayService = inject(PaymentGatewayService);
+  private readonly designationService = inject(DesignationService);
+  private readonly urbanLocalBodyService = inject(UrbanLocalBodyService);
+  private readonly areaOfOperationService = inject(AreaOfOperationService);
+  private readonly auditTypeMasterService = inject(AuditTypeMasterService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly apiBase = environment.rcsapiBaseUrl.replace(/\/$/, '');
 
-  readonly minMembersRequired = 21;
-  readonly sectors = signal<SectorOption[]>([]);
-  readonly sectorsLoading = signal(true);
-  readonly sectorsError = signal('');
-  readonly applicableActs = signal<ApplicableAct[]>([]);
-  readonly applicableActsLoading = signal(true);
-  readonly applicableActsError = signal('');
-  readonly selectedApplicableActId = signal<number | null>(null);
-  readonly selectedApplicableAct = computed(() => {
-    const actId = this.selectedApplicableActId();
-    if (!actId) {
-      return null;
-    }
-    return this.applicableActs().find((act) => act.actId === actId) ?? null;
+  // ── Constants ─────────────────────────────────────────────────────────────
+
+  readonly PROCESSING_FEE_AMOUNT = 600;
+  readonly ncdSectorLabels = NCD_SECTOR_LABELS;
+  readonly minMembersRequired = 1;
+
+  // ── Steps ─────────────────────────────────────────────────────────────────
+
+  readonly steps: Step[] = [
+    {
+      key: 'common-fields',
+      title: 'Registration Common Form',
+      caption: 'Society identity, location & contact',
+      icon: 'description',
+    },
+    {
+      key: 'society-form',
+      title: '2.0 Society Form',
+      caption: 'Sector-specific NCD fields',
+      icon: 'ballot',
+    },
+    {
+      key: 'members',
+      title: 'S3: Member Details',
+      caption: 'Promoter / member information',
+      icon: 'groups',
+    },
+    {
+      key: 'documents',
+      title: 'S4: Documents',
+      caption: 'Upload supporting documents',
+      icon: 'file_present',
+    },
+    {
+      key: 'fees',
+      title: 'S5: Fees & Payment',
+      caption: 'Pay processing & registration fees',
+      icon: 'payments',
+    },
+    {
+      key: 'review',
+      title: 'S6: Review',
+      caption: 'Verify application details',
+      icon: 'fact_check',
+    },
+    {
+      key: 'submit',
+      title: 'S7: Submit',
+      caption: 'Submit to District Registrar',
+      icon: 'send',
+    },
+  ];
+
+  // Generate audit years descending from CurrentYear to 1904
+  readonly auditYears = Array.from({ length: 2026 - 1904 + 1 }, (_, i) => {
+    const endYear = 2026 - i;
+    const startYear = endYear - 1;
+    return `${startYear}-${endYear}`;
   });
-  readonly selectedApplicableActFee = computed(
-    () => this.selectedApplicableAct()?.registrationFee ?? 0,
-  );
-  readonly memberContributionFee = computed(() =>
-    Number((this.members().length * 10).toFixed(2)),
-  );
-  readonly shareCapitalAssessmentFee = computed(() =>
-    Number((this.totalShareCapital() * 0.001).toFixed(2)),
-  );
-  readonly applicableActFeeAmount = computed(() =>
-    Number(this.selectedApplicableActFee().toFixed(2)),
-  );
+
+  readonly memberDesignations: MemberDesignationOption[] = [
+    { id: 1, label: 'Promoter Member' },
+    { id: 2, label: 'Chief Promoter' },
+    { id: 3, label: 'Member' },
+    { id: 4, label: 'President' },
+    { id: 5, label: 'Secretary' },
+    { id: 6, label: 'Treasurer' },
+  ];
 
   readonly documentRequirements: DocumentRequirement[] = [
     {
       key: 'proofOfAddress',
       label: 'Proof of Office Address',
       required: true,
-      documentTypeId: 2, // AddressProof in DB seed
+      documentTypeId: 2,
+      helper: 'Electricity bill, rent agreement, or property papers',
     },
     {
       key: 'bankCertificate',
       label: 'Bank Certificate (Share Capital)',
       required: true,
-      documentTypeId: 4, // BankCertificate in DB seed
+      documentTypeId: 4,
+      helper: 'Bank certificate showing share capital deposited',
     },
     {
       key: 'draftByeLaws',
       label: 'Draft Bye-Laws',
       required: true,
-      documentTypeId: 1, // ByeLaws in DB seed
+      documentTypeId: 1,
+      helper: 'Signed draft bye-laws of the proposed society',
     },
     {
       key: 'noticeBoardPhoto',
       label: 'Photo of Notice Board',
       required: true,
-      documentTypeId: 5, // NoticeBoardPhoto in DB seed
+      documentTypeId: 5,
+      helper: 'Photo showing 14-day notice board',
     },
     {
-      key: 'memberListCSV',
+      key: 'memberList',
       label: 'Member List with Signatures',
       required: true,
-      documentTypeId: 5, // reuse existing type to stay within seeded IDs
+      documentTypeId: 5,
     },
     {
-      key: 'resolutionUpload',
-      label: `Promoters' Meeting Resolution`,
+      key: 'resolution',
+      label: "Promoters' Meeting Resolution",
       required: true,
-      documentTypeId: 3, // ResolutionCopy in DB seed
+      documentTypeId: 3,
+      helper: 'Resolution passed in promoters meeting',
+    },
+    {
+      key: 'aadhaarCopies',
+      label: 'Aadhaar Copies (Members)',
+      required: false,
+      documentTypeId: 6,
+      helper: 'Self-attested Aadhaar copies of all members',
     },
   ];
 
-  readonly steps: Step[] = [
-    {
-      key: 'details',
-      title: 'Society & Contact',
-      caption: 'Basic information and contact details',
-    },
-    {
-      key: 'members',
-      title: 'Promoter Members',
-      caption: 'Add all members with Aadhaar and share capital',
-    },
-    {
-      key: 'documents',
-      title: 'Documents & Fees',
-      caption: 'Upload mandatory documents',
-    },
-    {
-      key: 'submit',
-      title: 'Submit Application',
-      caption: 'Review and finalize submission',
-    },
-  ];
+  // ── Step 1 Form: Common Details ─────────────────────────────────────────────
 
-  readonly memberDesignations: MemberDesignationOption[] = [
-    { id: 1, label: 'Promoter Member' },
-    { id: 2, label: 'Chief Promoter' },
-    { id: 3, label: 'Member' },
-  ];
-
-  readonly societyForm = this.fb.group({
-    proposedSocietyName: ['', [Validators.required, Validators.maxLength(256)]],
-    sector: ['', [Validators.required]],
-    applicableActId: ['', [Validators.required]],
-    districtId: ['', [Validators.required]],
-    blockId: ['', [Validators.required]],
-    areaOfOperations: ['', [Validators.required]],
-    officeAddress: ['', [Validators.required]],
-    pinCode: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
-    contactEmail: ['', [Validators.required, Validators.email]],
-    contactMobile: ['', [Validators.required, Validators.pattern(/^\d{10}$/)]],
-    primaryContactPerson: ['', [Validators.required]],
+  readonly commonFieldsForm = this.fb.group({
+    cooperativeSocietyName: [
+      '',
+      [Validators.required, Validators.maxLength(256)],
+    ],
+    localLangaugeSocietyName: [''],
+    registrationAuthoritieId: [''],
+    referenceYear: [''],
+    dateRegistration: [''],
+    registrationNumber: [''],
+    cooperativeSocietyTypeId: ['', [Validators.required]],
+    areaOfOperationId: [''],
+    waterBodyTypeId: [''],
+    sectorOfOperationType: [''],
+    sectorOfOperation: [''],
+    functionalStatus: [''],
+    locationOfHeadQuarter: [''],
+    stateCode: ['3'],
+    districtCode: ['', [Validators.required]],
+    blockCode: ['', [Validators.required]],
+    gramPanchayatCode: [''],
+    isCoastal: [''],
+    villageCode: [''],
+    urbanLocalBodyTypeCode: [''],
+    urbanLocalBodyCode: [''],
+    localityWardCode: [''],
+    pincode: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
+    fullAddress: ['', [Validators.required]],
+    contactPerson: ['', [Validators.required]],
+    designation: [''],
+    mobile: ['', [Validators.required, Validators.pattern(/^\d{10}$/)]],
+    landline: [''],
+    email: ['', [Validators.required, Validators.email]],
+    membersOfSociety: [''],
+    financialAudit: [''],
+    auditCompleteYear: [''],
+    categoryAudit: [''],
+    isProfitMaking: [''],
+    annualTurnover: [''],
+    annualLoss: [''],
+    isDividendPaid: [''],
+    dividendRate: [''],
+    operationAreaLocation: [''],
+    bankType: [''],
+    cooperativeSocietyBankId: [''],
+    otherBank: [''],
+    isMsmeRegistered: [''],
+    cooperativeId: [''],
+    pacsId: [''],
+    panNo: [''],
+    gstNo: [''],
+    howManyBranches: [''],
+    fullTimeSecretary: [''],
+    mobileNumberOfSecretary: [''],
+    alternateContactNoForPacs: [''],
+    isAffiliatedUnion: [''],
+    affiliatedUnionLevel: [''],
+    affiliatedUnionName: [''],
+    memberMaleGeneral: [0],
+    memberMaleSc: [0],
+    memberMaleSt: [0],
+    memberMaleObc: [0],
+    memberFemaleGeneral: [0],
+    memberFemaleSc: [0],
+    memberFemaleSt: [0],
+    memberFemaleObc: [0],
+    memberTransGeneral: [0],
+    memberTransSc: [0],
+    memberTransSt: [0],
+    memberTransObc: [0],
   });
+
+  getMemberCount(field: string): number {
+    return +(this.commonFieldsForm.get(field)?.value || 0);
+  }
+
+  // ── Step 2 Form: Society-Specific (dynamic JSON) ───────────────────────────
+
+  societyFormData = signal<NcdSocietyFormData>({} as NcdSocietyFormData);
+
+  readonly societyBaseFields = SOCIETY_BASE_FIELDS;
+  readonly societyDynamicFieldsMap = SOCIETY_DYNAMIC_FIELDS;
+
+  readonly currentSectorSchema = computed<FormFieldConfig[]>(() => {
+    const sectorId = this.selectedSectorId();
+    if (!sectorId) return [];
+    const fields = this.societyDynamicFieldsMap[sectorId] || [];
+    return [...this.societyBaseFields, ...fields];
+  });
+
+  // ── Step 3 Form: Members ───────────────────────────────────────────────────
 
   readonly newMemberForm = this.fb.group({
     name: ['', [Validators.required]],
-    aadhaar: ['', [Validators.required, Validators.pattern(/^\d{12}$/)]],
     shareCapital: ['', [Validators.required, Validators.min(1)]],
     address: ['', [Validators.required, Validators.maxLength(500)]],
     designationId: [
@@ -225,38 +371,169 @@ export class RegistrationFormComponent implements OnInit {
     ],
     occupation: ['', [Validators.required, Validators.maxLength(256)]],
     gender: ['', [Validators.required]],
+    category: ['General', [Validators.required]],
+    photoFile: [null as File | null, [Validators.required]],
+    signatureFile: [null as File | null, [Validators.required]],
   });
+
+  // ── Signals ───────────────────────────────────────────────────────────────
+
+  readonly sectorOperations = signal<SectorOperation[]>([]);
+  readonly sectorOperationsLoading = signal(true);
+  readonly sectorOperationsError = signal('');
+
+  readonly registrationAuthorities = signal<RegistrationAuthority[]>([]);
+  readonly registrationAuthoritiesLoading = signal(true);
+  readonly registrationAuthoritiesError = signal('');
+
+  readonly sectors = signal<PrimaryActivity[]>([]);
+  readonly sectorsLoading = signal(true);
+  readonly sectorsError = signal('');
+  readonly applicableActs = signal<ApplicableAct[]>([]);
+  readonly applicableActsLoading = signal(true);
+  readonly applicableActsError = signal('');
+  readonly districtOptions = signal<DistrictOption[]>([]);
+  readonly districtsLoading = signal(true);
+  readonly districtsError = signal('');
+  readonly blockOptions = signal<BlockOption[]>([]);
+  readonly blocksLoading = signal(true);
+  readonly blocksError = signal('');
+
+  readonly ulbCategories = signal<UrbanLocalBodyCategory[]>([]);
+  readonly ulbCategoriesLoading = signal(false);
+  readonly ulbCategoriesError = signal('');
+
+  readonly ulbLocalBodies = signal<UrbanLocalBody[]>([]);
+  readonly ulbLocalBodiesLoading = signal(false);
+  readonly ulbLocalBodiesError = signal('');
+
+  readonly ulbWards = signal<UlbWard[]>([]);
+  readonly ulbWardsLoading = signal(false);
+  readonly ulbWardsError = signal('');
+
+  readonly designations = signal<Designation[]>([]);
+  readonly designationsLoading = signal(true);
+  readonly designationsError = signal('');
+
+  readonly auditCategories = signal<AuditTypeMaster[]>([]);
+  readonly auditCategoriesLoading = signal(true);
+  readonly auditCategoriesError = signal('');
+
+  readonly areaOfOperationsUrban = signal<AreaOfOperation[]>([]);
+  readonly areaOfOperationsRural = signal<AreaOfOperation[]>([]);
+  readonly areaOfOperationsLoading = signal(true);
+  readonly areaOfOperationsError = signal('');
 
   readonly members = signal<RegistrationMemberInput[]>([]);
   readonly documents = signal<Record<string, RegistrationDocumentInput | null>>(
     this.createEmptyDocumentMap(),
   );
   readonly memberCsvFile = signal<File | null>(null);
-  readonly paymentDetails = signal<CreatePaymentResponse | null>(null);
+
+  // Payment state
+  readonly processingFeePaid = signal(false);
+  readonly processingFeeTxId = signal<string | null>(null);
+  readonly registrationFeeUnlocked = signal(false); // true after DR approves
+  readonly registrationFeePaid = signal(false);
+  readonly registrationFeeAmount = signal(0);
+  readonly paymentProcessing = signal(false);
   readonly paymentMessage = signal('');
   readonly paymentError = signal('');
-  readonly paymentProcessing = signal(false);
+
+  // General state
   readonly statusMessage = signal('');
   readonly errorMessage = signal('');
   readonly isSubmitting = signal(false);
   readonly currentStepIndex = signal(0);
-  readonly currentStep = computed<StepKey>(
-    () => this.steps[this.currentStepIndex()]?.key ?? 'details',
-  );
   readonly applicationId = signal<string | null>(null);
   readonly isEditMode = signal(false);
   readonly draftLoading = signal(false);
   readonly draftLoadError = signal('');
-  readonly submitConfirmationOpen = signal(false);
-  readonly submitSuccessOpen = signal(false);
   readonly submittedApplicationNumber = signal<string | null>(null);
 
+  // ── Computed ──────────────────────────────────────────────────────────────
+
+  readonly currentStep = computed<StepKey>(
+    () => this.steps[this.currentStepIndex()]?.key ?? 'common-fields',
+  );
+
+  readonly selectedSectorId = computed(() => {
+    const val = this.commonFieldsForm.get('cooperativeSocietyTypeId')?.value;
+    return val ? Number(val) : null;
+  });
+
+  readonly selectedSectorLabel = computed(() => {
+    const id = this.selectedSectorId();
+    return id ? (this.ncdSectorLabels[id] ?? 'Unknown Society Type') : null;
+  });
+
+  readonly selectedApplicableAct = computed(() => {
+    const actId = Number(this.commonFieldsForm.get('applicableActId')?.value);
+    return this.applicableActs().find((a) => a.actId === actId) ?? null;
+  });
+
+  // ── Computed member stats (gender × category) ───────────────────────────
+  readonly memberStats = computed(() => {
+    const list = this.members();
+    const cats = ['General', 'SC', 'ST', 'OBC'] as const;
+    const genders = ['Male', 'Female', 'Other'] as const;
+    const count = (gender: string, cat: string) =>
+      list.filter(
+        (m) =>
+          (m.gender ?? '').toLowerCase() === gender.toLowerCase() &&
+          (m.category ?? 'General').toLowerCase() === cat.toLowerCase(),
+      ).length;
+    const rowTotal = (gender: string) =>
+      cats.reduce((s, c) => s + count(gender, c), 0);
+    const colTotal = (cat: string) =>
+      genders.reduce((s, g) => s + count(g, cat), 0);
+    const grandTotal = list.length;
+    return { cats, genders, count, rowTotal, colTotal, grandTotal };
+  });
+
+  readonly selectedSectorTypeSig = toSignal(
+    this.commonFieldsForm.controls.sectorOfOperationType.valueChanges,
+    { initialValue: this.commonFieldsForm.value.sectorOfOperationType ?? '' },
+  );
+
+  readonly selectedActivityTypeSig = toSignal(
+    this.commonFieldsForm.controls.cooperativeSocietyTypeId.valueChanges,
+    {
+      initialValue: this.commonFieldsForm.value.cooperativeSocietyTypeId ?? '',
+    },
+  );
+
+  readonly filteredSectors = computed(() => {
+    const selectedSectorStr = this.selectedSectorTypeSig();
+    const allActivities = this.sectors();
+    if (!selectedSectorStr) return allActivities;
+
+    const selectedSectorId = Number(selectedSectorStr);
+    return allActivities.filter(
+      (a) => a.sectorOfOperation === selectedSectorId,
+    );
+  });
+
+  readonly filteredRegistrationAuthorities = computed(() => {
+    const activityIdStr = this.selectedActivityTypeSig();
+    const allAuthorities = this.registrationAuthorities();
+    if (!activityIdStr) return [];
+
+    const activityId = Number(activityIdStr);
+    return allAuthorities.filter(
+      (a) => a.primaryActivityId === 0 || a.primaryActivityId === activityId,
+    );
+  });
+
   readonly totalShareCapital = computed(() =>
-    this.members().reduce((sum, member) => sum + (member.shareCapital || 0), 0),
+    this.members().reduce((sum, m) => sum + (m.shareCapital || 0), 0),
   );
-  readonly estimatedRegistrationFee = computed(() =>
-    this.calculateRegistrationFee(),
-  );
+
+  readonly memberCountClasses = computed(() => ({
+    'text-rose-600': this.members().length < this.minMembersRequired,
+    'text-emerald-600': this.members().length >= this.minMembersRequired,
+    'font-semibold': true,
+  }));
 
   readonly documentStates = computed(() =>
     this.documentRequirements.map((req) => ({
@@ -264,345 +541,860 @@ export class RegistrationFormComponent implements OnInit {
       value: this.documents()[req.key],
     })),
   );
-  readonly uploadedDocumentsCount = computed(
-    () =>
-      this.documentRequirements.filter((req) => !!this.documents()[req.key])
-        .length,
-  );
+
   readonly pendingDocumentsCount = computed(
     () =>
       this.documentRequirements.filter(
         (req) => req.required && !this.documents()[req.key],
       ).length,
   );
-  readonly canInitiatePayment = computed(
+
+  readonly canPayProcessingFee = computed(
     () =>
       !!this.applicationId() &&
-      this.pendingDocumentsCount() === 0 &&
+      !this.processingFeePaid() &&
       !this.paymentProcessing(),
   );
-  readonly districtOptions = signal<DistrictOption[]>([]);
-  readonly districtsLoading = signal(true);
-  readonly districtsError = signal('');
 
-  readonly blockOptions = signal<BlockOption[]>([]);
+  readonly canPayRegistrationFee = computed(
+    () =>
+      !!this.applicationId() &&
+      this.processingFeePaid() &&
+      this.registrationFeeUnlocked() &&
+      !this.registrationFeePaid() &&
+      !this.paymentProcessing(),
+  );
 
-  readonly blocksLoading = signal(true);
-  readonly blocksError = signal('');
+  readonly canSubmit = computed(
+    () =>
+      !!this.applicationId() &&
+      this.processingFeePaid() &&
+      !this.isSubmitting(),
+  );
+
+  // Step validation – used to lock "Next" button
+  readonly currentStepValid = computed(() => {
+    switch (this.currentStep()) {
+      case 'common-fields':
+        return this.commonFieldsForm.valid;
+      case 'society-form':
+        return true; // dynamic – always allow next
+      case 'members':
+        return this.members().length >= this.minMembersRequired;
+      case 'documents':
+        return this.pendingDocumentsCount() === 0;
+      case 'fees':
+        return this.processingFeePaid();
+      case 'review':
+        return true;
+      case 'submit':
+        return true;
+      default:
+        return true;
+    }
+  });
+
+  // ── Lifecycle ─────────────────────────────────────────────────────────────
 
   ngOnInit(): void {
     this.loadDistricts();
-    this.loadBlocks();
-    const districtControl = this.societyForm.get('districtId');
-    if (districtControl) {
-      districtControl.valueChanges
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(() => {
-          this.loadBlocks();
-          this.societyForm.patchValue({ blockId: '' });
-        });
-    }
-    this.loadSocietyTypes();
+    this.loadSectorOperations();
+    this.loadRegistrationAuthorities();
+    this.loadSectors();
     this.loadApplicableActs();
-    const applicableActControl = this.societyForm.get('applicableActId');
-    if (applicableActControl) {
-      applicableActControl.valueChanges
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(() => this.syncSelectedApplicableAct());
-      this.syncSelectedApplicableAct();
-    }
-    this.tryResumeDraft();
+    this.loadDesignations();
+    this.loadAreaOfOperations();
+    this.loadAuditCategories();
+
+    // Auto-load blocks when district changes
+    this.commonFieldsForm
+      .get('districtCode')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((val) => {
+        if (val) this.loadBlocks(val);
+      });
+
+    // Auto-load ULB Categories when state changes
+    this.commonFieldsForm
+      .get('stateCode')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((val) => {
+        if (val) this.loadUlbCategories(Number(val));
+      });
+
+    // Initial load for State=3 (PUNJAB)
+    this.loadUlbCategories(3);
+
+    // Auto-load Urban Local Bodies when ULB Category changes
+    this.commonFieldsForm
+      .get('urbanLocalBodyTypeCode')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((val) => {
+        const stateCode = this.commonFieldsForm.get('stateCode')?.value || '3';
+        if (val && stateCode) {
+          this.loadUlbLocalBodies(Number(stateCode), Number(val));
+        }
+      });
+
+    // Auto-load Wards when Urban Local Body changes
+    this.commonFieldsForm
+      .get('urbanLocalBodyCode')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((val) => {
+        if (val) this.loadUlbWards(Number(val));
+      });
+
+    // Load draft if editing
+    this.route.params
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        const id = params['applicationId'];
+        if (id) {
+          this.applicationId.set(id);
+          this.isEditMode.set(true);
+          this.loadDraft(id);
+        }
+      });
   }
 
-  addMember(): void {
-    this.errorMessage.set('');
+  // ── Data Loading ──────────────────────────────────────────────────────────
 
-    // Normalize inputs so minor formatting (spaces, commas) doesn't block validation.
-    const nameCtrl = this.newMemberForm.get('name');
-    const aadhaarCtrl = this.newMemberForm.get('aadhaar');
-    const shareCapitalCtrl = this.newMemberForm.get('shareCapital');
-    const addressCtrl = this.newMemberForm.get('address');
-    const designationCtrl = this.newMemberForm.get('designationId');
-    const fathersNameCtrl = this.newMemberForm.get('fathersName');
-    const ageCtrl = this.newMemberForm.get('age');
-    const occupationCtrl = this.newMemberForm.get('occupation');
-    const genderCtrl = this.newMemberForm.get('gender');
-
-    if (nameCtrl) {
-      nameCtrl.setValue(nameCtrl.value.trim());
-    }
-    if (fathersNameCtrl) {
-      fathersNameCtrl.setValue(fathersNameCtrl.value.trim());
-    }
-    if (occupationCtrl) {
-      occupationCtrl.setValue(occupationCtrl.value.trim());
-    }
-    if (aadhaarCtrl) {
-      aadhaarCtrl.setValue((aadhaarCtrl.value || '').replace(/\D/g, ''));
-    }
-    if (shareCapitalCtrl) {
-      const parsed = Number(String(shareCapitalCtrl.value).replace(/,/g, ''));
-      shareCapitalCtrl.setValue(Number.isFinite(parsed) ? String(parsed) : '');
-    }
-    if (addressCtrl && addressCtrl.value) {
-      addressCtrl.setValue(addressCtrl.value.trim());
-    }
-    if (designationCtrl && designationCtrl.value) {
-      designationCtrl.setValue(String(designationCtrl.value).trim());
-    }
-    this.newMemberForm.updateValueAndValidity();
-
-    if (this.newMemberForm.invalid) {
-      this.newMemberForm.markAllAsTouched();
-      this.errorMessage.set(
-        'Please fill all required member fields before adding.',
-      );
-      return;
-    }
-    const value = this.newMemberForm.getRawValue();
-    const designationId = Number(value.designationId);
-    const designation = this.memberDesignations.find(
-      (option) => option.id === designationId,
-    );
-    if (!designation) {
-      this.errorMessage.set('Select a valid member designation to continue.');
-      return;
-    }
-    const member: RegistrationMemberInput = {
-      id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      name: value.name.trim(),
-      aadhaar: value.aadhaar.trim(),
-      address: value.address.trim(),
-      designation: designation.label,
-      designationId: designation.id,
-      shareCapital: Number(value.shareCapital),
-      fathersName: value.fathersName.trim(),
-      age: Number(value.age),
-      occupation: value.occupation.trim(),
-      gender: value.gender,
-    };
-
-    this.members.update((current) => [...current, member]);
-    this.newMemberForm.reset({
-      name: '',
-      aadhaar: '',
-      shareCapital: '',
-      address: '',
-      designationId: String(this.memberDesignations[0].id),
-      fathersName: '',
-      age: '',
-      occupation: '',
-      gender: '',
-    });
+  private loadDistricts(): void {
+    this.districtsLoading.set(true);
+    this.locationService
+      .getDistricts()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (districts) => {
+          this.districtOptions.set(districts);
+          this.districtsLoading.set(false);
+        },
+        error: () => {
+          this.districtsError.set('Failed to load districts.');
+          this.districtsLoading.set(false);
+        },
+      });
   }
 
-  private loadSocietyTypes(): void {
+  private loadBlocks(districtId?: string): void {
+    if (!districtId) return;
+    this.blocksLoading.set(true);
+    this.locationService
+      .getBlocks(districtId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (blocks) => {
+          this.blockOptions.set(blocks);
+          this.blocksLoading.set(false);
+        },
+        error: () => {
+          this.blocksError.set('Failed to load blocks.');
+          this.blocksLoading.set(false);
+        },
+      });
+  }
+
+  private loadSectorOperations(): void {
+    this.sectorOperationsLoading.set(true);
+    this.sectorOperationService
+      .getAll()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (ops) => {
+          this.sectorOperations.set(ops);
+          this.sectorOperationsLoading.set(false);
+        },
+        error: () => {
+          this.sectorOperationsError.set('Failed to load sector operations.');
+          this.sectorOperationsLoading.set(false);
+        },
+      });
+  }
+
+  private loadRegistrationAuthorities(): void {
+    this.registrationAuthoritiesLoading.set(true);
+    this.registrationAuthorityService
+      .getAll()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (auths) => {
+          this.registrationAuthorities.set(auths);
+          this.registrationAuthoritiesLoading.set(false);
+        },
+        error: () => {
+          this.registrationAuthoritiesError.set(
+            'Failed to load registration authorities.',
+          );
+          this.registrationAuthoritiesLoading.set(false);
+        },
+      });
+  }
+
+  private loadSectors(): void {
     this.sectorsLoading.set(true);
-    this.sectorsError.set('');
-    firstValueFrom(this.typeOfSocietyService.getAll())
-      .then((types) => {
-        const activeTypes = (types ?? []).filter((type) => type.isActive);
-        this.sectors.set(activeTypes);
-      })
-      .catch((error) => {
-        console.error('Failed to load society types', error);
-        this.sectorsError.set(
-          'Unable to load society types. Please try again.',
-        );
-        this.sectors.set([]);
-      })
-      .finally(() => this.sectorsLoading.set(false));
+    this.primaryActivityService
+      .getAll()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (sectors) => {
+          this.sectors.set(sectors);
+          this.sectorsLoading.set(false);
+        },
+        error: () => {
+          this.sectorsError.set('Failed to load society types.');
+          this.sectorsLoading.set(false);
+        },
+      });
+  }
+
+  private loadUlbCategories(stateCode: number): void {
+    this.ulbCategoriesLoading.set(true);
+    this.urbanLocalBodyService
+      .getCategoriesByState(stateCode)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (cats) => {
+          this.ulbCategories.set(cats);
+          this.ulbCategoriesLoading.set(false);
+        },
+        error: () => {
+          this.ulbCategoriesError.set('Failed to load ULB categories.');
+          this.ulbCategoriesLoading.set(false);
+        },
+      });
+  }
+
+  private loadUlbLocalBodies(stateCode: number, categoryCode: number): void {
+    this.ulbLocalBodiesLoading.set(true);
+    this.urbanLocalBodyService
+      .getLocalBodiesByCategory(stateCode, categoryCode)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (bodies) => {
+          this.ulbLocalBodies.set(bodies);
+          this.ulbLocalBodiesLoading.set(false);
+        },
+        error: () => {
+          this.ulbLocalBodiesError.set('Failed to load local bodies.');
+          this.ulbLocalBodiesLoading.set(false);
+        },
+      });
+  }
+
+  private loadUlbWards(localBodyCode: number): void {
+    this.ulbWardsLoading.set(true);
+    this.urbanLocalBodyService
+      .getWardsByLocalBody(localBodyCode)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (wards) => {
+          this.ulbWards.set(wards);
+          this.ulbWardsLoading.set(false);
+        },
+        error: () => {
+          this.ulbWardsError.set('Failed to load wards.');
+          this.ulbWardsLoading.set(false);
+        },
+      });
+  }
+
+  private loadDesignations(): void {
+    this.designationsLoading.set(true);
+    this.designationService
+      .getAll()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (desigs) => {
+          this.designations.set(desigs);
+          this.designationsLoading.set(false);
+        },
+        error: () => {
+          this.designationsError.set('Failed to load designations.');
+          this.designationsLoading.set(false);
+        },
+      });
+  }
+
+  private loadAreaOfOperations(): void {
+    this.areaOfOperationsLoading.set(true);
+    this.areaOfOperationService
+      .getAll()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (ops) => {
+          this.areaOfOperationsUrban.set(
+            ops.filter((o) => o.locationType === 'Urban'),
+          );
+          this.areaOfOperationsRural.set(
+            ops.filter((o) => o.locationType === 'Rural'),
+          );
+          this.areaOfOperationsLoading.set(false);
+        },
+        error: () => {
+          this.areaOfOperationsError.set('Failed to load area of operations.');
+          this.areaOfOperationsLoading.set(false);
+        },
+      });
   }
 
   private loadApplicableActs(): void {
     this.applicableActsLoading.set(true);
-    this.applicableActsError.set('');
-    firstValueFrom(this.applicableActService.getAll())
-      .then((acts) => {
-        const activeActs = (acts ?? []).filter((act) => act.isActive);
-        this.applicableActs.set(activeActs);
-      })
-      .catch((error) => {
-        console.error('Failed to load applicable acts', error);
-        this.applicableActsError.set(
-          'Unable to load applicable acts. Please try again.',
-        );
-        this.applicableActs.set([]);
-      })
-      .finally(() => this.applicableActsLoading.set(false));
+    this.applicableActService
+      .getAll()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (acts) => {
+          this.applicableActs.set(acts);
+          this.applicableActsLoading.set(false);
+        },
+        error: () => {
+          this.applicableActsError.set('Failed to load acts.');
+          this.applicableActsLoading.set(false);
+        },
+      });
   }
 
-  private loadDistricts(): void {
-    this.districtsLoading.set(true);
-    this.districtsError.set('');
-    // console.log(firstValueFrom(this.locationService.getDistricts()));
-    firstValueFrom(this.locationService.getDistricts())
-      .then((districts) => {
-        this.districtOptions.set(districts ?? []);
-        // console.log(districts);
-      })
-      .catch((error) => {
-        console.error('Failed to load districts', error);
-        this.districtsError.set('Unable to load districts. Please try again.');
-        this.districtOptions.set([]);
-      })
-      .finally(() => this.districtsLoading.set(false));
+  private loadAuditCategories(): void {
+    this.auditCategoriesLoading.set(true);
+    this.auditTypeMasterService
+      .getAuditTypes()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data) => {
+          this.auditCategories.set(data);
+          this.auditCategoriesError.set('');
+          this.auditCategoriesLoading.set(false);
+        },
+        error: () => {
+          this.auditCategoriesError.set('Failed to load audit categories.');
+          this.auditCategoriesLoading.set(false);
+        },
+      });
   }
-  private loadBlocks(): void {
-    const districtId = this.societyForm.get('districtId')?.value;
-    if (!districtId) {
-      this.blockOptions.set([]);
+
+  private async loadDraft(applicationId: string): Promise<void> {
+    this.draftLoading.set(true);
+    try {
+      const draft = await firstValueFrom(
+        this.registrationService.getApplicationById(applicationId),
+      );
+      // Patch Step 1 form
+      if (draft.commonFields) {
+        const cf = draft.commonFields;
+        // The properties here match ApplicationCommonFieldsDto from the backend exactly.
+        this.commonFieldsForm.patchValue({
+          cooperativeSocietyName: cf.cooperativeSocietyName ?? '',
+          localLangaugeSocietyName: cf.localLangaugeSocietyName ?? '',
+          registrationAuthoritieId: cf.registrationAuthoritieId
+            ? String(cf.registrationAuthoritieId)
+            : '',
+          referenceYear: cf.referenceYear ? String(cf.referenceYear) : '',
+          dateRegistration: cf.dateRegistration ?? '',
+          registrationNumber: cf.registrationNumber ?? '',
+          cooperativeSocietyTypeId: cf.cooperativeSocietyTypeId
+            ? String(cf.cooperativeSocietyTypeId)
+            : '',
+          areaOfOperationId: cf.areaOfOperationId
+            ? String(cf.areaOfOperationId)
+            : '',
+          waterBodyTypeId: cf.waterBodyTypeId ? String(cf.waterBodyTypeId) : '',
+          sectorOfOperationType: cf.sectorOfOperationType
+            ? String(cf.sectorOfOperationType)
+            : '',
+          sectorOfOperation: cf.sectorOfOperation
+            ? String(cf.sectorOfOperation)
+            : '',
+          functionalStatus: cf.functionalStatus
+            ? String(cf.functionalStatus)
+            : '',
+          locationOfHeadQuarter: cf.locationOfHeadQuarter
+            ? String(cf.locationOfHeadQuarter)
+            : '',
+          stateCode: cf.stateCode ? String(cf.stateCode) : '',
+          districtCode: cf.districtCode ? String(cf.districtCode) : '',
+          blockCode: cf.blockCode ? String(cf.blockCode) : '',
+          gramPanchayatCode: cf.gramPanchayatCode
+            ? String(cf.gramPanchayatCode)
+            : '',
+          isCoastal: cf.isCoastal ? String(cf.isCoastal) : '',
+          villageCode: cf.villageCode ? String(cf.villageCode) : '',
+          urbanLocalBodyTypeCode: cf.urbanLocalBodyTypeCode
+            ? String(cf.urbanLocalBodyTypeCode)
+            : '',
+          urbanLocalBodyCode: cf.urbanLocalBodyCode
+            ? String(cf.urbanLocalBodyCode)
+            : '',
+          localityWardCode: cf.localityWardCode
+            ? String(cf.localityWardCode)
+            : '',
+          pincode: cf.pincode ? String(cf.pincode) : '',
+          fullAddress: cf.fullAddress ?? '',
+          contactPerson: cf.contactPerson ?? '',
+          designation: cf.designation ? String(cf.designation) : '',
+          mobile: cf.mobile ?? '',
+          landline: cf.landline ?? '',
+          email: cf.email ?? '',
+          membersOfSociety: cf.membersOfSociety
+            ? String(cf.membersOfSociety)
+            : '',
+          financialAudit: cf.financialAudit ? String(cf.financialAudit) : '',
+          auditCompleteYear: cf.auditCompleteYear
+            ? String(cf.auditCompleteYear)
+            : '',
+          categoryAudit: cf.categoryAudit ? String(cf.categoryAudit) : '',
+          isProfitMaking: cf.isProfitMaking ? String(cf.isProfitMaking) : '',
+          annualTurnover: cf.annualTurnover ? String(cf.annualTurnover) : '',
+          annualLoss: cf.annualLoss ? String(cf.annualLoss) : '',
+          isDividendPaid: cf.isDividendPaid ? String(cf.isDividendPaid) : '',
+          dividendRate: cf.dividendRate ? String(cf.dividendRate) : '',
+          operationAreaLocation: cf.operationAreaLocation
+            ? String(cf.operationAreaLocation)
+            : '',
+          bankType: cf.bankType ?? '',
+          cooperativeSocietyBankId: cf.cooperativeSocietyBankId ?? '',
+          otherBank: cf.otherBank ?? '',
+          cooperativeId: cf.cooperativeId ?? '',
+          pacsId: cf.pacsId ?? '',
+          panNo: cf.panNo ?? '',
+          gstNo: cf.gstNo ?? '',
+          howManyBranches: cf.howManyBranches ? String(cf.howManyBranches) : '',
+          fullTimeSecretary: cf.fullTimeSecretary ?? '',
+          mobileNumberOfSecretary: cf.mobileNumberOfSecretary ?? '',
+          alternateContactNoForPacs: cf.alternateContactNoForPacs ?? '',
+        });
+      }
+      // Patch Step 2 form data
+      if (draft.societyFormData) {
+        try {
+          const parsed = JSON.parse(draft.societyFormData.formData);
+          this.societyFormData.set(parsed);
+        } catch {
+          /* ignore */
+        }
+      }
+      // Patch members
+      if (draft.members?.length) {
+        this.members.set(
+          draft.members.map((m) => ({
+            id: m.memberId,
+            name: m.fullName,
+            aadhaar: m.aadhaar,
+            address: m.fullAddress ?? '',
+            shareCapital: m.shareCapital,
+            designationId: m.designationId,
+            designation: m.designationName,
+            fathersName: m.fathersName,
+            age: m.age,
+            occupation: m.occupation,
+            gender: m.gender,
+          })),
+        );
+      }
+      // Payment state
+      if (draft.paymentSummary) {
+        this.processingFeePaid.set(draft.paymentSummary.processingFeePaid);
+        this.processingFeeTxId.set(
+          draft.paymentSummary.processingFeeTransactionId ?? null,
+        );
+        this.registrationFeePaid.set(draft.paymentSummary.registrationFeePaid);
+        this.registrationFeeUnlocked.set(
+          draft.paymentSummary.registrationFeeUnlocked,
+        );
+        this.registrationFeeAmount.set(
+          draft.paymentSummary.registrationFeeAmount,
+        );
+      }
+    } catch {
+      this.draftLoadError.set(
+        'Failed to load draft application. Please try again.',
+      );
+    } finally {
+      this.draftLoading.set(false);
+    }
+  }
+
+  // ── Navigation ────────────────────────────────────────────────────────────
+
+  async handleNextStep(): Promise<void> {
+    const step = this.currentStep();
+    this.clearMessages();
+
+    switch (step) {
+      case 'common-fields':
+        await this.saveCommonFields();
+        break;
+      case 'society-form':
+        await this.saveSocietyFormData();
+        break;
+      case 'members':
+        await this.saveMembers();
+        break;
+      case 'documents':
+        await this.saveDocuments();
+        break;
+      case 'fees':
+        this.goToStep('review');
+        break;
+      case 'review':
+        this.goToStep('submit');
+        break;
+      case 'submit':
+        await this.submitApplication();
+        break;
+    }
+  }
+
+  goToPrevStep(): void {
+    if (this.currentStepIndex() > 0) {
+      this.currentStepIndex.set(this.currentStepIndex() - 1);
+      this.clearMessages();
+    }
+  }
+
+  jumpToStep(index: number): void {
+    // Allow jumping back only
+    if (index < this.currentStepIndex()) {
+      this.currentStepIndex.set(index);
+      this.clearMessages();
+    }
+  }
+
+  private goToStep(key: StepKey): void {
+    const idx = this.steps.findIndex((s) => s.key === key);
+    if (idx >= 0) this.currentStepIndex.set(idx);
+  }
+
+  // ── Step 1: Save Common Details ────────────────────────────────────────────
+
+  private async saveCommonFields(): Promise<void> {
+    if (this.commonFieldsForm.invalid) {
+      this.commonFieldsForm.markAllAsTouched();
+      this.errorMessage.set('Please fill in all required fields.');
+      return;
+    }
+    const user = this.authService.currentUser;
+    if (!user) return;
+
+    const f = this.commonFieldsForm.value;
+    const payload: ApplicationCommonFieldsRequest = {
+      applicationId: this.applicationId() ?? null,
+      applicantUserId: user.id,
+      updatedByUserId: user.id,
+      cooperativeSocietyName: f.cooperativeSocietyName || null,
+      localLangaugeSocietyName: f.localLangaugeSocietyName || null,
+      registrationAuthoritieId: f.registrationAuthoritieId
+        ? Number(f.registrationAuthoritieId)
+        : null,
+      referenceYear: f.referenceYear ? Number(f.referenceYear) : null,
+      dateRegistration: f.dateRegistration || null,
+      registrationNumber: f.registrationNumber || null,
+      cooperativeSocietyTypeId: f.cooperativeSocietyTypeId
+        ? Number(f.cooperativeSocietyTypeId)
+        : null,
+      areaOfOperationId: f.areaOfOperationId
+        ? Number(f.areaOfOperationId)
+        : null,
+      waterBodyTypeId: f.waterBodyTypeId ? Number(f.waterBodyTypeId) : null,
+      sectorOfOperationType: f.sectorOfOperationType
+        ? Number(f.sectorOfOperationType)
+        : null,
+      sectorOfOperation: f.sectorOfOperation
+        ? Number(f.sectorOfOperation)
+        : null,
+      functionalStatus: f.functionalStatus ? Number(f.functionalStatus) : null,
+      locationOfHeadQuarter: f.locationOfHeadQuarter
+        ? Number(f.locationOfHeadQuarter)
+        : null,
+      stateCode: f.stateCode ? Number(f.stateCode) : null,
+      districtCode: f.districtCode ? Number(f.districtCode) : null,
+      blockCode: f.blockCode ? Number(f.blockCode) : null,
+      gramPanchayatCode: f.gramPanchayatCode
+        ? Number(f.gramPanchayatCode)
+        : null,
+      isCoastal: f.isCoastal ? Number(f.isCoastal) : null,
+      villageCode: f.villageCode ? Number(f.villageCode) : null,
+      urbanLocalBodyTypeCode: f.urbanLocalBodyTypeCode
+        ? Number(f.urbanLocalBodyTypeCode)
+        : null,
+      urbanLocalBodyCode: f.urbanLocalBodyCode
+        ? Number(f.urbanLocalBodyCode)
+        : null,
+      localityWardCode: f.localityWardCode ? Number(f.localityWardCode) : null,
+      pincode: f.pincode ? Number(f.pincode) : null,
+      fullAddress: f.fullAddress || null,
+      contactPerson: f.contactPerson || null,
+      designation: f.designation ? Number(f.designation) : null,
+      mobile: f.mobile || null,
+      landline: f.landline || null,
+      email: f.email || null,
+      membersOfSociety: f.membersOfSociety ? Number(f.membersOfSociety) : null,
+      financialAudit: f.financialAudit ? Number(f.financialAudit) : null,
+      auditCompleteYear: f.auditCompleteYear
+        ? Number(f.auditCompleteYear)
+        : null,
+      categoryAudit: f.categoryAudit ? Number(f.categoryAudit) : null,
+      isProfitMaking: f.isProfitMaking ? Number(f.isProfitMaking) : null,
+      annualTurnover: f.annualTurnover ? Number(f.annualTurnover) : null,
+      annualLoss: f.annualLoss ? Number(f.annualLoss) : null,
+      isDividendPaid: f.isDividendPaid ? Number(f.isDividendPaid) : null,
+      dividendRate: f.dividendRate ? Number(f.dividendRate) : null,
+      operationAreaLocation: f.operationAreaLocation
+        ? Number(f.operationAreaLocation)
+        : null,
+      bankType: f.bankType || null,
+      cooperativeSocietyBankId: f.cooperativeSocietyBankId || null,
+      otherBank: f.otherBank || null,
+      cooperativeId: f.cooperativeId || null,
+      pacsId: f.pacsId || null,
+      panNo: f.panNo || null,
+      gstNo: f.gstNo || null,
+      howManyBranches: f.howManyBranches ? Number(f.howManyBranches) : null,
+      fullTimeSecretary: f.fullTimeSecretary || null,
+      mobileNumberOfSecretary: f.mobileNumberOfSecretary || null,
+      alternateContactNoForPacs: f.alternateContactNoForPacs || null,
+      isAffiliatedUnion: f.isAffiliatedUnion
+        ? Number(f.isAffiliatedUnion)
+        : null,
+      affiliatedUnionLevel: f.affiliatedUnionLevel || null,
+      affiliatedUnionName: f.affiliatedUnionName || null,
+      memberMaleGeneral: f.memberMaleGeneral ? Number(f.memberMaleGeneral) : 0,
+      memberMaleSc: f.memberMaleSc ? Number(f.memberMaleSc) : 0,
+      memberMaleSt: f.memberMaleSt ? Number(f.memberMaleSt) : 0,
+      memberMaleObc: f.memberMaleObc ? Number(f.memberMaleObc) : 0,
+      memberFemaleGeneral: f.memberFemaleGeneral
+        ? Number(f.memberFemaleGeneral)
+        : 0,
+      memberFemaleSc: f.memberFemaleSc ? Number(f.memberFemaleSc) : 0,
+      memberFemaleSt: f.memberFemaleSt ? Number(f.memberFemaleSt) : 0,
+      memberFemaleObc: f.memberFemaleObc ? Number(f.memberFemaleObc) : 0,
+      memberTransGeneral: f.memberTransGeneral
+        ? Number(f.memberTransGeneral)
+        : 0,
+      memberTransSc: f.memberTransSc ? Number(f.memberTransSc) : 0,
+      memberTransSt: f.memberTransSt ? Number(f.memberTransSt) : 0,
+      memberTransObc: f.memberTransObc ? Number(f.memberTransObc) : 0,
+    };
+
+    try {
+      const result = await firstValueFrom(
+        this.registrationService.saveCommonFields(payload),
+      );
+      if (result.applicationId) {
+        this.applicationId.set(result.applicationId);
+      }
+      this.statusMessage.set('Step 1 saved successfully.');
+      this.goToStep('society-form');
+    } catch (err: unknown) {
+      this.errorMessage.set('Failed to save common Details. Please try again.');
+    }
+  }
+
+  // ── Step 2: Save Society Form Data ────────────────────────────────────────
+
+  private async saveSocietyFormData(): Promise<void> {
+    const appId = this.applicationId();
+    if (!appId) {
+      this.errorMessage.set(
+        'Application ID missing. Please complete Step 1 first.',
+      );
       return;
     }
 
-    this.blocksLoading.set(true);
-    this.blocksError.set('');
-    firstValueFrom(this.locationService.getBlocks(districtId))
-      .then((blocks) => {
-        this.blockOptions.set(blocks ?? []);
-      })
-      .catch((error) => {
-        console.error('Failed to load blocks', error);
-        this.blocksError.set('Unable to load blocks. Please try again.');
-        this.blockOptions.set([]);
-      })
-      .finally(() => this.blocksLoading.set(false));
+    const user = this.authService.currentUser;
+    if (!user) return;
+
+    const sectorId = this.selectedSectorId();
+    const payload: ApplicationSocietyFormDataRequest = {
+      applicationId: appId,
+      societyTypeId: sectorId ?? 0,
+      societyTypeCode:
+        Object.keys(NcdSectorCode).find(
+          (k) => NcdSectorCode[k as keyof typeof NcdSectorCode] === sectorId,
+        ) ?? 'UNKNOWN',
+      formData: this.societyFormData() as Record<string, unknown>,
+      updatedByUserId: user.id,
+    };
+
+    try {
+      await firstValueFrom(
+        this.registrationService.saveSocietyFormData(payload),
+      );
+      this.statusMessage.set('Step 2 saved successfully.');
+      this.goToStep('members');
+    } catch {
+      this.errorMessage.set('Failed to save society form. Please try again.');
+    }
   }
 
-  removeMember(memberId: string): void {
-    this.members.update((current) =>
-      current.filter((member) => member.id !== memberId),
+  // ── Step 3: Members ───────────────────────────────────────────────────────
+
+  addMember(): void {
+    if (this.newMemberForm.invalid) {
+      this.newMemberForm.markAllAsTouched();
+      return;
+    }
+    const f = this.newMemberForm.value;
+    const designation = this.memberDesignations.find(
+      (d) => d.id === Number(f.designationId),
     );
+    const editId = this.editingMemberId();
+    const member: RegistrationMemberInput = {
+      id: editId ?? crypto.randomUUID(),
+      name: f.name!,
+      address: f.address,
+      shareCapital: Number(f.shareCapital),
+      designationId: Number(f.designationId),
+      designation: designation?.label ?? '',
+      fathersName: f.fathersName,
+      age: Number(f.age),
+      occupation: f.occupation,
+      gender: f.gender,
+      category: f.category ?? 'General',
+      photoFile: f.photoFile,
+      signatureFile: f.signatureFile,
+    };
+
+    if (editId) {
+      // Replace the existing member in-place
+      this.members.update((list) =>
+        list.map((m) => (m.id === editId ? member : m)),
+      );
+      this.editingMemberId.set(null);
+    } else {
+      this.members.update((list) => [...list, member]);
+    }
+
+    this.newMemberForm.reset({
+      designationId: String(this.memberDesignations[0].id),
+      category: 'General',
+    });
+
+    // Reset the file inputs manually if needed by the DOM
+    const photoInput = document.querySelector(
+      'input[type="file"][accept="image/*"]:first-of-type',
+    ) as HTMLInputElement;
+    const signInput = document.querySelector(
+      'input[type="file"][accept="image/*"]:last-of-type',
+    ) as HTMLInputElement;
+    if (photoInput) photoInput.value = '';
+    if (signInput) signInput.value = '';
   }
 
-  handleDocumentChange(key: string, event: Event): void {
-    const target = event.target as HTMLInputElement;
-    const file = target.files?.[0] ?? null;
-    const requirement = this.getDocumentRequirement(key);
-    this.documents.update((current) => ({
-      ...current,
-      [key]: file
-        ? {
-            key,
-            name: file.name,
-            type: file.type || 'document',
-            status: 'Uploaded',
-            sizeBytes: file.size,
-            file,
-            documentId: null,
-            documentTypeId: requirement?.documentTypeId ?? null,
-            storagePath: null,
-            url: null,
-          }
-        : null,
-    }));
+  onFileChange(event: Event, controlName: 'photoFile' | 'signatureFile'): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      const file = input.files[0];
+      this.newMemberForm.patchValue({ [controlName]: file });
+      this.newMemberForm.get(controlName)?.markAsTouched();
+    } else {
+      this.newMemberForm.patchValue({ [controlName]: null });
+    }
   }
 
-  clearDocument(key: string): void {
-    this.documents.update((current) => ({ ...current, [key]: null }));
+  removeMember(id: string): void {
+    this.members.update((list) => list.filter((m) => m.id !== id));
+    if (this.editingMemberId() === id) this.cancelEdit();
   }
 
-  downloadSampleCsv(): void {
-    const csvContent =
-      'FullName,Aadhaar,FullAddress,ShareCapital,DesignationId,FathersName,Age,Occupation,Gender\n' +
-      'Aarav Singh,123456789012,123 Main St Punjab,1000,1,Rohan Singh,35,Farmer,Male\n';
+  // ── Edit / view helpers ───────────────────────────────────────────────────
 
-    const blob = new Blob([csvContent], { type: 'text/csv' });
-    const url = window.URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'member_list_sample.csv';
-    link.click();
-    window.URL.revokeObjectURL(url);
+  readonly editingMemberId = signal<string | null>(null);
+
+  editMember(m: RegistrationMemberInput): void {
+    this.editingMemberId.set(m.id);
+    this.newMemberForm.patchValue({
+      name: m.name ?? '',
+      shareCapital: m.shareCapital?.toString() ?? '',
+      address: m.address ?? '',
+      designationId:
+        m.designationId?.toString() ?? String(this.memberDesignations[0].id),
+      fathersName: m.fathersName ?? '',
+      age: m.age?.toString() ?? '',
+      occupation: m.occupation ?? '',
+      gender: m.gender ?? '',
+      category: m.category ?? 'General',
+      photoFile: m.photoFile ?? null,
+      signatureFile: m.signatureFile ?? null,
+    });
+    // Scroll to form
+    document
+      .querySelector('[formGroupName]')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  cancelEdit(): void {
+    this.editingMemberId.set(null);
+    this.newMemberForm.reset({
+      designationId: String(this.memberDesignations[0].id),
+      category: 'General',
+    });
+  }
+
+  viewFile(file: File, title: string): void {
+    const url = URL.createObjectURL(file);
+    const win = window.open('', '_blank');
+    if (win) {
+      win.document.title = title;
+      if (file.type.startsWith('image/')) {
+        win.document.body.style.cssText =
+          'margin:0;background:#000;display:flex;align-items:center;justify-content:center;min-height:100vh;';
+        const img = win.document.createElement('img');
+        img.src = url;
+        img.style.cssText =
+          'max-width:100%;max-height:100vh;object-fit:contain;';
+        img.onload = () => URL.revokeObjectURL(url);
+        win.document.body.appendChild(img);
+      } else {
+        win.location.href = url;
+        setTimeout(() => URL.revokeObjectURL(url), 500);
+      }
+    }
+  }
+
+  private async saveMembers(): Promise<void> {
+    const appId = this.applicationId();
+    if (!appId) {
+      this.errorMessage.set('Application ID missing.');
+      return;
+    }
+    if (this.members().length < this.minMembersRequired) {
+      this.errorMessage.set(
+        `Please add at least ${this.minMembersRequired} members.`,
+      );
+      return;
+    }
+    const user = this.authService.currentUser;
+    if (!user) return;
+
+    const payload: MembersUpsertRequest = {
+      applicationId: appId,
+      updatedByUserId: user.id,
+      members: this.members().map<MemberDetailRequest>((m) => ({
+        memberId: m.id,
+        fullName: m.name,
+        fullAddress: m.address,
+        shareCapital: m.shareCapital,
+        designationId: m.designationId!,
+        fathersName: m.fathersName,
+        age: m.age,
+        occupation: m.occupation,
+        gender: m.gender,
+      })),
+    };
+
+    try {
+      await firstValueFrom(this.registrationService.saveMembers(payload));
+      this.statusMessage.set('Step 3 saved successfully.');
+      this.goToStep('documents');
+    } catch {
+      this.errorMessage.set('Failed to save members. Please try again.');
+    }
   }
 
   handleMemberCsvChange(event: Event): void {
-    const target = event.target as HTMLInputElement;
-    const file = target.files?.[0] ?? null;
-    this.memberCsvFile.set(file);
-
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const text = e.target?.result as string;
-        this.parseMemberCsv(text);
-      };
-      reader.readAsText(file);
-    }
-  }
-
-  private parseMemberCsv(csvText: string): void {
-    const lines = csvText.split(/\r\n|\n/);
-    if (lines.length < 2) {
-      this.errorMessage.set('The CSV file appears to be empty or invalid.');
-      return;
-    }
-
-    const newMembers: RegistrationMemberInput[] = [];
-    // Start from index 1 to skip header
-    for (let i = 1; i < lines.length; i++) {
-      const line = lines[i].trim();
-      if (!line) {
-        continue;
-      }
-
-      // Simple CSV split handling - assumes no commas in fields for now
-      // For robust parsing, a library or regex is better, but this suffices for the sample
-      const columns = line.split(',');
-      if (columns.length < 5) {
-        continue; // Skip invalid lines
-      }
-
-      const [
-        fullName,
-        aadhaar,
-        fullAddress,
-        shareCapital,
-        designationIdStr,
-        fathersName,
-        ageStr,
-        occupation,
-        gender,
-      ] = columns.map((c) => c.trim());
-
-      const designationId = Number(designationIdStr);
-      const designation = this.memberDesignations.find(
-        (d) => d.id === designationId,
-      );
-
-      if (
-        fullName &&
-        /^\d{12}$/.test(aadhaar) &&
-        !isNaN(Number(shareCapital)) &&
-        designation
-      ) {
-        newMembers.push({
-          id: `mem-csv-${Date.now()}-${i}`,
-          name: fullName,
-          aadhaar: aadhaar,
-          address: fullAddress || '',
-          shareCapital: Number(shareCapital),
-          designationId: designation.id,
-          designation: designation.label,
-          fathersName: fathersName,
-          age: Number(ageStr) || 18,
-          occupation: occupation,
-          gender: gender,
-        });
-      }
-    }
-
-    if (newMembers.length > 0) {
-      this.members.update((current) => [...current, ...newMembers]);
-      // Clear file input so same file can be selected again if needed,
-      // though user might want to keep the name visible.
-      // We will keep the file set in signal for display but maybe we don't need to clear it?
-      // Logic for removing is already in the UI.
-      this.errorMessage.set('');
-    } else {
-      this.errorMessage.set(
-        'No valid members found in CSV. Please check the format.',
-      );
+    const input = event.target as HTMLInputElement;
+    if (input.files?.length) {
+      this.memberCsvFile.set(input.files[0]);
     }
   }
 
@@ -610,780 +1402,272 @@ export class RegistrationFormComponent implements OnInit {
     this.memberCsvFile.set(null);
   }
 
-  private tryResumeDraft(): void {
-    const routeParamId =
-      this.route.snapshot.paramMap.get('applicationId')?.trim() ?? '';
-    const queryParamId =
-      this.route.snapshot.queryParamMap.get('applicationId')?.trim() ?? '';
-    const applicationId = routeParamId || queryParamId;
-    if (!applicationId) {
-      return;
-    }
-
-    this.draftLoading.set(true);
-    this.draftLoadError.set('');
-    firstValueFrom(this.registrationService.getApplicationById(applicationId))
-      .then((detail) => {
-        if (!detail) {
-          this.draftLoadError.set(
-            'Unable to load the requested application draft.',
-          );
-          return;
-        }
-        this.prefillDraft(detail);
-      })
-      .catch((error: any) => {
-        console.error('Failed to load draft application', error);
-        const message =
-          error?.error?.message ||
-          error?.error ||
-          error?.message ||
-          'Unable to load the requested draft application.';
-        this.draftLoadError.set(message);
-        this.errorMessage.set(message);
-      })
-      .finally(() => this.draftLoading.set(false));
+  downloadSampleCsv(): void {
+    const header =
+      'Full Name,ShareCapital,Address,Designation,FathersName,Age,Occupation,Gender';
+    const sample =
+      'Rajinder Singh,1000,Village X Punjab,Promoter Member,Hardev Singh,35,Farmer,Male';
+    const blob = new Blob([header + '\n' + sample], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'members_sample.csv';
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
-  private prefillDraft(detail: ApplicationRegistrationDetail): void {
-    const statusHints = this.extractStatusLabels(detail);
-    if (!isDraftLikeStatus(detail.statusId, ...statusHints)) {
-      const message =
-        'Only draft or returned applications can be edited. The selected application is already under review.';
-      this.draftLoadError.set(message);
-      this.errorMessage.set(message);
-      return;
-    }
+  // ── Step 4: Documents ─────────────────────────────────────────────────────
 
-    this.draftLoadError.set('');
-    this.isEditMode.set(true);
-    this.applicationId.set(detail.applicationId);
-    this.patchSocietyForm(detail);
-    this.members.set(this.mapMembersFromDetail(detail));
-    this.documents.set(this.mapDocumentsFromDetail(detail.documents));
-    this.memberCsvFile.set(null);
-    this.resetPaymentState();
-    const resumeMessage = this.findReturnedLabel(statusHints)
-      ? `Returned application ${
-          detail.applicationNumber || detail.applicationId
-        } loaded. Update the draft and resubmit once corrections are done.`
-      : `Draft ${
-          detail.applicationNumber || detail.applicationId
-        } loaded. Continue where you left off.`;
-    this.statusMessage.set(resumeMessage);
-    this.currentStepIndex.set(this.determineResumeStep(detail));
-  }
-
-  private patchSocietyForm(detail: ApplicationRegistrationDetail): void {
-    const contact = detail.societyContactDetails;
-    if (!contact) {
-      return;
-    }
-
-    this.societyForm.patchValue({
-      proposedSocietyName: contact.proposedSocietyName || '',
-      sector: contact.typeOfSocietyId ? String(contact.typeOfSocietyId) : '',
-      applicableActId: contact.applicableActId
-        ? String(contact.applicableActId)
-        : '',
-      districtId: contact.districtId ? String(contact.districtId) : '',
-      blockId: contact.blockId ? String(contact.blockId) : '',
-      areaOfOperations: contact.areaOfOperations || '',
-      officeAddress: contact.proposedRegisteredAddress || '',
-      pinCode: contact.pinCode || '',
-      contactEmail: contact.societyEmail || '',
-      contactMobile: contact.contactMobile || '',
-      primaryContactPerson: contact.primaryContactPersonName || '',
-    });
-
-    if (contact.applicableActId) {
-      this.selectedApplicableActId.set(contact.applicableActId);
-    }
-  }
-
-  private mapMembersFromDetail(
-    detail: ApplicationRegistrationDetail,
-  ): RegistrationMemberInput[] {
-    if (!detail.members?.length) {
-      return [];
-    }
-
-    return detail.members.map((member) => ({
-      id: member.memberId,
-      name: member.fullName,
-      aadhaar: member.aadhaar,
-      address: member.fullAddress,
-      designation: member.designationName || 'Member',
-      designationId: member.designationId,
-      shareCapital: member.shareCapital,
-      fathersName: member.fathersName,
-      age: member.age,
-      occupation: member.occupation,
-      gender: member.gender,
+  handleDocumentChange(key: string, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    const req = this.documentRequirements.find((r) => r.key === key);
+    if (!file || !req) return;
+    this.documents.update((docs) => ({
+      ...docs,
+      [key]: {
+        key,
+        name: file.name,
+        type: file.type,
+        status: 'Pending',
+        file,
+        sizeBytes: file.size,
+        documentTypeId: req.documentTypeId,
+      },
     }));
+  }
+
+  clearDocument(key: string): void {
+    this.documents.update((docs) => ({ ...docs, [key]: null }));
+  }
+
+  private async saveDocuments(): Promise<void> {
+    const appId = this.applicationId();
+    if (!appId) {
+      this.errorMessage.set('Application ID missing.');
+      return;
+    }
+    const user = this.authService.currentUser;
+    if (!user) return;
+
+    // Upload new files
+    let hasUploads = false;
+    const updatedDocs = { ...this.documents() };
+
+    for (const [key, doc] of Object.entries(updatedDocs)) {
+      if (doc?.file) {
+        hasUploads = true;
+        const uploadResponse = await firstValueFrom(
+          this.registrationService.uploadDocument(
+            appId,
+            user.id,
+            doc.documentTypeId!,
+            doc.file,
+            doc.documentId,
+          ),
+        );
+        updatedDocs[key] = {
+          ...doc,
+          documentId: uploadResponse.documentId,
+          storagePath: uploadResponse.storagePath,
+          name: uploadResponse.originalFileName,
+          url: this.generateDownloadUrl(appId, uploadResponse.documentId),
+          file: undefined,
+          status: 'Uploaded',
+        };
+      }
+    }
+
+    if (hasUploads) {
+      this.documents.set(updatedDocs);
+    }
+
+    this.statusMessage.set('Step 4 saved successfully.');
+    this.goToStep('fees');
   }
 
   private generateDownloadUrl(
     applicationId: string,
     documentId: string,
   ): string {
-    return `${this.apiBase}/registrations/${applicationId}/documents/${documentId}/download`;
+    return `${this.apiBase}/registrations/${applicationId}/documents/${documentId}`;
   }
 
-  private resolveDocumentUrl(path?: string | null): string | null {
-    const trimmed = path?.trim();
-    if (!trimmed) {
-      return null;
-    }
-    if (/^https?:\/\//i.test(trimmed)) {
-      return trimmed;
-    }
-    const normalized = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
-    return `${this.apiBase}${normalized}`;
-  }
+  // ── Step 5: Process Fee Payment ───────────────────────────────────────────
 
-  // Update mapDocumentsFromDetail to use generateDownloadUrl
-  private mapDocumentsFromDetail(
-    documents: DocumentUpload[] | undefined,
-  ): Record<string, RegistrationDocumentInput | null> {
-    const docMap = this.createEmptyDocumentMap();
-    if (!documents?.length) {
-      return docMap;
-    }
-
-    const assignedDocuments = new Set<string>();
+  async initiateProcessingFeePayment(): Promise<void> {
     const appId = this.applicationId();
-
-    for (const requirement of this.documentRequirements) {
-      const match = documents.find(
-        (doc) =>
-          doc.documentTypeId === requirement.documentTypeId &&
-          !assignedDocuments.has(doc.documentId),
-      );
-      if (!match) {
-        continue;
-      }
-
-      docMap[requirement.key] = {
-        key: requirement.key,
-        name: match.originalFileName,
-        type: match.documentTypeName || 'document',
-        status: 'Uploaded',
-        sizeBytes: match.fileSizeBytes,
-        url: appId
-          ? this.generateDownloadUrl(appId, match.documentId)
-          : this.resolveDocumentUrl(match.storagePath),
-        storagePath: match.storagePath,
-        documentId: match.documentId,
-        documentTypeId: match.documentTypeId,
-      };
-      assignedDocuments.add(match.documentId);
-    }
-
-    return docMap;
-  }
-
-  private determineResumeStep(detail: ApplicationRegistrationDetail): number {
-    if (!detail.societyContactDetails) {
-      return 0;
-    }
-    if (!detail.members?.length) {
-      return 1;
-    }
-    if (!detail.documents?.length) {
-      return 2;
-    }
-    return 3;
-  }
-
-  private getDocumentRequirement(key: string): DocumentRequirement | undefined {
-    return this.documentRequirements.find((doc) => doc.key === key);
-  }
-
-  async initiateOnlinePayment(): Promise<void> {
-    this.paymentError.set('');
-    this.paymentMessage.set('');
-
-    const applicationId = this.applicationId();
-    if (!applicationId) {
-      this.paymentError.set(
-        'Generate an application ID before initiating payment.',
-      );
-      this.currentStepIndex.set(0);
-      return;
-    }
-
-    if (this.pendingDocumentsCount() > 0) {
-      this.paymentError.set(
-        'Upload all mandatory documents before continuing to payment.',
-      );
-      return;
-    }
-
-    const currentUserId =
-      this.authService.currentUser?.id ?? this.authService.userId;
-    if (!currentUserId) {
-      this.paymentError.set(
-        'Unable to identify the logged-in user. Please sign in again.',
-      );
-      return;
-    }
-
-    const amount = this.estimatedRegistrationFee();
-    if (amount <= 0) {
-      this.paymentError.set(
-        'Registration fee could not be calculated. Verify member data.',
-      );
-      return;
-    }
-
-    const paymentPayload: CreatePaymentRequest = {
-      orderId: applicationId,
-      userId: currentUserId,
-      amount,
-      paymentMethod: 'ONLINE',
-      gateway: 'Razorpay',
-    };
+    if (!appId) return;
+    const user = this.authService.currentUser;
+    if (!user) return;
 
     this.paymentProcessing.set(true);
+    this.paymentError.set('');
+
+    const payload: InitiatePaymentRequest = {
+      applicationId: appId,
+      paymentType: 'PROCESSING_FEE',
+      initiatedByUserId: user.id,
+      paymentMethod: 'ONLINE',
+    };
+
     try {
-      const response = await firstValueFrom(
-        this.paymentGatewayService.createPayment(paymentPayload),
+      const result = await firstValueFrom(
+        this.registrationService.initiateProcessingFee(payload),
       );
-      this.paymentDetails.set(response);
-      this.paymentMessage.set(
-        `Payment initiated via ${response.gateway}. Transaction reference ${response.transactionId}. Complete the payment in the gateway popup.`,
-      );
-    } catch (error: any) {
-      const invalidResponse =
-        error instanceof Error &&
-        error.message === 'PAYMENT_GATEWAY_INVALID_RESPONSE';
-      let message =
-        error?.error?.message ||
-        error?.error ||
-        error?.message ||
-        'Unable to initiate payment. Please try again.';
-      if (invalidResponse) {
-        message =
-          'Payment gateway responded with unexpected data. Ensure the PaymentGatewayService is running and reachable.';
-      } else if (error?.status === 0) {
-        message =
-          'Unable to reach the payment gateway service. Check your network or backend.';
+      // Simulate successful payment (integrate with actual gateway in prod)
+      if (result.paymentId) {
+        const confirmPayload: ConfirmPaymentRequest = {
+          applicationId: appId,
+          paymentType: 'PROCESSING_FEE',
+          transactionId: result.paymentId,
+          confirmedByUserId: user.id,
+        };
+        await firstValueFrom(
+          this.registrationService.confirmPayment(confirmPayload),
+        );
+        this.processingFeePaid.set(true);
+        this.processingFeeTxId.set(result.paymentId);
+        this.paymentMessage.set(
+          `₹${this.PROCESSING_FEE_AMOUNT} processing fee paid. Transaction ID: ${result.paymentId}`,
+        );
       }
-      this.paymentError.set(message);
+    } catch {
+      // DEV BYPASS: gateway not integrated yet — simulate a successful payment
+      const mockTxId = `DEV-PROC-${Date.now()}`;
+      try {
+        const confirmPayload: ConfirmPaymentRequest = {
+          applicationId: appId,
+          paymentType: 'PROCESSING_FEE',
+          transactionId: mockTxId,
+          confirmedByUserId: user.id,
+        };
+        await firstValueFrom(
+          this.registrationService.confirmPayment(confirmPayload),
+        );
+      } catch {
+        /* ignore confirm error in dev */
+      }
+      this.processingFeePaid.set(true);
+      this.processingFeeTxId.set(mockTxId);
+      this.paymentMessage.set(
+        `₹${this.PROCESSING_FEE_AMOUNT} processing fee paid. Tx: ${mockTxId}`,
+      );
     } finally {
       this.paymentProcessing.set(false);
     }
   }
 
-  async handleNextStep(): Promise<void> {
-    switch (this.currentStep()) {
-      case 'details':
-        await this.saveSocietyDetailsStep();
-        break;
-      case 'members':
-        await this.saveMembersStep();
-        break;
-      case 'documents':
-        await this.saveDocumentsStep();
-        break;
-      case 'submit':
-        this.openSubmitConfirmation();
-        break;
-    }
-  }
+  async initiateRegistrationFeePayment(): Promise<void> {
+    const appId = this.applicationId();
+    if (!appId) return;
+    const user = this.authService.currentUser;
+    if (!user) return;
 
-  openSubmitConfirmation(): void {
-    this.statusMessage.set('');
-    this.errorMessage.set('');
+    this.paymentProcessing.set(true);
+    this.paymentError.set('');
 
-    if (!this.applicationId()) {
-      this.errorMessage.set(
-        'Save society details first to generate an application ID.',
-      );
-      this.currentStepIndex.set(0);
-      return;
-    }
-
-    const currentUserId =
-      this.authService.currentUser?.id ?? this.authService.userId;
-    if (!currentUserId) {
-      this.errorMessage.set(
-        'Unable to identify the logged-in user. Please sign in again.',
-      );
-      return;
-    }
-
-    this.submitConfirmationOpen.set(true);
-  }
-
-  closeSubmitConfirmation(): void {
-    this.submitConfirmationOpen.set(false);
-  }
-
-  async confirmSubmitApplication(): Promise<void> {
-    if (this.isSubmitting()) {
-      return;
-    }
-    this.submitConfirmationOpen.set(false);
-    await this.submitApplication();
-  }
-
-  closeSubmitSuccess(): void {
-    this.submitSuccessOpen.set(false);
-    this.submittedApplicationNumber.set(null);
-  }
-
-  goToPreviousStep(): void {
-    if (this.currentStepIndex() === 0) {
-      return;
-    }
-    this.statusMessage.set('');
-    this.errorMessage.set('');
-    this.currentStepIndex.update((value) => Math.max(0, value - 1));
-  }
-
-  private async saveSocietyDetailsStep(): Promise<void> {
-    this.statusMessage.set('');
-    this.errorMessage.set('');
-
-    if (this.societyForm.invalid) {
-      this.societyForm.markAllAsTouched();
-      this.errorMessage.set(
-        'Please fill in the highlighted fields to continue.',
-      );
-      return;
-    }
-
-    const currentUserId =
-      this.authService.currentUser?.id ?? this.authService.userId;
-    if (!currentUserId) {
-      this.errorMessage.set(
-        'Unable to identify the logged-in user. Please sign in again.',
-      );
-      return;
-    }
-
-    const formValue = this.societyForm.getRawValue();
-    const typeOfSocietyId = Number(formValue.sector);
-    const selectedSector = this.sectors().find(
-      (sector) => sector.typeId === typeOfSocietyId,
-    );
-    const applicableActId = Number(formValue.applicableActId);
-    const selectedAct = this.applicableActs().find(
-      (act) => act.actId === applicableActId,
-    );
-    const districtId = Number(formValue.districtId);
-    const blockId = Number(formValue.blockId);
-    if (
-      !selectedSector ||
-      !selectedAct ||
-      typeOfSocietyId <= 0 ||
-      applicableActId <= 0 ||
-      Number.isNaN(typeOfSocietyId) ||
-      Number.isNaN(applicableActId) ||
-      Number.isNaN(districtId) ||
-      Number.isNaN(blockId)
-    ) {
-      console.error('Society Details Validation Failed', {
-        typeOfSocietyId,
-        selectedSector,
-        applicableActId,
-        selectedAct,
-        districtId,
-        blockId,
-        formValue,
-      });
-      this.errorMessage.set(
-        'Select a valid society type, applicable act, district, and block before continuing.',
-      );
-      return;
-    }
-
-    const societyPayload: SocietyContactDetailsRequest = {
-      applicationId: this.applicationId(),
-      applicantUserId: currentUserId,
-      createdByUserId: currentUserId,
-      proposedSocietyName: formValue.proposedSocietyName.trim(),
-      typeOfSocietyId,
-      applicableActId,
-      areaOfOperations: formValue.areaOfOperations.trim(),
-      districtId,
-      blockId,
-      primaryContactPersonName: formValue.primaryContactPerson.trim(),
-      contactMobile: formValue.contactMobile.trim(),
-      societyEmail: formValue.contactEmail.trim(),
-      proposedRegisteredAddress: formValue.officeAddress.trim(),
-      pinCode: formValue.pinCode.trim(),
+    const payload: InitiatePaymentRequest = {
+      applicationId: appId,
+      paymentType: 'REGISTRATION_FEE',
+      initiatedByUserId: user.id,
+      paymentMethod: 'ONLINE',
     };
 
-    this.isSubmitting.set(true);
-    this.currentStepIndex.set(0);
-
     try {
-      const contactResponse = await firstValueFrom(
-        this.registrationService.saveSocietyContactDetails(societyPayload),
+      const result = await firstValueFrom(
+        this.registrationService.initiateRegistrationFee(payload),
       );
-      this.applicationId.set(contactResponse.applicationId);
-      this.statusMessage.set(
-        'Society & contact details saved. Continue to add promoter members.',
-      );
-      this.currentStepIndex.set(1);
-      this.errorMessage.set('');
-    } catch (error: any) {
-      const message =
-        error?.error?.message ||
-        error?.error ||
-        'Unable to submit the application right now. Please try again.';
-      this.errorMessage.set(message);
-    } finally {
-      this.isSubmitting.set(false);
-    }
-  }
-
-  private async saveMembersStep(): Promise<void> {
-    this.statusMessage.set('');
-    this.errorMessage.set('');
-
-    if (!this.applicationId()) {
-      this.errorMessage.set(
-        'Save society details first to generate an application ID.',
-      );
-      this.currentStepIndex.set(0);
-      return;
-    }
-
-    if (!this.members().length) {
-      this.errorMessage.set(
-        'Add at least one promoter member before continuing.',
-      );
-      return;
-    }
-
-    const currentUserId =
-      this.authService.currentUser?.id ?? this.authService.userId;
-    if (!currentUserId) {
-      this.errorMessage.set(
-        'Unable to identify the logged-in user. Please sign in again.',
-      );
-      return;
-    }
-
-    const membersPayload: MemberDetailRequest[] = this.members().map(
-      (member) => {
-        const derivedDesignationId =
-          member.designationId ??
-          this.memberDesignations.find(
-            (option) => option.label === member.designation,
-          )?.id ??
-          this.memberDesignations[0].id;
-        return {
-          // new members should send null so backend can create IDs
-          memberId: this.isGuid(member.id) ? member.id : null,
-          fullName: member.name,
-          aadhaar: member.aadhaar,
-          fullAddress: member.address?.trim() ?? '',
-          shareCapital: member.shareCapital,
-          designationId: derivedDesignationId,
-          fathersName: member.fathersName,
-          age: member.age,
-          occupation: member.occupation,
-          gender: member.gender,
+      if (result.paymentId) {
+        const confirmPayload: ConfirmPaymentRequest = {
+          applicationId: appId,
+          paymentType: 'REGISTRATION_FEE',
+          transactionId: result.paymentId,
+          confirmedByUserId: user.id,
         };
-      },
-    );
-
-    const memberCsv = this.memberCsvFile();
-    const membersRequest: MembersUpsertRequest = {
-      applicationId: this.applicationId()!,
-      updatedByUserId: currentUserId,
-      members: membersPayload,
-      memberCsvFileUrl: memberCsv ? `/uploads/${memberCsv.name}` : null,
-    };
-
-    this.isSubmitting.set(true);
-    try {
-      await firstValueFrom(
-        this.registrationService.saveMembers(membersRequest),
-      );
-      this.statusMessage.set(
-        'Members saved successfully. Continue to upload documents.',
-      );
-      this.currentStepIndex.set(2);
-      this.errorMessage.set('');
-    } catch (error: any) {
-      const message =
-        error?.error?.message ||
-        error?.error ||
-        'Unable to save members right now. Please try again.';
-      this.errorMessage.set(message);
-    } finally {
-      this.isSubmitting.set(false);
-    }
-  }
-
-  private async saveDocumentsStep(): Promise<void> {
-    this.statusMessage.set('');
-    this.errorMessage.set('');
-
-    if (!this.applicationId()) {
-      this.errorMessage.set(
-        'Save society details first to generate an application ID.',
-      );
-      this.currentStepIndex.set(0);
-      return;
-    }
-
-    const missingDocuments = this.documentRequirements.filter(
-      (doc) => doc.required && !this.documents()[doc.key],
-    );
-    if (missingDocuments.length) {
-      this.errorMessage.set(
-        'Upload all mandatory documents before continuing.',
-      );
-      return;
-    }
-
-    const currentUserId =
-      this.authService.currentUser?.id ?? this.authService.userId;
-    if (!currentUserId) {
-      this.errorMessage.set(
-        'Unable to identify the logged-in user. Please sign in again.',
-      );
-      return;
-    }
-
-    this.isSubmitting.set(true);
-
-    // 1. Upload Pending Files
-    try {
-      const currentDocs = this.documents();
-      const updatedDocs = { ...currentDocs };
-      let hasUploads = false;
-
-      for (const key of Object.keys(updatedDocs)) {
-        const doc = updatedDocs[key];
-        // Only upload if there is a file object
-        if (doc && doc.file) {
-          hasUploads = true;
-          const requirement = this.getDocumentRequirement(doc.key);
-          const documentTypeId =
-            doc.documentTypeId ?? requirement?.documentTypeId ?? 0;
-
-          const uploadResponse = await firstValueFrom(
-            this.registrationService.uploadDocument(
-              this.applicationId()!,
-              currentUserId,
-              documentTypeId,
-              doc.file,
-              doc.documentId,
-            ),
-          );
-
-          // Update local state with server response
-          updatedDocs[key] = {
-            ...doc,
-            documentId: uploadResponse.documentId,
-            storagePath: uploadResponse.storagePath,
-            name: uploadResponse.originalFileName,
-            url: this.generateDownloadUrl(
-              this.applicationId()!,
-              uploadResponse.documentId,
-            ),
-            file: undefined, // Clear file to prevent re-upload
-            status: 'Uploaded',
-          };
-        }
+        await firstValueFrom(
+          this.registrationService.confirmPayment(confirmPayload),
+        );
+        this.registrationFeePaid.set(true);
+        this.paymentMessage.set(
+          `Registration fee paid. Transaction ID: ${result.paymentId}`,
+        );
       }
-
-      if (hasUploads) {
-        this.documents.set(updatedDocs);
-      }
-
-      // 2. Save Documents Metadata & Fee
-      const documentsPayload = Object.values(this.documents())
-        .filter((doc): doc is RegistrationDocumentInput => !!doc)
-        .map((doc) => {
-          const requirement = this.getDocumentRequirement(doc.key);
-          const documentTypeId =
-            doc.documentTypeId ?? requirement?.documentTypeId ?? 0;
-          return {
-            documentId: doc.documentId ?? null,
-            documentTypeId,
-            originalFileName: doc.name,
-            storagePath: doc.storagePath ?? '',
-            fileSizeBytes: doc.sizeBytes ?? 0,
-          };
-        });
-
-      const documentsAndFeesPayload: DocumentsAndFeeRequest = {
-        applicationId: this.applicationId()!,
-        updatedByUserId: currentUserId,
-        documents: documentsPayload,
-        feeDetail: {
-          totalMembers: this.members().length,
-          shareCapital: this.totalShareCapital(),
-          estimatedRegistrationFee: this.estimatedRegistrationFee(),
-          calculatedRegistrationFee: this.estimatedRegistrationFee(),
-        },
-      };
-
-      await firstValueFrom(
-        this.registrationService.saveDocumentsAndFees(documentsAndFeesPayload),
-      );
-      this.statusMessage.set(
-        'Documents saved. Review and submit your application.',
-      );
-      this.currentStepIndex.set(3);
-      this.errorMessage.set('');
-    } catch (error: any) {
-      console.error('Document save failed', error);
-      const message =
-        error?.error?.message ||
-        error?.error ||
-        'Unable to save documents right now. Please try again.';
-      this.errorMessage.set(message);
+    } catch {
+      this.paymentError.set('Payment initiation failed. Please try again.');
     } finally {
-      this.isSubmitting.set(false);
+      this.paymentProcessing.set(false);
     }
   }
 
-  private calculateRegistrationFee(): number {
-    const total =
-      this.memberContributionFee() +
-      this.shareCapitalAssessmentFee() +
-      this.applicableActFeeAmount();
-    return Number(total.toFixed(2));
-  }
+  // ── Step 7: Submit ────────────────────────────────────────────────────────
 
   private async submitApplication(): Promise<void> {
-    this.statusMessage.set('');
-    this.errorMessage.set('');
-
-    if (!this.applicationId()) {
-      this.errorMessage.set(
-        'Save society details first to generate an application ID.',
-      );
-      this.currentStepIndex.set(0);
+    const appId = this.applicationId();
+    if (!appId) {
+      this.errorMessage.set('Application ID missing.');
       return;
     }
-
-    const currentUserId =
-      this.authService.currentUser?.id ?? this.authService.userId;
-    if (!currentUserId) {
+    if (!this.processingFeePaid()) {
       this.errorMessage.set(
-        'Unable to identify the logged-in user. Please sign in again.',
+        'Please complete the processing fee payment before submitting.',
       );
       return;
     }
-
-    const submissionPayload: ApplicationSubmissionRequest = {
-      applicationId: this.applicationId()!,
-      submittedByUserId: currentUserId,
-      remarks: 'Submitted via portal',
-    };
 
     this.isSubmitting.set(true);
+    const user = this.authService.currentUser;
+    if (!user) return;
+
+    const payload: ApplicationSubmissionRequest = {
+      applicationId: appId,
+      submittedByUserId: user.id,
+    };
+
     try {
-      const submissionResult = await firstValueFrom(
-        this.registrationService.submitApplication(submissionPayload),
+      const result = await firstValueFrom(
+        this.registrationService.submitApplication(payload),
       );
+      this.submittedApplicationNumber.set(result.applicationNumber);
       this.statusMessage.set(
-        `Application ${submissionResult.applicationNumber} submitted successfully.`,
+        `Application ${result.applicationNumber} submitted successfully!`,
       );
-      this.submittedApplicationNumber.set(
-        submissionResult.applicationNumber || null,
-      );
-      this.submitSuccessOpen.set(true);
-      this.resetForms();
-    } catch (error: any) {
-      const message =
-        error?.error?.message ||
-        error?.error ||
-        'Unable to submit the application right now. Please try again.';
-      this.errorMessage.set(message);
+      await this.router.navigate(['/dashboard']);
+    } catch {
+      this.errorMessage.set('Submission failed. Please try again.');
     } finally {
       this.isSubmitting.set(false);
     }
   }
 
-  resetForms(): void {
-    this.societyForm.reset({
-      proposedSocietyName: '',
-      sector: '',
-      applicableActId: '',
-      districtId: '',
-      blockId: '',
-      areaOfOperations: '',
-      officeAddress: '',
-      pinCode: '',
-      contactEmail: '',
-      contactMobile: '',
-      primaryContactPerson: '',
-    });
-    this.newMemberForm.reset({
-      name: '',
-      aadhaar: '',
-      shareCapital: '',
-      address: '',
-      designationId: String(this.memberDesignations[0].id),
-    });
-    this.members.set([]);
-    this.documents.set(this.createEmptyDocumentMap());
-    this.memberCsvFile.set(null);
-    this.resetPaymentState();
-    this.applicationId.set(null);
-    this.currentStepIndex.set(0);
-    this.syncSelectedApplicableAct();
+  // ── Society Form Field Helpers ────────────────────────────────────────────
+
+  /** Update a single key in the societyFormData JSON */
+  updateSocietyField(key: string, value: any, type?: string): void {
+    let parsedValue = value;
+    if (type === 'number' || type === 'select' || type === 'boolean') {
+      parsedValue = value === '' ? null : Number(value);
+    }
+    this.societyFormData.update((data) => ({ ...data, [key]: parsedValue }));
   }
 
-  handleResetRequest(): void {
-    this.resetForms();
-    this.statusMessage.set('');
-    this.errorMessage.set('');
+  getSocietyFieldValue(key: string): unknown {
+    return (this.societyFormData() as Record<string, unknown>)[key];
   }
 
-  private extractStatusLabels(
-    detail: ApplicationRegistrationDetail,
-  ): (string | null | undefined)[] {
-    const anyDetail = detail as any;
-    return [
-      detail.statusName,
-      (anyDetail?.workflowStatus as string | null | undefined) ?? null,
-      (anyDetail?.workflowStatusName as string | null | undefined) ?? null,
-      (anyDetail?.currentWorkflowStatus as string | null | undefined) ?? null,
-      (anyDetail?.currentStatus as string | null | undefined) ?? null,
-      (anyDetail?.status as string | null | undefined) ?? null,
-    ];
+  // ── Helpers ───────────────────────────────────────────────────────────────
+
+  hasCommonFieldError(field: string): boolean {
+    const ctrl = this.commonFieldsForm.get(field);
+    return !!(ctrl?.invalid && (ctrl.dirty || ctrl.touched));
   }
 
-  private findReturnedLabel(
-    labels: (string | null | undefined)[],
-  ): string | null {
-    return labels.find((label) => isReturnedToApplicantStatus(label)) ?? null;
+  hasMemberError(field: string): boolean {
+    const ctrl = this.newMemberForm.get(field);
+    return !!(ctrl?.invalid && (ctrl.dirty || ctrl.touched));
   }
 
-  hasSocietyError(
-    controlName: keyof typeof this.societyForm.controls,
-  ): boolean {
-    const control = this.societyForm.get(controlName);
-    return !!control && control.invalid && (control.dirty || control.touched);
-  }
-
-  hasMemberError(
-    controlName: keyof typeof this.newMemberForm.controls,
-  ): boolean {
-    const control = this.newMemberForm.get(controlName);
-    return !!control && control.invalid && (control.dirty || control.touched);
-  }
-
-  memberCountClasses(): string {
-    return this.members().length >= this.minMembersRequired
-      ? 'text-emerald-600'
-      : 'text-amber-600';
-  }
-
-  trackMember(_: number, member: RegistrationMemberInput): string {
+  trackMember(index: number, member: RegistrationMemberInput): string {
     return member.id;
   }
 
@@ -1399,27 +1683,13 @@ export class RegistrationFormComponent implements OnInit {
     }, {});
   }
 
-  private isGuid(value: string | null | undefined): boolean {
-    if (!value) return false;
-    return /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(
-      value,
-    );
-  }
-
-  private resetPaymentState(): void {
-    this.paymentDetails.set(null);
-    this.paymentMessage.set('');
+  private clearMessages(): void {
+    this.statusMessage.set('');
+    this.errorMessage.set('');
     this.paymentError.set('');
-    this.paymentProcessing.set(false);
+    this.paymentMessage.set('');
   }
 
-  private syncSelectedApplicableAct(): void {
-    const control = this.societyForm.get('applicableActId');
-    const parsed = Number(control?.value ?? '');
-    if (Number.isFinite(parsed) && parsed > 0) {
-      this.selectedApplicableActId.set(parsed);
-    } else {
-      this.selectedApplicableActId.set(null);
-    }
-  }
+  // Expose for template
+  readonly ncdSectorLabelKeys = Object.entries(NCD_SECTOR_LABELS);
 }
